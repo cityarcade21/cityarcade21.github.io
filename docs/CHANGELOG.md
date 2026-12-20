@@ -1770,6 +1770,7 @@
 - 2026-12-19 카지노11: 바카라 휴대폰 카드 딜러 양옆 작게(시안 C), BACCARAT 안내 글씨 아래로
 - 2026-12-19 카지노10: 휴대폰 블랙잭 카메라 정면·양옆 손님 보이게(BJC), 케이 카드 케이 아래로
 - 배포 0.573: 카지노10 funny-pascal 6b7f2f1e (손님·딜러 세리나·메이·미도리·유진 가끔 춤, 휴대폰 세로 블랙잭 딜러 카드 오른쪽 위로 작게)
+- 2026-12-19 유진7: 유진 영어 이름 EUGENE으로 통일(카지노 이름표 YUJIN→EUGENE·로비 대사 I'm Eugene, Room1009 쪽지 Eugene. 댄스는 이미 EUGENE)
 - 배포 0.574: 유진7 keen-ptolemy 2d0d258d (유진 표정 43개 기본 입, 댄스 표정 2~4초마다 바뀜, 댄스 미도리 표정 고정 풀림)
 - 2026-12-19 배포 세션을 CA배포에서 시티배포2(session_01CejgdCCfKRfLMg5twmEDjC)로 바꿈(CLAUDE.md·decisions.md·HANDOFF.md)
 - 2026-12-19 미도리 승무원복(kal) 목 손질: 깃·스카프를 목 밑으로 내림, 머리 위 머리핀(pin) 뺌 — tools/midori_kal_neck.py (댄스·Room1009·카지노 공통, 댄스게임작업2)
@@ -1781,6 +1782,8 @@
 - 배포 0.577: 휴대폰 세로 바카라 걸기 안내 글씨(BACCARAT·배당·TAP A BOX TO BET)를 테이블 펠트 위로(casino/index.html #bRules 38%, #bHint 바로 아래, 사용자 요청)
 - 배포 0.578: 휴대폰 세로 바카라 걸기 안내 글씨를 딜러 머리 위로(시안 A, 사람 안 가리게, casino/index.html #bRules 103px·#bHint 139px)
 - 배포 0.579: 짧은 휴대폰(세로, 높이 720px 이하) 바카라 안내 글씨 더 작게·위로(casino/index.html max-height:720px 줄), 딜러 머리와 띄움
+- 2026-12-19 유진7: 유진(EUGENE) 카지노 목소리 af_aoede(사용자 선택 A), casino/voice/yujin 47줄, casino_special.py VX·GUEST_ONLY·SAYAS(Bet·All gone·Just juice)
+- 2026-12-19 유진7: 댄스 유진 옷 = 자기 옷 2벌 + 케이 옷 47벌(chars/yujin/outfits/dance_list.json, tools/fit_other.py yujin, 사용자 선택 1)
 - 2026-12-18 룸1009호14: 케이 하이힐 옷 20벌 진짜 발(bodyFeet) — 하이힐 자세 구두 윗선 기준 덮임(tools/heel_feet_cover.js TOP=0.15,0.06 → heel_feet_cover.json), 구두 앞당겨 그리기(index.html·dance.js·casino/kay.js). 남은 흠: 옆에서 뒤꿈치 쪽 톱니, offknit 사진 도구에서 안 불러짐(작업 전부터)
 - 배포 0.580: 룸1009호14 great-davinci ea30e8c0 (케이 하이힐 옷 19벌 진짜 발 bodyFeet, 구두 앞당겨 그리기 — Room1009·댄스·카지노)
 - 2026-12-19 미도리 승무원(kal_game.json) 하이힐 윗단 빈틈을 살로 채움: midori_game.json 몸에서 발목 아래(y<-6.9)·발가락 끝 안쪽(z<ball+.15) 삼각형 3,482개 중 해당분 되살림(FEETFILL 표시). 다른 옷 모델은 아직
@@ -1808,6 +1811,7 @@
 - 2026-12-19 미도리댄스게임1: 댄스 어깨털기 손 A 기본·B 팔 벌리기·E 벌리고 낮추기·F 두 손 위 무작위, 팔 벌림 0.5 고정(dance/index.html MOVES·pickMove)
 - 배포 0.589: 댄스게임작업3 dance-auto 69fcbe1c (엉덩이 흔들림 끔, 가슴 흔들림 20%) + 미도리댄스게임1 epic-maxwell 6013eaff (어깨털기 손 A·B·E·F 무작위, 팔 벌림 .5)
 - 2026-12-19 미도리댄스게임1: 어깨털기 두 손 위(F)·골반 돌리기 두 손 위에 쇄골 자동 올림(AUTOCL, 엉덩이 춤 손 UP과 같은 값) — 팔 들 때 어깨 처짐·겨드랑이 꺼짐 고침(dance/moves.js clUp)
+- 2026-12-20 페이블36: 댄스 미도리 칵테일 드레스, 두 팔 들 때 윗단 옆 모서리가 겨드랑이로 뾰족하게 끌려 올라가던 것 고침 — 윗단 띠의 옷 점과 그 밑 몸 점의 팔·쇄골 무게를 같이 줄임(dance/dance.js TOPFLAT·'끈 없는 옷 윗단 펴기', 시험 ?tf=세기). 확인: dance/?t=2.6&c=midori&fit=cocktail_05&move=shimmy&form=F, dance_check 문제 없음 (미도리댄스게임1이 넘김)
 - 2026-12-20 게임 캐스팅 문서 docs/CASTING.md 추가(게임별 출연 인물·역할), HANDOFF 주제별 문서에 등록
 - 2026-12-20 docs/CASTING.md에 사용자가 정한 캐스팅(본게임 9명·댄스 5명·룸1009 케이·메이·미도리·카지노 전원)과 코드와 다른 곳 추가
 - 2026-12-20 docs/CASTING.md 카지노를 '케이를 제외한 전원'으로 고침(사용자)
@@ -1819,3 +1823,47 @@
 - 2026-12-19 카지노 음료바: 바 화면 돈 표시가 VIP와 같은 id(chips5)를 써서 안 줄어 보이던 것 고침(chips6)
 - 배포 0.593: funny-bohr b2fd499e (고장 수정: 카지노 음료바 돈 표시 id chips5→chips6, 음료 사면 숫자가 줄어 보임)
 - 2026-12-19 카지노 로비 칩 도둑(소매치기) 삭제(casino/crime.js): Kay·손님 대상 모두 치한 사건만 남김.
+- 2026-12-20 시티세계관2: 미도리 말씨를 일본·이탈리아계 말버릇 영어로(WORLD.md), 대사 4줄 darling→bella·cara·ne?·amore(room1009·카지노, 목소리 새로·발음 확인)
+- 2026-12-19 카지노 음료바 메뉴 6개 추가(버번·버번 더블·보드카·아이리시 위스키·데킬라 샷·진토닉, 목소리 포함), 세로 메뉴 4칸, 메뉴 볼 때 케이 말풍선을 메뉴판 위로. tools/voice/casino_bar.py CAST 오류 고침
+- 2026-12-20 카지노 음료바 원래 메뉴 6개(Neon Mule·Lucky 7·High Roller·Cherry Cola·Espresso·Sparkling) 삭제, 버번·버번 더블·보드카·아이리시·데킬라·진토닉 6개만 남김
+- 배포 0.594: 시티세계관2 world-cleanup 3b889ca7(미도리 말씨 대사 4줄·목소리) · relaxed-planck 12e5dc5d(카지노 메이·미도리 돌려 말하는 초대 대사, 미도리 대사 새 말씨·casino/voice/midori) · funny-bohr b2055282(음료바 메뉴 6개·세로 4칸) · 페이블36 cocktail-corner c5eab540(댄스 미도리 칵테일 드레스 TOPFLAT)
+- 2026-12-19 유진7: main 아이디 바꿈(yujin→eugene)에 맞춰 유진 옷 47벌을 chars/eugene/outfits로, 카지노 목소리 casino/voice/eugene(af_aoede, 새 대사 23줄 더)
+- 배포 0.595: 유진7 keen-ptolemy bb130f20 (댄스 유진 옷 49벌, 카지노 유진 EUGENE·목소리 af_aoede 70개, fit_other·casino_special eugene 설정)
+- 2026-12-20 카지노: 케이 대사 공통·게임 전용으로 나눔(228줄·목소리), 홀덤 이긴 패 빛내기와 다음 판 시작이 겹칠 때 나던 오류 고침 (claude/relaxed-planck-vpc0gp)
+- 배포 0.596: relaxed-planck e5f1c1d7 (카지노 케이 대사 공통·게임 전용 분리 228줄·목소리 af_bella, 홀덤 이긴 패 빛내기와 다음 판 겹칠 때 오류 고침)
+- 배포 0.597: 시티배포2 dealer-voice-fill (카지노 빠진 목소리 286개 채움: 메이 195·딥다크 17·am_puck 17·af_sarah 17·베스 13·af_sky 12 등, casino_special.py로 만들고 음성 인식 확인)
+- 2026-12-20 카지노: 목소리는 한 번에 한 명만(딜러·손님·케이 누가 말하는 중이면 나머지는 말풍선만, casino/index.html hVoice)
+- 배포 0.598: relaxed-planck 0b21e98c (카지노 목소리 한 번에 한 명만, 나머지는 말풍선만)
+- 카지노: 픽시를 손님 자리에서 뺌(바텐더 무작위 자리는 그대로) — casino/index.html NO_GUEST
+- 배포 0.599: relaxed-planck 36246c6d (카지노 손님 자리에서 픽시 제외, 바텐더 무작위는 그대로)
+- 로라 얼굴 후보 19~30 다시 만듦(페이블36): 예쁘면서 서로 확실히 다르게(face18.json 19~30, 스킬 face-new에 방법). 사용자 선택 기다림
+- 로라 얼굴 후보 31~42 더함(페이블36, 미도리 방식: 폭 비율·인종 비율·옅은 화장, face18.json rx·race). 사용자 선택 기다림
+- 로라 얼굴 후보 43~50 더함(페이블36, 미도리 방식에 인종 비율·피부톤 폭을 넓힘). 사용자 선택 기다림
+- 로라 얼굴 후보 51~58 더함(페이블36, 아이라인 연한 얼굴 8가지). 사용자 선택 기다림
+- 로라 얼굴 후보 59~77 더함(페이블36, MakeHuman 자료실 CC0 인물 모델 19명의 얼굴 값을 그대로 옮김, MPFB 2.0.18 재료로 만듦, face18.json src·_mh). 사용자 선택 기다림
+- 로라 얼굴 후보 78~87 더함(페이블36, MakeHuman 자료실 CC-BY 인물 모델 10명, face18.json src.author에 만든 사람). 사용자 선택 기다림
+- 로라 얼굴 후보 88~95 더함(페이블36, 북유럽 얼굴 8가지, face18.json _nordic). 사용자 선택 기다림
+- 로라 얼굴 후보 96~103 더함(페이블36, 북유럽 얼굴 8가지 더, face18.json _nordic). 사용자 선택 기다림
+- 얼굴 후보에 자료실 머리 씌우는 도구 더함(페이블36, tools/characters/makehuman/hair_lib/hair_on_face.py, 로라 100번에 머리 12가지 비교 사진). 사용자 선택 기다림
+- 얼굴 사진 도구에 옆모습(YAW) 더함(페이블36, face_shot_game.js, 로라 100번 머리 24가지 정면·옆 비교 사진). 사용자 선택 기다림
+- 로라 얼굴 100번·머리 22번(자료실 1685) 확정 기록(docs/WORLD.md, laura/looks.json), 머리 96가지 번호표 hair_lib/hair96.txt(페이블36). 인물 모델 만들기는 아직
+- 로라 맨몸 모델 만드는 법 정함(페이블36): makehuman 폴더에서 `FACE=f100 FACESRC=<후보 100 모델> FACETEX=<face18_tex 100 그림> python3 laura/make_laura.py <재료> <출력> N B22`(재료 sys/comm/h1685에 자료실 머리 1685). 면 수 충분·뼈 문제 없음, 케이와 맨몸 비교 사진 보냄. 게임 파일(chars/laura)은 아직
+- 로라 가슴 살짝 모음(페이블36, laura/body.json breast-dist-decr 0.2, 꼭지 사이 20.7cm), 맨몸 점검 사진 다시 보냄. 사용자 확인 기다림
+- 로라 가슴 좀 더 모음(페이블36, breast-dist-decr 0.3), 정면 전신 사진 보냄. 사용자 확인 기다림
+- 로라 가슴 조금 더 모음(페이블36, breast-dist-decr 0.4), 정면 전신 사진 보냄. 사용자 확인 기다림
+- 로라 맨몸(가슴 0.4) 여러 각도 사진 보냄(전신 8장·상반신 4장, 스크래치에서만): 꼭지 사이 19.5cm, 치수는 python3 tools/body_size.py --file <laura.json>. 사용자 확인 기다림
+- 로라 게임 파일 chars/laura 만듦(맨몸 laura_game.json + 그림, make_laura.py 출력 laura.json에서 그림 이름만 바꿈). 게임 코드에는 아직 안 넣음. 혼자 춤 5가지 영상·눈 색 12가지 상반신 사진 보냄(스크래치)
+- 카지노 음료 바텐더 로라 전담(맨몸, 목소리 없음): casino/index.html fix.bar='laura'·SPECIAL LAURA, casino/kay.js ONE.laura
+- 로라 눈 색: 자연스러운 회청+동공 둘레 호박색(사용자 선택 C), chars/laura/eyes.png, 만드는 법 tools/characters/makehuman/laura/eye_natural.py
+- 배포 0.600: laura-face-fable36 db0f6b46 (카지노 음료 바텐더 로라 전담, 목소리 없음·말풍선만, chars/laura)
+- 카지노 로라 바텐더 대사 목소리 32줄(af_heart+af_nicole 0.9, casino/voice/laura, casino_special.py BAR_ONLY), index.html SPECIAL LAURA sv:'laura'
+- 배포 0.601: laura-face-fable36 726a4630 (로라 눈 색 회청+동공 둘레 호박색, chars/laura/eyes.png)
+- 카지노 바텐더 로라: 음료 안 만들 때 20~45초마다 뒤돌아 8~12초 엉덩이 춤(casino/index.html barDance, 주문·바 열면 멈춤)
+- 카지노 로라 춤: 카운터 끝 옆(±4.3,-17.6)으로 걸어 나와 뒤돌아 추고 제자리로(barDance BD_SPOT)
+- 배포 0.602: laura-face-fable36 cccd6145 (카지노 로라 바텐더 대사 목소리 32줄, casino/voice/laura)
+- 2026-12-20 카지노 음료바: 바텐더 대화 메뉴(TALK·DRINK MENU 바꾸기 버튼) 뺌, 음료 메뉴만 늘 보임. 바텐더는 딜러처럼 9~16초마다 혼자 한마디(TOPICS 대답, 다 쓸 때까지 안 겹침, barIdle). 키 1~6 주문
+- 2026-12-20 카지노 음료바: 바텐더 혼잣말 12줄 새로 씀(BAR_SOLO, 질문 없이 통하게, 네온 뮬 뺌), 로라·MIA 목소리 만듦(음성 인식 확인). 바 손님 'Mia makes the best Mule' → 'Mia pours the best bourbon in town'
+- 배포 0.603: laura-face-fable36 108214a3 (카지노 로라 20~45초마다 카운터 옆 엉덩이 춤, casino/index.html barDance)
+- 배포 0.604: funny-bohr-y3156k ba39abc4 (카지노 음료바 메뉴 6종 교체·대화 메뉴 뺌·로라 혼잣말 BAR_SOLO 12줄)
+- 2026-12-20 룸1009호16: Room1009 미도리 대사 36→108줄(docs/MIDORI_LINES.md 추가분, 목소리 sfx/midori 72개 새로)
+- 배포 0.605: sweet-rubin-ejh84p 4aefcf38 (Room1009 미도리 대사 36→108줄·목소리 72개)

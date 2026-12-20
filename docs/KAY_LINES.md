@@ -339,7 +339,8 @@
 21. Look at those rocks. (저 바위들 좀 봐)
 22. They look like giant mittens. (거대한 벙어리장갑 같아)
 
-## 말하는 규칙
+
+## 말하는 규칙 (본게임)
 
 - 미션 알림 대사(출발~목표 달성): 글자는 늘 나오고, 소리는 35%(`KAY_VOICE_P`)
 - 새 상황 대사: 목소리만. `kayMurmur(상황, 쿨타임초)`. 같은 상황은 쿨타임(부딪침·행인·싸움 60초, 드리프트·부스터 90초, 그냥 달리기 150초, 비·눈 180초, 깊은 밤 240초, 그 밖 120초)에 한 번, 어떤 대사든 20초에 한 번까지. 그때도 35%만 말한다
@@ -348,3 +349,855 @@
 - 출발 대사는 40%로 그 도시 대사(city_<도시 id>)
 - 같은 상황 대사는 한 바퀴 다 나오기 전에 다시 안 나온다(`lineBag`)
 - 소리 파일 197개, 2.1MB. 말하는 순간 그 파일만 받는다
+
+## 카지노 (2026-12-19 정리, 게임 코드에서 옮겨 적음)
+
+카지노에서 케이는 손님이 아니라 플레이어다(`docs/CASTING.md`의 "카지노: 케이를 제외한 전원"은 손님·VIP·딜러 명단이다). 대사 원본은 아래 세 파일이고, 이 구역은 옮겨 적은 목록이다. 대사를 고치면 원본을 고치고 그 대사를 만드는 도구로 목소리를 다시 만든다(목소리 af_bella, 파일 `casino/voice/af_bella/<slug>.mp3`, 있는 파일은 건너뜀).
+- `casino/index.html`: 블랙잭 `LN`, 바카라 `LNB`, 홀덤 `LNH`·`HWORD`, 음료바 `DRINKS`의 k·`TOPICS`의 질문·`BAR_EXTRA.kay`
+- `casino/crime.js`: `CRL.kayHey`
+- `casino/vip.js`: VIP 대화에서 케이가 고르는 대답 `VIPS`·`CAST_VIPS`의 q·qF (목소리 없음)
+- 목소리 도구: 블랙잭·바카라 `tools/voice/casino_tables.py`, 홀덤 `casino_holdem.py`, 음료바 `casino_bar.py`, 칩 도둑 `casino_crime.py`
+
+### 블랙잭 LN (말풍선, 50%는 목소리)
+판 시작 deal
+1. Let's see what the cards say. (카드가 뭐라는지 보자)
+2. One hand. Just one. (한 판. 딱 한 판만)
+3. Come on, be nice to me. (제발, 나한테 잘해 줘)
+
+고민 think
+1. Eighteen... I'd stop here. Probably. (18... 여기서 멈출래. 아마도)
+2. Hmm. Risky. (음. 위험한데)
+3. The dealer looks way too calm. (딜러가 너무 태연해)
+
+블랙잭 bj
+1. Blackjack! Gas money, here I come. (블랙잭! 기름값 왔다)
+2. Twenty-one, first try. Told you. (한 번에 21. 내가 뭐랬어)
+
+이김 win
+1. Ha! That one's mine. (하! 이건 내 거)
+2. Easy money. Don't tell anyone. (쉽게 번 돈. 아무한테도 말하지 마)
+3. The road provides. (길이 먹여 살려 주네)
+
+짐 lose
+1. The house always wins... this time. (카지노가 늘 이기지... 이번엔)
+2. Okay. That was the fuel budget. (좋아. 그건 기름값이었는데)
+3. Next one. Definitely next one. (다음 판. 진짜 다음 판)
+
+버스트 bust
+1. Too greedy. Noted. (너무 욕심냈어. 기억해 둘게)
+2. Why did I hit on that? (그걸 왜 더 받았지?)
+
+비김 push
+1. A tie. Nobody's happy. (비겼네. 아무도 안 기뻐)
+2. Fine. Keep your chips, I keep mine. (좋아. 네 칩은 네가, 내 칩은 내가)
+
+### 바카라 LNB (말풍선, 50%는 목소리)
+판 시작 deal
+1. Banker. Player. Whatever. Just win. (뱅커든 플레이어든. 이기기만 해)
+2. Okay, cards. Be cool. (좋아, 카드야. 침착하게)
+3. No skill, just vibes. (실력 없음, 느낌만)
+
+이김 win
+1. Ha! Called it. (하! 맞혔지)
+2. That's gas money. (기름값 벌었다)
+3. The road provides. (길이 먹여 살려 주네)
+
+짐 lose
+1. Should've trusted the house. Again. (카지노를 믿을걸. 또)
+2. Okay. That was the fuel budget. (좋아. 그건 기름값이었는데)
+3. Next one. Definitely next one. (다음 판. 진짜 다음 판)
+
+타이에 걸어 맞힘 tie
+1. A tie?! Eight to one, baby! (타이?! 8배다!)
+2. Nobody saw that coming. Except me. (아무도 몰랐지. 나 빼고)
+
+비김 push
+1. A tie. My chips come home. (비겼네. 내 칩은 돌아오고)
+2. Fine. Nobody wins. (좋아. 아무도 못 이겼어)
+
+### 홀덤 LNH (말풍선이 뜨면 그 대사를 목소리로)
+좋은 패 good
+1. Oh, I like these. (오, 이거 마음에 드는데)
+2. Now we're talking. (이제야 말이 통하네)
+3. Keep a straight face, Kay. (표정 관리해, 케이)
+
+나쁜 패 bad
+1. Well. That's a hand. Technically. (음. 패는 패지. 엄밀히는)
+2. Hmm. Maybe not. (음. 아닌 것 같아)
+3. These cards are a joke. (이 카드 장난이지)
+
+폴드 fold
+1. Not my hand. (내 패가 아니야)
+2. I'll sit this one out. (이번 판은 쉴게)
+3. Fold. Next. (폴드. 다음)
+
+올인 allin
+1. All of it. Let's go. (전부. 가자)
+2. No brakes! (브레이크 없어!)
+
+이김 win
+1. Ship it! (가져와!)
+2. That's gas money. (기름값 벌었다)
+3. Read 'em and weep. (보고 울어라)
+
+짐 lose
+1. Easy come, easy go. (쉽게 번 돈 쉽게 가지)
+2. Ouch. The fuel budget. (아야. 기름값)
+3. Next one's mine. (다음 판은 내 거)
+
+팟 나눔 split
+1. Split it is. (나눠 갖자)
+2. Fair's fair. (공평하지)
+
+짧은 말 HWORD (말풍선이 안 뜰 때. 폴드·벳·레이즈·올인은 늘, 체크·콜은 40%)
+- Check. / Call. / Bet. / Raise. / Fold. / All in!
+
+### 음료바 (목소리 있음)
+음료를 받은 뒤 한마디 (`DRINKS`의 k)
+1. Neon Mule: Tastes like the city at 2 a.m. (새벽 2시 도시 맛이야)
+2. Lucky 7: If this doesn't work, nothing will. (이게 안 통하면 아무것도 안 통해)
+3. High Roller: Smooth. Like losing slowly. (부드러워. 천천히 잃는 것처럼)
+4. Cherry Cola: Sugar. Exactly what I needed. (설탕. 딱 필요했던 거)
+5. Espresso: Okay. Now I'm awake. (좋아. 이제 깼어)
+6. Sparkling: Hydrated and still lucky. (물도 마셨고 운도 그대로)
+
+칵테일을 시키면 35%로 바텐더가 "Not driving after this, right?"라고 묻고 케이가 답함 (`BAR_EXTRA.kay`)
+- Taking a cab. Promise. (택시 탈게. 약속)
+
+바텐더에게 묻는 말 (`TOPICS`의 앞쪽. 12개 중 3개가 보기로 나옴)
+1. Any tips for blackjack? (블랙잭 팁 있어?)
+2. Busy night? (오늘 바빠?)
+3. Who's winning big tonight? (오늘 누가 크게 따?)
+4. What's good here? (여기 뭐가 맛있어?)
+5. Do you ever play? (너도 게임해?)
+6. How long have you worked here? (여기서 얼마나 일했어?)
+7. Seen any cheaters? (속임수 쓰는 사람 봤어?)
+8. Is the baccarat dealer single? (바카라 딜러 애인 있어?)
+9. Why is it always night in here? (여긴 왜 늘 밤이야?)
+10. Long night. Make it strong. (긴 밤이야. 세게 만들어 줘)
+11. Know the city well? (이 도시 잘 알아?)
+12. Who plays the music? (음악은 누가 틀어?)
+
+### 칩 도둑 (`casino/crime.js` CRL.kayHey, 목소리 있음)
+1. Hey! My chips! (야! 내 칩!)
+
+### VIP 방 대답 (`casino/vip.js`, 글자만, 목소리 없음)
+VIP가 묻는 말(Q)에 케이가 고르는 대답 3개. 화면에서는 순서를 섞는다. 좋음 / 보통 / 나쁨에 따라 기분이 오르내린다(VIP마다 `mood` 값). ♥는 두 번째·네 번째 만남에 열리는 질문(qF). 방문마다 VIP 한 명이 나오고, 친구들이 손님으로 오는 방문에는 친구 중 한 명이 VIP가 된다(index.html `CAST.vip`). 영어 원문만 적는다.
+
+#### 예전 VIP 12명 (96문항)
+
+##### MR. VANCE (`vance`, 8문항)
+1. Q: I just sold my third yacht. Bit of a nuisance, honestly.
+   - 좋음: Three! Tell me about the first one.
+   - 보통: Must be nice.
+   - 나쁨: Only three? Amateur.
+2. Q: Do you think luck is real, Kay?
+   - 좋음: Tonight, sitting here? I'm starting to.
+   - 보통: I think math is real.
+   - 나쁨: Luck is for losers.
+3. Q: This watch was my father's. It hasn't kept time in years.
+   - 좋음: Then it keeps something better.
+   - 보통: You could get it fixed.
+   - 나쁨: Sell it. Buy a new one.
+4. Q: I lost a fortune in Monaco once. Laughed all night.
+   - 좋음: Ha! That's the only way to lose.
+   - 보통: How much was it?
+   - 나쁨: That sounds irresponsible.
+5. Q: I started with a hot dog cart in Brooklyn.
+   - 좋음: No way. Best hot dog in Brooklyn?
+   - 보통: Everyone starts somewhere.
+   - 나쁨: I don't eat hot dogs.
+6. Q: What would you do with a million dollars?
+   - 좋음: Buy a blue convertible and drive to the coast.
+   - 보통: Save it, probably.
+   - 나쁨: Ask you for another.
+7. ♥ Q: My daughter called today. First time in a year.
+   - 좋음: That's the best news you've had all night.
+   - 보통: What did she say?
+   - 나쁨: Probably wants money.
+8. ♥ Q: If I sold everything tomorrow, would you still sit with me?
+   - 좋음: Of course. The yacht stories are free.
+   - 보통: Depends on the stories.
+   - 나쁨: No offense, but no.
+
+##### MADAME ROUX (`roux`, 8문항)
+1. Q: Be honest — is this painting a fake?
+   - 좋음: The frame is real. The painting... not so sure.
+   - 보통: I don't know much about art.
+   - 나쁨: It's beautiful! A masterpiece!
+2. Q: Do you like my hat?
+   - 좋음: It's bold. Maybe too bold for indoors.
+   - 보통: It's a nice hat.
+   - 나쁨: Gorgeous! Stunning! Perfect!
+3. Q: My nephew says I spend too much on art.
+   - 좋음: Is he wrong?
+   - 보통: Art is worth it, I guess.
+   - 나쁨: You have the best taste in the world!
+4. Q: I bought a Picasso once. It was terrible. I kept it.
+   - 좋음: Bad art from a great artist is still a story.
+   - 보통: Why keep it?
+   - 나쁨: Every Picasso is a treasure!
+5. Q: Paris or New York, Kay?
+   - 좋음: Paris for the morning. New York for the night.
+   - 보통: New York, I guess.
+   - 나쁨: Whatever you prefer, madame!
+6. Q: Everyone tells me I look young.
+   - 좋음: They're being polite. You look interesting. That's better.
+   - 보통: You look nice.
+   - 나쁨: You look twenty-five!
+7. ♥ Q: I painted once, when I was young. Very badly.
+   - 좋음: I'd still like to see one.
+   - 보통: Why did you stop?
+   - 나쁨: I'm sure it was wonderful!
+8. ♥ Q: My husband hated this casino. I come here to annoy him. He's been gone ten years.
+   - 좋음: Then you're still talking to him. That's lovely.
+   - 보통: I'm sorry.
+   - 나쁨: That's a little strange.
+
+##### LUCKY LOU (`lou`, 8문항)
+1. Q: I bought a gold toilet. Is that too much?
+   - 좋음: Only if it doesn't flush in gold.
+   - 보통: A bit much, maybe.
+   - 나쁨: That's tacky.
+2. Q: I made my money on a coin called DogeBanana. Wild, right?
+   - 좋음: A banana-dog coin? Of course you did.
+   - 보통: Lucky timing.
+   - 나쁨: Sounds like a scam.
+3. Q: Should I buy a tiger?
+   - 좋음: Only if it gets its own yacht.
+   - 보통: Probably not.
+   - 나쁨: That's illegal and sad.
+4. Q: Rate my sneakers out of ten.
+   - 좋음: Eleven. They glow a little.
+   - 보통: Like a seven?
+   - 나쁨: Kind of loud.
+5. Q: I'm gonna start a podcast. Thoughts?
+   - 좋음: Call it 'Lucky Lou Talks Too Much'.
+   - 보통: Everyone has one now.
+   - 나쁨: Please don't.
+6. Q: I tipped the valet a thousand bucks. Too much?
+   - 좋음: Now he'll park you on the moon.
+   - 보통: That's generous.
+   - 나쁨: That's showing off.
+7. ♥ Q: Real talk... my mom still thinks I work at a phone store.
+   - 좋음: Keep it that way. She'll worry less.
+   - 보통: Maybe tell her someday.
+   - 나쁨: That's kind of a lie.
+8. ♥ Q: Before the money, nobody listened to me. You'd have listened, right?
+   - 좋음: I'd have listened. Probably laughed too.
+   - 보통: Maybe.
+   - 나쁨: Honestly, no.
+
+##### SIR ALDRIDGE (`aldridge`, 8문항)
+1. Q: One does not rush tea, Miss Kay.
+   - 좋음: Nor good company, sir.
+   - 보통: I prefer coffee.
+   - 나쁨: Tea is just leaf water.
+2. Q: My family has owned the same castle for 600 years.
+   - 좋음: Does the ghost pay rent?
+   - 보통: That's a long time.
+   - 나쁨: Sounds drafty.
+3. Q: Do you know the difference between a fork and a dessert fork?
+   - 좋음: One for the cake, one for the people you don't like.
+   - 보통: Not really.
+   - 나쁨: Who cares?
+4. Q: I find Americans so very loud.
+   - 좋음: Then I'll whisper, sir.
+   - 보통: Some of us are.
+   - 나쁨: At least we're not boring.
+5. Q: I once beat the Duke of Wexley at chess in four moves.
+   - 좋음: Did he ever forgive you?
+   - 보통: Impressive.
+   - 나쁨: He must be terrible.
+6. Q: Manners are the last luxury, Miss Kay.
+   - 좋음: And the only one that's free.
+   - 보통: I suppose.
+   - 나쁨: Money is the luxury.
+7. ♥ Q: My butler retired last week. Fifty years. I find I cannot make toast.
+   - 좋음: Then I'll teach you. It's mostly patience.
+   - 보통: You'll learn.
+   - 나쁨: Just buy a toaster.
+8. ♥ Q: The castle is very quiet these days.
+   - 좋음: Then fill it with friends. Start with this sofa.
+   - 보통: That sounds lonely.
+   - 나쁨: Sell it, then.
+
+##### VIVIAN SHAW (`vivian`, 8문항)
+1. Q: You don't recognize me? Good.
+   - 좋음: Should I? Are you a dentist?
+   - 보통: Maybe from somewhere?
+   - 나쁨: Oh my gosh, you're Vivian Shaw!
+2. Q: Everyone wants a photo. I just want a sandwich.
+   - 좋음: I'll get you a sandwich. No photos.
+   - 보통: Fame must be hard.
+   - 나쁨: Can I get a photo?
+3. Q: Do these sunglasses work as a disguise?
+   - 좋음: Totally. You look like a tired accountant.
+   - 보통: Kind of.
+   - 나쁨: Everyone can tell.
+4. Q: My new movie flopped. Everyone's talking about it.
+   - 좋음: What movie? I only watch cooking shows.
+   - 보통: Sorry to hear that.
+   - 나쁨: I heard it was bad.
+5. Q: Sometimes I want to quit and open a bakery.
+   - 좋음: What would you bake first?
+   - 보통: Baking is hard work.
+   - 나쁨: You'd be bored in a week.
+6. Q: Do you ever just want to disappear?
+   - 좋음: Every Monday morning.
+   - 보통: Sometimes.
+   - 나쁨: Not really. I like attention.
+7. ♥ Q: My real name isn't Vivian. It's Doris.
+   - 좋음: Nice to meet you, Doris.
+   - 보통: That's a nice name too.
+   - 나쁨: Doris? Really?
+8. ♥ Q: Can I tell you a secret? I'm terrible at acting. I just cry on cue.
+   - 좋음: That's a skill. I can't even cry at weddings.
+   - 보통: Nobody noticed, though.
+   - 나쁨: I kind of noticed.
+
+##### THE COUNT (`count`, 8문항)
+1. Q: The moon is late tonight.
+   - 좋음: It is waiting for someone.
+   - 보통: Is it?
+   - 나쁨: The moon doesn't move like that.
+2. Q: Red or black?
+   - 좋음: Neither. Midnight.
+   - 보통: Red.
+   - 나쁨: Whatever wins.
+3. Q: Do you fear the dark?
+   - 좋음: Only the parts with no music.
+   - 보통: A little.
+   - 나쁨: No. It's just dark.
+4. Q: I have not slept since 1987.
+   - 좋음: That explains the calm.
+   - 보통: That's not healthy.
+   - 나쁨: That's impossible.
+5. Q: Cards remember who touched them.
+   - 좋음: Then I'll touch them kindly.
+   - 보통: Interesting.
+   - 나쁨: Cards are paper.
+6. Q: ...
+   - 좋음: ...
+   - 보통: Hello?
+   - 나쁨: Are you okay? You're being weird.
+7. ♥ Q: I had a sister. She laughed like you.
+   - 좋음: Then I'll laugh more often.
+   - 보통: What happened to her?
+   - 나쁨: That's creepy.
+8. ♥ Q: Tomorrow I leave this city. Perhaps forever.
+   - 좋음: Then tonight counts double.
+   - 보통: Where are you going?
+   - 나쁨: Okay. Bye then.
+
+##### DR. HALE (`hale`, 8문항)
+1. Q: Steady hands, Kay. That's all life is.
+   - 좋음: And a steady heart.
+   - 보통: I guess.
+   - 나쁨: My hands shake when I'm nervous.
+2. Q: I did four thousand heart surgeries. Now I play cards.
+   - 좋음: Same job. Steady hands, high stakes.
+   - 보통: That's a big change.
+   - 나쁨: Cards seem easier.
+3. Q: How many hours do you sleep?
+   - 좋음: Seven. Eight on lucky nights.
+   - 보통: Five or so.
+   - 나쁨: Who needs sleep?
+4. Q: Coffee after midnight is a crime.
+   - 좋음: Then arrest me gently.
+   - 보통: Probably true.
+   - 나쁨: I drink it all night.
+5. Q: Most people panic when things go wrong. Do you?
+   - 좋음: I count to three, then fix it.
+   - 보통: Sometimes.
+   - 나쁨: Always. I'm a mess.
+6. Q: My students called me 'The Iron Lady.'
+   - 좋음: With love, I hope.
+   - 보통: Were you strict?
+   - 나쁨: That sounds scary.
+7. ♥ Q: I lost a patient once. Forty years ago. I still remember his name.
+   - 좋음: Because you cared. That's why you were good.
+   - 보통: That must be hard.
+   - 나쁨: You should let it go.
+8. ♥ Q: Retirement is boring, Kay. I miss being needed.
+   - 좋음: You're needed here. Look at my posture.
+   - 보통: Maybe volunteer?
+   - 나쁨: Just relax.
+
+##### MISS LIN (`lin`, 8문항)
+1. Q: Card counting isn't cheating. It's paying attention.
+   - 좋음: Agreed. Memory isn't a crime.
+   - 보통: Casinos don't like it.
+   - 나쁨: It's definitely cheating.
+2. Q: What's the house edge on blackjack?
+   - 좋음: Around half a percent with good play.
+   - 보통: Small, I think.
+   - 나쁨: Who cares? It's fun.
+3. Q: Do you believe in lucky numbers?
+   - 좋음: Only prime ones.
+   - 보통: Seven, maybe.
+   - 나쁨: Yes! Mine is 8!
+4. Q: I became a chess grandmaster at fourteen.
+   - 좋음: What did you do at fifteen? Bored?
+   - 보통: Wow.
+   - 나쁨: Chess is boring.
+5. Q: People say I'm cold. I'm just efficient.
+   - 좋음: Efficient is underrated.
+   - 보통: Maybe a bit cold.
+   - 나쁨: You do seem cold.
+6. Q: If you could predict one thing, what would it be?
+   - 좋음: The dealer's next card. Obviously.
+   - 보통: The weather.
+   - 나쁨: My horoscope.
+7. ♥ Q: I've never lost a chess game since I was twelve. It's... lonely.
+   - 좋음: Then let's play cards. I'll lose with style.
+   - 보통: That sounds hard.
+   - 나쁨: Must be nice to always win.
+8. ♥ Q: My parents wanted me to be a doctor. I'm a billionaire. They're still disappointed.
+   - 좋음: Tell them you're a doctor of money.
+   - 보통: Parents are like that.
+   - 나쁨: Maybe they're right.
+
+##### CAPTAIN BRANDT (`brandt`, 8문항)
+1. Q: I once wrestled a squid the size of this room.
+   - 좋음: Who won?
+   - 보통: That's a big squid.
+   - 나쁨: Squids aren't that big.
+2. Q: I sailed around the world six times. Seven if you count the bathtub.
+   - 좋음: The bathtub trip sounds more dangerous.
+   - 보통: Six is a lot.
+   - 나쁨: Nobody's done that.
+3. Q: Mermaids are real, Kay. I dated one.
+   - 좋음: Did she like your beard?
+   - 보통: Interesting.
+   - 나쁨: Mermaids aren't real.
+4. Q: A storm once threw my ship onto a mountain.
+   - 좋음: How did you get down?
+   - 보통: Sounds scary.
+   - 나쁨: That's not possible.
+5. Q: I can tell the weather by my left knee.
+   - 좋음: What's the forecast tonight?
+   - 보통: Lots of people say that.
+   - 나쁨: That's just arthritis.
+6. Q: The sea took my hat in '78. I still look for it.
+   - 좋음: I'll keep an eye out. Blue hat?
+   - 보통: Hats are replaceable.
+   - 나쁨: It's gone, captain.
+7. ♥ Q: Truth is, Kay... I mostly sailed a ferry. Twenty years. Same route.
+   - 좋음: Same route, twenty years? That's the bravest story yet.
+   - 보통: Ferries are important.
+   - 나쁨: So it was all lies?
+8. ♥ Q: I'd take you sailing, Kay. Just the harbor. No squids.
+   - 좋음: I'll bring sandwiches.
+   - 보통: Maybe someday.
+   - 나쁨: I get seasick.
+
+##### ROSA DELGADO (`rosa`, 8문항)
+1. Q: Life is a dance, cariño. Don't step on my feet.
+   - 좋음: Then lead, and I'll follow.
+   - 보통: I'm not a good dancer.
+   - 나쁨: I don't really dance.
+2. Q: I danced in Madrid, Paris, Buenos Aires... and once on a table here.
+   - 좋음: Which table? I'll put a plaque on it.
+   - 보통: That's a lot of places.
+   - 나쁨: On a table? Really?
+3. Q: Red is the only color worth wearing.
+   - 좋음: It suits you like fire.
+   - 보통: It's a nice color.
+   - 나쁨: I prefer beige.
+4. Q: Love is like flamenco. All stomping and passion.
+   - 좋음: And a little sweat.
+   - 보통: Maybe.
+   - 나쁨: Love is more calm.
+5. Q: Would you rather be safe or unforgettable?
+   - 좋음: Unforgettable. Every time.
+   - 보통: Safe, probably.
+   - 나쁨: Safe. Definitely safe.
+6. Q: The music here is too slow. Too sleepy!
+   - 좋음: Ask them to play faster. Let's dance.
+   - 보통: It's relaxing.
+   - 나쁨: I like slow music.
+7. ♥ Q: I stopped dancing after my knee broke. Thirty years ago.
+   - 좋음: Your hands still dance when you talk.
+   - 보통: I'm sorry.
+   - 나쁨: At least you rested.
+8. ♥ Q: Teach me one thing you love, Kay.
+   - 좋음: Driving at night with the windows down.
+   - 보통: Hmm... let me think.
+   - 나쁨: I don't really have anything.
+
+##### BIG TEX HOLLIS (`tex`, 8문항)
+1. Q: Yes or no, darlin'. Don't make me wait.
+   - 좋음: Yes.
+   - 보통: Um... maybe?
+   - 나쁨: Can I think about it?
+2. Q: I bought a ranch bigger than Rhode Island.
+   - 좋음: Then buy Rhode Island next.
+   - 보통: That's huge.
+   - 나쁨: Why so big?
+3. Q: Steak — rare or well done?
+   - 좋음: Rare. Obviously.
+   - 보통: Medium?
+   - 나쁨: Well done.
+4. Q: I hit oil when I was nineteen. Struck it with a shovel!
+   - 좋음: Lucky shovel. Frame it.
+   - 보통: Wow.
+   - 나쁨: Probably just luck.
+5. Q: You ever ride a horse?
+   - 좋음: Not yet. Teach me.
+   - 보통: Once, a little.
+   - 나쁨: Horses scare me.
+6. Q: Bet it all on one hand — would you?
+   - 좋음: Once in a lifetime? Yes.
+   - 보통: I'm not sure.
+   - 나쁨: Never. Too risky.
+7. ♥ Q: Real talk, Kay. I hate horses. Never told nobody.
+   - 좋음: Your secret's safe. Cowboys can like cars.
+   - 보통: Really?
+   - 나쁨: That's weird for a Texan.
+8. ♥ Q: My granddaddy had nothin'. Not a boot. I think about him every time I win.
+   - 좋음: Then every win's for him.
+   - 보통: He'd be proud.
+   - 나쁨: That was a long time ago.
+
+##### MRS. PEMBERTON (`pemberton`, 8문항)
+1. Q: Oh, I just play for fun, dear.
+   - 좋음: Fun is the best reason.
+   - 보통: Me too.
+   - 나쁨: Then why are you in the VIP room?
+2. Q: Would you like a cookie? I made them myself.
+   - 좋음: I'd love one. Thank you.
+   - 보통: Maybe later.
+   - 나쁨: No thanks, I'm on a diet.
+3. Q: My cat Biscuit is twelve today.
+   - 좋음: Happy birthday, Biscuit!
+   - 보통: That's old for a cat.
+   - 나쁨: I'm more of a dog person.
+4. Q: These young dealers are so polite. Mostly.
+   - 좋음: You bring out the best in them.
+   - 보통: Mostly?
+   - 나쁨: They're just doing their job.
+5. Q: I knit this scarf during a poker tournament.
+   - 좋음: During? How did you play?
+   - 보통: It's a nice scarf.
+   - 나쁨: That's distracting.
+6. Q: My grandson says I should use 'the email.'
+   - 좋음: I'll show you. It's easier than poker.
+   - 보통: Emails are useful.
+   - 나쁨: Everyone uses email.
+7. ♥ Q: Between us, dear... I won the regional poker championship three times.
+   - 좋음: I knew those cookies were a distraction.
+   - 보통: Wow, really?
+   - 나쁨: You said you played for fun!
+8. ♥ Q: My husband taught me cards. Fifty-two years married. I still play his way.
+   - 좋음: Then he's still at the table with you.
+   - 보통: That's sweet.
+   - 나쁨: You should learn new ways.
+
+#### 친구 9명이 VIP일 때 (72문항)
+
+##### JACK (`jack`, 8문항)
+1. Q: Some guy's car died outside. I fixed it with a paperclip.
+   - 좋음: Of course you did. Paperclip Jack.
+   - 보통: Did he pay you?
+   - 나쁨: Why do you always fix strangers' stuff?
+2. Q: Ramen or pizza after this?
+   - 좋음: Ramen. Your place. The good kind.
+   - 보통: Pizza, I guess.
+   - 나쁨: I'm not hungry.
+3. Q: My mom's old radio still plays jazz at the shop.
+   - 좋음: Then keep it playing. It sounds like you.
+   - 보통: Old radios are cool.
+   - 나쁨: Jazz is boring.
+4. Q: In Korea they call me the American. Here I'm the Korean guy.
+   - 좋음: Here, you're just Jack. That's enough.
+   - 보통: That must be strange.
+   - 나쁨: Just pick one.
+5. Q: Do you ever think about staying in one place, Kay?
+   - 좋음: Lately? Yeah. More than I'd say out loud.
+   - 보통: Maybe someday.
+   - 나쁨: Not really my thing.
+6. Q: Blackray keeps sending you flowers, huh?
+   - 좋음: Flowers are easy. Fixing my car at 3 a.m. isn't.
+   - 보통: They're nice flowers.
+   - 나쁨: He's sweet. Very sweet.
+7. ♥ Q: I almost told you something last week. Then the engine caught fire.
+   - 좋음: Tell me now. No engines here.
+   - 보통: What was it?
+   - 나쁨: Probably nothing important.
+8. ♥ Q: If I closed the shop and left town, would you come?
+   - 좋음: Ask me properly and find out.
+   - 보통: Where would we go?
+   - 나쁨: You'd never close the shop.
+
+##### BLACKRAY (`blackred`, 8문항)
+1. Q: I tipped the doorman a thousand bucks. Too much?
+   - 좋음: Depends. Did he smile?
+   - 보통: Kind of a lot.
+   - 나쁨: Show-off.
+2. Q: My butler says I should study tonight. Should I?
+   - 좋음: You can study tomorrow. Tonight you need people.
+   - 보통: Probably, yeah.
+   - 나쁨: Go study. Bye.
+3. Q: I made onigiri in the dorm. Tasted nothing like my mom's.
+   - 좋음: Make it again. I'll eat the bad ones.
+   - 보통: Practice makes perfect.
+   - 나쁨: Just buy some.
+4. Q: Want to know a secret? I hate quiet rooms.
+   - 좋음: Then I'll keep talking. Deal?
+   - 보통: Why?
+   - 나쁨: I love quiet rooms.
+5. Q: Do you think a guy from a ninja family can be a doctor?
+   - 좋음: You already chose. That's the hard part.
+   - 보통: Sure, why not.
+   - 나쁨: Stick to the swords.
+6. Q: Jack fixed my bike again. Don't tell him I'm grateful.
+   - 좋음: Your secret's safe. Tell him yourself sometime.
+   - 보통: He's good at that.
+   - 나쁨: You should pay him more.
+7. ♥ Q: My family wanted a perfect ninja. I wanted a normal life. Funny, huh?
+   - 좋음: Not funny. Brave. You can still pick.
+   - 보통: What happened?
+   - 나쁨: Ninjas don't get normal lives.
+8. ♥ Q: If I took off the mask, would you still sit here?
+   - 좋음: Yes. I'd like to meet that guy.
+   - 보통: Maybe.
+   - 나쁨: Keep it on.
+
+##### PIXIE (`pixie`, 8문항)
+1. Q: A pigeon stole my lucky chip today. Rude, right?
+   - 좋음: So rude. I'll fight that pigeon.
+   - 보통: Pigeons do that.
+   - 나쁨: It's just a bird.
+2. Q: Do you think my wings will ever work again?
+   - 좋음: Someday. And till then, we'll carry you.
+   - 보통: Maybe, yeah.
+   - 나쁨: Probably not.
+3. Q: Does Jack ever talk about me? No reason!
+   - 좋음: He says you're the bravest fairy he knows.
+   - 보통: Sometimes.
+   - 나쁨: Not really.
+4. Q: Cupcakes or flower honey?
+   - 좋음: Cupcakes here. Honey when you go home.
+   - 보통: Cupcakes.
+   - 나쁨: Neither. Too sweet.
+5. Q: I'm a VIP because I found a golden ticket in the trash.
+   - 좋음: That's the most Pixie thing ever.
+   - 보통: Lucky you.
+   - 나쁨: That's kind of gross.
+6. Q: Am I broken, Kay?
+   - 좋음: No. You're just a little bent. Like the best things.
+   - 보통: Everybody's a little broken.
+   - 나쁨: Kind of, yeah.
+7. ♥ Q: I wanted to be mad at you. Because of Jack. But you're too nice.
+   - 좋음: Be mad later. Tonight we're friends.
+   - 보통: Why would you be mad?
+   - 나쁨: Fine, be mad.
+8. ♥ Q: If I can fly again, will you visit me in the fairy village?
+   - 좋음: Only if you show me every flower.
+   - 보통: Is that allowed?
+   - 나쁨: Sounds far.
+
+##### NAVIS (`navis`, 8문항)
+1. Q: Why do humans eat so slowly when they are happy?
+   - 좋음: Because they want the moment to last.
+   - 보통: They're just full.
+   - 나쁨: Nobody eats slowly.
+2. Q: It rained today. I stayed inside for nine hours.
+   - 좋음: Next time, I'll bring you an umbrella.
+   - 보통: Rain is annoying.
+   - 나쁨: A little rain won't kill you.
+3. Q: I can see Manhattan from my ship every night. It never sleeps.
+   - 좋음: Neither do you. You two have a lot in common.
+   - 보통: It's a nice view.
+   - 나쁨: It's just lights.
+4. Q: What does it mean when your chest feels warm near someone?
+   - 좋음: It means you like them. It's a good thing.
+   - 보통: Maybe you're overheating.
+   - 나쁨: Get that checked.
+5. Q: I could hack this casino. I will not. Is that good?
+   - 좋음: That's very good. That's a choice.
+   - 보통: Probably smart.
+   - 나쁨: Why not? Do it.
+6. Q: Blackray laughs very loudly. Is he happy?
+   - 좋음: Not always. Sometimes the loud ones are hiding.
+   - 보통: Probably.
+   - 나쁨: He's just loud.
+7. ♥ Q: I do not want to go home anymore. Is that wrong?
+   - 좋음: No. It means you found one here.
+   - 보통: Why not?
+   - 나쁨: You should go home.
+8. ♥ Q: Please do not tell Blackray I asked about him.
+   - 좋음: Your secret's safe with me.
+   - 보통: Why not?
+   - 나쁨: I already told him.
+
+##### DEEPDARK (`deepdark`, 8문항)
+1. Q: People stare at me. Do I look like a witch?
+   - 좋음: You look like someone who's had a long century.
+   - 보통: A little.
+   - 나쁨: Very much.
+2. Q: I found a trace of The Hand in this city. Again.
+   - 좋음: Then you won't hunt them alone this time.
+   - 보통: Be careful.
+   - 나쁨: Let it go already.
+3. Q: My mother baked cinnamon rolls every Sunday.
+   - 좋음: Let's find a bakery that does them right.
+   - 보통: Sounds nice.
+   - 나쁨: I don't like cinnamon.
+4. Q: Pixie still shakes when I walk in. Good.
+   - 좋음: Smile at her once. She'd faint, but still.
+   - 보통: She's scared of you.
+   - 나쁨: Ha. Keep scaring her.
+5. Q: Serena thinks she's a better mage than me.
+   - 좋음: She's good. You're scarier. Different skills.
+   - 보통: Maybe she is.
+   - 나쁨: She is, honestly.
+6. Q: Black magic has a price. I'm still paying.
+   - 좋음: Then let your friends help with the bill.
+   - 보통: That sounds heavy.
+   - 나쁨: You chose it.
+7. ♥ Q: Children laughing outside reminded me of my village tonight.
+   - 좋음: Then sit with me until it's quiet in here too.
+   - 보통: I'm sorry.
+   - 나쁨: Kids are loud.
+8. ♥ Q: A hundred and fifty years, Kay. You're the first one I told.
+   - 좋음: Then I'll keep it safe.
+   - 보통: Why me?
+   - 나쁨: That's a lot of years.
+
+##### SERENA (`ember`, 8문항)
+1. Q: I tried a luck spell on the dice. They turned into frogs.
+   - 좋음: Then the frogs are lucky. Count it.
+   - 보통: Oops.
+   - 나쁨: Maybe stop casting spells.
+2. Q: Do you think my memories will come back?
+   - 좋음: Bit by bit. And I'll be there for each one.
+   - 보통: I hope so.
+   - 나쁨: Maybe it's better if they don't.
+3. Q: Same bagel shop every morning. Is that weird?
+   - 좋음: It's a clue. And a good bagel.
+   - 보통: Kind of cute.
+   - 나쁨: A little weird, yeah.
+4. Q: Deepdark says my magic is sloppy.
+   - 좋음: Sloppy and getting stronger. She knows it.
+   - 보통: She's tough.
+   - 나쁨: She's not wrong.
+5. Q: Blackray keeps looking at me like he owes me something.
+   - 좋음: Maybe he does. You don't have to decide tonight.
+   - 보통: That's strange.
+   - 나쁨: He's just weird.
+6. Q: If you could forget one thing, what would it be?
+   - 좋음: Nothing. Even the bad stuff got me here, with you.
+   - 보통: My last breakup.
+   - 나쁨: Everything.
+7. ♥ Q: I remembered my grandmother's voice today. Just for a second.
+   - 좋음: That's a big second. Tell me about her.
+   - 보통: What did she say?
+   - 나쁨: Just a second? That's nothing.
+8. ♥ Q: Kay... can I tell you a secret? Not yet. Someday.
+   - 좋음: Whenever you're ready. I'm not going anywhere.
+   - 보통: Now I'm curious.
+   - 나쁨: Then don't bring it up.
+
+##### OAK (`oak`, 8문항)
+1. Q: Why did lightning wake me up, Kay? Why me?
+   - 좋음: Maybe someone needed a big friend.
+   - 보통: Nobody knows.
+   - 나쁨: Bad luck.
+2. Q: I rode a whale's back to get here. It hummed.
+   - 좋음: Best taxi in the ocean. What did it hum?
+   - 보통: That's wild.
+   - 나쁨: Sure you did.
+3. Q: There are no talking trees in Central Park. I checked them all.
+   - 좋음: Then you're the first. Someone has to be.
+   - 보통: That's sad.
+   - 나쁨: Did you expect any?
+4. Q: A small dog visited my leg today. Again.
+   - 좋음: That's a compliment, in dog.
+   - 보통: Gross.
+   - 나쁨: You're a tree. It happens.
+5. Q: Pixie fell asleep on my branch. I did not move for three hours.
+   - 좋음: That's the sweetest thing I've heard all week.
+   - 보통: Your arm must hurt.
+   - 나쁨: Just wake her up.
+6. Q: What is the meaning of life, Kay?
+   - 좋음: Good friends, sunny days, and not too many dogs.
+   - 보통: No idea.
+   - 나쁨: There isn't one.
+7. ♥ Q: Maybe I woke up to protect Pixie. Is that a good reason?
+   - 좋음: It's the best reason.
+   - 보통: Maybe.
+   - 나쁨: Sounds small.
+8. ♥ Q: In three hundred years, you will be gone. I will remember you.
+   - 좋음: Then make it a good memory. Tonight counts.
+   - 보통: That's heavy.
+   - 나쁨: That's creepy.
+
+##### OLD KING (`oldking`, 8문항)
+1. Q: Do you know where my kingdom was, Kay? Nobody does anymore.
+   - 좋음: Tell me. Then I will know.
+   - 보통: Somewhere north?
+   - 나쁨: Does it matter now?
+2. Q: Everyone stares at little glowing phones. Why?
+   - 좋음: They forgot how to look at the sky. You didn't.
+   - 보통: Habit, I guess.
+   - 나쁨: Because they're useful.
+3. Q: Oak and I sat on the bench all morning. We said nothing. It was perfect.
+   - 좋음: Best kind of morning.
+   - 보통: Sounds boring.
+   - 나쁨: You could have played chess.
+4. Q: Bess bowed to me today. Real manners. I almost cried.
+   - 좋음: She adores you, you know.
+   - 보통: That's nice.
+   - 나쁨: She bows to everyone for the camera.
+5. Q: My ravens bring me news. Today, only pizza crusts.
+   - 좋음: Even ravens have off days.
+   - 보통: Gross.
+   - 나쁨: Get new ravens.
+6. Q: Navis asked me what sadness is. How do I explain?
+   - 좋음: Tell her a story with a sad ending. She'll get it.
+   - 보통: That's hard.
+   - 나쁨: Just say it's a bug.
+7. ♥ Q: When nobody remembers me, I grow weak. Will you remember?
+   - 좋음: Always. You're unforgettable.
+   - 보통: I'll try.
+   - 나쁨: People forget. It's normal.
+8. ♥ Q: A thousand years, Kay. And I still don't know how to be alone.
+   - 좋음: You're not alone. You have us now.
+   - 보통: That's sad.
+   - 나쁨: You'll get used to it.
+
+##### BESS (`bess`, 8문항)
+1. Q: Do I look like a princess tonight? Be honest.
+   - 좋음: You look like Bess. That's better.
+   - 보통: You look nice.
+   - 나쁨: You look like you're trying.
+2. Q: I sold a little sapphire for tonight. Just a little one.
+   - 좋음: Then tonight better be worth a sapphire.
+   - 보통: Is that smart?
+   - 나쁨: You'll run out soon.
+3. Q: Don't tell anyone, but I had two hot dogs on the way here.
+   - 좋음: Only two? Amateur.
+   - 보통: Ha. Okay.
+   - 나쁨: Not very royal.
+4. Q: Did Blackray say anything about me? Anything at all?
+   - 좋음: He said you're impossible to ignore. True.
+   - 보통: Not really.
+   - 나쁨: He talks about Kay, mostly.
+5. Q: My channel lost two hundred followers. Was it the dance?
+   - 좋음: The dance was great. Followers come and go.
+   - 보통: Maybe.
+   - 나쁨: Probably the dance.
+6. Q: Sometimes I think the palace guards will find me here.
+   - 좋음: Then they'll have to get past us first.
+   - 보통: That's scary.
+   - 나쁨: They probably will.
+7. ♥ Q: If I wasn't a princess, would anyone like me?
+   - 좋음: I would. I already do.
+   - 보통: Hard to say.
+   - 나쁨: Probably not as much.
+8. ♥ Q: I don't miss the palace. I miss being somebody's daughter.
+   - 좋음: You're somebody's best friend now. That counts.
+   - 보통: I'm sorry, Bess.
+   - 나쁨: At least you're free.

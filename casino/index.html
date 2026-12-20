@@ -142,12 +142,15 @@ body.fp #bHands{top:38%}
 #barTtl{font:18px Bungee;color:#ffd24a;text-align:center;margin-bottom:8px}
 #barTalk{display:flex;flex-direction:column;gap:7px}
 #barTalk button{text-align:left;background:#3b2a52;border:1px solid #c79a3a;border-radius:12px;padding:11px 14px;font:700 14px Inter;color:#fff;cursor:pointer}
-#barMenu{display:none;grid-template-columns:1fr 1fr 1fr;gap:7px}
+#barMenu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
 #barMenu button{background:#2a1838;border:1px solid #5a3a72;border-radius:12px;padding:6px 2px;font:700 12px Inter;color:#fff;cursor:pointer}
 #barMenu button i{display:block;font-style:normal;font-size:26px;line-height:32px}#barMenu button span{display:block;color:#ffd24a;font-weight:800}
 #barMenu button.no{opacity:.4}
 #barSwap{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:12px 0;font:15px Bungee;background:#c79a3a;color:#1a1020;cursor:pointer}
 #bar.menu #barTalk{display:none}#bar.menu #barMenu{display:grid}
+/* 12 drinks (2026-12-19): 4 per row in portrait, Kay's line sits above the taller menu */
+#barMenu{grid-template-columns:repeat(4,1fr);gap:6px}#barMenu button{padding:4px 1px;font-size:11px}#barMenu button i{font-size:22px;line-height:26px}
+#bar.menu #barK{bottom:calc(var(--barPH,282px) + 12px)}
 @media (min-aspect-ratio:1/1) and (max-height:500px){#barSay{top:52px}#barK{bottom:130px}#barPanel{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}#barTtl{display:none}#barTalk{flex-direction:row}#barTalk button{flex:1;padding:7px 8px;font-size:12px}#barMenu{grid-template-columns:repeat(6,1fr)}#barMenu button i{font-size:18px;line-height:22px}#barSwap{padding:8px 0;margin-top:6px}}
 /* hold'em (2026-12-06 user choice: layout B, docs/mockups/casino_holdem.png) */
 #hold{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0007,#0002 30%,#0003 45%,#0009 70%,#000d);overflow:hidden}
@@ -347,7 +350,7 @@ body.fp #bHands{top:38%}
  <div id="barSay"><b>MIA · BARTENDER</b><span id="barSayT"></span></div>
  <div id="barG"></div>
  <div id="barK" class="bbl"></div>
- <div id="barPanel"><div id="barTtl">TALK</div><div id="barTalk"></div><div id="barMenu"></div><button id="barSwap">🍸 DRINK MENU</button></div>
+ <div id="barPanel"><div id="barTtl">DRINK MENU</div><div id="barMenu"></div></div>
 </div>
 
 <script src="../lib/three.min.js"></script>
@@ -483,22 +486,24 @@ const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer,
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
 // CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
 // (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene'],GUEST_ONLY=['midori','mayparker','eugene'];// eugene 유진: 손님으로만(2026-12-18 유진5), 목소리 없음(sv null, 말풍선만)
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene'],GUEST_ONLY=['midori','mayparker','eugene'];// eugene 유진: 손님으로만(2026-12-18 유진5), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
 // midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
 // oldking 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
+const NO_GUEST=['pixie'];// 픽시: 손님 자리에는 안 앉음(2026-12-20 사용자 "카지노손님에서 픽시제외"), 바텐더 자리는 그대로
 const VIP_OK=['deepdark','oak','navis','oldking'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
-const DEAL_OK=['ember','bess','navis','mayparker'],DEAL_SL=['bj','bac','hold'];// 딜러 자리(블랙잭·바카라·홀덤)에는 세리나·베스·네이비스만(2026-12-15 사용자 요청), 남은 사람이 없을 때만 예전 딜러
+const BJ_DEAL=['mayparker','midori'],DEAL_OK=['ember','bess','navis',...BJ_DEAL],DEAL_SL=['bj','bac','hold'];// 딜러 자리(블랙잭·바카라·홀덤)에는 세리나·베스·네이비스만(2026-12-15 사용자 요청), 남은 사람이 없을 때만 예전 딜러
 const CAST={guest:[],bj:null,bac:null,hold:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={},taken=new Set(),SL=['bj','bac','hold','bar','vip'];
  (Q.get('cast')||'').split(',').forEach(s=>{const[r,c]=s.split(':');if(!c)return;if(r==='guest'||r==='g'){if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}return}
   if(!SL.includes(r)||r in fix)return;if(r==='vip'&&!VIP_OK.includes(c))return;if(DEAL_SL.includes(r)&&!DEAL_OK.includes(c))return;if(CAST_IDS.includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
  (Q.get('special')||'').split(',').forEach(c=>{if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}});
- if(!('bj' in fix)&&!taken.has('mayparker')){fix.bj='mayparker';taken.add('mayparker')}   // 메이: 늘 블랙잭 딜러(2026-12-18 카지노9 사용자 "메이를 바카라아니고 블랙잭딜러로", 예전엔 바카라)
+ if(!('bj' in fix)){const f=BJ_DEAL.filter(c=>!taken.has(c));if(f.length){fix.bj=f[Math.random()*f.length|0];taken.add(fix.bj)}}   // 블랙잭 딜러: 메이·미도리 중 무작위, 남은 쪽은 손님(2026-12-19 카지노대사수정 사용자 "블랙잭딜러를 메이와 미도리가 랜덤으로 하고 손님일때도 있음")
+ if(!('bar' in fix)){fix.bar='laura';taken.add('laura')}   // 로라: 음료 바텐더 전담, 일단 맨몸(2026-12-20 사용자 "일단 맨몸으로 카지노 음료바텐더 전담으로 캐스팅", docs/CASTING.md). 목소리 casino/voice/laura(바텐더 대사만). ?cast=bar:mia면 예전 MIA
  for(const r of SL)if(r in fix)CAST[r]=fix[r];
  if(!('vip' in fix)){const free=VIP_OK.filter(c=>!taken.has(c));if(free.length){CAST.vip=free[Math.random()*free.length|0];taken.add(CAST.vip)}fix.vip=CAST.vip}
- for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
+ for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c)&&!BJ_DEAL.includes(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
  for(const r of SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=CAST_IDS.filter(c=>!taken.has(c)&&!GUEST_ONLY.includes(c)),k=Math.random()*(free.length+1)|0;
   if(k<free.length){CAST[r]=free[k];taken.add(free[k])}}
- for(const c of CAST_IDS.filter(c=>!taken.has(c)).sort(()=>Math.random()-.5)){taken.add(c);CAST.guest.push(c)}window.__CAST=CAST}// 손님 자리(8)보다 많으면 뒤가 빠지므로 섞음(미도리 2026-12-17)
+ for(const c of CAST_IDS.filter(c=>!taken.has(c)&&!NO_GUEST.includes(c)).sort(()=>Math.random()-.5)){taken.add(c);CAST.guest.push(c)}window.__CAST=CAST}// 손님 자리(8)보다 많으면 뒤가 빠지므로 섞음(미도리 2026-12-17)
 table(0,-6,'BLACKJACK',true,CAST.bj?{ch:CAST.bj}:null);
 // ---------- AI guests ----------
 const GUESTS=[
@@ -527,45 +532,45 @@ const SPECIAL=[
  {name:'BLACKRAY',ch:'blackred',sex:'m',sv:'am_puck',body:0xc8102e,style:'bold',L:{
   lobby:["Yes, it's a costume. No, you can't try it on.","I left the swords at the coat check.","Red hides the stains. Chips too.","Does this mask make me look lucky?","Security asked me to smile. I am."],
   bar:["Something red, Mia. Obviously.","Straw, please. Mask stays on.","Put it on the guy in the corner."],
-  bj:{hit:["Hit me. Gently.","More! More card!","Another one, chief."],stand:["I'll stand. Dramatically.","Nope. Done."],bust:["Rude.","That card owes me money."],win:["Who's the hero now?","Ka-ching!"],lose:["I meant to do that.","Plot twist."],bj:["Blackjack! Cue the music!"],join:["Scoot over, I'm famous.","Is this the cool table?"],leave:["Bye, Kay! Stay shiny.","Off to save the slots."]},
+  bj:{"hit": ["Hit me. The family money can take it.", "Another one! Silence is boring.", "Card, please. Med school never covered this."], "stand": ["Standing. Ninja discipline. Don't laugh, Kay.", "Done. Even I know when to stop. Sometimes."], "bust": ["Bust. Good thing I'm learning to stitch wounds.", "That card owes me an onigiri."], "win": ["Ka-ching! Drinks on me. Well, on my butler.", "Kay, did you see that? Tell me you saw that."], "lose": ["Plot twist. My butler will cover it.", "Lost. Keep smiling, Blackray. Always smile."], "bj": ["Blackjack! Kay, that one was for you."], "join": ["Kay! I saved you the lucky seat. Next to me.", "Scoot over. The fun one is here."], "leave": ["Bye, Kay. Night shift at the E.R.", "Off to cram. My energy drinks are waiting."]},
   bac:{bet:["Banker. He looks trustworthy.","Player. Underdogs rule.","Tie! Live a little!"],win:["Who's the hero now?","Ka-ching!"],lose:["I meant to do that.","Plot twist."],join:["Scoot over, I'm famous."],leave:["Bye, Kay! Stay shiny."]},
   hold:{think:["Thinking. Behind the mask.","Hmm. Tricky.","Kay, blink twice if you're bluffing."],raise:["Raise! Make it spicy.","Up we go."],call:["Fine, I'll play along.","Call."],check:["Check. Your move, sunshine."],fold:["Tactical retreat.","Fold. For now."],allin:["All in! No regrets!"],win:["Hero wins again!","Read you like a comic."],bust:["Busted. Very on brand."],join:["Deal me in, I brought snacks."],leave:["I'm out. Heroically."]}}},
  {name:'PIXIE',ch:'pixie',sex:'f',sv:'af_sky',body:0xbfe6ff,style:'bold',L:{
   lobby:["Hi, Kay! Shiny place, isn't it?","Everything sparkles here!","I found a lucky chip under the slots.","Don't step on my wings!","Tiny bets, big dreams."],
   bar:["Something with bubbles, Mia!","Just a sip. I'm small.","Cheers, Kay!"],
-  bj:{hit:["One more, please!","Ooh, another!","Hit me, sparkly."],stand:["I'll stay right here.","That's plenty."],bust:["Oh, fiddlesticks.","Too many!"],win:["Yay!","Lucky wings!"],lose:["Aww.","Next time!"],bj:["Twenty-one! Magic!"],join:["Room for a little one?","Can I play too?"],leave:["Bye-bye, Kay!","Off I flutter!"]},
+  bj:{"hit": ["One more, please!", "Ooh, another!", "Hit me with fairy luck!"], "stand": ["I'll stay right here.", "That's plenty. I'm not greedy. Mostly."], "bust": ["Oh, fiddlesticks.", "Too many! Like pigeons in the park."], "win": ["Yay! Cupcakes for everyone!", "Lucky wings! Even broken ones."], "lose": ["Aww. I'm not broken. Just unlucky.", "Next time! Definitely next time!"], "bj": ["Twenty-one! Magic! Real magic!"], "join": ["Room for a little one?", "Is the witch here? No? Okay, I'm sitting."], "leave": ["Bye-bye, Kay! I'm going to find Jack.", "Off I go! On foot. Sadly."]},
   bac:{bet:["Banker, please!","Player! For luck.","A tie! Why not?"],win:["Yay!","Lucky wings!"],lose:["Aww.","Next time!"],join:["Room for a little one?"],leave:["Bye-bye, Kay!"]},
   hold:{think:["Hmm, hmm...","Let me think, Kay.","What's in your hand?"],raise:["A little more!","Raise, please!"],call:["Okay, I'll come along.","Call!"],check:["Check!"],fold:["Not these ones.","I'll sit out."],allin:["All my sparkles!"],win:["I won? I won!","Magic!"],bust:["All gone. Oh well!"],join:["Deal me in, please!"],leave:["Bye-bye, Kay!"]}}},
  // 베스·세리나(2026-12-15 댄스게임4, 사용자 "카지노 손님으로 베스 세리나 추가"): 케이 새 옷 17벌 중 하나를 입고 옴(casino/kay.js model, chars/<bess|ember>/outfits/dance_list.json). 설정 docs/WORLD.md
  {name:'BESS',ch:'bess',sex:'f',sv:'bess',body:0xf3e3c3,style:'bold',L:{
   lobby:["Kay! Darling! Did anyone recognize me?","A princess in a casino. Scandalous, non?","Film me, Kay. The lighting is perfect.","I sold one little ring. Just for tonight.","Don't tell anyone I had a hot dog on the way."],
   bar:["Champagne, Mia. The good one.","Something sparkly. Like me.","Santé, Kay!"],
-  bj:{hit:["Another card. Royally.","Hit me, darling.","Encore!"],stand:["A princess knows when to stop.","I'll stay. Gracefully."],bust:["Mon dieu.","That card has no manners."],win:["Of course I won.","Bow, please."],lose:["That never happened.","Off with its head!"],bj:["Blackjack! Applause, please!"],join:["Is this seat worthy of me?","Make room for royalty."],leave:["Au revoir, Kay!","Kiss kiss, darling!"]},
+  bj:{"hit": ["Another card. Royally.", "Encore! Hit me, darling.", "One more. I'll sell another earring if I must."], "stand": ["A princess knows when to stop.", "I'll stay. Gracefully. Are you filming?"], "bust": ["Mon dieu. That card has no manners.", "Bust. Please tell me nobody filmed that."], "win": ["Of course I won. Bow, please.", "Victory! Blackray, did you see me?"], "lose": ["That never happened.", "Lost. There goes a diamond."], "bj": ["Blackjack! Applause, please! Film it!"], "join": ["Make room for royalty.", "Is this seat worthy of me? Oh, Kay is here. Fine."], "leave": ["Au revoir, Kay! Bisous!", "I must go. Hot dogs. I mean, macarons."]},
   bac:{bet:["Banker. Old money.","Player. I feel lucky.","A tie! Drama!"],win:["Of course I won.","Bow, please."],lose:["That never happened.","Mon dieu."],join:["Make room for royalty."],leave:["Au revoir, Kay!"]},
   hold:{think:["Hmm. Très difficile.","Kay, darling, are you bluffing?","Let me think. Prettily."],raise:["Raise. Like a queen.","Higher, darling!"],call:["Fine. I'll come along.","Call."],check:["Check. For now."],fold:["Beneath me.","I'll pass. Elegantly."],allin:["All in! Write about this!"],win:["The crown stays with me!","Magnifique!"],bust:["There goes a diamond."],join:["Deal the princess in."],leave:["Au revoir, Kay!"]}}},
  {name:'SERENA',ch:'ember',sex:'f',sv:'af_sarah',body:0x6b3fa0,style:'careful',L:{
   lobby:["Kay. I saved you a spot.","These lights feel familiar. I don't know why.","I tried a luck spell. Nothing happened.","I'd rather be eating a bagel.","Stay close, okay? It's crowded."],
   bar:["Just tea, Mia. Warm, please.","Whatever Kay's having.","Cheers, Kay."],
-  bj:{hit:["One more.","Hit, please.","Let's see."],stand:["I'll stay.","That feels right."],bust:["My spell slipped.","Oops."],win:["It worked!","Finally."],lose:["Of course.","Next time."],bj:["Twenty-one. Was that magic?"],join:["Can I sit by Kay?","Mind if I join?"],leave:["See you, Kay.","I'll be at the bagel place."]},
+  bj:{"hit": ["One more. Please work, little spell.", "Hit, please. I have a feeling.", "Another. Something feels familiar."], "stand": ["I'll stay. Before I mess it up.", "That's enough. I think."], "bust": ["My spell slipped. Again.", "Over. I knew I'd forget something."], "win": ["It worked! It actually worked!", "I won. Kay, you saw it, right?"], "lose": ["Of course. Just like my magic.", "It's fine. I'm used to failing."], "bj": ["Twenty-one! Was that magic? Was that me?"], "join": ["Can I sit by Kay? Just by Kay.", "Mind if I sit? Not next to him, please."], "leave": ["See you, Kay. Bagels at dawn.", "I should go. I'm starting to remember things."]},
   bac:{bet:["Banker.","Player. Just a feeling.","Same as Kay."],win:["It worked!","Finally."],lose:["Of course.","Next time."],join:["Can I sit by Kay?"],leave:["See you, Kay."]},
   hold:{think:["Hmm.","I almost remember how this goes.","Kay, don't look at me like that."],raise:["Raise.","A little more."],call:["Call.","I'll stay in."],check:["Check."],fold:["Not this time.","Fold."],allin:["All in. Don't laugh."],win:["I won? I won.","Something came back."],bust:["That's all I had."],join:["Deal me in."],leave:["See you, Kay."]}}},
  // 네이비스·딥다크·오크(2026-12-15 사용자 "8명 전원 게스트 및 vip로 등장"): 한 벌 모델(casino/kay.js ONE), 목소리는 본편과 같은 Kokoro 목소리를 전용 폴더로(tools/voice/casino_special.py VX)
  {name:'NAVIS',ch:'navis',sex:'f',sv:'navis',body:0x9aa8b8,style:'careful',L:{
   lobby:["Kay. The lights here blink in patterns. I counted.","Humans smile when they lose. I am still studying this.","I do not drink. I watch others drink. It is interesting.","Is it raining outside? Tell me it is not raining.","Is Blackray here? No reason. Just asking."],
   bar:["Nothing for me. I will watch you drink.","One glass of water. To hold. It looks normal.","Cheers. I learned that word today."],
-  bj:{hit:["Hit. Probability says yes.","One more card.","Again."],stand:["I will stand. Calculated.","Stop. The risk is enough."],bust:["Error.","That was not in my model."],win:["Win. I think this is joy.","Outcome positive."],lose:["Loss. I feel... something.","Recalculating."],bj:["Twenty-one. Is this the part where I cheer?"],join:["May I sit? I am told it is polite to ask.","Is this seat available?"],leave:["Goodbye, Kay. That was... nice.","Logging off."]},
+  bj:{"hit": ["Hit. Probability says yes.", "One more card. I did not hack the deck.", "Again."], "stand": ["I will stand. Calculated.", "Stop. The risk is enough."], "bust": ["Error.", "That was not in my model."], "win": ["Win. I think this is joy.", "Outcome positive. Is this smiling?"], "lose": ["Loss. I feel... something.", "Recalculating."], "bj": ["Twenty-one. Is this the part where I cheer?"], "join": ["May I sit? I am told it is polite to ask.", "Is Blackray at this table? I am only asking. For data."], "leave": ["Goodbye, Kay. That was... nice.", "Logging off. It might rain."]},
   bac:{bet:["Banker. Fifty-one percent.","Player. I want to try a feeling.","Same as last time."],win:["Win. I think this is joy.","Outcome positive."],lose:["Loss. I feel... something.","Recalculating."],join:["May I sit? I am told it is polite to ask."],leave:["Goodbye, Kay. That was... nice."]},
   hold:{think:["Processing.","Your face is hard to read, Kay.","One moment. Thinking."],raise:["Raise.","Higher. Logically."],call:["Call.","I will follow."],check:["Check."],fold:["Fold. Low odds.","Not this hand."],allin:["All in. I do not know why."],win:["I won. Is smiling correct now?","Positive result."],bust:["Chips at zero. Shutting down."],join:["Deal me in, please."],leave:["Goodbye, Kay. That was... nice."]}}},
  {name:'DEEPDARK',ch:'deepdark',sex:'f',sv:'deepdark',body:0x2a1a3a,style:'bold',L:{
   lobby:["Don't look at me like that, Kay.","Too many lights. Too much laughing.","I'm not here to play. I'm watching someone.","If you see a man with a hand tattoo, tell me.","Is there cinnamon anything in this place?"],
   bar:["Black coffee. As black as you have.","Something strong. Don't ask why.","Cheers, Kay. Don't make it a habit."],
-  bj:{hit:["Hit.","Another. Now.","Give me one more."],stand:["Enough.","I stay."],bust:["Cursed deck.","I should hex this table."],win:["As expected.","Fate owes me that."],lose:["Hm. Noted.","The cards will pay later."],bj:["Twenty-one. Don't clap."],join:["Move.","I'm sitting here."],leave:["Don't follow me, Kay.","I have somewhere dark to be."]},
+  bj:{"hit": ["Hit. Now.", "Another. I've waited a hundred years. I can wait for one card.", "One more. Before I hex the deck."], "stand": ["Enough. I stay.", "I stay. Patience is a witch's weapon."], "bust": ["Cursed deck. I know a curse when I see one.", "Over. This table will regret it."], "win": ["As expected. Fate owes me.", "Mine. Like everything I take back."], "lose": ["Hm. Noted. Remembered. Forever.", "The cards will pay later. Everyone pays."], "bj": ["Twenty-one. Don't clap. I hate noise."], "join": ["Move. The witch sits here.", "No fairies at this table? Good. I'm sitting."], "leave": ["Don't follow me, Kay. I'm hunting.", "I have somewhere dark to be. And a cinnamon roll."]},
   bac:{bet:["Banker.","Player. Don't ask.","The tie. I like bad odds."],win:["As expected.","Fate owes me that."],lose:["Hm. Noted.","Cursed deck."],join:["I'm sitting here."],leave:["Don't follow me, Kay."]},
   hold:{think:["I can smell a bluff, Kay.","Hm.","Let me look at you."],raise:["Raise.","More. Feel the pressure."],call:["Call.","I'll see it."],check:["Check."],fold:["Not worth my time.","Fold."],allin:["All in. Fear me."],win:["Mine. Of course.","Darkness wins."],bust:["Gone. Like everything else."],join:["Deal me in."],leave:["Don't follow me, Kay."]}}},
  {name:'OAK',ch:'oak',sex:'m',sv:'oak',body:0x6a8a3a,style:'careful',L:{
   lobby:["Kay. There is no sun in here. How do they live?","I came for the trees. There are no trees.","Why do I exist? Also, where are the snacks?","A small dog walked by. I stayed very still.","Have you seen Pixie? I keep an eye on her."],
   bar:["Water. Lots of it. For the roots.","Just water, please. Sparkling tickles.","Cheers, Kay. Slowly."],
-  bj:{hit:["Hit. Slowly.","One more leaf. I mean card.","Another, please."],stand:["I will stay. Like a tree.","Rooted."],bust:["Timber.","Too much. Like rain in April."],win:["Ho ho. The forest provides.","Good."],lose:["Leaves fall. They grow back.","It is fine."],bj:["Twenty-one. Three hundred years of patience."],join:["Is there room for a tree?","May I sit? Carefully."],leave:["Goodbye, Kay. I need sunlight.","Back to the park."]},
+  bj:{"hit": ["Hit. Slowly. Trees are never in a hurry.", "One more leaf. I mean card.", "Another, please. Why not? Why anything?"], "stand": ["I will stay. Like a tree.", "Rooted."], "bust": ["Timber.", "Too much. Like the storm that woke me."], "win": ["Ho ho. The forest provides.", "I won. Is this why I woke up?"], "lose": ["Leaves fall. They grow back.", "It is fine. I crossed an ocean on a whale."], "bj": ["Twenty-one. Three hundred years of patience."], "join": ["Is there room for a tree?", "May I sit? Where is little Pixie?"], "leave": ["Goodbye, Kay. I need sunlight.", "Back to the park. I must think about existing."]},
   bac:{bet:["Banker. It feels old and steady.","Player. Like Pixie would.","A tie. Balance."],win:["Ho ho. The forest provides.","Good."],lose:["Leaves fall. They grow back.","It is fine."],join:["Is there room for a tree?"],leave:["Goodbye, Kay. I need sunlight."]},
   hold:{think:["Hmm... let me grow on this.","Is this why I woke up? To fold?","Kay, you have a squirrel face. Bluffing."],raise:["Raise. Slowly.","Higher, like a branch."],call:["Call.","I will follow."],check:["Check."],fold:["Fold. The wind says so.","I let this one go."],allin:["All in. Three hundred years, all in."],win:["Ho ho! The forest wins.","Good hand. Good roots."],bust:["Chopped down."],join:["Deal me in. Gently."],leave:["Goodbye, Kay. I need sunlight."]}}},
  {name:'OLD KING',ch:'oldking',sex:'m',sv:'oldking',body:0x3a5a9a,style:'careful',L:{
@@ -574,19 +579,15 @@ const SPECIAL=[
   bj:{hit:["Hit. Fortune favors the old.","One more. I have seen worse odds.","Another, young dealer."],stand:["I stand. Like a king.","Enough. I have lived long by knowing when."],bust:["Bah. The gods laugh.","Too greedy. Even kings forget."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],bj:["Twenty-one. A thousand years of practice."],join:["May an old man sit?","Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting.","Enough for one night."]},
   bac:{bet:["Banker. It sounds like a royal treasurer.","Player. I was once a player.","The tie. Old kings like balance."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],join:["Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting."]},
   hold:{think:["Hmm. Like chess. Slow.","Let me remember an old trick.","Kay, your eyes tell a story."],raise:["Raise. A king does not whisper.","Higher."],call:["Call.","I will see it."],check:["Check."],fold:["Fold. Retreat is also strategy.","I let this one go."],allin:["All in. Like the last battle."],win:["The crown returns!","Ha! Old, not finished."],bust:["Gone. Like my kingdom."],join:["Deal me in. Gently. My hands are old."],leave:["Goodbye, Kay. My ravens are waiting."]}}},
- {name:'EUGENE',ch:'eugene',sex:'f',sv:null,body:0xf2e6d8,style:'careful',L:{
+ {name:'LAURA',ch:'laura',sex:'f',sv:'laura',body:0xe8d2b0,style:'bold',L:{lobby:[],bar:[],bj:{},bac:{},hold:{}}},   // 로라: 바텐더 전담이라 손님 대사 없음. 목소리 af_heart+af_nicole 0.9(2026-12-20, docs/WORLD.md)
+ {name:'EUGENE',ch:'eugene',sex:'f',sv:'eugene',body:0xf2e6d8,style:'careful',L:{
   lobby:["Kay! Hi. I'm Eugene. I'm not famous here, right?","First time in a casino. I'm only watching. Mostly.","My manager thinks I'm asleep.","Everything sparkles. Like a film set.","Don't tell anyone you saw me, okay?"],
   bar:["Something sweet, please. Not too strong.","Just juice. I have a shoot tomorrow.","Cheers, Kay. To quiet nights."],
-  bj:{hit:["Hit, please?","One more. Just one.","Another card, please."],stand:["I'll stop here.","That's enough for me."],bust:["Oh no. Too many.","Ah. I went over."],win:["I won? Really?","Yay. Beginner's luck."],lose:["Oh. That's okay.","Next time, maybe."],bj:["Twenty-one! Is that good?"],join:["Can I sit here?","Is this seat free?"],leave:["Bye, Kay. I have an early call.","That's all for tonight. Thank you."]},
+  bj:{"hit": ["Hit, please. One more take.", "Another card. I'm used to reshoots.", "One more. No cameras here, right?"], "stand": ["I'll stop here. That's a wrap.", "Cut. I'm staying."], "bust": ["Oh no. Too many. Like my schedule.", "Over. Can we do another take?"], "win": ["I won? Really? Nobody's filming?", "Yay. Finally something goes my way."], "lose": ["That's okay. Nobody knows me here anyway.", "Lost. Still better than a bad review."], "bj": ["Twenty-one! In Seoul, this would be front page news."], "join": ["Can I sit here? Please don't take my photo.", "Is this seat free? I'm hiding from paparazzi."], "leave": ["Bye, Kay. Early call time tomorrow.", "I should go. The ferry back to Newport."]},
   bac:{bet:["Banker. It sounds safe.","Player. Like an actor.","The tie. Just for fun."],win:["I won? Really?","Yay. Beginner's luck."],lose:["Oh. That's okay.","Next time, maybe."],join:["Can I sit here?"],leave:["Bye, Kay. I have an early call."]},
   hold:{think:["Hmm. Give me a second.","I'm still learning this one.","Kay, don't read my face. I'm an actress."],raise:["Raise. A little.","A bit higher, please."],call:["Call.","I'll follow."],check:["Check."],fold:["Fold. Not this time.","I'll let it go."],allin:["All in. Like a big scene."],win:["Mine? Thank you!","I did it."],bust:["All gone. That's a wrap."],join:["Can I play too?"],leave:["Bye, Kay. I have an early call."]}}},
- {name:'MIDORI',ch:'midori',sex:'f',sv:'midori',body:0x1a1a1a,style:'bold',L:{
-  lobby:["Kay. Nice outfit. Who made it? Not me, sadly.","I came for the lights. The carpet is a crime.","Fukuoka girl in the big city. Still not tired.","I'm sketching the dealers' vests in my head. Terrible cut.","Black goes with everything. Especially chips."],
-  bar:["Espresso, please. My father would approve.","Something red. To match my lipstick.","Cheers, Kay. To bad fabric and good luck."],
-  bj:{hit:["Hit me. Gently.","One more. I like risks.","Another card, darling."],stand:["I'll stay. Perfect fit.","Stop there. Never overdo it."],bust:["Too much. Like sequins on sequins.","Ugh. Over the line."],win:["Ha. Tailor-made.","I knew it."],lose:["Fine. Next hand.","Even designers miss a stitch."],bj:["Twenty-one. Flawless."],join:["Is this seat free, darling?","Mind if I play?"],leave:["Bye, Kay. Fashion week calls.","That's enough for tonight."]},
-  bac:{bet:["Banker. Classic, like black.","Player. I trust my gut.","The tie. Bold choice, I know."],win:["Ha. Tailor-made.","I knew it."],lose:["Fine. Next one.","Even designers miss a stitch."],join:["Is this seat free, darling?"],leave:["Bye, Kay. Fashion week calls."]},
-  hold:{think:["Hmm. Let me measure this.","Kay, your poker face needs a better fit.","Patience. Like hand sewing."],raise:["Raise. I don't do small.","Higher, darling."],call:["Call.","I'll see it."],check:["Check."],fold:["Fold. Not my color.","I'll let this one go."],allin:["All in. Ten years of kickboxing. I can take a hit."],win:["Mine. Wrap it up.","Ha! Perfect fit."],bust:["Gone. Back to the sewing machine."],join:["Deal me in, darling."],leave:["Bye, Kay. Fashion week calls."]}}},
- {name:'MAY',ch:'mayparker',sex:'f',sv:'mayparker',body:0xd94a7a,style:'careful',L:{"lobby": ["Kay! I'm off duty tonight. Well, mostly.", "Hospital in the morning, casino at night. I'm very flexible.", "I'm a nurse. I know exactly where it hurts.", "May. Like the month. Things bloom in May.", "Don't tell my patients I'm here."], "bar": ["Something sweet, please. It's been a long shift.", "Just one. Nurse's orders.", "Cheers, Kay. To steady hands."], "bj": {"hit": ["Hit me. Gently.", "One more. I can handle it.", "Another, please. I'm not tired yet."], "stand": ["I'll stay. For now.", "That's enough. Don't push me."], "bust": ["Oops. Too much.", "So greedy of me."], "win": ["Mm. I like winning.", "Lucky me."], "lose": ["Aw. Be nice to me.", "That's okay. I'm a good loser."], "bj": ["Twenty-one. I'm good with my hands."], "join": ["Is this seat warm?", "Mind if I squeeze in?"], "leave": ["Bye, Kay. Early shift.", "I should go. Before I get in trouble."]}, "bac": {"bet": ["Banker. Safe and steady.", "Player. I like a little risk.", "The tie? Why not."], "win": ["Mm. I like winning.", "Lucky me."], "lose": ["Aw. Be nice to me.", "That's okay. I'm a good loser."], "join": ["Is this seat warm?"], "leave": ["Bye, Kay. Early shift."]}, "hold": {"think": ["Mm. Let me think.", "Kay, stop smiling. It's distracting.", "Wait. I'm reading you. Like a chart."], "raise": ["Raise. Just a little.", "A little more."], "call": ["Call.", "I'll see it."], "check": ["Check."], "fold": ["I fold. This time.", "Too much for me."], "allin": ["All in. I never hold back."], "win": ["Mine. All mine.", "I won. Were you watching?"], "bust": ["All gone. Oh well."], "join": ["Deal me in. Please!"], "leave": ["Bye, Kay. Early shift."]}, "dealer": {"deal": ["No more bets now, handsome.", "Cards are out. Eyes on the table. The table.", "Place your bets. Don't be shy. I'm gentle."], "p": ["Player wins. Lucky you.", "Player takes it. Nice hands."], "b": ["Banker wins. Sorry, sweetie.", "Banker. Don't worry, it won't hurt."], "t": ["A tie. Both of you win. How nice."], "bj": ["Blackjack! Somebody's pulse just jumped.", "Twenty-one. Steady hands. I like that."], "dbust": ["I went over. Too much excitement.", "Dealer busts. Breathe, everyone."], "dbj": ["Blackjack for me. Sorry, I'll be gentle."], "push": ["A push. Nobody gets hurt tonight."], "house": ["House wins. Let me take care of that.", "Mine this time. Don't sulk, it's not healthy."]}}}];   // MAY 메이파커(2026-12-18 메이7 사용자 "카지노에도 메이" → "바카라 딜러로", 대사 "은근하게 아닌 척 섹시", 간호사 겸 카지노 딜러): 늘 블랙잭 딜러(아래 CAST), 딜러 대사 L.dealer(dsay), 목소리 af_heart+af_bella 반반 1.08(Room1009와 같음)
+ {name:'MIDORI',ch:'midori',sex:'f',sv:'midori',body:0x1a1a1a,style:'bold',L:{"lobby": ["I live at the Plaza. Room service, silk sheets. Come see.", "Boys, girls. Everyone here looks so good. I can't choose.", "Ten years of kickboxing, cara. Look at these legs, ne?", "My sponsor pays the bills. Nobody pays attention.", "Kay, that dress. I'd love to see how it's sewn. Every seam. Up close.", "Ladies, so bella tonight. I noticed. I always notice.", "Kay, if you ever get bored of men, you know my room number.", "That woman by the slots? Sugoi. Introduce me, cara.", "Kay. Nice outfit. Who made it? Not me, sadly.", "I came for the lights. The carpet is a crime.", "Fukuoka girl in the big city. Still not tired.", "I'm sketching the dealers' vests in my head. Terrible cut.", "Black goes with everything. Especially chips.", "I design lingerie too. I'm wearing the prototype.", "Kickboxing made me flexible. Very useful. Everywhere.", "My lipstick leaves a trail, amore. Follow it to the Plaza.", "Kay, let me measure you. Every inch. With my hands.", "Silk sheets at the Plaza get so messy. Worth it.", "I pack light for casinos. Just lipstick and bad intentions.", "Boys kiss rough. Girls kiss soft. I want both tonight.", "I like my lipstick on someone's collar. Or lower.", "I'm a five-star meal, cara. No takeout.", "My body's a runway. Walk it slow.", "I'm hot sauce. Most people can't handle me.", "Like a silk dress, I slide right off.", "I'm a sports car, amore. You don't drive me. I drive you.", "Ice cream on a summer night. Melts fast. Messy. Worth it.", "I'm the whole dessert menu. Order everything.", "I'm a midnight snack, cara. Bad for you. Worth it, ne?", "I'm a fire alarm in a silk dress.", "Zippers were made for me. Up is boring.", "The Plaza has thick walls, amore. I checked.", "My sponsor's out of town tonight. Just saying.", "Top floor at the Plaza. Then knock twice.", "I slipped a key card into someone's pocket tonight. Check yours.", "Room service closes at two. I don't.", "The do not disturb sign is already on my door. Waiting.", "My suite has two bathrobes. I only need one.", "The elevator to my floor needs a key. Lucky you, I have two.", "I ordered strawberries for two. There's only one of me.", "My bathtub at the Plaza fits two. I measured. Professionally.", "The doorman knows your name now, amore. I told him.", "Kay, I left my lipstick in your bag. Bring it back. Tonight.", "My balcony has the best view in Manhattan. Bring nothing.", "The bellboy has my spare key. And strict instructions."], "bar": ["Something red. To match my lipstick.", "Make it strong. Bella. I like strong.", "Drink with me, cara. I hate drinking alone.", "Kay, sit with me. You smell better than the whiskey.", "One for me, and one for the prettiest girl here. Kay.", "Espresso, please. My Italian father taught me. Before he left.", "Cheers, Kay. To bad fabric and good luck.", "A cherry, amore. I'll show you what my tongue can do.", "Something I can lick off the rim.", "Make it long and hard. The drink, cara.", "Kay, drink from my glass. Lipstick and all.", "Ice, please. I like it cold in my mouth.", "Pour it like a waterfall. Bella. I love getting caught in the rain.", "Cherry on top? I am the cherry on top.", "Shake it, don't stir it. Like me on a dance floor.", "Strawberries and champagne. That's my love language.", "Finish your drink, Kay. My car is outside.", "The minibar upstairs is better. And free.", "Let's take this bottle upstairs. Glasses optional.", "Room service sends champagne at one. I ordered two glasses."], "bj": {"hit": ["Hit me, amore. Harder.", "One more. I never stop at enough.", "Another card. Bella. Make it hot.", "Hit me harder, cara. I bruise like a peach. Beautifully.", "Hit me like a bass drop, amore."], "stand": ["I'll stay. Perfect fit, like this dress.", "Stop. I know my limits. Sometimes.", "I'll stay. Ask nicely and I'll stay all night."], "bust": ["Bust. My sponsor will pay. He always does.", "Bust. My eyes were bigger than my appetite. Story of my night."], "win": ["Mine. Like everything I want.", "I won, amore. Celebrate with me upstairs.", "I won. Somebody unzip my evening.", "I won. Pop the champagne. Spill it on me."], "lose": ["Fine. Kiss it better, Kay?", "Even designers miss a stitch.", "Lost. Kay, punish me later. Creatively."], "bj": ["Twenty-one. Flawless. Like these legs.", "Blackjack. Kay, come give me a kiss for luck.", "Twenty-one. I'm glowing. Like after a long night."], "join": ["Hello, cara. Did you miss me, ne?", "Is this seat free? Sit closer, amore.", "Kay! Finally, someone pretty at this table."], "leave": ["Bye, Kay. The Plaza is lonely without me.", "Bye. Bella. Don't miss me too much, ne?", "Bye, Kay. Call me. Seriously, call me.", "Bye, amore. I'll leave the door open a crack."]}, "bac": {"bet": ["Banker. Kay, bet with me. We look good together.", "Banker. Classic, like black.", "Player. I like to be played."], "win": ["Winning looks good on me. Everything does.", "Ha. Tailor-made.", "Won. I need a cold shower."], "lose": ["Lost. Somebody kiss me better.", "Even designers miss a stitch."], "join": ["Is this seat free, cara?", "Move over. Bella. Or don't.", "Room for me next to the pretty lady?"], "leave": ["Bye, Kay. My sponsor's waiting at the Plaza.", "Bye, Kay. I'll be awake. All night. Just so you know."]}, "hold": {"think": ["Kay, your poker face needs a better fit.", "Kay, stop looking at me like that. I can't think.", "Patience. Like hand sewing.", "Kay, I'm imagining you without that dress."], "raise": ["Raise. I don't do small.", "Higher, amore.", "Raise. Feel the heat, cara.", "Raise. Make it hard for me.", "Raise. Turn up the heat till the sheets melt."], "call": ["Call.", "I'll see it."], "check": ["Check."], "fold": ["Fold. I'm saving myself for you, Kay.", "Fold. Not my color."], "allin": ["All in. Ten years of kickboxing. I can take a hit.", "All in. I finish every bottle I open.", "All in. Like a peach. Juicy. Every drop."], "win": ["Mine. Come here and congratulate me properly.", "Mine. Now somebody lick my wounds."], "bust": ["All gone. Somebody take me home.", "Gone. Back to the sewing machine."], "join": ["Deal me in, amore.", "Save me a seat next to someone pretty."], "leave": ["Bye, Kay. Don't dream about me. Or do.", "Bye, Kay. Fashion week calls.", "Bye, Kay. Top floor. Take the stairs if you're shy."]}, "dealer": {"deal": ["Bets down, cara. Eyes on me.", "Look at the cards. Or look at me. I don't mind.", "New hand. Try not to drool on the felt.", "Place your bets. Bella. I'm watching you.", "I deal better when everyone's looking at me.", "Boys, girls. Lean in. I don't bite. Much.", "Here they come. Hot off my fingers.", "You're staring. Good.", "Let's play, sexy.", "Every card I deal is a little gift.", "I dressed up just for this table.", "Come closer, amore. Closer.", "Ladies first. Kay, you're first. Always.", "Bets in. Then you can keep flirting.", "I make this dress look good. And this deck.", "Who wants me first?", "One for you. Bella. One for me.", "Don't be shy. I like bold players.", "Hold your breath, cara.", "I love it when the whole table wants me.", "Cards out. Hearts racing.", "Careful, cara. Ten years of kickboxing. I hit back, ne?", "Pray to the cards, amore. I'm the one who answers.", "This vest is doing a lot of work tonight. Focus.", "I'll warm the cards with my breath. They never complain.", "Cards are hot. Like my bed. Fresh out of the oven.", "Line up, everyone. The kitchen's open, ne?", "Cards are melting in my hands. Like everything else tonight."], "bj": ["Blackjack! Sugoi. Amore, you're dangerous.", "Twenty-one. Now that's sexy.", "Blackjack. Come here and let me kiss those cards.", "Blackjack, Kay. God, you're beautiful when you win.", "Twenty-one. I'm officially into you.", "Blackjack. You've got my full attention.", "Blackjack. Tailor-made, just like me.", "Twenty-one. Do that again and I'm yours.", "Blackjack. I'm blushing, and I never blush.", "Twenty-one. Hot. Very hot.", "Blackjack. You know exactly how to please me.", "Perfect hand. Bella. Perfect everything.", "Blackjack. I want to taste that win.", "Twenty-one. I'd say a little prayer for that. Up close.", "Blackjack. Hotter than a summer night in Fukuoka.", "Blackjack. Like fireworks over the Hudson.", "Blackjack. Celebrate with me. Top floor. Don't knock."], "win": ["You win, cara. Want a prize?", "You beat me. I like that in a woman. Or a man.", "Winner. Come collect. From me.", "Take your chips. Bella. Take your time.", "You win. I look good losing, don't I?", "All yours. The chips, I mean. For now.", "You beat me. Now buy me a drink.", "Winner. Sexy and lucky. Unfair.", "You win. I'm getting very interested.", "Ooh. A winner. Exactly my type.", "Collect your chips, amore. I'll watch.", "You beat the house. Want to try me again later?", "You win. Don't stop now, I'm enjoying this.", "You win. My sponsor pays for everything. Except my heart.", "You win. I'll remember your face. And the rest.", "Kay, winning looks hot on you. Everything does.", "You win. Your prize is my lips. Pick where.", "You win. Treat yourself. To me. Dessert's on the house.", "You win. Lick the sugar off your fingers, cara.", "You win. Collect the rest of your prize upstairs.", "You win. Room fourteen twelve. That's the prize."], "dbust": ["Bust! Sugoi. I got too excited.", "Over twenty-one. I can never stop at enough.", "Dealer busts. I'm too much. I know.", "I went over. Too hot to handle.", "Bust. Everyone wins. And I get to watch you celebrate.", "Oops. I overdressed the hand.", "Bust. More is not always better. Except with me.", "Over. I just can't hold back.", "Dealer busts. Go on, celebrate. Kiss somebody.", "Too many. Greedy girl.", "I went over the edge, amore.", "Bust. I melted too fast. Like candle wax.", "Over. Too much on my plate. I always order dessert first.", "Bust. I overflowed. Like champagne."], "dbj": ["Blackjack. Sorry. Bella. I'm just that good, ne?", "Twenty-one for me. Hot, right?", "Dealer blackjack. Don't cry, cara. Flirt with me instead.", "Blackjack. I always win when I wear black.", "Mine. Perfect fit. Like this dress.", "Blackjack. Admit it, that was sexy.", "Twenty-one. Bow down, everyone.", "Blackjack. Girls, boys, you can all stare. Everyone does.", "Blackjack. Nobody resists me.", "Blackjack. Bow to the queen, amore.", "Twenty-one. I always come out on top."], "push": ["A tie. We're perfect together.", "Push. Same as me. We match, cara.", "Push. So close to me. I like it.", "Tied. Feels like a date.", "Even. You and me. Bella. A match.", "A tie. Stay with me, amore. Everyone leaves eventually.", "A tie. Let's settle this another way.", "Push. Two of a kind. Hot.", "A tie. Two fireworks, same second. Cute.", "Push. Let's go again. Slower.", "A tie. Two cherries on one stem.", "A tie. Two scoops, one cone.", "A tie. Let's settle it in my suite.", "A tie. Tiebreaker at the Plaza. Bring your appetite."], "house": ["House wins. I'll keep your chips warm.", "Mine, cara. Pout for me.", "I win. You look cute when you lose.", "Dealer wins. Sorry. Bella. Stay and play.", "Mine. Everything on this table is mine tonight.", "House wins. Don't be sad. Look at me instead.", "I take it all. That's what I do.", "Dealer wins. I love the way you lose.", "Mine. Want to win it back? Try harder.", "House wins. You can thank me later.", "Sorry, amore. Black always wins.", "I win. Come closer and I'll console you.", "Come visit me at the Plaza. Lose there, too.", "House takes it. And your heart, too.", "Mine. Next hand, wear something lucky.", "Dealer wins. Bet bigger. I like bold.", "I win. Don't pout, Kay. Your lips are too pretty for that.", "House wins. Stay. I'm not done with you.", "Mine. Swallow your pride, cara. I never leave a drop in the glass.", "House wins. Apologize properly, amore. Slowly.", "I win. Lick your wounds. Or mine.", "Mine. I eat winners for breakfast. And losers for dessert.", "House wins. I'm the main course, cara. You're just a snack.", "Mine. Like the last cherry. I bite.", "Mine. Want it back? Room service can bring you to me.", "Mine. Come lose again upstairs. Higher stakes."]}}},
+ {name:'MAY',ch:'mayparker',sex:'f',sv:'mayparker',body:0xd94a7a,style:'careful',L:{"lobby": ["Kay! I'm off duty tonight. Well, mostly.", "Hospital in the morning, casino at night. I'm very flexible.", "I'm a nurse. I know exactly where it hurts.", "May. Like the month. Things bloom in May.", "Last train to Queens is at one. I might miss it.", "Kay, you look good tonight. So does your date. Whoever it is.", "Thirty-eight and still the prettiest nurse on the floor. They tell me.", "I check pulses all day. Yours is my favorite.", "Men, women. I don't play favorites. Only at the table.", "Kay, your skin looks great. What's your secret? Tell me in private.", "That lady at the bar has lovely posture. I notice these things.", "Women make the best patients. And the best company.", "Don't tell my patients I'm here.", "Twelve-hour shifts. I'm very good at staying up all night.", "My scrubs are in the locker. Tonight I'm off the uniform.", "I've seen it all at the hospital. Surprise me anyway.", "Say ahh, Kay. Just practicing.", "Bedside manner is my specialty. Especially the bed part.", "I know every pressure point on the body. Every single one.", "Kay, want a sponge bath? Professional, of course.", "My lips are chapped. Somebody should fix that.", "Night nurses do it in the dark.", "I'm like a heating pad. Better after midnight.", "Some girls are coffee. I'm warm milk. I'll put you to bed. Eventually.", "My heart rate's a slow song tonight. Want to dance to it?", "I'm a night shift kind of woman. Long hours. No complaints.", "Think of me as a prescription. Take twice before bed.", "Queens girls know. The best rides happen after dark.", "I'm a slow dance in a fast city.", "Like a hot water bottle. I keep you warm all night.", "Some nurses take your temperature. I raise it.", "My shift ends at two. You know where the staff entrance is.", "Kay, my place in Queens has a very big bed. For one person, I mean.", "Lost my number? Check your pocket. I put it there.", "I'll be in the break room. If anyone needs a checkup.", "The 7 train runs late tonight. So do I.", "My door's unlocked after midnight. Safe neighborhood.", "I keep a spare toothbrush. For emergencies.", "My building has no doorman. Nobody asks questions.", "I make a great breakfast. Nobody's tried it yet.", "My roommate's away all week. The apartment's so quiet.", "Kay, I'm on the third floor. The stairs creak. I'll hear you coming.", "I leave the porch light on. Habit. Or a hint.", "My couch pulls out. It's never been pulled out."], "bar": ["Something warm. Like a heated blanket.", "A nurse's secret? We never drink alone.", "Pour slowly. I like to watch.", "Kay, share a drink with me? I'll even let you pick.", "Cheers to the ladies tonight. We look good.", "Just one. Nurse's orders.", "Something sweet, please. It's been a long shift.", "Something I can sip slowly. I hate to rush the good part.", "Put a cherry in it. I like to play with the stem.", "Kay, I can tie a cherry stem with my tongue. Want to see?", "One more and I take off my nurse face.", "Make it smooth. Like a slow drip.", "Honey in my tea. Honey on my lips. Taste test, anyone?", "Stir it slow, darling. Good things take time.", "A glass of red. Like my cheeks when you look at me.", "One more, then walk me to the train. Or past it.", "Let's finish this bottle somewhere with a door.", "I have a better wine at home. It's breathing. Waiting.", "My kitchen makes a mean nightcap. Come taste."], "bac": {"bet": ["Player. I like a little risk.", "Banker. On top. Always on top.", "Player. I like to switch positions.", "The tie. We finish together.", "Banker. I like someone with money. Man or woman."], "win": ["Lucky me. Don't tell the hospital.", "Kay, you're my lucky charm. Stay close.", "I won. I'm all warm inside."], "lose": ["It's fine. I've seen worse wounds.", "Ouch. These cards play rough. I kind of like it."], "join": ["Is this seat warm?", "Room for one tired nurse?"], "leave": ["Bye, Kay. Don't wait up for me.", "Bye, Kay. My door's the blue one."]}, "hold": {"think": ["Kay, stop smiling. It's distracting.", "Wait. I'm reading you. Like a chart.", "Kay, your pulse is showing. Right there, on your neck.", "Hmm. Firm. Very firm. The cards, I mean.", "Like a peach. Soft outside, sweet inside. My hand, I mean."], "raise": ["A little more.", "Raise. Make it bigger.", "Raise. Bigger is better. Medically speaking."], "call": ["Call.", "I'll see it.", "I'll take it all."], "check": ["Check."], "fold": ["I fold. Be gentle with my chips."], "allin": ["All in. I never hold back.", "All in. Every last drop."], "win": ["I won. Were you watching?", "I won. Now kiss the nurse."], "bust": ["All gone. I'll put it on my tab. At the hospital."], "join": ["Deal me in. My shift starts at seven.", "Deal me in. I'll be on my best behavior."], "leave": ["Bye, Kay. Someone in Queens needs a nurse.", "Bye, Kay. My bed's cold without company.", "Bye, Kay. I'll leave the chain off tonight."]}, "dealer": {"deal": ["No more bets now, handsome.", "Cards are out. Eyes on the table. The table.", "Place your bets. Don't be shy. I'm gentle.", "Relax. I've done this a thousand times.", "Hands where I can see them, please.", "Let me take care of you tonight.", "Sit still. This won't hurt a bit.", "I'll go slow. You can watch.", "New hand. Fresh start. Clean sheets.", "Bets in, sweetheart. I'm waiting.", "Don't stare at me. Stare at the cards.", "I like a full table. Lots of attention.", "Ladies first, Kay. Then the gentlemen.", "Careful. I can feel your pulse from here.", "Open up. Let's see what we're working with.", "Night shift's over. Now I'm all yours.", "You came back. I hoped you would.", "Say ahh. Now place your bets.", "Open wide. Cards are coming.", "My bedside manner is legendary. Ask my patients.", "Lie back and let me handle everything.", "I give the best sponge baths in Queens. And the best deals.", "Cards are like candy. Unwrap them slowly.", "Let's warm up. Like a kettle. Slow, then screaming.", "Close your eyes. Feel the deal."], "bj": ["Blackjack! Somebody's pulse just jumped.", "Twenty-one. Steady hands. I like that.", "Blackjack. Well, aren't you talented.", "Oh. Blackjack. My heart skipped.", "Perfect hand. I might need to check your temperature.", "Blackjack. Someone's very good with their fingers.", "Blackjack. You just made my night.", "Beautiful, Kay. The hand, too.", "Blackjack. I'll need a minute.", "Blackjack. My temperature just went up.", "Twenty-one. I need to lie down. With you.", "Blackjack. That's a hard one to beat. Very hard.", "Blackjack. You just turned my night shift into a day off."], "win": ["Take it. You earned it, sweetheart.", "Winner. You've got a good touch.", "Well played. I'm a little flustered.", "You win. I'll pay you back. Somehow.", "That's yours. Don't spend it all on me.", "I lost to you. Again. Interesting.", "Here, Kay. Your chips. Warm from my hands.", "Lucky you. Lucky me, watching.", "You win. Come to my place. I'll make you a hot compress.", "Take the chips. Take your time. Take me to dinner.", "You win. I'll give you a full checkup for that.", "Winner. You deserve a long, slow massage.", "You win. My shift ends at two. Just saying.", "Oh, you won. I love it when you finish strong.", "You beat me. I don't mind losing the lead now and then.", "Your prize? Mouth to mouth. Kidding. Mostly.", "You win. Collect your sugar, sugar.", "Sweet hand. I want a bite.", "You win. Sweet as the last bite of cake.", "You win. Turn your chip over. I wrote something on the back.", "You win. I owe you breakfast. My kitchen, nine o'clock."], "dbust": ["I went over. Too much excitement.", "Over twenty-one. I got carried away.", "Bust. I couldn't stop myself.", "Oops. I overdid it again.", "Bust. Even nurses lose control sometimes.", "Over. Don't look at me like that.", "I went over. Things got too hot under my scrubs.", "Bust. I always go too far after midnight.", "Over. I can't keep my hands steady around you.", "Dealer busts. I'm breathless. Your fault.", "Too many. I let my hair down tonight.", "Bust. I'm all hot and bothered. Pay the table.", "Bust. Like a bubble bath overflowing."], "dbj": ["Blackjack for me. Sorry, I'll be gentle.", "Twenty-one. I always finish what I start.", "Blackjack. Hold still, this won't take long.", "Oh. Blackjack. I'll go easy on you next time.", "Blackjack. I didn't mean to be so good.", "Twenty-one. I'll take care of everything.", "Blackjack. Quick and painless.", "Blackjack. A spoonful of sugar, darling. Down it goes.", "Twenty-one. I'm on top of the world tonight.", "Blackjack. Lie still. Nurse knows best.", "Blackjack. Visiting hours start at midnight."], "push": ["Push. Keep your chips. Keep your secrets.", "Tied, Kay. We're so alike. I like that in a woman.", "Push. Stay a little longer.", "A tie. Same heartbeat. How sweet.", "Push. Let's stay in bed a little longer. At the table, I mean.", "Even. Same rhythm. I like that.", "A tie. Neither of us is finished yet.", "Push. Kay, we'd be great together. At cards, I mean.", "Tied again? We're so in sync.", "A tie. Round two, then.", "A tie. Two spoons, one dessert.", "A tie. Like two candles. Same flame.", "A tie. Let's finish this somewhere quieter.", "A tie. Let's break it at my place. I have tea."], "house": ["House wins. Let me take care of that.", "Dealer wins. I'll be gentle with your chips.", "House takes it. I'll kiss it better. The chips, I mean.", "I win. Don't pout. It's cute, though.", "Dealer wins. Take it like medicine.", "Sorry. I'll make it up to you.", "I win this one. Come closer next time.", "I'll take these. Thank you, Kay. You can visit them anytime.", "Dealer wins. No hard feelings. Just soft ones.", "House wins. You can stay and watch.", "Mine. That look won't work on me.", "I won. Be a good patient and bet again.", "House wins. Lean in closer and try again. I'll be gentle.", "Mine. Say ahh. Take your medicine like a good patient.", "I win. I always leave the table full.", "Dealer wins. Don't cry. I'll kiss it all better.", "House wins. Ask me sweetly next time. I might listen.", "Mine. My lips say no. My eyes say ask again.", "Mine. Like a lollipop. I'll take my time with it.", "I like my wins like my baths. Long and hot.", "Mine. Like the last chocolate in the box.", "House wins. Come collect your losses at my place.", "Mine. You can earn it back. I'm home after two."]}}}];   // MAY 메이파커(2026-12-18 메이7 사용자 "카지노에도 메이" → "바카라 딜러로", 대사 "은근하게 아닌 척 섹시", 간호사 겸 카지노 딜러): 늘 블랙잭 딜러(아래 CAST), 딜러 대사 L.dealer(dsay), 목소리 af_heart+af_bella 반반 1.08(Room1009와 같음)
 // the guest-role friends take a regular guest's place (same sex if there is one, else anyone), with their own name, voice and lines
 const SP={};SPECIAL.forEach(sp=>{SP[sp.ch]=sp;if(CAST.bar)sp.L.bar=sp.L.bar.filter(t=>!/\bMia\b/.test(t))});// when a friend is the bartender, not Mia: drop lines that name her
 {const used=new Set();for(const ch of CAST.guest){const sp=SP[ch];let c=GUESTS.filter(g=>g.sex===sp.sex&&!used.has(g));if(!c.length)c=GUESTS.filter(g=>!used.has(g));if(!c.length)break;
@@ -613,12 +614,15 @@ function seatGuest(i,g){seats[i]=g;g.seat=i;const a=SEAT_A[i],f=g.fig;f.visible=
 // drink bar seats (left, right of Kay's middle stool)
 const BAR={x:0,z:-17.2},BAR_X=[-1.2,1.2];let barSeats=[null,null];
 function seatBar(i,g){barSeats[i]=g;g.seat='bar'+i;const f=g.fig;f.visible=true;f.position.set(BAR.x+BAR_X[i],-.05,BAR.z);f.rotation.y=Math.PI;f.play('sit',1)}
-function pickRoam(){const c=roam;return c[Math.random()*c.length|0]}
+function pickRoam(ok){const c=ok?roam.filter(ok):roam;return c[Math.random()*c.length|0]}
+// 블랙잭 손님은 이 9명만(미도리는 같은 날 사용자 "미도리 추가", 딜러가 아닐 때. 2026-12-19 카지노대사수정 사용자 "블랙잭손님으로 올수있는인물 블랙레이, 세리나, 딥다크, 베스, 오크, 픽시, 유진, 네이비스 그외 손님이나 다른 캐릭터는 불가")
+const BJ_GUEST=['blackred','ember','deepdark','bess','oak','pixie','eugene','navis','midori'],bjOK=g=>BJ_GUEST.includes(g.ch);
 function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null).filter(g=>!roam.includes(g))}
 // first seating: 0-2 guests
-{const n=Math.random()<.5?1:2;const pool=GUESTS.slice().sort(()=>Math.random()-.5);
- if(n>=1)seatGuest(Math.random()<.5?0:1,pool[0]);if(n===2)seatGuest(seats[0]?1:0,pool[1]);
- // baccarat table too: 1-2 guests
+{const n=Math.random()<.5?1:2;let pool=GUESTS.filter(bjOK).sort(()=>Math.random()-.5);
+ if(n>=1&&pool[0])seatGuest(Math.random()<.5?0:1,pool[0]);if(n===2&&pool[1])seatGuest(seats[0]?1:0,pool[1]);
+ // baccarat table too: 1-2 guests (나머지 손님 중에서)
+ pool=[null,null,...GUESTS.filter(g=>!seats.includes(g)).sort(()=>Math.random()-.5)];   // 아래가 pool[2]부터 씀
  const m=Math.random()<.5?1:2;if(m>=1)seatBac(Math.random()<.5?0:1,pool[2]);if(m===2)seatBac(bseats[0]?1:0,pool[3]);
  // hold'em: 1-2 guests
  const hs=[0,1,3].sort(()=>Math.random()-.5),hn=Math.random()<.5?1:2;for(let k=0;k<hn;k++)seatHold(hs[k],pool[4+k])}
@@ -648,7 +652,19 @@ function blockReact(g){const f=g.fig;g.blkCool=12+Math.random()*6;f.rotation.y=M
  if(DANCERS.includes(g.ch)&&f.dance&&f.dance(null,6+Math.random()*3)){g.mode='dance';return}
  g.wait=Math.max(g.wait||0,1.6);if(g.mode==='slot')g.wait=Math.max(g.wait,2);
  const el=$('npcBub');bubG=g;bubTime=2.6;bubCool=5;el.textContent=ownLine(g,BLOCK_LINES,pick(BLOCK_LINES),'block');hVoice(g.v,el.textContent)}
-function stepGuests(dt){dealerDance(dt);
+// 바텐더 로라 엉덩이 춤(2026-12-20 사용자 "로라도 음료바에서 가끔 뒤돌아서 엉덩이춤", "카운터 옆으로 나와서 춤추게"): 음료를 만들지 않을 때 20~45초마다
+// 카운터 끝 옆(BD_SPOT, 좌우 무작위)으로 걸어 나와 뒤돌아 8~12초 엉덩이 춤, 끝나면 제자리(0,-19.05)로 돌아가 앞을 봄. 주문·바 열면 바로 제자리. 시험 ?dance=1이면 곧 춤
+const BD_HOME=[0,-19.05],BD_SPOT=[[-4.3,-17.6],[4.3,-17.6]],BD_W=[[-3.9,-19.05],[3.9,-19.05]];   // BD_W: 카운터 뒤 끝 모서리(뒤로 돌아 나감)
+function barGo(b,pts){b.bpath=pts.slice()}
+function barDance(dt){const b=barMIA;if(!b||CAST.bar!=='laura'||!b.dance)return;
+ if(barBusy||tableOpen&&CUR.kind==='bar'){if(b.dancing())b.stopDance();if(b.bst&&b.bst!=='home'){b.position.set(BD_HOME[0],0,BD_HOME[1]);b.rotation.y=0;b.bpath=null;b.bst='home';b.play('idle',1)}b.bdT=Math.max(b.bdT||0,6);return}
+ if(b.bpath&&b.bpath.length){const [tx,tz]=b.bpath[0],dx=tx-b.position.x,dz=tz-b.position.z,d=Math.hypot(dx,dz),st=1.3*dt;b.play('walk',1);b.rotation.y=Math.atan2(dx,dz);
+  if(d<=st){b.position.x=tx;b.position.z=tz;b.bpath.shift()}else{b.position.x+=dx/d*st;b.position.z+=dz/d*st}
+  if(!b.bpath.length){b.play('idle',1);if(b.bst==='out'){if(b.dance('hips',8+Math.random()*4)){b.rotation.y=Math.PI;b.bst='dance'}else b.bst='back'}else{b.rotation.y=0;b.bst='home'}}return}
+ if(b.bst==='dance'){if(b.dancing())return;const sd=b.position.x<0?0:1;b.bst='back';barGo(b,[BD_W[sd],BD_HOME]);return}
+ if(b.bdT==null)b.bdT=DANCE_P>=1?1:10+Math.random()*20;b.bdT-=dt;
+ if(b.bdT<0){const sd=Math.random()<.5?0:1;b.bst='out';barGo(b,[BD_W[sd],BD_SPOT[sd]]);b.bdT=20+Math.random()*25}}
+function stepGuests(dt){dealerDance(dt);barDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
   if(g.ch&&!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
@@ -1018,7 +1034,7 @@ const gbT=[0,0];
 // dealers (DV) a short line at deal/result; vSay skips if someone started talking <1.5s ago. Files from tools/voice/casino_tables.py
 const DV={bj:CAST.bj?SP[CAST.bj].sv:'bf_alice',bac:CAST.bac?SP[CAST.bac].sv:'bm_daniel',hold:CAST.hold?SP[CAST.hold].sv:'af_kore'};// a friend dealer speaks in their own voice (2026-12-15)
 const DLN_BJ={deal:["Cards coming out.","Good luck, everyone.","Here we go."],bj:["Blackjack! Nicely done.","Twenty-one. Very nice."],dbust:["Dealer busts.","Too many for me."],
- dbj:["Dealer has blackjack. Sorry, folks."],push:["Push. Your bet stays."],house:["House takes this one.","Better luck next hand."]};
+ dbj:["Dealer has blackjack. Sorry, folks."],win:["Player wins.","Nicely played."],push:["Push. Your bet stays."],house:["House takes this one.","Better luck next hand."]};
 const DLN_BAC={deal:["No more bets.","Cards, please."],p:["Player wins.","Player, this time."],b:["Banker wins.","Banker takes it."],t:["It's a tie!"]};
 const DLN_HOLD={deal:["Blinds, please.","New hand. Good luck."],FLOP:["The flop."],TURN:["The turn."],RIVER:["And the river."],SHOWDOWN:["Let's see them."]};
 let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;hVoice(v,t)}
@@ -1046,14 +1062,23 @@ function waiting(txt){$('waitTxt').textContent=txt;$('wait').style.display=txt?'
 let bubT;
 function say(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
 const pick=a=>a[Math.random()*a.length|0];
+// 케이 대사(2026-12-19 사용자 승인): CK 세 게임 공통, LN·LNB·LNH 게임 전용. 원문 목록 docs/KAY_LINES.md 카지노. 목소리 tools/voice/casino_tables.py·casino_holdem.py
+const CK={
+ deal:["Let's see what the cards say.", "One hand. Just one.", "Come on, be nice to me.", "Okay, cards. Be cool.", "Shuffle up. I'm feeling reckless.", "New hand, clean slate.", "Okay, deck. Surprise me.", "Bet's down. No take-backs.", "Same seat, new luck.", "Cards, don't make me cry.", "Deal me something pretty.", "I've got a good feeling. Sort of.", "Quick one before coffee.", "Here we go again.", "Luck, you there? It's me, Kay.", "Fresh cards. Fresh mistakes.", "Nobody panic. Especially me.", "Tonight feels lucky. Tonight always feels lucky.", "Okay. Focus. Kind of."],
+ win:["Ha! That one's mine.", "Easy money. Don't tell anyone.", "The road provides.", "Ha! Called it.", "Ship it!", "I'll take that, thank you.", "Winning looks good on me.", "See? Patience. Sometimes.", "Chips, come to mama.", "That's coffee for a week.", "Not bad for a drifter.", "Keep 'em coming.", "Smooth. Like an open highway.", "I knew it. I totally knew it.", "Somebody play some disco.", "Lucky? No. Talented.", "Write that one down.", "Oh, that felt good.", "Quiet. I'm enjoying this.", "Pay up, universe."],
+ lose:["The house always wins... this time.", "Okay. That was the fuel budget.", "Next one. Definitely next one.", "Should've trusted the house. Again.", "Easy come, easy go.", "Well, that hurt.", "I'll pretend I meant to do that.", "Fine. I didn't need those chips.", "Cards, that was personal.", "Nobody saw that. Right?", "Lesson learned. Probably not.", "That's the price of fun.", "That stung. I need coffee.", "Fine. The cards owe me now.", "Ouch! Okay. Breathing.", "I've had worse nights. Not many.", "Bad luck. Good hair, though.", "Wow. Okay. Rude.", "Remind me why I do this."],
+ push:["A tie. Nobody's happy.", "Fine. Keep your chips, I keep mine.", "A tie. My chips come home.", "Fine. Nobody wins.", "A draw. How polite.", "Nobody wins. Nobody cries.", "Let's call it a warm-up.", "Even. I'll allow it.", "Same result? Copycat.", "Well, that was pointless. Fun, though.", "Back where we started.", "Nothing lost. Nothing learned."]
+};
+const mix=(a,b,p)=>Math.random()<p?pick(a):pick(b);
 const LN={
- deal:["Let's see what the cards say.","One hand. Just one.","Come on, be nice to me."],
- think:["Eighteen... I'd stop here. Probably.","Hmm. Risky.","The dealer looks way too calm."],
- bj:["Blackjack! Gas money, here I come.","Twenty-one, first try. Told you."],
- win:["Ha! That one's mine.","Easy money. Don't tell anyone.","The road provides."],
- lose:["The house always wins... this time.","Okay. That was the fuel budget.","Next one. Definitely next one."],
- bust:["Too greedy. Noted.","Why did I hit on that?"],
- push:["A tie. Nobody's happy.","Fine. Keep your chips, I keep mine."],
+ think:["Hmm. Risky.", "The dealer looks way too calm.", "Stay or push my luck?", "My gut says stop. My gut lies.", "Don't overthink it, Kay.", "One more card could ruin everything.", "Dealer, blink if you're bluffing.", "Brakes or gas?", "I hate this part.", "What would a smart person do?", "Close enough to dream.", "Don't look at me, cards."],
+ think17:["Seventeen. The worst good hand.", "Seventeen. Stay? Probably stay.", "Seventeen... I've seen this movie."],
+ think18:["Eighteen... I'd stop here. Probably.", "Eighteen. That's a grown-up hand.", "Eighteen. I'll take it."],
+ think19:["Nineteen. Don't you dare, dealer.", "Nineteen. Almost perfect.", "Nineteen. I'm not touching that."],
+ bj:["Twenty-one, first try. Told you.", "Blackjack. Even the dealer's impressed.", "Ace and a face. My favorite couple.", "Natural twenty-one. Like I planned it.", "Oh, hello, blackjack.", "That's how you open a night.", "Blackjack! Turn the music up.", "Don't look so shocked, dealer.", "Three to two, baby.", "Blackjack. I'd like that framed.", "Perfect hand. Perfect night. Almost.", "Two cards. Done. Next."],
+ bust:["Too greedy. Noted.", "Why did I hit on that?", "Busted. So close, so broke.", "One card too many. Story of my life.", "Over. Way over.", "I should've stopped. I never stop.", "Speeding ticket. Card edition.", "Too fast, too far. Classic me.", "That card was a trap.", "Busted. Like my first car.", "Who gave me that card?"],
+ dbj:["Dealer blackjack? Of course.", "Wow. Didn't even get to play.", "Before I even blinked? Rude.", "That ace was hiding. Sneaky.", "Okay, dealer. That was showing off.", "Blackjack for the house. Naturally.", "I didn't even get a turn."],
+ dbust:["Dealer busts! Thank you, dealer.", "Too greedy, dealer. I know the feeling.", "The house cracked. Ha!", "I didn't even have to try.", "Bust! Somebody take a picture.", "Dealer went over. My hero.", "That's what pushing your luck looks like.", "Over twenty-one? Oh no. Anyway."]
 };
 function resetSeats(){seats.forEach(g=>{if(g){g.hand=[];g.shown=0;g.turn=false;setSt(g,'ready','READY')}});renderSeats()}
 function openTable(){CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});kay.position.set(BJ_TABLE.x,-.05,BJ_TABLE.z+3.1);kay.rotation.y=Math.PI;kay.play('sit',1);if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('table').style.display='block';
@@ -1072,7 +1097,7 @@ $('deal').onclick=async()=>{
  if(st!=='bet'||busy||bet<MIN_BET||bet>S.chips)return;busy=true;
  if(shoe.length<60)newShoe();
  lastBet=bet;stake=bet;S.chips-=bet;save();showChips();
- P=[];D=[];hole=true;$('result').style.display='none';setStage('deal');renderHands();if(!dsay('bj','deal',.3))say(pick(LN.deal),.3);
+ P=[];D=[];hole=true;$('result').style.display='none';setStage('deal');renderHands();if(!dsay('bj','deal',.3))say(pick(CK.deal),.3);
  for(const g of live()){g.hand=[];g.shown=0;g.bet=g.style==='bold'?pick([50,100,100]):pick([25,25,50]);g.turn=false;setSt(g,'ready','BET $'+g.bet)}
  renderSeats();
  for(let r=0;r<2;r++){
@@ -1094,7 +1119,7 @@ $('deal').onclick=async()=>{
  waiting('');busy=false;
  if(isBJ(P)){dealerPlay();return}
  setStage('play');thinkLine()};
-function thinkLine(){const t=total(P);if(t>=17&&t<=19)say(t===18?LN.think[0]:pick(LN.think.slice(1)),.3)}
+function thinkLine(){const t=total(P);if(t>=17&&t<=19)say(mix(LN['think'+t],LN.think,.5),.3)}
 $('hit').onclick=async()=>{if(st!=='play'||busy)return;busy=true;P.push(draw());renderHands();$('dbl').disabled=true;await wait(280);busy=false;
  const t=total(P);if(t>21)dealerPlay();else if(t===21)dealerPlay();else thinkLine()};
 $('stand').onclick=()=>{if(st==='play'&&!busy)dealerPlay()};
@@ -1110,11 +1135,11 @@ function outcome(h,st){const p=total(h),d=total(D),pb=isBJ(h),db=isBJ(D);
 function settle(){
  const [k,pay]=outcome(P,stake);
  const HEAD={bj:'BLACKJACK!',push:'PUSH',dbj:'DEALER BLACKJACK',bust:'BUST',dbust:'DEALER BUSTS',win:'YOU WIN',lose:'DEALER WINS'};
- const LINE={bj:LN.bj,push:LN.push,dbj:LN.lose,bust:LN.bust,dbust:LN.win,win:LN.win,lose:LN.lose};
+ const LINE={bj:LN.bj,push:CK.push,dbj:Math.random()<.6?LN.dbj:CK.lose,bust:LN.bust,dbust:Math.random()<.6?LN.dbust:CK.win,win:CK.win,lose:CK.lose};
  const net=pay-stake,sub=net>0?'+'+fmt(net):net<0?'−'+fmt(-net):'Bet returned';
  S.chips+=pay;save();showChips();
  const r=$('result');r.innerHTML=HEAD[k]+'<small>'+sub+'</small>';r.style.display='block';
- {const ds=dsay('bj',{bj:'bj',dbust:'dbust',dbj:'dbj',push:'push'}[k]||'house',.45);setTimeout(()=>say(pick(LINE[k]),.7),ds?1700:0)}
+ {const ds=dsay('bj',{bj:'bj',dbust:'dbust',dbj:'dbj',push:'push',win:'win'}[k]||'house',.45);setTimeout(()=>say(pick(LINE[k]),.7),ds?1700:0)}
  let talked=false;
  seats.forEach((g,i)=>{if(!g)return;const [gk,gp]=outcome(g.hand,g.bet),gn=gp-g.bet;g.turn=false;
   if(gk==='bust'){setSt(g,'bust','BUST')}
@@ -1125,7 +1150,7 @@ function settle(){
 function shuffleSeats(){
  for(let i=0;i<2;i++){const g=seats[i];
   if(g&&Math.random()<.15){gsay(i,pick(GL.leave));seats[i]=null;startRoam(g)}
-  else if(!g&&Math.random()<.3){const c=pickRoam();if(c){roam.splice(roam.indexOf(c),1);seatGuest(i,c);gsay(i,pick(GL.join))}}}}
+  else if(!g&&Math.random()<.3){const c=pickRoam(bjOK);if(c){roam.splice(roam.indexOf(c),1);seatGuest(i,c);gsay(i,pick(GL.join))}}}}
 $('next').onclick=()=>{if(st!=='done')return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
  shuffleSeats();resetSeats();
  bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()};
@@ -1155,11 +1180,15 @@ let bst='bet',bBets={p:0,t:0,b:0},bLast=null,bChip=25,bBusy=false,bH=null;
 const BNAME={p:'PLAYER',b:'BANKER',t:'TIE'};
 const bSum=o=>o.p+o.t+o.b;
 const LNB={
- deal:["Banker. Player. Whatever. Just win.","Okay, cards. Be cool.","No skill, just vibes."],
- win:["Ha! Called it.","That's gas money.","The road provides."],
- lose:["Should've trusted the house. Again.","Okay. That was the fuel budget.","Next one. Definitely next one."],
- tie:["A tie?! Eight to one, baby!","Nobody saw that coming. Except me."],
- push:["A tie. My chips come home.","Fine. Nobody wins."],
+ deal:["Banker. Player. Whatever. Just win.", "No skill, just vibes.", "Banker or player... a coin flip with style.", "Fancy cards, simple game. Love it.", "Nine is the magic number.", "Tuxedo game, sneaker budget.", "Pure luck. My kind of game.", "Let's play like a millionaire.", "Close to nine. That's all I ask.", "James Bond plays this. Just saying."],
+ winB:["Banker came through. Good banker.", "Bet with the house, win with the house.", "Banker, you beautiful thing.", "Safe bet. Still counts."],
+ winP:["Player wins. That's me, basically.", "Player side. The fun side.", "Underdog wins again.", "Told you player was due."],
+ tie:["A tie?! Eight to one, baby!", "Nobody saw that coming. Except me.", "Tie! I'm a genius. Officially.", "Eight to one! Drinks are on me.", "The crazy bet paid off!", "Tie! Somebody pinch me.", "I bet on chaos. Chaos delivered."],
+ tieMiss:["Tie bet. Long shot. Missed.", "Worth a try. Wasn't worth it.", "One day, tie. One day."],
+ nat9:["Natural nine! Beautiful.", "Natural. No drama needed."],
+ nat8:["Eight on two cards. Clean.", "Natural. No drama needed."],
+ natOpp:["A natural against me? Cold.", "Ouch. Nine, right away."],
+ third:["Third card. Come on, come on.", "Here comes the drama.", "One more card. Be kind.", "Don't you dare, third card."]
 };
 const GLB={bet:["Banker. Always banker.","Player's due.","Feeling a tie tonight.","Same as last time."],win:["Drinks on me!","Yes!","Easy."],lose:["Oh well.","Next one's mine.","Ugh."],
  join:["Mind if I sit?","Room for one more?"],leave:["Good luck, Kay.","I'm out. Have fun."]};
@@ -1200,7 +1229,7 @@ function guestSide(g){if(Math.random()<(g.style==='bold'?.12:.04))return't';if(g
 $('bDeal').onclick=async()=>{const tot=bSum(bBets);if(bst!=='bet'||bBusy||tot<MIN_BET||tot>S.chips)return;bBusy=true;
  bLast=Object.assign({},bBets);S.chips-=tot;save();showChips();
  const mine=['p','b','t'].filter(k=>bBets[k]).map(k=>BNAME[k]+' '+fmt(bBets[k])).join(' · ');$('bMineTxt').textContent='YOUR BET: '+mine;
- bStage('deal');if(!dsay('bac','deal',.35))bsay(pick(LNB.deal),.3);
+ bStage('deal');if(!dsay('bac','deal',.35))bsay(mix(LNB.deal,CK.deal,.5),.3);
  bseats.forEach((g,i)=>{if(!g)return;g.side=guestSide(g);g.bet=g.style==='bold'?pick([50,100,100]):pick([25,25,50]);setSt(g,'stand',BNAME[g.side]+' $'+g.bet)});
  renderBSeats();{const i=bseats.findIndex(Boolean);if(i>=0)bgsay(i,pick(GLB.bet),.4)}
  const H=bacHand();bH=H;
@@ -1208,6 +1237,8 @@ $('bDeal').onclick=async()=>{const tot=bSum(bBets);if(bst!=='bet'||bBusy||tot<MI
  for(let r=0;r<2;r++){
   $('bP').appendChild(cardEl(H.p[r],false,true));$('bPT').textContent=btot(H.p.slice(0,r+1));await wait(380);if(!tableOpen)return;
   $('bB').appendChild(cardEl(H.b[r],false,true));$('bBT').textContent=btot(H.b.slice(0,r+1));await wait(420);if(!tableOpen)return}
+ {const my=bBets.b>bBets.p?'b':bBets.p>bBets.b?'p':'',op=my==='b'?'p':'b',mv=my&&H[my].length===2&&btot(H[my]),ov=my&&H[op].length===2&&btot(H[op]);   // 내추럴(처음 두 장 8·9)·세 번째 카드 한마디
+  if(mv>=8)bsay(mv===9?pick(LNB.nat9):pick(LNB.nat8),.6);else if(ov>=8)bsay(pick(LNB.natOpp),.6);else if(H.p[2]||H.b[2])bsay(pick(LNB.third),.35)}
  if(H.p[2]){await wait(500);const e=cardEl(H.p[2],false,true);e.classList.add('side');$('bP').appendChild(e);$('bPT').textContent=btot(H.p);await wait(500);if(!tableOpen)return}
  if(H.b[2]){await wait(400);const e=cardEl(H.b[2],false,true);e.classList.add('side');$('bB').appendChild(e);$('bBT').textContent=btot(H.b);await wait(500);if(!tableOpen)return}
  await wait(300);bBusy=false;bSettle(H)};
@@ -1218,7 +1249,7 @@ function bSettle(H){const w=H.win;ROAD.push(w);renderRoad();
  const tot=bSum(bBets),pay=Math.round(bPay(bBets,w)*100)/100;S.chips=Math.round((S.chips+pay)*100)/100;save();showChips();
  const net=pay-tot,sub=net>0.004?'YOU WIN +'+fmt(net):net<-0.004?'YOU LOST '+fmt(-net):'BET RETURNED';
  const r=$('bResult');r.innerHTML=(w==='t'?'TIE':BNAME[w]+' WINS')+'<small>'+sub+'</small>';r.style.display='block';
- const ds=dsay('bac',w,.5);setTimeout(()=>bsay(pick(w==='t'&&bBets.t?LNB.tie:net>0.004?LNB.win:net<-0.004?LNB.lose:LNB.push),.7),ds?1700:0);
+ const ds=dsay('bac',w,.5);setTimeout(()=>bsay(w==='t'&&bBets.t?pick(LNB.tie):net>0.004?(w==='b'&&bBets.b?mix(LNB.winB,CK.win,.5):w==='p'&&bBets.p?mix(LNB.winP,CK.win,.5):pick(CK.win)):net<-0.004?(bBets.t&&w!=='t'?mix(LNB.tieMiss,CK.lose,.5):pick(CK.lose)):pick(CK.push),.7),ds?1700:0);
  let talked=false;
  bseats.forEach((g,i)=>{if(!g)return;const o={p:0,t:0,b:0};o[g.side]=g.bet;const gn=Math.round(bPay(o,w)-g.bet);
   if(gn>0){setSt(g,'win','WIN +$'+gn);if(!talked&&Math.random()<.5){bgsay(i,pick(GLB.win));talked=true}}
@@ -1272,15 +1303,31 @@ function hEquity(hole,board,n,iters){const used=new Set(hole.concat(board).map(c
   for(let o=0;o<n;o++){const s=hEval([rest[k],rest[k+1]].concat(bd)).s;k+=2;if(s>best){best=s;ties=0}else if(s===best)ties++}
   if(me>best)w++;else if(me===best)w+=1/(ties+2)}
  return w/iters}
-const LNH={good:["Oh, I like these.","Now we're talking.","Keep a straight face, Kay."],bad:["Well. That's a hand. Technically.","Hmm. Maybe not.","These cards are a joke."],
- fold:["Not my hand.","I'll sit this one out.","Fold. Next."],allin:["All of it. Let's go.","No brakes!"],win:["Ship it!","That's gas money.","Read 'em and weep."],lose:["Easy come, easy go.","Ouch. The fuel budget.","Next one's mine."],split:["Split it is.","Fair's fair."]};
+const LNH={
+ good:["Oh, I like these.", "Now we're talking.", "Keep a straight face, Kay.", "Don't smile. Don't smile.", "Pretty cards. Very pretty.", "Okay. Act bored.", "This could be fun.", "Hello, gorgeous."],
+ bad:["Well. That's a hand. Technically.", "Hmm. Maybe not.", "These cards are a joke.", "Who shuffled this?", "Bluff time? Maybe.", "I've driven better junk.", "Pretend these are aces."],
+ aces:["Pocket aces. Stay calm. Stay calm.", "Two aces. Somebody's going home sad.", "Rockets. Buckle up."],
+ fold:["Not my hand.", "I'll sit this one out.", "Fold. Next.", "Nope. Not today.", "Life's too short for bad cards.", "I know when to pull over.", "You can have this one."],
+ allin:["All of it. Let's go.", "No brakes!", "Everything on the table.", "Pedal to the metal.", "Go big or go home.", "Call me crazy. Everyone does."],
+ oppAllin:["Whoa. Somebody's brave.", "All in? Bold. Very bold.", "Is that a bluff? Tell me it's a bluff.", "Okay. Now I'm nervous."],
+ flop:["Flop time. Be nice."],
+ turn:["Turn card, don't ruin this."],
+ river:["Last card. Make it count.", "River, my old friend."],
+ board:["Ooh. That changes things."],
+ folded:["Everyone folded? I'm that scary.", "Nobody wants to play with me. Fine.", "Took it without a fight.", "You'll never know what I had."],
+ show:["Read 'em and weep.", "Pay the lady.", "Nice try. Really.", "Bluff called, bluff crushed.", "Thanks, everyone. Drive safe."],
+ big:["Big hand, big smile.", "That's a monster. Sorry, everyone.", "I'll remember this hand forever."],
+ lose:["Ouch. Well played. I hate it.", "You had that? Seriously?", "Outplayed. I'll allow it once.", "Remind me never to trust you.", "Bad beat. Really bad beat."],
+ split:["Split it is.", "Fair's fair.", "Half is better than none.", "Sharing is caring. Ugh."]
+};
 const GLH={think:["Hmm...","Let me think.","Decisions, decisions.","What do you have, Kay?"],raise:["Let's make it interesting.","Raise.","I like my cards."],call:["I'll see that.","Call.","Sure, why not."],
  check:["Check.","Your move."],fold:["Not this time.","Too rich for me.","I'm out."],allin:["All in!","Everything. Right now."],win:["Ship it!","Read you like a book, Kay.","Thank you, thank you."],
  bust:["I'm busted. Good game.","That's my night."],join:["Deal me in.","Mind if I sit?"],leave:["Good luck, Kay.","I'm cashing out."]};
 // voices (Kokoro, tools/voice/casino_holdem.py): Kay af_bella, each guest its own g.v; files casino/voice/<v>/<slug>.mp3, fetched on first use
 const HWORD={check:"Check.",call:"Call.",bet:"Bet.",raise:"Raise.",fold:"Fold.",allin:"All in!"};
-const hVC={};function hVoice(v,t){if(!soundOn||!v||!t)return;const u='voice/'+v+'/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.mp3';
- lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
+const hVC={};let curV=null,curT=0;function hVoice(v,t){if(!soundOn||!v||!t)return;if(curV&&!curV.paused&&!curV.ended&&performance.now()-curT<8000)return;   // 한 번에 한 명만 소리(2026-12-20 사용자 "딜러나 손님들중 아무나 1명만 말한다 오디오안겹치게 나머지는 텍스트만") — 말하는 중이면 말풍선만
+ const u='voice/'+v+'/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.mp3';
+ lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));curV=a;curT=performance.now();a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
 let hst='done',HP=[],hBoard=[],hPot=0,hCurBet=0,hMinR=BB,hBtn=-1,hTurn=-1,hSize='half',hKayRes=null,hDeck=[],hStreet='',hShow=false,hKayLast='';
 const hbT={};
 function hgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(hseats[i],GLH,t,'hold');const b=document.querySelector('#htag'+i+' .hbub');if(!b)return;hVoice(hseats[i]&&hseats[i].v,t);b.textContent=t;b.style.opacity=1;clearTimeout(hbT[i]);hbT[i]=setTimeout(()=>{const x=document.querySelector('#htag'+i+' .hbub');if(x)x.style.opacity=0},2000);return 1}
@@ -1343,7 +1390,7 @@ async function hRound(start){const n=HP.length;let pos=start;
    await wait(k.fold?600:1500+Math.random()*900);if(!tableOpen)return;act=hGuest(p)}
   hApply(p,act[0],act[1]);
   {const s=p.kay?hKayLast:p.g.hs,t=/^ALL/.test(s)?'allin':s==='CHECK'?'check':/^CALL/.test(s)?'call':/^BET/.test(s)?'bet':/^RAISE/.test(s)?'raise':'fold';let said;
-  if(!p.kay)said=hgsay(p.i,pick(GLH[t==='bet'?'raise':t]),t==='allin'?.9:.35);
+  if(!p.kay){said=hgsay(p.i,pick(GLH[t==='bet'?'raise':t]),t==='allin'?.9:.35);if(t==='allin'&&!kayP().fold)setTimeout(()=>hsay(pick(LNH.oppAllin),.6),1400)}
   else if(t==='fold')said=hsay(pick(LNH.fold),.5);else if(t==='allin')said=hsay(pick(LNH.allin),.8);
   // no spoken line: say the plain word (check/call only now and then so it doesn't get noisy)
   if(!said&&(t!=='check'&&t!=='call'||Math.random()<.4))hVoice(p.kay?'af_bella':p.g.v,HWORD[t])}
@@ -1359,13 +1406,13 @@ async function hPlay(){if(hst!=='done')return;if(S.chips<BB){checkBroke();return
  const idx=i=>HP.findIndex(p=>p.i===i),bi=idx(hBtn),n=HP.length;
  const sbP=n===2?HP[bi]:HP[(bi+1)%n],bbP=HP[(HP.indexOf(sbP)+1)%n];
  hPut(sbP,SB);hSetSt(sbP,'SB '+fmt(sbP.bet));hPut(bbP,BB);hSetSt(bbP,'BB '+fmt(bbP.bet));hCurBet=BB;
- hStreet='PRE-FLOP';hRender();dsay('hold','deal',.3);
+ hStreet='PRE-FLOP';hRender();const hDl=!dsay('hold','deal',.3)&&hsay(pick(CK.deal),.25);
  for(let r=0;r<2;r++)for(let k=1;k<=n;k++){const p=HP[(bi+k)%n];p.hole.push(hDraw());hRender();await wait(110);if(!tableOpen)return}
- const k=kayP(),e=hEquity(k.hole,[],n-1,300);hsay(pick(e>1/(n)+.12?LNH.good:LNH.bad),.45);
+ const k=kayP(),e=hEquity(k.hole,[],n-1,300);if(!hDl)hsay(hv(k.hole[0])===14&&hv(k.hole[1])===14?pick(LNH.aces):pick(e>1/(n)+.12?LNH.good:LNH.bad),hv(k.hole[0])===14&&hv(k.hole[1])===14?.8:.45);
  await hRound((HP.indexOf(bbP)+1)%n);if(!tableOpen)return;
  for(const [nm,cnt] of [['FLOP',3],['TURN',1],['RIVER',1]]){if(HP.filter(p=>!p.fold).length<2)break;
   HP.forEach(p=>{p.bet=0;p.acted=false;if(!p.kay&&!p.fold&&p.g.hs!=='ALL IN')p.g.hs=''});hCurBet=0;hMinR=BB;hKayLast='';
-  await wait(500);hDeck.pop();for(let c=0;c<cnt;c++)hBoard.push(hDraw());hStreet=nm;hRender();dsay('hold',nm,.35);
+  await wait(500);hDeck.pop();for(let c=0;c<cnt;c++)hBoard.push(hDraw());hStreet=nm;hRender();if(!dsay('hold',nm,.35)&&!kayP().fold)hsay(mix(LNH[nm.toLowerCase()],LNH.board,.7),.25);
   const ce=$('hBoard').children;for(let c=hBoard.length-cnt;c<hBoard.length;c++)ce[c].classList.add('in');
   await wait(700);if(!tableOpen)return;
   if(HP.filter(p=>!p.fold&&!p.allin).length>=2)await hRound((bi+1)%n);if(!tableOpen)return}
@@ -1382,11 +1429,11 @@ function hSettle(){const live=HP.filter(p=>!p.fold);let title,sub='';
   const top=live.filter(p=>p.won>0).sort((a,b)=>b.won-a.won),w=top[0];
   title=top.length>1?'SPLIT POT':(w.kay?'YOU WIN ':w.name+' WINS ')+fmt(w.won);sub=hName(w.ev);
   // light up the winning hand's cards on the board and in Kay's hand
-  setTimeout(()=>{const ks=hUsed(w.hole.concat(hBoard),w.ev);document.querySelectorAll('#hBoard .card,#hMine .card').forEach(e=>{if(ks.has(e.dataset.k)&&w.ev.cat>0)e.classList.add('hl')})},30)}
+  {const wc=w.hole.concat(hBoard);setTimeout(()=>{if(hst!=='done')return;const ks=hUsed(wc,w.ev);document.querySelectorAll('#hBoard .card,#hMine .card').forEach(e=>{if(ks.has(e.dataset.k)&&w.ev.cat>0)e.classList.add('hl')})},30)}}
  HP.forEach(p=>{if(p.kay){S.chips=p.stack;save()}else{p.g.hstack=p.stack;if(p.won>0){p.g.hs='WIN +'+fmt(p.won);p.g.hc='win'}}});
  const k=kayP(),net=k.stack-k.start;hKayLast='';
  $('hResult').innerHTML=title+'<small>'+(sub?sub+' · ':'')+(net>0?'YOU +'+fmt(net):net<0?'YOU −'+fmt(-net):'YOU ±$0')+'</small>';$('hResult').style.display='block';
- hsay(pick(k.won>0&&live.filter(p=>p.won>0).length>1?LNH.split:net>0?LNH.win:LNH.lose),net===0&&k.fold?0:.7);
+ hsay(k.won>0&&live.filter(p=>p.won>0).length>1?pick(LNH.split):net>0?(live.length===1?mix(LNH.folded,CK.win,.7):k.ev&&k.ev.cat>=6?pick(LNH.big):mix(LNH.show,CK.win,.5)):mix(LNH.lose,CK.lose,.5),net===0&&k.fold?0:.7);
  const gw=HP.find(p=>!p.kay&&p.won>0);if(gw)hgsay(gw.i,pick(GLH.win),.5);
  hPot=0;hTurn=-1;hst='done';hRender();checkBroke()}
 // guests come and go between hands; a busted guest always leaves; keep at least one opponent
@@ -1420,42 +1467,40 @@ function holdKey(e){const k=e.code;
 
 // ---------- drink bar: talk first, drink menu on a button; 0-2 guests come and go ----------
 const DRINKS=[
- {id:'mule',n:'Neon Mule',i:'🍸',p:25,c:0x7cff8a,a:1,s:"One Neon Mule. It glows in the dark.",k:"Tastes like the city at 2 a.m."},
- {id:'lucky',n:'Lucky 7',i:'🍹',p:30,c:0xff3d8b,a:1,s:"Lucky 7. Seven things in it, zero guarantees.",k:"If this doesn't work, nothing will."},
- {id:'roller',n:'High Roller',i:'🥃',p:50,c:0xd08a2a,a:1,s:"High Roller, neat. For the big spenders.",k:"Smooth. Like losing slowly."},
- {id:'cola',n:'Cherry Cola',i:'🥤',p:10,c:0x8a1a2a,s:"Cherry Cola, extra ice.",k:"Sugar. Exactly what I needed."},
- {id:'esp',n:'Espresso',i:'☕',p:10,c:0x3a2010,s:"Espresso. You'll need it.",k:"Okay. Now I'm awake."},
- {id:'water',n:'Sparkling',i:'💧',p:5,c:0x9adfff,s:"Sparkling water. Smart choice.",k:"Hydrated and still lucky."}];
+ {id:'bourbon',n:'Bourbon',i:'🥃',p:20,c:0xb5651d,a:1,s:"Bourbon, one ice cube.",k:"Warm all the way down."},
+ {id:'bourbon2',n:'Bourbon Double',i:'🥃',p:35,c:0x9a4e12,a:1,s:"Double bourbon. Long night, huh?",k:"Twice the courage."},
+ {id:'vodka',n:'Vodka',i:'🍸',p:20,c:0xeef6ff,a:1,s:"Vodka, ice cold.",k:"Clean. Like a fresh deck."},
+ {id:'irish',n:'Irish Whiskey',i:'🥃',p:25,c:0xc98a32,a:1,s:"Irish whiskey. Smooth one.",k:"Here's to the luck of the Irish."},
+ {id:'tequila',n:'Tequila Shot',i:'🥂',p:15,c:0xf4e3a0,a:1,s:"Tequila. Salt and lime on the side.",k:"One shot. One more hand."},
+ {id:'gin',n:'Gin & Tonic',i:'🍹',p:20,c:0xd8f4e8,a:1,s:"Gin and tonic, extra lime.",k:"Bitter. Just like my last hand."}];
 const BAR_HI=["What'll it be, Kay?","Back again?","Rough night at the tables?","Kay! The usual?","Sit anywhere. Well, sit there."];
-const TOPICS=[
- ["Any tips for blackjack?","Never take insurance. And never trust a dealer who smiles."],
- ["Busy night?","Busy enough. The slots are louder than the band."],
- ["Who's winning big tonight?","Some guy at hold'em. He tips in pennies."],
- ["What's good here?","The Neon Mule. Ginger, lime and one bad decision."],
- ["Do you ever play?","Once. Lost my car. Now I mix drinks."],
- ["How long have you worked here?","Six years. The carpet is older than me."],
- ["Seen any cheaters?","One. Security walked him out the back. Nobody asked twice."],
- ["Is the baccarat dealer single?","Ha. Ask him yourself, Kay."],
- ["Why is it always night in here?","No clocks, no windows. Time is bad for business."],
- ["Long night. Make it strong.","Strong it is. And the water's on the house."],
- ["Know the city well?","Every street. Drive north and the lights never stop."],
- ["Who plays the music?","A guy named Sal. He knows three songs. You've heard all three."]];
-const BARG=["Another one, Mia.","This place never closes.","I came for one drink. Three hours ago.","Mia makes the best Mule in town.","Don't tell my wife I'm here.","Cheers, Kay.","The slots took my rent. Worth it."];
+// 2026-12-20 user: the bartender talks on her own like the dealers (no talk menu). One line every 9-16 s, no repeat until all used
+const BAR_SOLO=["Every night, same story. Somebody's about to win it all.",
+ "The slots are louder than the band tonight.",
+ "Some guy at hold'em tips in pennies. I still smile.",
+ "Lean in, Kay. Nobody hears anything at this bar.",
+ "No clocks, no windows. Time is bad for business.",
+ "Never take insurance. And never trust a dealer who smiles.",
+ "A guy named Sal plays the music. He knows three songs.",
+ "Bourbon's the house favorite. Ask anyone at the tables.",
+ "Security walked a cheater out last night. Nobody asked twice.",
+ "I could pour these with my eyes closed. Want to see?",
+ "Big winners always come back here. So do the losers.",
+ "Water's on the house, Kay. Everything else costs a smile."];
+const BARG=["Another one, Mia.","This place never closes.","I came for one drink. Three hours ago.","Mia pours the best bourbon in town.","Don't tell my wife I'm here.","Cheers, Kay.","The slots took my rent. Worth it."];
 if(CAST.bar)BARG.splice(0,BARG.length,...BARG.filter(t=>!/\bMia\b/.test(t)));
 const BAR_EXTRA={mia:["Coming up.","Not driving after this, right?","Tab's closed, Kay. Win something first."],kay:["Taking a cab. Promise."],guest:["Mind if I sit?"]};
 const MIA_V='af_nova';// MIA's voice (2026-12-06 user choice #7), lines made by tools/voice/casino_bar.py
-let barTop=[],barT=null,barKT=null,barGT=null,barGlass=null,barBusy=false;
+let barTop=[],barT=null,barIT=null,barKT=null,barGT=null,barGlass=null,barBusy=false;
 function barSay(t){$('barSayT').textContent=t;$('barSay').style.opacity=1;hVoice(BARV,t)}
 function barKay(t,d){clearTimeout(barKT);barKT=setTimeout(()=>{const b=$('barK');b.textContent='Kay: "'+t+'"';b.style.opacity=1;hVoice('af_bella',t);barKT=setTimeout(()=>b.style.opacity=0,2800)},d||0)}
 function barGuest(){const gs=[0,1].filter(i=>barSeats[i]);if(!gs.length)return;const i=pick(gs),g=barSeats[i];barGSay(i,g,ownLine(g,BARG,pick(BARG),'bar'))}
 function barGSay(i,g,t){const el=$('barG');hVoice(g.v,t);
  el.innerHTML='<b>'+g.name+'</b>'+t;el.style.left=i?'auto':'8px';el.style.right=i?'8px':'auto';el.style.opacity=1;clearTimeout(barGT);barGT=setTimeout(()=>el.style.opacity=0,2600)}
-function barTalkUI(){$('barTalk').innerHTML='';barTop.forEach((t,j)=>{const b=document.createElement('button');b.textContent='"'+t[0]+'"';b.onclick=()=>barAsk(j);$('barTalk').appendChild(b)})}
 function barMenuUI(){$('barMenu').innerHTML='';DRINKS.forEach((d,j)=>{const b=document.createElement('button');b.className=S.chips<d.p?'no':'';b.innerHTML='<i>'+d.i+'</i>'+d.n+'<span>$'+d.p+'</span>';b.onclick=()=>barOrder(j);$('barMenu').appendChild(b)})}
-function barMode(menu){$('bar').classList.toggle('menu',menu);$('barTtl').textContent=menu?'DRINK MENU':'TALK';$('barSwap').textContent=menu?'💬 BACK TO TALK':'🍸 DRINK MENU';if(menu)barMenuUI()}
-function barPickTopics(){const pool=TOPICS.filter(t=>!barTop.includes(t)).sort(()=>Math.random()-.5);while(barTop.length<3)barTop.push(pool.pop())}
-function barAsk(j){if(barBusy)return;const t=barTop[j];barKay(t[0]);barBusy=true;
- setTimeout(()=>{barSay(t[1]);barBusy=false;const pool=TOPICS.filter(x=>!barTop.includes(x));barTop[j]=pool[Math.random()*pool.length|0];barTalkUI();if(Math.random()<.25)setTimeout(barGuest,700+t[1].length*60)},600+t[0].length*60)}// wait for the spoken line to end
+function barMode(){$('bar').classList.add('menu');barMenuUI();$('bar').style.setProperty('--barPH',$('barPanel').offsetHeight+'px')}
+// 2026-12-20 user: no talk menu, the bartender says what she wants now and then (like the dealers). Lines = BAR_SOLO
+function barIdle(first){clearTimeout(barIT);barIT=setTimeout(()=>{if(!tableOpen||CUR.kind!=='bar')return;if(!barBusy&&performance.now()-lastV>1500){if(!barTop.length)barTop=BAR_SOLO.slice().sort(()=>Math.random()-.5);const t=barTop.pop();barSay(t);if(Math.random()<.25)setTimeout(barGuest,700+t.length*60)}barIdle()},first?first:9000+Math.random()*7000)}
 function barOrder(j){if(barBusy)return;const d=DRINKS[j];
  if(S.chips<d.p){barSay(BAR_EXTRA.mia[2]);return}
  S.chips-=d.p;save();showChips();barMenuUI();barBusy=true;const ask=d.a&&Math.random()<.35;barSay(BAR_EXTRA.mia[ask?1:0]);if(ask)barKay(BAR_EXTRA.kay[0],1900);
@@ -1466,20 +1511,18 @@ function barGlassOn(c,tall){if(barGlass)scene.remove(barGlass);const g=new THREE
  g.position.set(.38,1.08,-17.9);scene.add(g);barGlass=g}
 // guests come and go after each drink (like the tables: 15% leave, 30% fill)
 function barChurn(){for(let i=0;i<2;i++){const g=barSeats[i];if(g&&Math.random()<.15){barSeats[i]=null;startRoam(g)}else if(!g&&Math.random()<.3){const c=pickRoam();if(c){roam.splice(roam.indexOf(c),1);seatBar(i,c);setTimeout(()=>barGSay(i,c,'Mind if I sit?'),600)}}}}
-function openBar(){barMan();CUR={kind:'bar',T:BAR};tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});
+function openBar(){barMan();if(barMIA.dancing&&barMIA.dancing())barMIA.stopDance();CUR={kind:'bar',T:BAR};tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});
  kay.position.set(BAR.x,-.05,BAR.z);kay.rotation.y=Math.PI;kay.play('sit',1);
  if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('bar').style.display='block';
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
- barTop=[];barPickTopics();barTalkUI();barMode(false);barSay(pick(BAR_HI));$('barK').style.opacity=0;$('barG').style.opacity=0;if(Math.random()<.4)setTimeout(barGuest,2200)}
-function closeBar(){tableOpen=false;$('bar').style.display='none';clearTimeout(barKT);clearTimeout(barGT);barBusy=false;
+ barTop=[];barMode();barSay(pick(BAR_HI));barIdle(7000);$('barK').style.opacity=0;$('barG').style.opacity=0;if(Math.random()<.4)setTimeout(barGuest,2200)}
+function closeBar(){tableOpen=false;$('bar').style.display='none';clearTimeout(barKT);clearTimeout(barIT);clearTimeout(barGT);barBusy=false;
  if(barGlass){scene.remove(barGlass);barGlass=null}
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
  kay.position.set(BAR.x,0,-15.9);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
 $('barLeave').onclick=closeBar;
-$('barSwap').onclick=()=>barMode(!$('bar').classList.contains('menu'));
-function barKey(e){const k=e.code,m=$('bar').classList.contains('menu'),n=+k.replace('Digit','');
- if(k==='Escape')closeBar();else if(k==='KeyM'||k==='Tab'){e.preventDefault();barMode(!m)}
- else if(n>=1){if(m&&n<=6)barOrder(n-1);else if(!m&&n<=3)barAsk(n-1)}}
+function barKey(e){const k=e.code,n=+k.replace('Digit','');
+ if(k==='Escape')closeBar();else if(n>=1&&n<=DRINKS.length)barOrder(n-1)}
 
 addEventListener('pagehide',save);
 </script>
