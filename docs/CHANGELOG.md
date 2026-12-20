@@ -1859,3 +1859,4 @@
 - 카지노 바텐더 로라: 음료 안 만들 때 20~45초마다 뒤돌아 8~12초 엉덩이 춤(casino/index.html barDance, 주문·바 열면 멈춤)
 - 카지노 로라 춤: 카운터 끝 옆(±4.3,-17.6)으로 걸어 나와 뒤돌아 추고 제자리로(barDance BD_SPOT)
 - 배포 0.602: laura-face-fable36 cccd6145 (카지노 로라 바텐더 대사 목소리 32줄, casino/voice/laura)
+- 배포 0.603: laura-face-fable36 108214a3 (카지노 로라 20~45초마다 카운터 옆 엉덩이 춤, casino/index.html barDance)
