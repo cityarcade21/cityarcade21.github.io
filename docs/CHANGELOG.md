@@ -1857,3 +1857,4 @@
 - 카지노 로라 바텐더 대사 목소리 32줄(af_heart+af_nicole 0.9, casino/voice/laura, casino_special.py BAR_ONLY), index.html SPECIAL LAURA sv:'laura'
 - 배포 0.601: laura-face-fable36 726a4630 (로라 눈 색 회청+동공 둘레 호박색, chars/laura/eyes.png)
 - 카지노 바텐더 로라: 음료 안 만들 때 20~45초마다 뒤돌아 8~12초 엉덩이 춤(casino/index.html barDance, 주문·바 열면 멈춤)
+- 카지노 로라 춤: 카운터 끝 옆(±4.3,-17.6)으로 걸어 나와 뒤돌아 추고 제자리로(barDance BD_SPOT)

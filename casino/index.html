@@ -652,12 +652,18 @@ function blockReact(g){const f=g.fig;g.blkCool=12+Math.random()*6;f.rotation.y=M
  if(DANCERS.includes(g.ch)&&f.dance&&f.dance(null,6+Math.random()*3)){g.mode='dance';return}
  g.wait=Math.max(g.wait||0,1.6);if(g.mode==='slot')g.wait=Math.max(g.wait,2);
  const el=$('npcBub');bubG=g;bubTime=2.6;bubCool=5;el.textContent=ownLine(g,BLOCK_LINES,pick(BLOCK_LINES),'block');hVoice(g.v,el.textContent)}
-// 바텐더 로라 엉덩이 춤(2026-12-20 사용자 "로라도 음료바에서 가끔 뒤돌아서 엉덩이춤"): 음료를 만들지 않을 때 20~45초마다 뒤돌아 8~12초 엉덩이 춤, 끝나면 다시 앞을 봄. 시험 ?dance=1이면 곧 춤
+// 바텐더 로라 엉덩이 춤(2026-12-20 사용자 "로라도 음료바에서 가끔 뒤돌아서 엉덩이춤", "카운터 옆으로 나와서 춤추게"): 음료를 만들지 않을 때 20~45초마다
+// 카운터 끝 옆(BD_SPOT, 좌우 무작위)으로 걸어 나와 뒤돌아 8~12초 엉덩이 춤, 끝나면 제자리(0,-19.05)로 돌아가 앞을 봄. 주문·바 열면 바로 제자리. 시험 ?dance=1이면 곧 춤
+const BD_HOME=[0,-19.05],BD_SPOT=[[-4.3,-17.6],[4.3,-17.6]],BD_W=[[-3.9,-19.05],[3.9,-19.05]];   // BD_W: 카운터 뒤 끝 모서리(뒤로 돌아 나감)
+function barGo(b,pts){b.bpath=pts.slice()}
 function barDance(dt){const b=barMIA;if(!b||CAST.bar!=='laura'||!b.dance)return;
- if(barBusy){if(b.dancing())b.stopDance();if(!b.dancing())b.rotation.y=0;b.bdT=Math.max(b.bdT||0,6);return}
- if(b.dancing())return;if(b.rotation.y)b.rotation.y=0;
+ if(barBusy||tableOpen&&CUR.kind==='bar'){if(b.dancing())b.stopDance();if(b.bst&&b.bst!=='home'){b.position.set(BD_HOME[0],0,BD_HOME[1]);b.rotation.y=0;b.bpath=null;b.bst='home';b.play('idle',1)}b.bdT=Math.max(b.bdT||0,6);return}
+ if(b.bpath&&b.bpath.length){const [tx,tz]=b.bpath[0],dx=tx-b.position.x,dz=tz-b.position.z,d=Math.hypot(dx,dz),st=1.3*dt;b.play('walk',1);b.rotation.y=Math.atan2(dx,dz);
+  if(d<=st){b.position.x=tx;b.position.z=tz;b.bpath.shift()}else{b.position.x+=dx/d*st;b.position.z+=dz/d*st}
+  if(!b.bpath.length){b.play('idle',1);if(b.bst==='out'){if(b.dance('hips',8+Math.random()*4)){b.rotation.y=Math.PI;b.bst='dance'}else b.bst='back'}else{b.rotation.y=0;b.bst='home'}}return}
+ if(b.bst==='dance'){if(b.dancing())return;const sd=b.position.x<0?0:1;b.bst='back';barGo(b,[BD_W[sd],BD_HOME]);return}
  if(b.bdT==null)b.bdT=DANCE_P>=1?1:10+Math.random()*20;b.bdT-=dt;
- if(b.bdT<0&&b.dance('hips',8+Math.random()*4)){b.rotation.y=Math.PI;b.bdT=20+Math.random()*25}}
+ if(b.bdT<0){const sd=Math.random()<.5?0:1;b.bst='out';barGo(b,[BD_W[sd],BD_SPOT[sd]]);b.bdT=20+Math.random()*25}}
 function stepGuests(dt){dealerDance(dt);barDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
