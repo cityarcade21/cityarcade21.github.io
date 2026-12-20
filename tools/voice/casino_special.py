@@ -3,7 +3,7 @@
 #  github.com/thewh1teagle/kokoro-onnx 의 model-files-v1.0 릴리스에서 받아 저장소 밖 폴더에 둔다
 # 2026-12-15 "8명 전원 게스트·VIP·딜러·바텐더로 등장": 방문마다 누가 어느 역할일지 모르므로 한 사람마다 아래 대사를 전부 만든다
 #  손님 대사 SPECIAL L 전부 + HWORD(홀덤 짧은 말) + 'Mind if I sit?'(바 자리 앉을 때)
-#  + 딜러 대사 DLN_BJ·DLN_BAC·DLN_HOLD 전부 + 바텐더 대사(BAR_HI, TOPICS 대답, BAR_EXTRA.mia, DRINKS s) 전부
+#  + 딜러 대사 DLN_BJ·DLN_BAC·DLN_HOLD 전부 + 바텐더 대사(BAR_HI, BAR_SOLO, BAR_EXTRA.mia, DRINKS s) 전부
 #  VIP 대사(vip.js)는 원래 목소리가 없어 만들지 않는다
 # 실행: ./venv/bin/python casino_special.py casino/index.html 모델폴더 casino/voice [ch ...]
 #  → casino/voice/<sv>/<slug>.mp3 (slug 규칙은 index.html hVoice와 같음. 있는 파일은 건너뜀, ffmpeg·node 필요). ch를 주면 그 사람만
@@ -13,7 +13,7 @@ import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from fra
 html,M,O=sys.argv[1:4];ONLY=set(sys.argv[4:]);src=open(html,encoding='utf-8').read()
 def cut(a,b):i=src.index(a);return src[i:src.index(b,i)]
 js='const CAST={};'+(cut('const SPECIAL=[','// the guest-role friends')+cut('const DLN_BJ=','let lastV=0')+cut('const HWORD=','const hVC=')+cut('const DRINKS=','const MIA_V='))
-d=json.loads(subprocess.run(['node','-e',js+'console.log(JSON.stringify({S:SPECIAL.map(s=>[s.ch,s.sv,s.L]),W:Object.values(HWORD),D:[DLN_BJ,DLN_BAC,DLN_HOLD],B:[BAR_HI,TOPICS.map(t=>t[1]),BAR_EXTRA.mia,DRINKS.map(x=>x.s)]}))'],capture_output=True,text=True,check=True).stdout)
+d=json.loads(subprocess.run(['node','-e',js+'console.log(JSON.stringify({S:SPECIAL.map(s=>[s.ch,s.sv,s.L]),W:Object.values(HWORD),D:[DLN_BJ,DLN_BAC,DLN_HOLD],B:[BAR_HI,BAR_SOLO,BAR_EXTRA.mia,DRINKS.map(x=>x.s)]}))'],capture_output=True,text=True,check=True).stdout)
 def flat(x):
   if isinstance(x,str):return [x]
   if isinstance(x,list):return [t for y in x for t in flat(y)]
@@ -33,7 +33,7 @@ FX={'oldking':'asetrate=24000*0.84,aresample=24000,atempo=1.08,highpass=f=120,lo
 # 미도리 jf_alpha는 짧은 낱말(Fold·Raise·Call 등)이 다른 말로 들려(음성 인식으로 확인, 2026-12-17), 이 줄만 jf_alpha 6 : af_bella 4로 섞어 만듦
 MIXT={}   # 예전: 미도리 jf_alpha 짧은 낱말을 jf_alpha+af_bella로 섞어 만들던 목록(2026-12-19 af_jessica로 바꾸며 뺌)
 SAYAS={'eugene':{'Bet.':'I bet.',"All gone. That's a wrap.":"All gone now. That's a wrap.",'Just juice. I have a shoot tomorrow.':'Just a juice. I have a shoot tomorrow.',"I won? Really? Nobody's filming?":"I won? Really?? Nobody's filming?",'One more. No cameras here, right?':'Just one more. No cameras here, right?','Oops! After you, Kay.':'Oops. After you, Kay.'},   # 유진 af_aoede: 음성 인식으로 틀리게 들린 줄(2026-12-19 유진7)
- 'midori':{'Bet.':'I bet.','Check.':'I check.','Fold.':'I fold.',"I'll stay. Perfect fit.":"I'll stay. A perfect fit.",'Ha! Perfect fit.':'Ha! A perfect fit.','Higher, amore.':'Higher, ah-moray.','Mine, cara. Pout for me.':'Mine, cara. Pout. For me.','Hit me, amore. Harder.':'Hit me, amore. Harder!','Make it long and hard. The drink, cara.':'Make it long and hard. The drink, cah-ra.'}}   # 글자는 그대로, 소리만 이 말로(미도리 'Bet.'은 B-E-T로 읽힘. 2026-12-19 af_jessica: Check→'Jack', Fold→'Vold', perfect fit→'Finn'으로 들려 더함)
+ 'midori':{'Higher.':'Go higher.','Bet.':'I bet.','Check.':'I check.','Fold.':'I fold.',"I'll stay. Perfect fit.":"I'll stay. A perfect fit.",'Ha! Perfect fit.':'Ha! A perfect fit.','Mine. Pout for me.':'Mine. Pout. For me.','Hit me. Harder.':'Hit me. Harder!'}}   # 글자는 그대로, 소리만 이 말로(미도리 'Bet.'은 B-E-T로 읽힘. 2026-12-19 af_jessica: Check→'Jack', Fold→'Vold', perfect fit→'Finn'으로 들려 더함)
 SAYAS.update({'oldking':{'Oops! After you, Kay.':'Oops. After you, Kay.','Whoa, careful!':'Whoa. Be careful.'},'navis':{"Oh! Didn't see you there.":"Oh. I didn't see you there.",'Sorry, Kay!':'Sorry, Kay.'}})   # 길 막기 대사 발음(2026-12-19 카지노12, 음성 인식으로 확인)
 SAY_RE={'midori':lambda x:re.sub(r'\bne\?','neh?',x)}   # 2026-12-19 미도리 새 말씨: 말끝 'ne?'가 '니'로 읽혀 소리만 'neh?'로(발음 기호로 확인)
 GUEST_ONLY={'midori','mayparker','eugene'}   # 메이는 블랙잭 딜러지만(2026-12-18 바카라에서 옮김) 딜러 대사는 자기 것(L.dealer)이라 공통 대사는 안 만듦   # 손님으로만 나오는 사람: 딜러·바텐더 대사는 만들지 않음
