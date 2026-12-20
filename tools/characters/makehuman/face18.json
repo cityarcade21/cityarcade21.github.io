@@ -1,5 +1,5 @@
 {
- "_": "완전히 다른 얼굴 18가지(2026-12-20 사용자 '미도리 얼굴 기준 말고 완전 다 다르게 18가지', 스킬 face-new). 어느 인물 얼굴에도 기대지 않음. 값은 MakeHuman 얼굴 조절값(eyes·cheek은 좌우 함께), iris = 눈동자 RGB. 인종은 넣지 않음(인물 설정에서 정함) / 19~30(2026-12-20 사용자 '이쁜얼굴로 12개더' → '다 똑같은데' → 페이블36이 다시): 예쁘면서 서로 확실히 다르게 — 번호마다 대표 부위(얼굴형·눈·코·입 중 2~3곳)를 0.7~1.0으로 크게, 나머지는 0.3~0.6. 피부톤·화장 세기·눈썹 모양도 번호마다 다르게. 예쁨 지키기: 매부리코·나이 올림·눈썹 내림·눈 줄임·입꼬리 내림은 안 씀, 입술색은 너무 어둡지 않게, 입을 넓힐 때 입꼬리 올림은 0.4까지(입술 칠이 번짐) / 31~42(2026-12-20 사용자 '미도리 방식으로 12개'): 미도리 때 예쁘게 나온 조건 그대로 — 미도리 얼굴 옆 폭 비율 씌움(rx:1), 값은 0.2~0.7, 화장 옅게, 번호마다 인종 비율(race)을 다르게 해서 생김새를 가름 / 43~50(2026-12-20 사용자 '완전히 새로운 얼굴 8개'): 미도리 방식(rx·race) 그대로, 앞 번호에 없던 조합 — 인종 비율 폭을 넓히고(동양 100%·흑인 60%까지) 피부톤·눈썹 모양·입 크기를 번호마다 크게 다르게",
+ "_": "완전히 다른 얼굴 18가지(2026-12-20 사용자 '미도리 얼굴 기준 말고 완전 다 다르게 18가지', 스킬 face-new). 어느 인물 얼굴에도 기대지 않음. 값은 MakeHuman 얼굴 조절값(eyes·cheek은 좌우 함께), iris = 눈동자 RGB. 인종은 넣지 않음(인물 설정에서 정함) / 19~30(2026-12-20 사용자 '이쁜얼굴로 12개더' → '다 똑같은데' → 페이블36이 다시): 예쁘면서 서로 확실히 다르게 — 번호마다 대표 부위(얼굴형·눈·코·입 중 2~3곳)를 0.7~1.0으로 크게, 나머지는 0.3~0.6. 피부톤·화장 세기·눈썹 모양도 번호마다 다르게. 예쁨 지키기: 매부리코·나이 올림·눈썹 내림·눈 줄임·입꼬리 내림은 안 씀, 입술색은 너무 어둡지 않게, 입을 넓힐 때 입꼬리 올림은 0.4까지(입술 칠이 번짐) / 31~42(2026-12-20 사용자 '미도리 방식으로 12개'): 미도리 때 예쁘게 나온 조건 그대로 — 미도리 얼굴 옆 폭 비율 씌움(rx:1), 값은 0.2~0.7, 화장 옅게, 번호마다 인종 비율(race)을 다르게 해서 생김새를 가름 / 43~50(2026-12-20 사용자 '완전히 새로운 얼굴 8개'): 미도리 방식(rx·race) 그대로, 앞 번호에 없던 조합 — 인종 비율 폭을 넓히고(동양 100%·흑인 60%까지) 피부톤·눈썹 모양·입 크기를 번호마다 크게 다르게 / 51~58(2026-12-20 사용자 '아이라인 연한 얼굴로 다시 8개'): 미도리 방식, 아이라인 0·눈두덩 0.12까지·속눈썹 0.65~0.8 갈색",
  "list": [
   {
    "no": 1,
@@ -3312,6 +3312,550 @@
     "geo": [
      0.85,
      0.02,
+     0.01,
+     1.05
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 51,
+   "name": "맑은 계란형",
+   "iris": [
+    95,
+    145,
+    195
+   ],
+   "race": {
+    "caucasian": 0.8,
+    "asian": 0.2
+   },
+   "rx": 1,
+   "t": {
+    "head/head-oval": 0.6,
+    "eyes/eye-scale-incr": 0.5,
+    "nose/nose-scale-horiz-decr": 0.4,
+    "nose/nose-point-up": 0.2,
+    "chin/chin-width-decr": 0.4,
+    "mouth/mouth-lowerlip-volume-incr": 0.3,
+    "mouth/mouth-cupidsbow-incr": 0.4
+   },
+   "look": {
+    "skin": [
+     1,
+     1,
+     1
+    ],
+    "lip": [
+     225,
+     125,
+     135
+    ],
+    "la": 0.65,
+    "blush": [
+     242,
+     168,
+     170
+    ],
+    "ba": 0.2,
+    "shadow": [
+     215,
+     180,
+     170
+    ],
+    "sa": 0.1,
+    "liner": 0,
+    "lash": 0.75,
+    "lc": [
+     80,
+     56,
+     42
+    ],
+    "brow": [
+     135,
+     105,
+     72
+    ],
+    "bt": 0,
+    "geo": [
+     0.9,
+     0.03,
+     0.03,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 52,
+   "name": "아기 고양이",
+   "iris": [
+    105,
+    155,
+    110
+   ],
+   "race": {
+    "caucasian": 0.6,
+    "asian": 0.4
+   },
+   "rx": 1,
+   "t": {
+    "eyes/eye-corner2-up": 0.5,
+    "eyes/eye-scale-incr": 0.5,
+    "head/head-round": 0.3,
+    "nose/nose-scale-vert-decr": 0.4,
+    "nose/nose-point-up": 0.4,
+    "mouth/mouth-scale-horiz-decr": 0.4,
+    "mouth/mouth-upperlip-middle-up": 0.4
+   },
+   "look": {
+    "skin": [
+     1,
+     1,
+     1
+    ],
+    "lip": [
+     240,
+     135,
+     120
+    ],
+    "la": 0.65,
+    "blush": [
+     250,
+     170,
+     150
+    ],
+    "ba": 0.25,
+    "shadow": [
+     0,
+     0,
+     0
+    ],
+    "sa": 0,
+    "liner": 0,
+    "lash": 0.8,
+    "lc": [
+     80,
+     56,
+     42
+    ],
+    "brow": [
+     130,
+     100,
+     68
+    ],
+    "bt": 0,
+    "geo": [
+     0.9,
+     0.08,
+     0.03,
+     0.95
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 53,
+   "name": "순한 처진 눈",
+   "iris": [
+    115,
+    135,
+    160
+   ],
+   "race": {
+    "caucasian": 1
+   },
+   "rx": 1,
+   "t": {
+    "eyes/eye-corner2-down": 0.6,
+    "eyes/eye-scale-incr": 0.5,
+    "head/head-oval": 0.4,
+    "cheek/cheek-volume-incr": 0.2,
+    "mouth/mouth-upperlip-volume-incr": 0.4,
+    "mouth/mouth-lowerlip-volume-incr": 0.5,
+    "nose/nose-volume-decr": 0.3
+   },
+   "look": {
+    "skin": [
+     1,
+     1,
+     1
+    ],
+    "lip": [
+     210,
+     120,
+     140
+    ],
+    "la": 0.65,
+    "blush": [
+     238,
+     165,
+     172
+    ],
+    "ba": 0.18,
+    "shadow": [
+     205,
+     175,
+     185
+    ],
+    "sa": 0.1,
+    "liner": 0,
+    "lash": 0.7,
+    "lc": [
+     80,
+     56,
+     42
+    ],
+    "brow": [
+     140,
+     110,
+     76
+    ],
+    "bt": 0,
+    "geo": [
+     0.9,
+     -0.06,
+     0.03,
+     0.95
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 54,
+   "name": "햇살 주근깨",
+   "iris": [
+    150,
+    115,
+    60
+   ],
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.1
+   },
+   "rx": 1,
+   "t": {
+    "mouth/mouth-angles-up": 0.3,
+    "mouth/mouth-scale-horiz-incr": 0.4,
+    "mouth/mouth-dimples-in": 0.4,
+    "eyes/eye-height1-decr": 0.2,
+    "nose/nose-point-up": 0.4,
+    "head/head-invertedtriangular": 0.3
+   },
+   "look": {
+    "skin": [
+     0.97,
+     0.93,
+     0.88
+    ],
+    "lip": [
+     232,
+     120,
+     105
+    ],
+    "la": 0.65,
+    "blush": [
+     245,
+     160,
+     135
+    ],
+    "ba": 0.25,
+    "shadow": [
+     0,
+     0,
+     0
+    ],
+    "sa": 0,
+    "liner": 0,
+    "lash": 0.65,
+    "lc": [
+     80,
+     56,
+     42
+    ],
+    "brow": [
+     150,
+     118,
+     80
+    ],
+    "bt": 0,
+    "geo": [
+     0.9,
+     0.02,
+     0.03,
+     1
+    ],
+    "freckle": 0.5
+   }
+  },
+  {
+   "no": 55,
+   "name": "하트형 도톰 입술",
+   "iris": [
+    160,
+    115,
+    55
+   ],
+   "race": {
+    "caucasian": 0.7,
+    "african": 0.3
+   },
+   "rx": 1,
+   "t": {
+    "head/head-invertedtriangular": 0.6,
+    "mouth/mouth-upperlip-volume-incr": 0.7,
+    "mouth/mouth-lowerlip-volume-incr": 0.7,
+    "mouth/mouth-cupidsbow-incr": 0.5,
+    "eyes/eye-trans-out": 0.3,
+    "cheek/cheek-bones-incr": 0.4,
+    "nose/nose-point-width-decr": 0.4
+   },
+   "look": {
+    "skin": [
+     0.93,
+     0.87,
+     0.82
+    ],
+    "lip": [
+     205,
+     95,
+     110
+    ],
+    "la": 0.7,
+    "blush": [
+     225,
+     145,
+     135
+    ],
+    "ba": 0.15,
+    "shadow": [
+     190,
+     150,
+     130
+    ],
+    "sa": 0.1,
+    "liner": 0,
+    "lash": 0.8,
+    "lc": [
+     80,
+     56,
+     42
+    ],
+    "brow": [
+     105,
+     78,
+     55
+    ],
+    "bt": 0,
+    "geo": [
+     1,
+     0.05,
+     0.02,
+     1.05
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 56,
+   "name": "긴 얼굴 청초",
+   "iris": [
+    150,
+    165,
+    175
+   ],
+   "race": {
+    "caucasian": 1
+   },
+   "rx": 1,
+   "t": {
+    "head/head-scale-vert-incr": 0.5,
+    "head/head-oval": 0.5,
+    "nose/nose-greek-incr": 0.4,
+    "nose/nose-scale-horiz-decr": 0.5,
+    "eyebrows/eyebrows-trans-up": 0.4,
+    "eyes/eye-scale-incr": 0.3,
+    "mouth/mouth-scale-horiz-decr": 0.3,
+    "mouth/mouth-lowerlip-volume-incr": 0.3
+   },
+   "look": {
+    "skin": [
+     1,
+     1,
+     1
+    ],
+    "lip": [
+     230,
+     140,
+     150
+    ],
+    "la": 0.6,
+    "blush": [
+     240,
+     175,
+     180
+    ],
+    "ba": 0.12,
+    "shadow": [
+     0,
+     0,
+     0
+    ],
+    "sa": 0,
+    "liner": 0,
+    "lash": 0.65,
+    "lc": [
+     80,
+     56,
+     42
+    ],
+    "brow": [
+     155,
+     122,
+     85
+    ],
+    "bt": 0,
+    "geo": [
+     0.8,
+     0.06,
+     0.04,
+     1.05
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 57,
+   "name": "동양 믹스 맑은 눈",
+   "iris": [
+    85,
+    55,
+    38
+   ],
+   "race": {
+    "asian": 0.6,
+    "caucasian": 0.4
+   },
+   "rx": 1,
+   "t": {
+    "eyes/eye-epicanthus-in": 0.4,
+    "eyes/eye-scale-incr": 0.4,
+    "head/head-oval": 0.5,
+    "chin/chin-width-decr": 0.5,
+    "nose/nose-volume-decr": 0.4,
+    "mouth/mouth-lowerlip-volume-incr": 0.4,
+    "mouth/mouth-scale-horiz-decr": 0.2
+   },
+   "look": {
+    "skin": [
+     1,
+     0.98,
+     0.96
+    ],
+    "lip": [
+     235,
+     115,
+     110
+    ],
+    "la": 0.65,
+    "blush": [
+     245,
+     170,
+     160
+    ],
+    "ba": 0.2,
+    "shadow": [
+     220,
+     180,
+     165
+    ],
+    "sa": 0.1,
+    "liner": 0,
+    "lash": 0.7,
+    "lc": [
+     80,
+     56,
+     42
+    ],
+    "brow": [
+     100,
+     75,
+     54
+    ],
+    "bt": 0,
+    "geo": [
+     0.95,
+     0,
+     0.02,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 58,
+   "name": "구릿빛 건강미",
+   "iris": [
+    120,
+    80,
+    45
+   ],
+   "race": {
+    "caucasian": 0.5,
+    "african": 0.3,
+    "asian": 0.2
+   },
+   "rx": 1,
+   "t": {
+    "cheek/cheek-bones-incr": 0.6,
+    "head/head-diamond": 0.4,
+    "eyes/eye-corner2-up": 0.3,
+    "eyes/eye-scale-incr": 0.3,
+    "mouth/mouth-upperlip-volume-incr": 0.5,
+    "mouth/mouth-lowerlip-volume-incr": 0.6,
+    "mouth/mouth-scale-horiz-incr": 0.3,
+    "chin/chin-width-decr": 0.3
+   },
+   "look": {
+    "skin": [
+     0.84,
+     0.76,
+     0.68
+    ],
+    "lip": [
+     200,
+     110,
+     95
+    ],
+    "la": 0.7,
+    "blush": [
+     210,
+     130,
+     105
+    ],
+    "ba": 0.14,
+    "shadow": [
+     170,
+     125,
+     95
+    ],
+    "sa": 0.12,
+    "liner": 0,
+    "lash": 0.8,
+    "lc": [
+     80,
+     56,
+     42
+    ],
+    "brow": [
+     75,
+     54,
+     40
+    ],
+    "bt": 0,
+    "geo": [
+     1.05,
+     0.06,
      0.01,
      1.05
     ],
