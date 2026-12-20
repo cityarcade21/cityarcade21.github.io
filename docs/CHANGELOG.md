@@ -1835,3 +1835,4 @@
 - 로라 가슴 조금 더 모음(페이블36, breast-dist-decr 0.4), 정면 전신 사진 보냄. 사용자 확인 기다림
 - 로라 맨몸(가슴 0.4) 여러 각도 사진 보냄(전신 8장·상반신 4장, 스크래치에서만): 꼭지 사이 19.5cm, 치수는 python3 tools/body_size.py --file <laura.json>. 사용자 확인 기다림
 - 로라 게임 파일 chars/laura 만듦(맨몸 laura_game.json + 그림, make_laura.py 출력 laura.json에서 그림 이름만 바꿈). 게임 코드에는 아직 안 넣음. 혼자 춤 5가지 영상·눈 색 12가지 상반신 사진 보냄(스크래치)
+- 카지노 음료 바텐더 로라 전담(맨몸, 목소리 없음): casino/index.html fix.bar='laura'·SPECIAL LAURA, casino/kay.js ONE.laura
