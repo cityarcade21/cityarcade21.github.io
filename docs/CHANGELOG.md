@@ -1817,3 +1817,4 @@
 - 2026-12-20 시티세계관2: 케이 돈 이야기 대사 13줄을 친구 돕기로 바꿈(index.html LINES·docs/KAY_LINES.md, 목소리 sfx/kay 13개 새로, 발음 확인함)
 - 배포 0.592: 시티세계관2 world-cleanup 47427eed (케이 대사 13줄 돈 이야기→친구 돕기·목소리 13개, HANDOFF 이름 맞춤, 규칙 한 줄)
 - 2026-12-20 시티세계관2: 미도리 말씨를 일본·이탈리아계 말버릇 영어로(WORLD.md), 대사 4줄 darling→bella·cara·ne?·amore(room1009·카지노, 목소리 새로·발음 확인)
+- 2026-12-20 세계관: 카지노 음료 바텐더 로라(laura) 추가 (docs/WORLD.md)
