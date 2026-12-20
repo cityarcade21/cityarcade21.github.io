@@ -95,7 +95,7 @@ RACE={'A':{'asian':.9,'caucasian':.1},'B':{'asian':.6,'caucasian':.4},'C':{'asia
  'I':{'asian':.8,'caucasian':.2},'J':{'asian':1.},'K':{'asian':.5,'caucasian':.5},'L':{'asian':.9,'caucasian':.1},'M':{'caucasian':.85,'african':.15},
  'N':{'african':.9,'caucasian':.1},'O':{'caucasian':1.},'P':{'asian':.9,'caucasian':.1},'Q':{'asian':.7,'caucasian':.3},'R':{'asian':.4,'caucasian':.6}}
 for r in('asian','caucasian','african'):KEEP.pop('macrodetails/%s-female-young'%r,None)
-for r,v in (RACE[CAND] if CAND in RACE else json.loads(os.environ.get('RACE','{"caucasian":1}'))).items():   # FACE18: 인종은 env RACE(인물 설정)
+for r,v in (RACE[CAND] if CAND in RACE else (os.environ.get('FACE18') and _F.get('race')) or json.loads(os.environ.get('RACE','{"caucasian":1}'))).items():   # face18.json 번호에 race가 있으면 그 값(31~42 미도리 방식)   # FACE18: 인종은 env RACE(인물 설정)
  KEEP['macrodetails/%s-female-young'%r]=v
 def load_obj(p):
     V=[];VT=[];F=[];g=None
@@ -138,7 +138,7 @@ for i,yy in enumerate(yb):
     m=(np.abs(GP[:,1]-yy)<.06)&(np.abs(O[:,0])>.15)&(GP[:,2]>-.2)
     if m.sum()>8:rx[i]=np.clip(np.median(np.abs(GP[m,0])/np.abs(O[m,0])),.8,1.1)
 for _ in range(3):rx[1:-1]=(rx[:-2]+rx[1:-1]+rx[2:])/3
-if not os.environ.get('FACE18'):NEW[:,0]*=np.interp(NEW[:,1],yb,rx);print('폭 비율',np.round(rx[::4],3))   # FACE18(새 인물 후보)에는 안 씌움: 미도리 윤곽이 남아 '미도리 얼굴'로 보임(2026-12-20 페이블36)
+if not os.environ.get('FACE18') or _F.get('rx'):NEW[:,0]*=np.interp(NEW[:,1],yb,rx);print('폭 비율',np.round(rx[::4],3))   # FACE18(새 인물 후보)에는 안 씌움: 미도리 윤곽이 남아 '미도리 얼굴'로 보임(2026-12-20 페이블36)
 y=GP[:,1];w=(sm((y-5.8)/.4)*sm((GP[:,2]-.15)/.35))[:,None]   # 얼굴 앞쪽만(옆머리·귀·뒷머리 자리는 그대로 → 머리카락이 그대로 맞음)
 P=GP*(1-w)+NEW*w;Dl=P-GP;ch=np.abs(Dl).sum(1)>1e-6
 print('크기',np.round(s,4),'바뀐 점',ch.sum(),'최대 이동',round(np.abs(Dl).max(),3))
