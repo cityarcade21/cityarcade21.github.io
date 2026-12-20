@@ -29,7 +29,7 @@ function caption(cap,a){if(!cap||a<=0)return;const SER='italic 900 SZpx "Liberat
   if(cap.style==='q'){if(cap.num){rich(cap.num,y,100,SER,OR,OR,a);y+=118}(cap.en||[]).forEach(t=>{rich(t,y,92,SER,OR,OR,a);y+=100})}
   else{y+=40;(cap.en||[]).forEach(t=>{rich(t,y,84,SAN,'#ffffff',OR,a);y+=96})}
   y+=8;(cap.ko||[]).forEach(t=>{rich(t,y,66,KO,'#ffffff',OR,a);y+=80})}
-async function frame(o){const w=o.W||W(o.face),eo=w['mouth-open']||0;applyFace(w);const fy=o.fy??.28,H2=Math.round(2*(1-fy)*1920);
+async function frame(o){const w=o.W||W(o.face),eo=w['mouth-open']||0;applyFace(w);const fy=o.fy??.28,H2=Math.round(2*Math.max(fy,1-fy)*1920);   // 얼굴 높이 fy가 위·아래 어느 쪽이든 화면을 다 덮게
   const url=await __mt.talk({id:'kay',t:o.t||0,open:Math.max(o.open||0,eo),round:o.round||0,zoom:o.zoom??.55,yaw:o.yaw||0,nod:o.nod||0,turn:o.turn||0,tilt:o.tilt||0},1080,H2);
   const im=new Image();im.src=url;await im.decode();g.drawImage(im,0,-(H2/2-fy*1920));caption(o.cap,o.capA??1);
   if(window.__safe){g.strokeStyle='rgba(0,255,120,.8)';g.lineWidth=4;g.setLineDash([18,12]);g.strokeRect(60,250,1080-60-150,1920-250-420);g.setLineDash([])}

@@ -1,0 +1,92 @@
+[
+ {
+  "label": "A 문자 그대로 + 질문",
+  "face": "B06",
+  "lines": [
+   [
+    "She texts",
+    "sans",
+    "w",
+    80
+   ],
+   [
+    "“I had a bad day.”",
+    "serif",
+    "o",
+    100
+   ],
+   [
+    "What do you reply?",
+    "sans",
+    "w",
+    74
+   ]
+  ],
+  "ko": "\"오늘 힘들었어\"에 뭐라고 할래요?",
+  "fy": 0.6,
+  "y0": 420
+ },
+ {
+  "label": "B 답장 4가지",
+  "face": "A07",
+  "lines": [
+   [
+    "4 replies",
+    "serif",
+    "o",
+    130
+   ],
+   [
+    "to “I had a bad day.”",
+    "sans",
+    "w",
+    76
+   ]
+  ],
+  "ko": "\"오늘 힘들었어\"에 보낼 답장 4가지",
+  "fy": 0.6,
+  "y0": 420
+ },
+ {
+  "label": "C 대부분 틀리는 답",
+  "face": "A04",
+  "lines": [
+   [
+    "Most men",
+    "sans",
+    "w",
+    100
+   ],
+   [
+    "reply wrong",
+    "serif",
+    "o",
+    130
+   ]
+  ],
+  "ko": "대부분 남자가 틀리는 답장",
+  "fy": 0.6,
+  "y0": 420
+ },
+ {
+  "label": "D 몇 번 보낼래?",
+  "face": "B06",
+  "lines": [
+   [
+    "Which one",
+    "serif",
+    "o",
+    120
+   ],
+   [
+    "would you send?",
+    "sans",
+    "w",
+    88
+   ]
+  ],
+  "ko": "당신이라면 몇 번을 보낼래요?",
+  "fy": 0.6,
+  "y0": 420
+ }
+]
