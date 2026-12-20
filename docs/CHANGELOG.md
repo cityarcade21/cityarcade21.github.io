@@ -1858,3 +1858,4 @@
 - 카지노 로라 바텐더 대사 목소리 32줄(af_heart+af_nicole 0.9, casino/voice/laura, casino_special.py BAR_ONLY), index.html SPECIAL LAURA sv:'laura'
 - 배포 0.601: laura-face-fable36 726a4630 (로라 눈 색 회청+동공 둘레 호박색, chars/laura/eyes.png)
 - 배포 0.602: laura-face-fable36 cccd6145 (카지노 로라 바텐더 대사 목소리 32줄, casino/voice/laura)
+- 2026-12-20 카지노 음료바: 바텐더 대화 메뉴(TALK·DRINK MENU 바꾸기 버튼) 뺌, 음료 메뉴만 늘 보임. 바텐더는 딜러처럼 9~16초마다 혼자 한마디(TOPICS 대답, 다 쓸 때까지 안 겹침, barIdle). 키 1~6 주문

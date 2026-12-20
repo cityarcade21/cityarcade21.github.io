@@ -142,7 +142,7 @@ body.fp #bHands{top:38%}
 #barTtl{font:18px Bungee;color:#ffd24a;text-align:center;margin-bottom:8px}
 #barTalk{display:flex;flex-direction:column;gap:7px}
 #barTalk button{text-align:left;background:#3b2a52;border:1px solid #c79a3a;border-radius:12px;padding:11px 14px;font:700 14px Inter;color:#fff;cursor:pointer}
-#barMenu{display:none;grid-template-columns:1fr 1fr 1fr;gap:7px}
+#barMenu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
 #barMenu button{background:#2a1838;border:1px solid #5a3a72;border-radius:12px;padding:6px 2px;font:700 12px Inter;color:#fff;cursor:pointer}
 #barMenu button i{display:block;font-style:normal;font-size:26px;line-height:32px}#barMenu button span{display:block;color:#ffd24a;font-weight:800}
 #barMenu button.no{opacity:.4}
@@ -350,7 +350,7 @@ body.fp #bHands{top:38%}
  <div id="barSay"><b>MIA · BARTENDER</b><span id="barSayT"></span></div>
  <div id="barG"></div>
  <div id="barK" class="bbl"></div>
- <div id="barPanel"><div id="barTtl">TALK</div><div id="barTalk"></div><div id="barMenu"></div><button id="barSwap">🍸 DRINK MENU</button></div>
+ <div id="barPanel"><div id="barTtl">DRINK MENU</div><div id="barMenu"></div></div>
 </div>
 
 <script src="../lib/three.min.js"></script>
@@ -1479,18 +1479,16 @@ const BARG=["Another one, Mia.","This place never closes.","I came for one drink
 if(CAST.bar)BARG.splice(0,BARG.length,...BARG.filter(t=>!/\bMia\b/.test(t)));
 const BAR_EXTRA={mia:["Coming up.","Not driving after this, right?","Tab's closed, Kay. Win something first."],kay:["Taking a cab. Promise."],guest:["Mind if I sit?"]};
 const MIA_V='af_nova';// MIA's voice (2026-12-06 user choice #7), lines made by tools/voice/casino_bar.py
-let barTop=[],barT=null,barKT=null,barGT=null,barGlass=null,barBusy=false;
+let barTop=[],barT=null,barIT=null,barKT=null,barGT=null,barGlass=null,barBusy=false;
 function barSay(t){$('barSayT').textContent=t;$('barSay').style.opacity=1;hVoice(BARV,t)}
 function barKay(t,d){clearTimeout(barKT);barKT=setTimeout(()=>{const b=$('barK');b.textContent='Kay: "'+t+'"';b.style.opacity=1;hVoice('af_bella',t);barKT=setTimeout(()=>b.style.opacity=0,2800)},d||0)}
 function barGuest(){const gs=[0,1].filter(i=>barSeats[i]);if(!gs.length)return;const i=pick(gs),g=barSeats[i];barGSay(i,g,ownLine(g,BARG,pick(BARG),'bar'))}
 function barGSay(i,g,t){const el=$('barG');hVoice(g.v,t);
  el.innerHTML='<b>'+g.name+'</b>'+t;el.style.left=i?'auto':'8px';el.style.right=i?'8px':'auto';el.style.opacity=1;clearTimeout(barGT);barGT=setTimeout(()=>el.style.opacity=0,2600)}
-function barTalkUI(){$('barTalk').innerHTML='';barTop.forEach((t,j)=>{const b=document.createElement('button');b.textContent='"'+t[0]+'"';b.onclick=()=>barAsk(j);$('barTalk').appendChild(b)})}
 function barMenuUI(){$('barMenu').innerHTML='';DRINKS.forEach((d,j)=>{const b=document.createElement('button');b.className=S.chips<d.p?'no':'';b.innerHTML='<i>'+d.i+'</i>'+d.n+'<span>$'+d.p+'</span>';b.onclick=()=>barOrder(j);$('barMenu').appendChild(b)})}
-function barMode(menu){$('bar').classList.toggle('menu',menu);$('barTtl').textContent=menu?'DRINK MENU':'TALK';$('barSwap').textContent=menu?'💬 BACK TO TALK':'🍸 DRINK MENU';if(menu)barMenuUI();$('bar').style.setProperty('--barPH',$('barPanel').offsetHeight+'px')}
-function barPickTopics(){const pool=TOPICS.filter(t=>!barTop.includes(t)).sort(()=>Math.random()-.5);while(barTop.length<3)barTop.push(pool.pop())}
-function barAsk(j){if(barBusy)return;const t=barTop[j];barKay(t[0]);barBusy=true;
- setTimeout(()=>{barSay(t[1]);barBusy=false;const pool=TOPICS.filter(x=>!barTop.includes(x));barTop[j]=pool[Math.random()*pool.length|0];barTalkUI();if(Math.random()<.25)setTimeout(barGuest,700+t[1].length*60)},600+t[0].length*60)}// wait for the spoken line to end
+function barMode(){$('bar').classList.add('menu');barMenuUI();$('bar').style.setProperty('--barPH',$('barPanel').offsetHeight+'px')}
+// 2026-12-20 user: no talk menu, the bartender says what she wants now and then (like the dealers). Lines = TOPICS answers, no repeat until all used
+function barIdle(first){clearTimeout(barIT);barIT=setTimeout(()=>{if(!tableOpen||CUR.kind!=='bar')return;if(!barBusy&&performance.now()-lastV>1500){if(!barTop.length)barTop=TOPICS.map(t=>t[1]).sort(()=>Math.random()-.5);const t=barTop.pop();barSay(t);if(Math.random()<.25)setTimeout(barGuest,700+t.length*60)}barIdle()},first?first:9000+Math.random()*7000)}
 function barOrder(j){if(barBusy)return;const d=DRINKS[j];
  if(S.chips<d.p){barSay(BAR_EXTRA.mia[2]);return}
  S.chips-=d.p;save();showChips();barMenuUI();barBusy=true;const ask=d.a&&Math.random()<.35;barSay(BAR_EXTRA.mia[ask?1:0]);if(ask)barKay(BAR_EXTRA.kay[0],1900);
@@ -1505,16 +1503,14 @@ function openBar(){barMan();CUR={kind:'bar',T:BAR};tableOpen=true;roam.forEach(g
  kay.position.set(BAR.x,-.05,BAR.z);kay.rotation.y=Math.PI;kay.play('sit',1);
  if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('bar').style.display='block';
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
- barTop=[];barPickTopics();barTalkUI();barMode(false);barSay(pick(BAR_HI));$('barK').style.opacity=0;$('barG').style.opacity=0;if(Math.random()<.4)setTimeout(barGuest,2200)}
-function closeBar(){tableOpen=false;$('bar').style.display='none';clearTimeout(barKT);clearTimeout(barGT);barBusy=false;
+ barTop=[];barMode();barSay(pick(BAR_HI));barIdle(7000);$('barK').style.opacity=0;$('barG').style.opacity=0;if(Math.random()<.4)setTimeout(barGuest,2200)}
+function closeBar(){tableOpen=false;$('bar').style.display='none';clearTimeout(barKT);clearTimeout(barIT);clearTimeout(barGT);barBusy=false;
  if(barGlass){scene.remove(barGlass);barGlass=null}
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
  kay.position.set(BAR.x,0,-15.9);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
 $('barLeave').onclick=closeBar;
-$('barSwap').onclick=()=>barMode(!$('bar').classList.contains('menu'));
-function barKey(e){const k=e.code,m=$('bar').classList.contains('menu'),n=+k.replace('Digit','');
- if(k==='Escape')closeBar();else if(k==='KeyM'||k==='Tab'){e.preventDefault();barMode(!m)}
- else if(n>=1){if(m&&n<=6)barOrder(n-1);else if(!m&&n<=3)barAsk(n-1)}}
+function barKey(e){const k=e.code,n=+k.replace('Digit','');
+ if(k==='Escape')closeBar();else if(n>=1&&n<=DRINKS.length)barOrder(n-1)}
 
 addEventListener('pagehide',save);
 </script>
