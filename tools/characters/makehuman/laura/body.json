@@ -43,7 +43,7 @@
   "macrodetails/universal-female-young-maxmuscle-averageweight": 0.3,
   "macrodetails/universal-female-young-averagemuscle-maxweight": 0.25,
   "macrodetails/caucasian-female-young": 1.0,
-  "breast/breast-dist-decr": 0.3
+  "breast/breast-dist-decr": 0.4
  },
- "_bust": "가슴 모음(2026-12-20 사용자 '가슴 살짝 모으고' 0.2 → '좀더모아서' 0.3): breast-dist-decr. 치수는 python3 tools/body_size.py --file <laura.json>"
+ "_bust": "가슴 모음(2026-12-20 사용자 '가슴 살짝 모으고' 0.2 → '좀더모아서' 0.3 → '조금 더 모으기' 0.4): breast-dist-decr. 치수는 python3 tools/body_size.py --file <laura.json>"
 }
