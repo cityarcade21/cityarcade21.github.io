@@ -1462,20 +1462,20 @@ const DRINKS=[
  {id:'tequila',n:'Tequila Shot',i:'🥂',p:15,c:0xf4e3a0,a:1,s:"Tequila. Salt and lime on the side.",k:"One shot. One more hand."},
  {id:'gin',n:'Gin & Tonic',i:'🍹',p:20,c:0xd8f4e8,a:1,s:"Gin and tonic, extra lime.",k:"Bitter. Just like my last hand."}];
 const BAR_HI=["What'll it be, Kay?","Back again?","Rough night at the tables?","Kay! The usual?","Sit anywhere. Well, sit there."];
-const TOPICS=[
- ["Any tips for blackjack?","Never take insurance. And never trust a dealer who smiles."],
- ["Busy night?","Busy enough. The slots are louder than the band."],
- ["Who's winning big tonight?","Some guy at hold'em. He tips in pennies."],
- ["What's good here?","The Neon Mule. Ginger, lime and one bad decision."],
- ["Do you ever play?","Once. Lost my car. Now I mix drinks."],
- ["How long have you worked here?","Six years. The carpet is older than me."],
- ["Seen any cheaters?","One. Security walked him out the back. Nobody asked twice."],
- ["Is the baccarat dealer single?","Ha. Ask him yourself, Kay."],
- ["Why is it always night in here?","No clocks, no windows. Time is bad for business."],
- ["Long night. Make it strong.","Strong it is. And the water's on the house."],
- ["Know the city well?","Every street. Drive north and the lights never stop."],
- ["Who plays the music?","A guy named Sal. He knows three songs. You've heard all three."]];
-const BARG=["Another one, Mia.","This place never closes.","I came for one drink. Three hours ago.","Mia makes the best Mule in town.","Don't tell my wife I'm here.","Cheers, Kay.","The slots took my rent. Worth it."];
+// 2026-12-20 user: the bartender talks on her own like the dealers (no talk menu). One line every 9-16 s, no repeat until all used
+const BAR_SOLO=["Every night, same story. Somebody's about to win it all.",
+ "The slots are louder than the band tonight.",
+ "Some guy at hold'em tips in pennies. I still smile.",
+ "Lean in, Kay. Nobody hears anything at this bar.",
+ "No clocks, no windows. Time is bad for business.",
+ "Never take insurance. And never trust a dealer who smiles.",
+ "A guy named Sal plays the music. He knows three songs.",
+ "Bourbon's the house favorite. Ask anyone at the tables.",
+ "Security walked a cheater out last night. Nobody asked twice.",
+ "I could pour these with my eyes closed. Want to see?",
+ "Big winners always come back here. So do the losers.",
+ "Water's on the house, Kay. Everything else costs a smile."];
+const BARG=["Another one, Mia.","This place never closes.","I came for one drink. Three hours ago.","Mia pours the best bourbon in town.","Don't tell my wife I'm here.","Cheers, Kay.","The slots took my rent. Worth it."];
 if(CAST.bar)BARG.splice(0,BARG.length,...BARG.filter(t=>!/\bMia\b/.test(t)));
 const BAR_EXTRA={mia:["Coming up.","Not driving after this, right?","Tab's closed, Kay. Win something first."],kay:["Taking a cab. Promise."],guest:["Mind if I sit?"]};
 const MIA_V='af_nova';// MIA's voice (2026-12-06 user choice #7), lines made by tools/voice/casino_bar.py
@@ -1487,8 +1487,8 @@ function barGSay(i,g,t){const el=$('barG');hVoice(g.v,t);
  el.innerHTML='<b>'+g.name+'</b>'+t;el.style.left=i?'auto':'8px';el.style.right=i?'8px':'auto';el.style.opacity=1;clearTimeout(barGT);barGT=setTimeout(()=>el.style.opacity=0,2600)}
 function barMenuUI(){$('barMenu').innerHTML='';DRINKS.forEach((d,j)=>{const b=document.createElement('button');b.className=S.chips<d.p?'no':'';b.innerHTML='<i>'+d.i+'</i>'+d.n+'<span>$'+d.p+'</span>';b.onclick=()=>barOrder(j);$('barMenu').appendChild(b)})}
 function barMode(){$('bar').classList.add('menu');barMenuUI();$('bar').style.setProperty('--barPH',$('barPanel').offsetHeight+'px')}
-// 2026-12-20 user: no talk menu, the bartender says what she wants now and then (like the dealers). Lines = TOPICS answers, no repeat until all used
-function barIdle(first){clearTimeout(barIT);barIT=setTimeout(()=>{if(!tableOpen||CUR.kind!=='bar')return;if(!barBusy&&performance.now()-lastV>1500){if(!barTop.length)barTop=TOPICS.map(t=>t[1]).sort(()=>Math.random()-.5);const t=barTop.pop();barSay(t);if(Math.random()<.25)setTimeout(barGuest,700+t.length*60)}barIdle()},first?first:9000+Math.random()*7000)}
+// 2026-12-20 user: no talk menu, the bartender says what she wants now and then (like the dealers). Lines = BAR_SOLO
+function barIdle(first){clearTimeout(barIT);barIT=setTimeout(()=>{if(!tableOpen||CUR.kind!=='bar')return;if(!barBusy&&performance.now()-lastV>1500){if(!barTop.length)barTop=BAR_SOLO.slice().sort(()=>Math.random()-.5);const t=barTop.pop();barSay(t);if(Math.random()<.25)setTimeout(barGuest,700+t.length*60)}barIdle()},first?first:9000+Math.random()*7000)}
 function barOrder(j){if(barBusy)return;const d=DRINKS[j];
  if(S.chips<d.p){barSay(BAR_EXTRA.mia[2]);return}
  S.chips-=d.p;save();showChips();barMenuUI();barBusy=true;const ask=d.a&&Math.random()<.35;barSay(BAR_EXTRA.mia[ask?1:0]);if(ask)barKay(BAR_EXTRA.kay[0],1900);

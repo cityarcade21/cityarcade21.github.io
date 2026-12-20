@@ -3,7 +3,7 @@
 #  github.com/thewh1teagle/kokoro-onnx 의 model-files-v1.0 릴리스에서 받아 저장소 밖 폴더에 둔다
 # 2026-12-15 "8명 전원 게스트·VIP·딜러·바텐더로 등장": 방문마다 누가 어느 역할일지 모르므로 한 사람마다 아래 대사를 전부 만든다
 #  손님 대사 SPECIAL L 전부 + HWORD(홀덤 짧은 말) + 'Mind if I sit?'(바 자리 앉을 때)
-#  + 딜러 대사 DLN_BJ·DLN_BAC·DLN_HOLD 전부 + 바텐더 대사(BAR_HI, TOPICS 대답, BAR_EXTRA.mia, DRINKS s) 전부
+#  + 딜러 대사 DLN_BJ·DLN_BAC·DLN_HOLD 전부 + 바텐더 대사(BAR_HI, BAR_SOLO, BAR_EXTRA.mia, DRINKS s) 전부
 #  VIP 대사(vip.js)는 원래 목소리가 없어 만들지 않는다
 # 실행: ./venv/bin/python casino_special.py casino/index.html 모델폴더 casino/voice [ch ...]
 #  → casino/voice/<sv>/<slug>.mp3 (slug 규칙은 index.html hVoice와 같음. 있는 파일은 건너뜀, ffmpeg·node 필요). ch를 주면 그 사람만
@@ -13,7 +13,7 @@ import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from fra
 html,M,O=sys.argv[1:4];ONLY=set(sys.argv[4:]);src=open(html,encoding='utf-8').read()
 def cut(a,b):i=src.index(a);return src[i:src.index(b,i)]
 js='const CAST={};'+(cut('const SPECIAL=[','// the guest-role friends')+cut('const DLN_BJ=','let lastV=0')+cut('const HWORD=','const hVC=')+cut('const DRINKS=','const MIA_V='))
-d=json.loads(subprocess.run(['node','-e',js+'console.log(JSON.stringify({S:SPECIAL.map(s=>[s.ch,s.sv,s.L]),W:Object.values(HWORD),D:[DLN_BJ,DLN_BAC,DLN_HOLD],B:[BAR_HI,TOPICS.map(t=>t[1]),BAR_EXTRA.mia,DRINKS.map(x=>x.s)]}))'],capture_output=True,text=True,check=True).stdout)
+d=json.loads(subprocess.run(['node','-e',js+'console.log(JSON.stringify({S:SPECIAL.map(s=>[s.ch,s.sv,s.L]),W:Object.values(HWORD),D:[DLN_BJ,DLN_BAC,DLN_HOLD],B:[BAR_HI,BAR_SOLO,BAR_EXTRA.mia,DRINKS.map(x=>x.s)]}))'],capture_output=True,text=True,check=True).stdout)
 def flat(x):
   if isinstance(x,str):return [x]
   if isinstance(x,list):return [t for y in x for t in flat(y)]
