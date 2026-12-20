@@ -1854,3 +1854,4 @@
 - 카지노 음료 바텐더 로라 전담(맨몸, 목소리 없음): casino/index.html fix.bar='laura'·SPECIAL LAURA, casino/kay.js ONE.laura
 - 로라 눈 색: 자연스러운 회청+동공 둘레 호박색(사용자 선택 C), chars/laura/eyes.png, 만드는 법 tools/characters/makehuman/laura/eye_natural.py
 - 배포 0.600: laura-face-fable36 db0f6b46 (카지노 음료 바텐더 로라 전담, 목소리 없음·말풍선만, chars/laura)
+- 카지노 로라 바텐더 대사 목소리 32줄(af_heart+af_nicole 0.9, casino/voice/laura, casino_special.py BAR_ONLY), index.html SPECIAL LAURA sv:'laura'
