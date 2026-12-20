@@ -12,7 +12,8 @@ CFG={'bess':dict(base='longtee_game.json',files=['hero_game.json','longtee_game.
      'ember':dict(base='bikini_game.json',files=['bikini_game.json','officer_game.json','ember_game.json'],noBase=['halter','shoes','heels']),
      'midori':dict(base='midori_game.json',files=['midori_game.json'],noBase=[]),
      'maytry':dict(base='maytry_game.json',files=['maytry_game.json'],noBase=[]),
-     'mayparker':dict(base='maybare_game.json',files=['maybare_game.json'],noBase=[])}[ch]   # 메이 댄스 케이 옷(2026-12-17 메이4): 맨몸 바탕 chars/mayparker/maybare_game.json(두피 칠·안경 A·귀걸이), 미도리와 같은 방식   # 메이 옷 맞춰 보기(2026-12-17 메이3, 맨몸 시험 모델 chars/maytry/ — 저장소에 올리지 않음): 미도리와 같은 방식   # 미도리(2026-12-17 사용자 "댄스게임에는 케이 의상 전부"): 맨몸 모델이라 바탕 옷 없음. 인자는 옷 모양 이름(cocktail, mh23 …, tee=케이 기본 티+반바지). 옷 그림은 케이 폴더 것을 씀(복사 안 함)
+     'mayparker':dict(base='maybare_game.json',files=['maybare_game.json'],noBase=[]),
+     'eugene':dict(base='eugene_game.json',files=['eugene_game.json'],noBase=[])}[ch]   # 유진 케이 옷 전체(2026-12-19 유진7 사용자 "케이옷 유진에게 전부입혀보기"): 메이와 같은 방식(뼈 기준 자세 맞춤)   # 메이 댄스 케이 옷(2026-12-17 메이4): 맨몸 바탕 chars/mayparker/maybare_game.json(두피 칠·안경 A·귀걸이), 미도리와 같은 방식   # 메이 옷 맞춰 보기(2026-12-17 메이3, 맨몸 시험 모델 chars/maytry/ — 저장소에 올리지 않음): 미도리와 같은 방식   # 미도리(2026-12-17 사용자 "댄스게임에는 케이 의상 전부"): 맨몸 모델이라 바탕 옷 없음. 인자는 옷 모양 이름(cocktail, mh23 …, tee=케이 기본 티+반바지). 옷 그림은 케이 폴더 것을 씀(복사 안 함)
 D=f'chars/{ch}/';OUT=D+'outfits/';os.makedirs(OUT,exist_ok=True)
 RAY=.6;MIN=float(os.environ.get("MIN",.07))
 def vnorm(P,F):
@@ -50,7 +51,7 @@ def prepose(X):
       if not sel.any():continue
       hk,hm,Rm,u,sc=T[bidx];q=X[sel]-hk;q=q+np.outer(q@u,u)*(sc-1);Y[sel]+=rw[sel,c][:,None]*(q@Rm.T+hm)
   return Y/rw.sum(1,keepdims=True)
-RQ=prepose(RP) if ch in('mayparker','maytry') or os.environ.get('PREPOSE')=='1' else RP
+RQ=prepose(RP) if ch in('mayparker','maytry','eugene') or os.environ.get('PREPOSE')=='1' else RP
 d,j=tt.query(RQ);ok=d<.35;res=np.zeros_like(RP);res[ok]=TP[j[ok]]-RQ[ok]
 rv=cKDTree(RP[ok]);dd,jj=rv.query(RP[~ok],k=16);w=1/(dd+.05)**2;w/=w.sum(1,keepdims=True);res[~ok]=(res[ok][jj]*w[...,None]).sum(1)
 disp=RQ-RP+res;print('prepose ok',round(float(ok.mean()),3))
@@ -72,7 +73,7 @@ skipn=('head','neck','hand','thumb','index','middle','ring','pinky','foot','ball
 skf=tuple(x for x in skipn if x!='neck' and not (FULL and x in('foot','ball')))   # 베스는 발까지 메운 살로 이음(발목 경계에 점·틈이 생기던 것)
 sk=np.array([sum(w for i,w in zip(RI[v],RW[v]) if RBN[i].startswith(skf)) for v in range(len(RP))])>.3
 fill_f=fill_f[~sk[fill_f].any(1)]
-if ch in('midori','maytry','mayparker'):fill_f=fill_f[:0]   # 미도리는 맨몸 전체가 있어 메울 살 없음
+if ch in('midori','maytry','mayparker','eugene'):fill_f=fill_f[:0]   # 미도리는 맨몸 전체가 있어 메울 살 없음
 used=np.unique(fill_f);rem=-np.ones(len(RP),int);rem[used]=np.arange(len(used))
 FP=RM[used];FF=rem[fill_f];FN=vnorm(FP,FF)
 _,fj=tt.query(FP);FI=TI[fj];FW=TW[fj]
@@ -121,7 +122,7 @@ for n in NS:
   for m in O['meshes']:
     if m['name']=='skin':continue
     P=move(np.array(m['pos'],float).reshape(-1,3))
-    if m['name']!='heels' and ch not in('midori','maytry','mayparker'):   # 살을 뚫는 옷 점은 살 바깥 MIN으로
+    if m['name']!='heels' and ch not in('midori','maytry','mayparker','eugene'):   # 살을 뚫는 옷 점은 살 바깥 MIN으로
       dd,jj=st.query(P);s=SP[jj];nn=SN[jj];h=((P-s)*nn).sum(1);bad=(h<MIN)&(dd<.6);P[bad]+=(MIN-h[bad])[:,None]*nn[bad]
     m=dict(m);m['pos']=P.round(4).tolist()
     SI=np.array(m['skinIndex']).reshape(-1,4);SW=np.array(m['skinWeight']).reshape(-1,4);NI=[];NW=[]
@@ -131,8 +132,8 @@ for n in NS:
         if w>0:g=KM[i];acc[g]=acc.get(g,0)+w
       it=sorted(acc.items(),key=lambda x:-x[1])[:4]+[(0,0)]*4;NI+=[int(x) for x,_ in it[:4]];NW+=[round(float(y),4) for _,y in it[:4]]
     m['skinIndex']=NI;m['skinWeight']=NW;m.pop('n',None);m.pop('footN',None);ms.append(m)
-    if m.get('tex') and ch not in('midori','maytry','mayparker'):shutil.copy('chars/kay/outfits/'+m['tex'],OUT+m['tex'])
-  if ch in('midori','maytry','mayparker'):
+    if m.get('tex') and ch not in('midori','maytry','mayparker','eugene'):shutil.copy('chars/kay/outfits/'+m['tex'],OUT+m['tex'])
+  if ch in('midori','maytry','mayparker','eugene'):
     idx=[k for k,m in enumerate(ms) if m['name']!='heels']
     if idx:
       AP=np.concatenate([np.array(ms[k]['pos'],float).reshape(-1,3) for k in idx]);dd,jj=st.query(AP);nn=SN[jj];h=((AP-SP[jj])*nn).sum(1);need=np.where(dd<.6,np.clip(MIN-h,0,None),0)
@@ -148,7 +149,7 @@ for n in NS:
     P=np.array(m['pos'],float).reshape(-1,3);F=np.array(m['idx']).reshape(-1,3);TA.append(P[F[:,0]]);TB.append(P[F[:,1]]);TC.append(P[F[:,2]])
   TA=np.concatenate(TA);TB=np.concatenate(TB);TC=np.concatenate(TC);tct=cKDTree((TA+TB+TC)/3)
   cov=covered(BP,BN,TA,TB,TC,tct,back=.3)&~VS
-  if ch in('midori','maytry','mayparker'):   # 옷 밑단·허리 둘레(옷 열린 가장자리) 가까운 살은 남김: 숨기면 춤출 때 옷 사이 틈으로 뒤가 비침. 엉덩이 골 같은 옷 한가운데는 그대로 숨김
+  if ch in('midori','maytry','mayparker','eugene'):   # 옷 밑단·허리 둘레(옷 열린 가장자리) 가까운 살은 남김: 숨기면 춤출 때 옷 사이 틈으로 뒤가 비침. 엉덩이 골 같은 옷 한가운데는 그대로 숨김
     HM=[]
     for m in ms:
       if m['name']=='heels':continue
@@ -173,8 +174,8 @@ for n in NS:
   J={'shape':sh,'meshes':ms,'hide':H,'noBase':CFG['noBase']+(['tiara'] if ch=='bess' and n=='674' else []),   # 베스 후드 카디건만 티아라 벗김(2026-12-15 사용자 요청)
        'heel':O.get('heel'),'base':CFG['base']}
   json.dump(J,open(f'{OUT}{"r_" if ROOMSRC else ""}{sh}.json','w'),separators=(',',':'))
-  if ch in('midori','maytry','mayparker'):print(ch,sh,'hide',int(hid.sum()),'/',len(hid),'fill tris',len(ff));continue
+  if ch in('midori','maytry','mayparker','eugene'):print(ch,sh,'hide',int(hid.sum()),'/',len(hid),'fill tris',len(ff));continue
   it=dict(KL[f'mh{n}']);lst.append(it)
   for h in it.get('heels',[]):shutil.copy('chars/kay/outfits/'+h,OUT+h)
   print(ch,n,'hide',int(hid.sum()),'/',len(hid),'fill tris',len(ff))
-if ch not in('midori','maytry','mayparker'):json.dump(lst,open(OUT+os.environ.get('LIST','list.json'),'w'),ensure_ascii=False,indent=1)
+if ch not in('midori','maytry','mayparker','eugene'):json.dump(lst,open(OUT+os.environ.get('LIST','list.json'),'w'),ensure_ascii=False,indent=1)
