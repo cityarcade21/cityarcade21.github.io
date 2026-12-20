@@ -1826,3 +1826,4 @@
 - 로라 얼굴 후보 78~87 더함(페이블36, MakeHuman 자료실 CC-BY 인물 모델 10명, face18.json src.author에 만든 사람). 사용자 선택 기다림
 - 로라 얼굴 후보 88~95 더함(페이블36, 북유럽 얼굴 8가지, face18.json _nordic). 사용자 선택 기다림
 - 로라 얼굴 후보 96~103 더함(페이블36, 북유럽 얼굴 8가지 더, face18.json _nordic). 사용자 선택 기다림
+- 얼굴 후보에 자료실 머리 씌우는 도구 더함(페이블36, tools/characters/makehuman/hair_lib/hair_on_face.py, 로라 100번에 머리 12가지 비교 사진). 사용자 선택 기다림
