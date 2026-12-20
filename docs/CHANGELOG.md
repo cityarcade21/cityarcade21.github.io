@@ -1826,3 +1826,4 @@
 - 2026-12-19 카지노 음료바 메뉴 6개 추가(버번·버번 더블·보드카·아이리시 위스키·데킬라 샷·진토닉, 목소리 포함), 세로 메뉴 4칸, 메뉴 볼 때 케이 말풍선을 메뉴판 위로. tools/voice/casino_bar.py CAST 오류 고침
 - 배포 0.594: 시티세계관2 world-cleanup 3b889ca7(미도리 말씨 대사 4줄·목소리) · relaxed-planck 12e5dc5d(카지노 메이·미도리 돌려 말하는 초대 대사, 미도리 대사 새 말씨·casino/voice/midori) · funny-bohr b2055282(음료바 메뉴 6개·세로 4칸) · 페이블36 cocktail-corner c5eab540(댄스 미도리 칵테일 드레스 TOPFLAT)
 - 2026-12-19 유진7: main 아이디 바꿈(yujin→eugene)에 맞춰 유진 옷 47벌을 chars/eugene/outfits로, 카지노 목소리 casino/voice/eugene(af_aoede, 새 대사 23줄 더)
+- 배포 0.595: 유진7 keen-ptolemy bb130f20 (댄스 유진 옷 49벌, 카지노 유진 EUGENE·목소리 af_aoede 70개, fit_other·casino_special eugene 설정)
