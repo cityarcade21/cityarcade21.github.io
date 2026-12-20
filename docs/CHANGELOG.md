@@ -1783,3 +1783,4 @@
 - 2026-12-19 미도리 승무원(kal_game.json) 하이힐 윗단 빈틈을 살로 채움: midori_game.json 몸에서 발목 아래(y<-6.9)·발가락 끝 안쪽(z<ball+.15) 삼각형 3,482개 중 해당분 되살림(FEETFILL 표시). 다른 옷 모델은 아직
 - 배포 0.581: 미도리 표정 sleepy-hopper e84a7155 (미도리 승무원 옷 하이힐 윗단·발목 빈틈 살로 채움, chars/midori/kal_game.json)
 - 2026-12-19 미도리19: 미도리 브라수트(brasuit_game.json) 하이힐 윗단 빈틈도 살로 채움(삼각형 778개, FEETFILL). 승무원과 같은 방법을 tools/midori_feetfill.py로 만듦(kal을 똑같이 다시 만들어 확인). 목폴라·정장·장교복은 구두가 없어 발 살이 이미 다 있음
+- 2026-12-20 미도리 목 1.5cm 짧게(사용자 시안 C 선택): `tools/midori_tall.py -0.15 1 <파일> <파일> --more`를 chars/midori의 TALL 표시 파일 54개 전부에(TALL.dy 0.1881→0.0381). 키 167.5cm, 둘레 그대로. bone_check·scale_check·dance_check 문제 없음
