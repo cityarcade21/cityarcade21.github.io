@@ -25,15 +25,17 @@ k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');n=0
 VX={'bess':(.5*k.get_voice_style('bf_isabella')+.5*k.get_voice_style('af_nicole'),.88,'en-us'),
     'navis':('af_kore',.92,'en-us'),'deepdark':('af_nicole',.9,'en-us'),'oak':('bm_george',.86,'en-us'),'oldking':('bm_daniel',.78,'en-gb'),
     'midori':('af_jessica',.9,'en-us'),   # 2026-12-19 사용자 선택 M(Room1009 midori_lines.py와 같음, 예전 jf_alpha)
+    'eugene':('af_aoede',1.0,'en-us'),   # 유진(EUGENE, 2026-12-19 유진7 사용자 선택 A, Room1009 eugene_lines.py와 같음)
     'mayparker':(.5*k.get_voice_style('af_heart')+.5*k.get_voice_style('af_bella'),1.08,'en-us')}   # 메이(2026-12-18 메이7): Room1009 may_lines.py와 같은 목소리   # 미도리(2026-12-17): Room1009 midori_lines.py와 같은 목소리
 # 올드킹(2026-12-15 카지노8): 본편 oldking_lines.py와 같은 할아버지 효과(낮춤·떨림)
 FX={'oldking':'asetrate=24000*0.84,aresample=24000,atempo=1.08,highpass=f=120,lowpass=f=4200,vibrato=f=6.5:d=0.22,aformat=sample_fmts=s16'}   # 2026-12-19 카지노12: vibrato 뒤에 highpass를 두면 어떤 줄은 소리가 0이 되어(ffmpeg 6.1) 필터를 vibrato 앞으로
 # 미도리 jf_alpha는 짧은 낱말(Fold·Raise·Call 등)이 다른 말로 들려(음성 인식으로 확인, 2026-12-17), 이 줄만 jf_alpha 6 : af_bella 4로 섞어 만듦
 MIXT={}   # 예전: 미도리 jf_alpha 짧은 낱말을 jf_alpha+af_bella로 섞어 만들던 목록(2026-12-19 af_jessica로 바꾸며 뺌)
-SAYAS={'midori':{'Bet.':'I bet.','Check.':'I check.','Fold.':'I fold.',"I'll stay. Perfect fit.":"I'll stay. A perfect fit.",'Ha! Perfect fit.':'Ha! A perfect fit.','Higher, amore.':'Higher, ah-moray.','Mine, cara. Pout for me.':'Mine, cara. Pout. For me.','Hit me, amore. Harder.':'Hit me, amore. Harder!','Make it long and hard. The drink, cara.':'Make it long and hard. The drink, cah-ra.'}}   # 글자는 그대로, 소리만 이 말로(미도리 'Bet.'은 B-E-T로 읽힘. 2026-12-19 af_jessica: Check→'Jack', Fold→'Vold', perfect fit→'Finn'으로 들려 더함)
+SAYAS={'eugene':{'Bet.':'I bet.',"All gone. That's a wrap.":"All gone now. That's a wrap.",'Just juice. I have a shoot tomorrow.':'Just a juice. I have a shoot tomorrow.',"I won? Really? Nobody's filming?":"I won? Really?? Nobody's filming?",'One more. No cameras here, right?':'Just one more. No cameras here, right?','Oops! After you, Kay.':'Oops. After you, Kay.'},   # 유진 af_aoede: 음성 인식으로 틀리게 들린 줄(2026-12-19 유진7)
+ 'midori':{'Bet.':'I bet.','Check.':'I check.','Fold.':'I fold.',"I'll stay. Perfect fit.":"I'll stay. A perfect fit.",'Ha! Perfect fit.':'Ha! A perfect fit.','Higher, amore.':'Higher, ah-moray.','Mine, cara. Pout for me.':'Mine, cara. Pout. For me.','Hit me, amore. Harder.':'Hit me, amore. Harder!','Make it long and hard. The drink, cara.':'Make it long and hard. The drink, cah-ra.'}}   # 글자는 그대로, 소리만 이 말로(미도리 'Bet.'은 B-E-T로 읽힘. 2026-12-19 af_jessica: Check→'Jack', Fold→'Vold', perfect fit→'Finn'으로 들려 더함)
 SAYAS.update({'oldking':{'Oops! After you, Kay.':'Oops. After you, Kay.','Whoa, careful!':'Whoa. Be careful.'},'navis':{"Oh! Didn't see you there.":"Oh. I didn't see you there.",'Sorry, Kay!':'Sorry, Kay.'}})   # 길 막기 대사 발음(2026-12-19 카지노12, 음성 인식으로 확인)
 SAY_RE={'midori':lambda x:re.sub(r'\bne\?','neh?',x)}   # 2026-12-19 미도리 새 말씨: 말끝 'ne?'가 '니'로 읽혀 소리만 'neh?'로(발음 기호로 확인)
-GUEST_ONLY={'midori','mayparker'}   # 메이는 블랙잭 딜러지만(2026-12-18 바카라에서 옮김) 딜러 대사는 자기 것(L.dealer)이라 공통 대사는 안 만듦   # 손님으로만 나오는 사람: 딜러·바텐더 대사는 만들지 않음
+GUEST_ONLY={'midori','mayparker','eugene'}   # 메이는 블랙잭 딜러지만(2026-12-18 바카라에서 옮김) 딜러 대사는 자기 것(L.dealer)이라 공통 대사는 안 만듦   # 손님으로만 나오는 사람: 딜러·바텐더 대사는 만들지 않음
 COMMON=d['W']+['Mind if I sit?']+flat(d['D'])+flat(d['B'])
 # 길 막기 대사(2026-12-19 카지노12): 로비 캐릭터가 케이 길을 막을 때 하는 말, 모든 캐릭터가 자기 목소리로
 _i=src.index('const BLOCK_LINES=');BLOCK=json.loads(src[src.index('[',_i):src.index(']',_i)+1])

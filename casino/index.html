@@ -148,6 +148,9 @@ body.fp #bHands{top:38%}
 #barMenu button.no{opacity:.4}
 #barSwap{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:12px 0;font:15px Bungee;background:#c79a3a;color:#1a1020;cursor:pointer}
 #bar.menu #barTalk{display:none}#bar.menu #barMenu{display:grid}
+/* 12 drinks (2026-12-19): 4 per row in portrait, Kay's line sits above the taller menu */
+#barMenu{grid-template-columns:repeat(4,1fr);gap:6px}#barMenu button{padding:4px 1px;font-size:11px}#barMenu button i{font-size:22px;line-height:26px}
+#bar.menu #barK{bottom:calc(var(--barPH,282px) + 12px)}
 @media (min-aspect-ratio:1/1) and (max-height:500px){#barSay{top:52px}#barK{bottom:130px}#barPanel{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}#barTtl{display:none}#barTalk{flex-direction:row}#barTalk button{flex:1;padding:7px 8px;font-size:12px}#barMenu{grid-template-columns:repeat(6,1fr)}#barMenu button i{font-size:18px;line-height:22px}#barSwap{padding:8px 0;margin-top:6px}}
 /* hold'em (2026-12-06 user choice: layout B, docs/mockups/casino_holdem.png) */
 #hold{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0007,#0002 30%,#0003 45%,#0009 70%,#000d);overflow:hidden}
@@ -343,7 +346,7 @@ body.fp #bHands{top:38%}
 </div>
 
 <div id="bar">
- <div class="top"><div class="chips" id="chips5">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="barLeave">✕ LEAVE</button></div></div>
+ <div class="top"><div class="chips" id="chips6">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="barLeave">✕ LEAVE</button></div></div>
  <div id="barSay"><b>MIA · BARTENDER</b><span id="barSayT"></span></div>
  <div id="barG"></div>
  <div id="barK" class="bbl"></div>
@@ -369,7 +372,7 @@ let S;try{S=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
 if(!S||typeof S.chips!=='number')S={chips:START,refill:''};
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
-function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips);document.getElementById('chips4').textContent='◉ '+fmt(S.chips);document.getElementById('chips5').textContent='◉ '+fmt(S.chips)}
+function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips);document.getElementById('chips4').textContent='◉ '+fmt(S.chips);document.getElementById('chips5').textContent='◉ '+fmt(S.chips);document.getElementById('chips6').textContent='◉ '+fmt(S.chips)}
 save();showChips();
 const $=id=>document.getElementById(id);
 
@@ -483,7 +486,7 @@ const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer,
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
 // CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
 // (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene'],GUEST_ONLY=['midori','mayparker','eugene'];// eugene 유진: 손님으로만(2026-12-18 유진5), 목소리 없음(sv null, 말풍선만)
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene'],GUEST_ONLY=['midori','mayparker','eugene'];// eugene 유진: 손님으로만(2026-12-18 유진5), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
 // midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
 // oldking 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
 const VIP_OK=['deepdark','oak','navis','oldking'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
@@ -574,7 +577,7 @@ const SPECIAL=[
   bj:{hit:["Hit. Fortune favors the old.","One more. I have seen worse odds.","Another, young dealer."],stand:["I stand. Like a king.","Enough. I have lived long by knowing when."],bust:["Bah. The gods laugh.","Too greedy. Even kings forget."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],bj:["Twenty-one. A thousand years of practice."],join:["May an old man sit?","Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting.","Enough for one night."]},
   bac:{bet:["Banker. It sounds like a royal treasurer.","Player. I was once a player.","The tie. Old kings like balance."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],join:["Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting."]},
   hold:{think:["Hmm. Like chess. Slow.","Let me remember an old trick.","Kay, your eyes tell a story."],raise:["Raise. A king does not whisper.","Higher."],call:["Call.","I will see it."],check:["Check."],fold:["Fold. Retreat is also strategy.","I let this one go."],allin:["All in. Like the last battle."],win:["The crown returns!","Ha! Old, not finished."],bust:["Gone. Like my kingdom."],join:["Deal me in. Gently. My hands are old."],leave:["Goodbye, Kay. My ravens are waiting."]}}},
- {name:'EUGENE',ch:'eugene',sex:'f',sv:null,body:0xf2e6d8,style:'careful',L:{
+ {name:'EUGENE',ch:'eugene',sex:'f',sv:'eugene',body:0xf2e6d8,style:'careful',L:{
   lobby:["Kay! Hi. I'm Eugene. I'm not famous here, right?","First time in a casino. I'm only watching. Mostly.","My manager thinks I'm asleep.","Everything sparkles. Like a film set.","Don't tell anyone you saw me, okay?"],
   bar:["Something sweet, please. Not too strong.","Just juice. I have a shoot tomorrow.","Cheers, Kay. To quiet nights."],
   bj:{"hit": ["Hit, please. One more take.", "Another card. I'm used to reshoots.", "One more. No cameras here, right?"], "stand": ["I'll stop here. That's a wrap.", "Cut. I'm staying."], "bust": ["Oh no. Too many. Like my schedule.", "Over. Can we do another take?"], "win": ["I won? Really? Nobody's filming?", "Yay. Finally something goes my way."], "lose": ["That's okay. Nobody knows me here anyway.", "Lost. Still better than a bad review."], "bj": ["Twenty-one! In Seoul, this would be front page news."], "join": ["Can I sit here? Please don't take my photo.", "Is this seat free? I'm hiding from paparazzi."], "leave": ["Bye, Kay. Early call time tomorrow.", "I should go. The ferry back to Newport."]},
@@ -1453,7 +1456,13 @@ const DRINKS=[
  {id:'roller',n:'High Roller',i:'🥃',p:50,c:0xd08a2a,a:1,s:"High Roller, neat. For the big spenders.",k:"Smooth. Like losing slowly."},
  {id:'cola',n:'Cherry Cola',i:'🥤',p:10,c:0x8a1a2a,s:"Cherry Cola, extra ice.",k:"Sugar. Exactly what I needed."},
  {id:'esp',n:'Espresso',i:'☕',p:10,c:0x3a2010,s:"Espresso. You'll need it.",k:"Okay. Now I'm awake."},
- {id:'water',n:'Sparkling',i:'💧',p:5,c:0x9adfff,s:"Sparkling water. Smart choice.",k:"Hydrated and still lucky."}];
+ {id:'water',n:'Sparkling',i:'💧',p:5,c:0x9adfff,s:"Sparkling water. Smart choice.",k:"Hydrated and still lucky."},
+ {id:'bourbon',n:'Bourbon',i:'🥃',p:20,c:0xb5651d,a:1,s:"Bourbon, one ice cube.",k:"Warm all the way down."},
+ {id:'bourbon2',n:'Bourbon Double',i:'🥃',p:35,c:0x9a4e12,a:1,s:"Double bourbon. Long night, huh?",k:"Twice the courage."},
+ {id:'vodka',n:'Vodka',i:'🍸',p:20,c:0xeef6ff,a:1,s:"Vodka, ice cold.",k:"Clean. Like a fresh deck."},
+ {id:'irish',n:'Irish Whiskey',i:'🥃',p:25,c:0xc98a32,a:1,s:"Irish whiskey. Smooth one.",k:"Here's to the luck of the Irish."},
+ {id:'tequila',n:'Tequila Shot',i:'🥂',p:15,c:0xf4e3a0,a:1,s:"Tequila. Salt and lime on the side.",k:"One shot. One more hand."},
+ {id:'gin',n:'Gin & Tonic',i:'🍹',p:20,c:0xd8f4e8,a:1,s:"Gin and tonic, extra lime.",k:"Bitter. Just like my last hand."}];
 const BAR_HI=["What'll it be, Kay?","Back again?","Rough night at the tables?","Kay! The usual?","Sit anywhere. Well, sit there."];
 const TOPICS=[
  ["Any tips for blackjack?","Never take insurance. And never trust a dealer who smiles."],
@@ -1480,7 +1489,7 @@ function barGSay(i,g,t){const el=$('barG');hVoice(g.v,t);
  el.innerHTML='<b>'+g.name+'</b>'+t;el.style.left=i?'auto':'8px';el.style.right=i?'8px':'auto';el.style.opacity=1;clearTimeout(barGT);barGT=setTimeout(()=>el.style.opacity=0,2600)}
 function barTalkUI(){$('barTalk').innerHTML='';barTop.forEach((t,j)=>{const b=document.createElement('button');b.textContent='"'+t[0]+'"';b.onclick=()=>barAsk(j);$('barTalk').appendChild(b)})}
 function barMenuUI(){$('barMenu').innerHTML='';DRINKS.forEach((d,j)=>{const b=document.createElement('button');b.className=S.chips<d.p?'no':'';b.innerHTML='<i>'+d.i+'</i>'+d.n+'<span>$'+d.p+'</span>';b.onclick=()=>barOrder(j);$('barMenu').appendChild(b)})}
-function barMode(menu){$('bar').classList.toggle('menu',menu);$('barTtl').textContent=menu?'DRINK MENU':'TALK';$('barSwap').textContent=menu?'💬 BACK TO TALK':'🍸 DRINK MENU';if(menu)barMenuUI()}
+function barMode(menu){$('bar').classList.toggle('menu',menu);$('barTtl').textContent=menu?'DRINK MENU':'TALK';$('barSwap').textContent=menu?'💬 BACK TO TALK':'🍸 DRINK MENU';if(menu)barMenuUI();$('bar').style.setProperty('--barPH',$('barPanel').offsetHeight+'px')}
 function barPickTopics(){const pool=TOPICS.filter(t=>!barTop.includes(t)).sort(()=>Math.random()-.5);while(barTop.length<3)barTop.push(pool.pop())}
 function barAsk(j){if(barBusy)return;const t=barTop[j];barKay(t[0]);barBusy=true;
  setTimeout(()=>{barSay(t[1]);barBusy=false;const pool=TOPICS.filter(x=>!barTop.includes(x));barTop[j]=pool[Math.random()*pool.length|0];barTalkUI();if(Math.random()<.25)setTimeout(barGuest,700+t[1].length*60)},600+t[0].length*60)}// wait for the spoken line to end
