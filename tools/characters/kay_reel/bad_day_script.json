@@ -1,25 +1,282 @@
 [
- {"say":"She texts, \"I had a bad day.\"","style":"n","en":["She texts","*“I had a bad day.”*"],"ko":["그녀가 \"오늘 힘들었어\"라고 보내요"],"face":"A09"},
- {"say":"Your reply decides if she feels heard,","style":"n","en":["Your reply decides","if she feels *heard*"],"ko":["당신 답장에 달렸어요, 위로받을지"],"face":"A18"},
- {"say":"or if she texts someone else.","style":"n","en":["or if she texts","*someone else*"],"ko":["아니면 다른 사람에게 연락할지"],"face":"B01"},
- {"say":"Most men reply, \"Oh no, what happened?\"","style":"n","en":["Most men reply","*“Oh no, what happened?”*"],"ko":["대부분 남자는 \"헐, 무슨 일인데?\""],"face":"A16"},
- {"say":"and it sounds like they want the details, not her.","style":"n","en":["It sounds like they want","the *details*, not *her*"],"ko":["그녀보다 사연이 궁금한 것처럼 들려요"],"face":"A07"},
- {"say":"When she tells you she had a bad day,","style":"n","en":["When she tells you","she had a *bad day*"],"ko":["힘든 하루였다고 말할 때"],"face":"A09"},
- {"say":"she's not looking for a solution.","style":"n","en":["she's not looking","for a *solution*"],"ko":["그녀는 해결책을 바라는 게 아니에요"],"face":"A18"},
- {"say":"She wants to feel heard.","style":"n","en":["She wants to","feel *heard*"],"ko":["그냥 들어 주길 바라요"],"face":"A16"},
- {"say":"Number one.","style":"q","num":"#1","en":[],"ko":[],"face":"A04"},
- {"say":"Come here, tell me everything,","style":"q","num":"#1","en":["“Come here, tell","me everything"],"ko":["“이리 와, 다 말해 봐"],"face":"A07"},
- {"say":"and I'll take your side,","style":"q","num":"#1","en":["and I'll take","your side,"],"ko":["네 편 들어줄게"],"face":"A04"},
- {"say":"even if you're wrong.","style":"q","num":"#1","en":["even if","you're wrong”"],"ko":["네가 틀려도”"],"face":"B15"},
- {"say":"It's warm and funny.","style":"n","en":["It's warm","and *funny*"],"ko":["따뜻하고 재밌어요"],"face":"A19"},
- {"say":"She can vent without being judged.","style":"n","en":["She can *vent*","without being *judged*"],"ko":["눈치 안 보고 털어놓을 수 있어요"],"face":"A09"},
- {"say":"It makes her feel understood.","style":"n","en":["It makes her feel","*understood*"],"ko":["이해받는다고 느껴요"],"face":"A16"},
- {"say":"Number two. Sounds rough.","style":"q","num":"#2","en":["“Sounds rough."],"ko":["“힘들었겠다."],"face":"A09"},
- {"say":"Want to talk about it, or want me to distract you?","style":"q","num":"#2","en":["Want to talk about it,","or want me to","distract you?”"],"ko":["얘기할래, 아니면 딴생각하게 해 줄까?”"],"face":"A18"},
- {"say":"It lets her choose what she needs.","style":"n","en":["It lets her *choose*","what she needs"],"ko":["필요한 걸 그녀가 고르게 해 줘요"],"face":"A04"},
- {"say":"Number three. I'm calling you in five minutes. Pick up.","style":"q","num":"#3","en":["“I'm calling you in","five minutes. Pick up.”"],"ko":["“5분 뒤에 전화할게. 받아.”"],"face":"B01"},
- {"say":"Your voice beats any text.","style":"n","en":["Your *voice* beats","any text"],"ko":["어떤 문자보다 목소리가 나아요"],"face":"A07"},
- {"say":"Number four. Ugh. Who do I need to fight?","style":"q","num":"#4","en":["“Ugh. Who do I","need to fight?”"],"ko":["“아 진짜, 누구랑 싸우면 돼?”"],"face":"B15"},
- {"say":"She laughs, and knows you're on her side.","style":"n","en":["She laughs, and knows","you're on her *side*"],"ko":["웃게 되고, 당신이 자기 편인 걸 알아요"],"face":"A19"},
- {"say":"Which one would you send? Comment one, two, three, or four.","style":"n","en":["Which one would","you send? Comment","*1, 2, 3* or *4*"],"ko":["어떤 걸 보낼래요? 댓글로 1~4"],"face":"B20"}
+ {
+  "say": "She texts, \"I had a bad day.\"",
+  "style": "n",
+  "en": [
+   "She texts",
+   "*“I had a bad day.”*"
+  ],
+  "ko": [
+   "그녀가 \"오늘 힘들었어\"라고 보내요"
+  ],
+  "face": "A09"
+ },
+ {
+  "say": "Your reply decides if she feels heard,",
+  "style": "n",
+  "en": [
+   "Your reply decides",
+   "if she feels *heard*"
+  ],
+  "ko": [
+   "당신 답장에 달렸어요, 위로받을지"
+  ],
+  "face": "A18"
+ },
+ {
+  "say": "or if she texts someone else.",
+  "style": "n",
+  "en": [
+   "or if she texts",
+   "*someone else*"
+  ],
+  "ko": [
+   "아니면 다른 사람에게 연락할지"
+  ],
+  "face": "B01"
+ },
+ {
+  "say": "Most men reply, \"Oh no, what happened?\"",
+  "style": "n",
+  "en": [
+   "Most men reply",
+   "*“Oh no, what happened?”*"
+  ],
+  "ko": [
+   "대부분 남자는 \"헐, 무슨 일인데?\""
+  ],
+  "face": "A16"
+ },
+ {
+  "say": "and it sounds like they want the details, not her.",
+  "style": "n",
+  "en": [
+   "It sounds like they want",
+   "the *details*, not *her*"
+  ],
+  "ko": [
+   "그녀보다 사연이 궁금한 것처럼 들려요"
+  ],
+  "face": "A07"
+ },
+ {
+  "say": "When she tells you she had a bad day,",
+  "style": "n",
+  "en": [
+   "When she tells you",
+   "she had a *bad day*"
+  ],
+  "ko": [
+   "힘든 하루였다고 말할 때"
+  ],
+  "face": "A09"
+ },
+ {
+  "say": "she's not looking for a solution.",
+  "style": "n",
+  "en": [
+   "she's not looking",
+   "for a *solution*"
+  ],
+  "ko": [
+   "그녀는 해결책을 바라는 게 아니에요"
+  ],
+  "face": "A18"
+ },
+ {
+  "say": "She wants to feel heard.",
+  "style": "n",
+  "en": [
+   "She wants to",
+   "feel *heard*"
+  ],
+  "ko": [
+   "그냥 들어 주길 바라요"
+  ],
+  "face": "A16"
+ },
+ {
+  "say": "Number one.",
+  "style": "q",
+  "num": "#1",
+  "en": [],
+  "ko": [],
+  "face": "A04"
+ },
+ {
+  "say": "Come here, tell me everything,",
+  "style": "q",
+  "num": "#1",
+  "en": [
+   "“Come here, tell",
+   "me everything"
+  ],
+  "ko": [
+   "“이리 와, 다 말해 봐"
+  ],
+  "face": "A07"
+ },
+ {
+  "say": "and I'll take your side,",
+  "style": "q",
+  "num": "#1",
+  "en": [
+   "and I'll take",
+   "your side,"
+  ],
+  "ko": [
+   "네 편 들어줄게"
+  ],
+  "face": "A04"
+ },
+ {
+  "say": "even if you're wrong.",
+  "style": "q",
+  "num": "#1",
+  "en": [
+   "even if",
+   "you're wrong”"
+  ],
+  "ko": [
+   "네가 틀려도”"
+  ],
+  "face": "B15"
+ },
+ {
+  "say": "It's warm and funny.",
+  "style": "n",
+  "en": [
+   "It's warm",
+   "and *funny*"
+  ],
+  "ko": [
+   "따뜻하고 재밌어요"
+  ],
+  "face": "B06"
+ },
+ {
+  "say": "She can vent without being judged.",
+  "style": "n",
+  "en": [
+   "She can *vent*",
+   "without being *judged*"
+  ],
+  "ko": [
+   "눈치 안 보고 털어놓을 수 있어요"
+  ],
+  "face": "A09"
+ },
+ {
+  "say": "It makes her feel understood.",
+  "style": "n",
+  "en": [
+   "It makes her feel",
+   "*understood*"
+  ],
+  "ko": [
+   "이해받는다고 느껴요"
+  ],
+  "face": "A16"
+ },
+ {
+  "say": "Number two. Sounds rough.",
+  "style": "q",
+  "num": "#2",
+  "en": [
+   "“Sounds rough."
+  ],
+  "ko": [
+   "“힘들었겠다."
+  ],
+  "face": "A09"
+ },
+ {
+  "say": "Want to talk about it, or want me to distract you?",
+  "style": "q",
+  "num": "#2",
+  "en": [
+   "Want to talk about it,",
+   "or want me to",
+   "distract you?”"
+  ],
+  "ko": [
+   "얘기할래, 아니면 딴생각하게 해 줄까?”"
+  ],
+  "face": "A18"
+ },
+ {
+  "say": "It lets her choose what she needs.",
+  "style": "n",
+  "en": [
+   "It lets her *choose*",
+   "what she needs"
+  ],
+  "ko": [
+   "필요한 걸 그녀가 고르게 해 줘요"
+  ],
+  "face": "A04"
+ },
+ {
+  "say": "Number three. I'm calling you in five minutes. Pick up.",
+  "style": "q",
+  "num": "#3",
+  "en": [
+   "“I'm calling you in",
+   "five minutes. Pick up.”"
+  ],
+  "ko": [
+   "“5분 뒤에 전화할게. 받아.”"
+  ],
+  "face": "B01"
+ },
+ {
+  "say": "Your voice beats any text.",
+  "style": "n",
+  "en": [
+   "Your *voice* beats",
+   "any text"
+  ],
+  "ko": [
+   "어떤 문자보다 목소리가 나아요"
+  ],
+  "face": "A07"
+ },
+ {
+  "say": "Number four. Ugh. Who do I need to fight?",
+  "style": "q",
+  "num": "#4",
+  "en": [
+   "“Ugh. Who do I",
+   "need to fight?”"
+  ],
+  "ko": [
+   "“아 진짜, 누구랑 싸우면 돼?”"
+  ],
+  "face": "B15"
+ },
+ {
+  "say": "She laughs, and knows you're on her side.",
+  "style": "n",
+  "en": [
+   "She laughs, and knows",
+   "you're on her *side*"
+  ],
+  "ko": [
+   "웃게 되고, 당신이 자기 편인 걸 알아요"
+  ],
+  "face": "B06"
+ },
+ {
+  "say": "Which one would you send? Comment one, two, three, or four.",
+  "style": "n",
+  "en": [
+   "Which one would",
+   "you send? Comment",
+   "*1, 2, 3* or *4*"
+  ],
+  "ko": [
+   "어떤 걸 보낼래요? 댓글로 1~4"
+  ],
+  "face": "B06"
+ }
 ]
