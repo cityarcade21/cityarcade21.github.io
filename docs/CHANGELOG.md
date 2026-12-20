@@ -1853,3 +1853,4 @@
 - 로라 게임 파일 chars/laura 만듦(맨몸 laura_game.json + 그림, make_laura.py 출력 laura.json에서 그림 이름만 바꿈). 게임 코드에는 아직 안 넣음. 혼자 춤 5가지 영상·눈 색 12가지 상반신 사진 보냄(스크래치)
 - 카지노 음료 바텐더 로라 전담(맨몸, 목소리 없음): casino/index.html fix.bar='laura'·SPECIAL LAURA, casino/kay.js ONE.laura
 - 로라 눈 색: 자연스러운 회청+동공 둘레 호박색(사용자 선택 C), chars/laura/eyes.png, 만드는 법 tools/characters/makehuman/laura/eye_natural.py
+- 배포 0.600: laura-face-fable36 db0f6b46 (카지노 음료 바텐더 로라 전담, 목소리 없음·말풍선만, chars/laura)
