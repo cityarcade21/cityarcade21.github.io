@@ -10,7 +10,7 @@ description: 얼굴새로만들기(서로 완전히 다른 얼굴 18가지, face
 - 다만 피부·눈·속눈썹 그림과 몸은 다듬어진 미도리 게임 모델 것을 빌려 써야 예쁘게 나온다(맨 MakeHuman 몸에 씌우면 거칠고 덜 예쁨). 얼굴 생김새는 미도리와 상관없이 통째로 새로 만든다.
 
 ## 18가지 얼굴
-- 원본: `tools/characters/makehuman/face18.json` 한 곳(번호·이름·눈동자 색·얼굴 조절값). 하트형 큰 눈, 각진 턱 모델, 동그란 볼살, 긴 얼굴 매부리코, 고양이 눈 V라인, 처진 눈 관능, 넓은 미간, 좁은 미간 날카로움, 두꺼운 입술, 얇은 입술 우아, 들창코 귀염 섹시, 높은 광대, 긴 턱 다이아몬드, 넓은 이마 동안, 진한 눈썹 성숙, 큰 입 미소, 작은 얼굴 인형, 깊은 눈 이국.
+- 원본: `tools/characters/makehuman/face18.json` 한 곳(번호·이름·눈동자 색·얼굴 조절값 `t`·그림 값 `look`). 하트형 큰 눈, 각진 턱 모델, 동그란 볼살, 긴 얼굴 매부리코, 고양이 눈 V라인, 처진 눈 관능, 넓은 미간, 좁은 미간 날카로움, 두꺼운 입술, 얇은 입술 우아, 들창코 귀염 섹시, 높은 광대, 긴 턱 다이아몬드, 넓은 이마 동안, 진한 눈썹 성숙, 큰 입 미소, 작은 얼굴 인형, 깊은 눈 이국.
 - 값은 0.5~1.0으로 크게 주고, 18개끼리 바꾸는 부위가 겹치지 않게 한다. 인종 값은 넣지 않는다(인물 설정으로 RACE에 줌).
 - 옛 미도리 후보 A~R(`tools/midori_newface.py` C, `face_presets.py`로 꺼냄)은 미도리 기준이라 서로 비슷하다. 새 인물에는 쓰지 않는다.
 
@@ -20,9 +20,12 @@ description: 얼굴새로만들기(서로 완전히 다른 얼굴 18가지, face
 3. 얼굴 씌우기(저장소 파일은 건드리지 않고 스크래치로 저장, 6개씩 동시에):
    `FACE18=1 RACE='{"caucasian":1}' python3 -I tools/midori_newface.py <mpfb/data> <1~18> chars/midori/turtleneck_game.json <스크래치>/<번호>.json`
    - RACE = 인물 인종(예: 라틴계 '{"caucasian":.55,"african":.25,"asian":.2}'). 준비물: `pip install scipy`, mpfb 재료(`tools/characters/makehuman/README.md` 1번 mpfb2-latest.zip → `<재료>/mpfb/mpfb/data`)
-4. 그림: 머리·눈썹 = `chars/midori/hair.png`·`brows.png`를 인물 머리색으로 칠한 png(밝기 5~95% 늘이고 색 곱하기, 금발 예 (225,190,125)·눈썹 (150,115,75)). 눈 = `chars/midori/eyes.png`의 홍채(채도 있는 갈색 점)만 face18.json `iris` 색으로 바꾼 `<눈폴더>/<번호>.png`(칠하는 식은 `tools/midori_newface_tex.py` 눈동자 줄).
+4. 그림(2026-12-20 페이블36, 사용자 "미도리 얼굴인데?"): 골격만 바꾸고 그림이 모두 미도리 것이면 18명이 같은 사람으로 보인다. 후보마다 피부톤·입술·볼·눈화장·아이라인·속눈썹·눈썹 색·굵기·주근깨·점·눈동자를 다르게 만든다:
+   `python3 -I tools/characters/makehuman/face18_tex.py <번호> <그림폴더>/<번호>` → body.jpg·eyes.png·brows.png·lashes.png (값 = face18.json 각 번호의 `look`, chars/midori 그림은 읽기만)
+   - 눈썹 모양(굵기·기울기·높이·길이)은 `look.geo`로 midori_newface.py가 FACE18일 때 바꾼다. 미도리 얼굴 옆 폭 비율(rx)은 FACE18일 때 씌우지 않는다(미도리 윤곽이 남음).
+   - 머리 = `chars/midori/hair.png`를 인물 머리색으로 칠한 png(밝기 5~95% 늘이고 색 곱하기, 금발 예 (225,190,125)).
 5. 찍기: 저장소 맨 위에서 `python3 -m http.server 8811`(백그라운드, 끝나면 끔) 뒤
-   `HAIR=<머리.png> BROWS=<눈썹.png> EYESDIR=<눈폴더> node tools/characters/makehuman/face_shot_game.js <사진폴더> <스크래치>/{1..18}.json` → 번호마다 얼굴 정면 300×360. 미도리 머리는 얼굴을 가리지 않아 비교에 그대로 쓴다(정한 머리는 얼굴을 고른 뒤).
+   `HAIR=<머리.png> TEXDIR=<그림폴더> node tools/characters/makehuman/face_shot_game.js <사진폴더> <스크래치>/{1..18}.json` → 번호마다 얼굴 정면 300×360. 미도리 머리는 얼굴을 가리지 않아 비교에 그대로 쓴다(정한 머리는 얼굴을 고른 뒤).
 6. 바둑판: `python3 tools/characters/makehuman/face_grid.py <저장.jpg> 6 "1 하트형 큰 눈:<사진>" ...`(칸 위에 번호·이름). 파일 이름에 한국 시간 년월일시분초.
 7. 보낸 뒤 번호로 묻는다. 확정하면 번호·이름을 인물 README와 `docs/WORLD.md`에 적는다.
 
@@ -32,5 +35,6 @@ description: 얼굴새로만들기(서로 완전히 다른 얼굴 18가지, face
 
 ## 주의
 - 눈썹을 크게 내리는 값(진한 눈썹 성숙 등)은 찌푸린 얼굴처럼 보일 수 있다. 사실대로만 말한다.
+- 18번처럼 피부톤을 크게 바꾸면 얼굴 칠한 자리와 이마·목 사이에 색 경계가 보일 수 있다. 사실대로 말한다.
 - 터틀넥 모델이라 턱 밑 목에 옷 밑 숨긴 몸 면 경계가 조각처럼 보인다(얼굴 비교에는 상관없음). 고른 뒤 인물 모델을 만들 때 다시 본다.
 - `midori_newface.py` 머리말의 '다시 돌리지 말 것'은 chars/midori 파일에 쓰는 것을 말한다. 스크래치로 저장하는 후보 만들기는 괜찮다.

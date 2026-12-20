@@ -44,7 +44,7 @@ Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).save(OUT + '/body.jpg', qua
 Ls = np.asarray(Image.open(M + 'lashes.png').convert('RGBA')).astype(np.float32); Ls[..., :3] = L['lc']; Ls[..., 3] = np.clip(Ls[..., 3] * L['lash'] * 1.6, 0, 255)
 Image.fromarray(Ls.astype(np.uint8)).save(OUT + '/lashes.png')
 # 눈썹: 색·굵기(알파를 부풀리거나 깎음)
-Bw = Image.open(M + 'brows.png').convert('RGBA'); al = Bw.getchannel('A').point(lambda v: 0 if v < 120 else v); bt   # 옅은 알파(네모 바탕)는 버리고 굵기를 바꿈 = int(L.get('bt', 0))
+Bw = Image.open(M + 'brows.png').convert('RGBA'); al = Bw.getchannel('A').point(lambda v: 0 if v < 120 else v); bt = int(L.get('bt', 0))   # 옅은 알파(네모 바탕)는 버리고 굵기를 바꿈
 if bt > 0: al = al.filter(ImageFilter.GaussianBlur(.5 * bt)).point(lambda v: min(255, int(v * (1.5 + .7 * bt))))   # 굵게: 번지게 한 뒤 진하게(MaxFilter로 부풀리면 털 사이가 메워져 갈색 네모가 됨)
 if bt < 0: al = al.filter(ImageFilter.MinFilter(2 * -bt + 1)).filter(ImageFilter.GaussianBlur(.5))
 B2 = np.zeros((Bw.size[1], Bw.size[0], 4), np.float32); B2[..., :3] = L['brow']; B2[..., 3] = np.clip(np.asarray(al, np.float32) * L.get('ba2', 1.), 0, 255)
