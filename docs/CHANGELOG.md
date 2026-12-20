@@ -1819,3 +1819,4 @@
 - 2026-12-19 카지노 음료바: 바 화면 돈 표시가 VIP와 같은 id(chips5)를 써서 안 줄어 보이던 것 고침(chips6)
 - 배포 0.593: funny-bohr b2fd499e (고장 수정: 카지노 음료바 돈 표시 id chips5→chips6, 음료 사면 숫자가 줄어 보임)
 - 2026-12-19 카지노 음료바 메뉴 6개 추가(버번·버번 더블·보드카·아이리시 위스키·데킬라 샷·진토닉, 목소리 포함), 세로 메뉴 4칸, 메뉴 볼 때 케이 말풍선을 메뉴판 위로. tools/voice/casino_bar.py CAST 오류 고침
+- 2026-12-20 카지노 음료바 원래 메뉴 6개(Neon Mule·Lucky 7·High Roller·Cherry Cola·Espresso·Sparkling) 삭제, 버번·버번 더블·보드카·아이리시·데킬라·진토닉 6개만 남김
