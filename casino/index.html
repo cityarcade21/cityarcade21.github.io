@@ -92,6 +92,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 .acts{position:absolute;left:14px;right:14px;bottom:calc(28px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .acts button{border-radius:14px;padding:16px 0;text-align:center;font:16px Bungee;border:0;cursor:pointer;color:#fff}
 .acts button:disabled{opacity:.35}
+#playActs button{position:relative}#playActs button.pre{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 18px #fff;animation:prePulse 1s ease-in-out infinite}
+#playActs button.pre::after{content:'NEXT';position:absolute;left:50%;top:-11px;transform:translateX(-50%);font:10px Bungee;background:#fff;color:#222;border-radius:6px;padding:2px 6px}
+@keyframes prePulse{50%{box-shadow:0 0 4px #fff}}
 #wait{position:absolute;left:0;right:0;top:calc(60% + 132px);text-align:center;display:none}
 #bubble,.bbl{position:absolute;left:20px;right:20px;bottom:calc(92px + env(safe-area-inset-bottom));background:#0008;border-radius:14px;padding:10px 14px;font:700 14px Inter;opacity:0;transition:opacity .3s}
 #result{position:absolute;left:0;right:0;top:calc(60% + 118px);text-align:center;font:30px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
@@ -1055,9 +1058,12 @@ function setStage(s){st=s;
  $('playActs').style.display=(s==='play'||s==='others'||s==='dealer'||s==='deal')?'grid':'none';$('doneActs').style.display=s==='done'?'grid':'none';
  $('pLbl').style.display=isBet?'none':'block';
  $('leave').disabled=!lv;$('leave').textContent=lv?'✕ LEAVE':'BET '+fmt(stake);
- const my=s==='play';$('hit').disabled=$('stand').disabled=!my;$('dbl').disabled=!(my&&P.length===2&&S.chips>=bet);
+ // 2026-12-20 user request: HIT/STAND/DOUBLE can be queued while others play (deal/others); runs on Kay's turn, tap again to cancel
+ const my=s==='play',early=s==='others'||s==='deal';if(!early)setPre(null);$('hit').disabled=$('stand').disabled=!(my||early);$('dbl').disabled=!((my&&P.length===2||early)&&S.chips>=bet);
  if(s!=='others')$('wait').style.display='none';
 }
+let pre=null;function setPre(k){pre=k;['hit','stand','dbl'].forEach(i=>$(i).classList.toggle('pre',pre===i))}
+const queue=k=>{if(st!=='others'&&st!=='deal')return false;setPre(pre===k?null:k);return true};
 function waiting(txt){$('waitTxt').textContent=txt;$('wait').style.display=txt?'block':'none'}
 let bubT;
 function say(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
@@ -1118,12 +1124,12 @@ $('deal').onclick=async()=>{
   g.turn=false;renderSeats();await wait(250)}
  waiting('');busy=false;
  if(isBJ(P)){dealerPlay();return}
- setStage('play');thinkLine()};
+ const q=pre;setStage('play');if(q){setPre(null);setTimeout(()=>{if(st==='play'&&!busy)$(q).click()},350)}else thinkLine()};
 function thinkLine(){const t=total(P);if(t>=17&&t<=19)say(mix(LN['think'+t],LN.think,.5),.3)}
-$('hit').onclick=async()=>{if(st!=='play'||busy)return;busy=true;P.push(draw());renderHands();$('dbl').disabled=true;await wait(280);busy=false;
+$('hit').onclick=async()=>{if(queue('hit'))return;if(st!=='play'||busy)return;busy=true;P.push(draw());renderHands();$('dbl').disabled=true;await wait(280);busy=false;
  const t=total(P);if(t>21)dealerPlay();else if(t===21)dealerPlay();else thinkLine()};
-$('stand').onclick=()=>{if(st==='play'&&!busy)dealerPlay()};
-$('dbl').onclick=async()=>{if(st!=='play'||busy||P.length!==2||S.chips<bet)return;busy=true;S.chips-=bet;stake+=bet;save();showChips();$('leave').textContent='BET '+fmt(stake);
+$('stand').onclick=()=>{if(queue('stand'))return;if(st==='play'&&!busy)dealerPlay()};
+$('dbl').onclick=async()=>{if(queue('dbl'))return;if(st!=='play'||busy||P.length!==2||S.chips<bet)return;busy=true;S.chips-=bet;stake+=bet;save();showChips();$('leave').textContent='BET '+fmt(stake);
  P.push(draw());renderHands();await wait(350);busy=false;dealerPlay()};
 async function dealerPlay(){setStage('dealer');busy=true;hole=false;renderHands();await wait(550);
  const anyLive=(total(P)<=21&&!isBJ(P))||live().some(g=>total(g.hand)<=21&&!isBJ(g.hand));
@@ -1155,7 +1161,7 @@ $('next').onclick=()=>{if(st!=='done')return;P=[];D=[];hole=true;renderHands();$
  shuffleSeats();resetSeats();
  bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()};
 function tableKey(e){const k=e.code;if(CUR.kind==='bar'){barKey(e);return}if(CUR.kind==='bac'){bacKey(e);return}if(CUR.kind==='hold'){holdKey(e);return}
- if(st==='play'){if(k==='KeyH')$('hit').click();if(k==='KeyS')$('stand').click();if(k==='KeyD')$('dbl').click()}
+ if(st==='play'||st==='others'||st==='deal'){if(k==='KeyH')$('hit').click();if(k==='KeyS')$('stand').click();if(k==='KeyD')$('dbl').click()}
  else if(st==='bet'&&k==='Enter')$('deal').click();else if(st==='done'&&k==='Enter')$('next').click();
  if(k==='Escape')$('leave').click()}
 // ---------- baccarat (punto banco, 2026-12-04 user choices: box layout A, banker 0.95, no pair bets, AI guests) ----------
@@ -1526,5 +1532,5 @@ function barKey(e){const k=e.code,n=+k.replace('Digit','');
 
 addEventListener('pagehide',save);
 </script>
-<script src="crime.js?v=2"></script>
+<script src="crime.js?v=3"></script>
 </body></html>

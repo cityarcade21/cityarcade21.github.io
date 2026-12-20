@@ -1822,6 +1822,7 @@
 - 배포 0.592: 시티세계관2 world-cleanup 47427eed (케이 대사 13줄 돈 이야기→친구 돕기·목소리 13개, HANDOFF 이름 맞춤, 규칙 한 줄)
 - 2026-12-19 카지노 음료바: 바 화면 돈 표시가 VIP와 같은 id(chips5)를 써서 안 줄어 보이던 것 고침(chips6)
 - 배포 0.593: funny-bohr b2fd499e (고장 수정: 카지노 음료바 돈 표시 id chips5→chips6, 음료 사면 숫자가 줄어 보임)
+- 2026-12-19 카지노 로비 칩 도둑(소매치기) 삭제(casino/crime.js): Kay·손님 대상 모두 치한 사건만 남김.
 - 2026-12-20 시티세계관2: 미도리 말씨를 일본·이탈리아계 말버릇 영어로(WORLD.md), 대사 4줄 darling→bella·cara·ne?·amore(room1009·카지노, 목소리 새로·발음 확인)
 - 2026-12-19 카지노 음료바 메뉴 6개 추가(버번·버번 더블·보드카·아이리시 위스키·데킬라 샷·진토닉, 목소리 포함), 세로 메뉴 4칸, 메뉴 볼 때 케이 말풍선을 메뉴판 위로. tools/voice/casino_bar.py CAST 오류 고침
 - 2026-12-20 카지노 음료바 원래 메뉴 6개(Neon Mule·Lucky 7·High Roller·Cherry Cola·Espresso·Sparkling) 삭제, 버번·버번 더블·보드카·아이리시·데킬라·진토닉 6개만 남김
@@ -1864,8 +1865,15 @@
 - 2026-12-20 카지노 음료바: 바텐더 혼잣말 12줄 새로 씀(BAR_SOLO, 질문 없이 통하게, 네온 뮬 뺌), 로라·MIA 목소리 만듦(음성 인식 확인). 바 손님 'Mia makes the best Mule' → 'Mia pours the best bourbon in town'
 - 배포 0.603: laura-face-fable36 108214a3 (카지노 로라 20~45초마다 카운터 옆 엉덩이 춤, casino/index.html barDance)
 - 배포 0.604: funny-bohr-y3156k ba39abc4 (카지노 음료바 메뉴 6종 교체·대화 메뉴 뺌·로라 혼잣말 BAR_SOLO 12줄)
+- 2026-12-20 룸1009호16: Room1009 미도리 대사 36→108줄(docs/MIDORI_LINES.md 추가분, 목소리 sfx/midori 72개 새로)
+- 배포 0.605: sweet-rubin-ejh84p 4aefcf38 (Room1009 미도리 대사 36→108줄·목소리 72개)
+- 2026-12-20 카지노 블랙잭: 다른 손님 차례(카드 돌리는 중 포함)에 HIT·STAND·DOUBLE을 미리 눌러 예약(버튼 위 NEXT 표시), Kay 차례가 오면 실행, 같은 버튼 한 번 더 누르면 취소(casino/index.html setPre·queue).
+- 2026-12-20 케이 brasuit_01·02·03(Room1009·카지노): 재킷+브라 → 딱 붙는 끈 캐미솔(자료실 459, CC0, 목선 깊게·아랫배 1cm) + 슬림 정장 바지(자료실 790), 색은 01 블러시 핑크·02 더스티 로즈·03 미디엄 그레이 그대로, 바지 brasuit_pants.jpg. 원본은 git 기록(배포 0.605)
+- 배포 0.606: 케이 brasuit 캐미솔+슬림 바지
+- 배포 0.607: funny-pascal-6egd2z 9107d31f (카지노 칩 도둑 삭제·블랙잭 다른 손님 차례에 HIT·STAND·DOUBLE 예약)
 - 2026-12-19 미도리19: 미도리 브라수트(brasuit_game.json) 하이힐 윗단 빈틈도 살로 채움(삼각형 778개, FEETFILL). 승무원과 같은 방법을 tools/midori_feetfill.py로 만듦(kal을 똑같이 다시 만들어 확인). 목폴라·정장·장교복은 구두가 없어 발 살이 이미 다 있음
 - 2026-12-20 미도리 목 1.5cm 짧게(사용자 시안 C 선택): `tools/midori_tall.py -0.15 1 <파일> <파일> --more`를 chars/midori의 TALL 표시 파일 54개 전부에(TALL.dy 0.1881→0.0381). 키 167.5cm, 둘레 그대로. bone_check·scale_check·dance_check 문제 없음 → main 합칠 때 main의 NECK2(목 +1cm, 12-19) 파일로 되돌림(두 손질이 충돌). 길이는 다시 정함
 - 2026-12-20 미도리 목 1.5cm 짧게(사용자 B, 12-19 NECK2 판 위에 `tools/midori_tall.py -0.15 1 <파일> <파일> --more`, 53개 파일, 키 167.5cm). 미도리 대사 말버릇(bella·cara·amore·ne?·sugoi) 전부 삭제(사용자 "스고이 벨라 등 삭제"): 카지노 56줄·Room1009 3줄, 목소리 다시 만듦(카지노 56·Room1009 3, 음성 인식 확인), WORLD.md 말씨 고침
 - 2026-12-20 미도리 아이돌 GIRL CRUSH(idol_c) 앞트임 들쭉날쭉 고침: 옷 밑 몸 숨김(hide) 중 앞트임 안쪽 22면을 되살림(몸 점에서 앞으로 쏜 선이 옷에 안 닿는 면). 티&반바지 목 검은 조각은 main 0.6대 댄스 옷 수정으로 이미 없어짐
 - 2026-12-20 미도리 티&반바지(outfits/teeset.json) 어깨 깃 끝 흰 조각 고침: 목둘레 어깨 쪽(y>6.1, |x| 0.3~0.9) 티 점 중 몸에서 0.09(약 0.9cm) 넘게 뜬 24점을 몸 쪽으로 당김
+- 2026-12-20 main 9c5c91bb(Room1009 미도리 대사 72줄 추가) 합치며 새 대사 18줄의 말버릇(bella·cara·amore·ne?·sugoi)도 지우고 목소리 18개 다시 만듦(come_8은 음성 인식이 bite를 buy it으로 적지만 발음 기호 bˈaɪt 확인)
