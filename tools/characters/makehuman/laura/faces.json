@@ -1,0 +1,145 @@
+{
+ "_": "로라 얼굴 후보 3차(2026-12-19 사용자 '미도리 얼굴 추천할 때처럼 이쁜 얼굴로, 12명씩'). 바탕 = 케이 얼굴 값(hero_v2.json) + 케이 맨얼굴 피부(chars/kay/body.jpg). 각 후보 값은 바탕에 더함(incr↔decr 같은 짝은 서로 깎음). make_laura.py FACE=<번호> / 4차(사용자 \"다 똑같이 생겼는데\"): FACE=<A~R> 이면 18가지 얼굴 후보(face_presets.py, 원본 tools/midori_newface.py C)를 얼굴 값으로 통째로 씀(케이 바탕 없음), 눈동자 색은 env EYE",
+ "1": {
+  "name": "할리우드 글래머",
+  "eye": "blue",
+  "d": {
+   "mouth/mouth-upperlip-volume-incr": 0.4,
+   "mouth/mouth-lowerlip-volume-incr": 0.4,
+   "s": {
+    "cheek/{s}-cheek-bones-incr": 0.8,
+    "eyes/{s}-eye-corner2-up": 0.4
+   }
+  }
+ },
+ "2": {
+  "name": "고양이상",
+  "eye": "green",
+  "d": {
+   "chin/chin-triangle": 0.3,
+   "s": {
+    "eyes/{s}-eye-corner2-up": 0.9,
+    "eyes/{s}-eye-corner1-down": 0.4,
+    "eyes/{s}-eye-height2-decr": 0.5
+   }
+  }
+ },
+ "3": {
+  "name": "도톰 입술 인형",
+  "eye": "blue",
+  "d": {
+   "mouth/mouth-upperlip-volume-incr": 0.6,
+   "mouth/mouth-lowerlip-volume-incr": 0.6,
+   "nose/nose-point-up": 0.3,
+   "s": {
+    "eyes/{s}-eye-scale-incr": 0.2
+   }
+  }
+ },
+ "4": {
+  "name": "여우상",
+  "eye": "bluegreen",
+  "d": {
+   "head/head-invertedtriangular": 0.6,
+   "nose/nose-scale-vert-incr": 0.4,
+   "s": {
+    "eyes/{s}-eye-corner2-up": 0.6,
+    "eyes/{s}-eye-height2-decr": 0.4
+   }
+  }
+ },
+ "5": {
+  "name": "성숙한 섹시",
+  "eye": "grey",
+  "d": {
+   "head/head-age-decr": -0.15,
+   "mouth/mouth-upperlip-volume-incr": 0.3,
+   "mouth/mouth-lowerlip-volume-incr": 0.4,
+   "s": {
+    "cheek/{s}-cheek-volume-decr": 0.5,
+    "eyes/{s}-eye-height2-decr": 0.5,
+    "cheek/{s}-cheek-bones-incr": 0.6
+   }
+  }
+ },
+ "6": {
+  "name": "큰 입 미소",
+  "eye": "blue",
+  "d": {
+   "mouth/mouth-scale-horiz-incr": 0.6,
+   "mouth/mouth-angles-up": 0.3,
+   "mouth/mouth-dimples-in": 0.5
+  }
+ },
+ "7": {
+  "name": "시크 모델",
+  "eye": "grey",
+  "d": {
+   "chin/chin-prominent-incr": 0.3,
+   "head/head-square": 0.3,
+   "s": {
+    "cheek/{s}-cheek-bones-incr": 1,
+    "cheek/{s}-cheek-volume-decr": 0.6
+   }
+  }
+ },
+ "8": {
+  "name": "베이비 섹시",
+  "eye": "deepblue",
+  "d": {
+   "head/head-round": 0.5,
+   "chin/chin-height-decr": 0.2,
+   "mouth/mouth-upperlip-volume-incr": 0.4,
+   "mouth/mouth-lowerlip-volume-incr": 0.5,
+   "s": {
+    "eyes/{s}-eye-scale-incr": 0.3
+   }
+  }
+ },
+ "9": {
+  "name": "냉미녀",
+  "eye": "bluegreen",
+  "d": {
+   "mouth/mouth-angles-up": -0.35,
+   "eyebrows/eyebrows-angle-up": 0.4,
+   "s": {
+    "eyes/{s}-eye-height2-decr": 0.6,
+    "eyes/{s}-eye-trans-out": 0.2
+   }
+  }
+ },
+ "10": {
+  "name": "졸린 눈 관능",
+  "eye": "green",
+  "d": {
+   "mouth/mouth-upperlip-volume-incr": 0.5,
+   "mouth/mouth-lowerlip-volume-incr": 0.5,
+   "s": {
+    "eyes/{s}-eye-eyefold-down": 0.6,
+    "eyes/{s}-eye-height1-decr": 0.5
+   }
+  }
+ },
+ "11": {
+  "name": "귀족상",
+  "eye": "blue",
+  "d": {
+   "nose/nose-greek-incr": 0.5,
+   "head/head-oval": 0.3,
+   "chin/chin-height-incr": 0.5,
+   "eyebrows/eyebrows-trans-up": 0.3
+  }
+ },
+ "12": {
+  "name": "다이아몬드 미인",
+  "eye": "brownlight",
+  "d": {
+   "head/head-diamond": 0.5,
+   "nose/nose-point-width-decr": 0.4,
+   "mouth/mouth-cupidsbow-incr": 0.3,
+   "s": {
+    "cheek/{s}-cheek-bones-incr": 0.8
+   }
+  }
+ }
+}

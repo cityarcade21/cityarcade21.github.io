@@ -417,19 +417,5 @@
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
   ]
- },
- {
-  "id": "mh3239",
-  "shape": "mh3239",
-  "name": "플러그수트",
-  "tex": {
-   "mh3239": "mh3239.jpg"
-  },
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
  }
 ]

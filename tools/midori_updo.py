@@ -24,8 +24,8 @@ _m=np.array(_sc.filter(ImageFilter.MaxFilter(7)))>0;_dk=_m&(_L<120);_hc=np.media
 Image.fromarray(np.clip(_A,0,255).astype('uint8')).save('chars/midori/body_up.jpg',quality=90)
 old=np.asarray(Image.open('chars/midori/hair.png').convert('RGBA')).astype(float);oc=old[old[...,3]>128][:,:3].mean(0)
 for up in ('up1','up2'):
-  MAY=json.load(open(f'chars/maypark/maybare_{up}_game.json'));mh=next(m for m in MAY['meshes'] if m['name']=='hair');me,ms=head(MAY);MBN=[b['name'] for b in MAY['bones']]
-  a=np.asarray(Image.open(f'chars/maypark/uni/hair_{up}.png').convert('RGBA')).astype(float);L=a[...,:3].mean(2,keepdims=True);Lm=L[a[...,3]>128].mean()
+  MAY=json.load(open(f'chars/mayparker/maybare_{up}_game.json'));mh=next(m for m in MAY['meshes'] if m['name']=='hair');me,ms=head(MAY);MBN=[b['name'] for b in MAY['bones']]
+  a=np.asarray(Image.open(f'chars/mayparker/uni/hair_{up}.png').convert('RGBA')).astype(float);L=a[...,:3].mean(2,keepdims=True);Lm=L[a[...,3]>128].mean()
   a[...,:3]=np.clip(L/Lm*oc,0,255);Image.fromarray(a.astype('uint8')).save(f'chars/midori/hair_{up}.png')
   M=json.load(open('chars/midori/midori_game.json'));e,s=head(M);k=s/ms;BN=[b['name'] for b in M['bones']]
   P=(np.array(mh['pos'],float).reshape(-1,3)-me)*k+e

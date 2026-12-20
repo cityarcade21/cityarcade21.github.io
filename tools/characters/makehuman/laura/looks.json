@@ -1,0 +1,53 @@
+{
+ "_": "로라 겉모습 목록(2026-12-19). 머리 = 자료실 번호(CC-BY는 만든 사람 표기)",
+ "hairc": [
+  222,
+  188,
+  120
+ ],
+ "hair": {
+  "W1": {
+   "name": "웨이브 보브(CC-BY Elvaerwyn, 1551)",
+   "dir": "comm/h1551"
+  },
+  "P1": {
+   "name": "포니테일(얼굴 비교용, sys ponytail01 CC0)",
+   "dir": "hair/ponytail01"
+  },
+  "B22": {
+   "name": "앞머리 뒤 짧은 단발(확정 2026-12-20, 자료실 1685 CC0, hair_lib/hair96.txt 22번)",
+   "dir": "comm/h1685"
+  }
+ },
+ "outfit": {
+  "S": {
+   "name": "검정 정장(얼굴 시안용)",
+   "parts": [
+    {
+     "dir": "clothes/female_elegantsuit01",
+     "col": [
+      30,
+      28,
+      30
+     ]
+    }
+   ],
+   "shoes": [
+    20,
+    20,
+    20
+   ]
+  },
+  "N": {
+   "name": "맨몸(몸선 확인용, 사진은 스크래치에서만)",
+   "parts": [],
+   "shoes": null
+  }
+ },
+ "face": {
+  "no": 100,
+  "name": "고양이 눈 뾰족 턱",
+  "src": "face18.json(스킬 face-new)"
+ },
+ "default_hair": "B22"
+}

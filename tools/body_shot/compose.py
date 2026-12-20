@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 F = lambda n: ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', n)
 R = [json.loads(l) for l in open(D + '/sizes.jsonl')]
-NM = {'kay': '케이', 'ember': '세리나', 'bess': '베스', 'maypark': '메이', 'midori': '미도리'}
+NM = {'kay': '케이', 'ember': '세리나', 'bess': '베스', 'mayparker': '메이', 'midori': '미도리'}
 views = [('front', '정면'), ('oblique', '비스듬히'), ('side', '옆'), ('back', '뒤')]
 s = .5; cw = 520; y0, y1 = 60, 2000; BASE = 1960; PAD = 300
 cellw = int(cw * s); cellh = int((y1 - y0) * s); hd = 210; lab = 44

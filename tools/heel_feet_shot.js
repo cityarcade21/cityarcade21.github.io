@@ -1,7 +1,7 @@
 // 하이힐 발 확인 사진: node tools/heel_feet_shot.js <폴더> [옷 shape...] (뿌리에서 python3 -m http.server 8830 --bind 127.0.0.1 먼저)
 // shape 없으면 heels 있는 케이 옷 20벌. 칸 c<i>_front/oblique/side.png (i = shape 순서), 끝에 순서를 JSON으로 출력
 const {chromium}=require('playwright');const OUT=process.argv[2];const C=520;
-const IDS=process.argv.length>3?process.argv.slice(3):'brasuit bunny cocktail kal longtee officer offknit turtleneck mh1239 mh138 mh140 mh26 mh27 mh294 mh295 mh3239 mh338 mh3440 mh674'.split(' ');
+const IDS=process.argv.length>3?process.argv.slice(3):'brasuit bunny cocktail kal longtee officer offknit turtleneck mh1239 mh138 mh140 mh26 mh27 mh294 mh295 mh338 mh3440 mh674'.split(' ');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:C,height:C},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto('http://localhost:'+(process.env.PORT||8830)+'/dance/index.html?t=0.1');await p.waitForFunction(()=>window.__ready,null,{timeout:120000});
