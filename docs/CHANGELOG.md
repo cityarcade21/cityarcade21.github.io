@@ -1822,3 +1822,4 @@
 - 2026-12-20 시티세계관2: 미도리 말씨를 일본·이탈리아계 말버릇 영어로(WORLD.md), 대사 4줄 darling→bella·cara·ne?·amore(room1009·카지노, 목소리 새로·발음 확인)
 - 2026-12-19 카지노 음료바 메뉴 6개 추가(버번·버번 더블·보드카·아이리시 위스키·데킬라 샷·진토닉, 목소리 포함), 세로 메뉴 4칸, 메뉴 볼 때 케이 말풍선을 메뉴판 위로. tools/voice/casino_bar.py CAST 오류 고침
 - 배포 0.594: 시티세계관2 world-cleanup 3b889ca7(미도리 말씨 대사 4줄·목소리) · relaxed-planck 12e5dc5d(카지노 메이·미도리 돌려 말하는 초대 대사, 미도리 대사 새 말씨·casino/voice/midori) · funny-bohr b2055282(음료바 메뉴 6개·세로 4칸) · 페이블36 cocktail-corner c5eab540(댄스 미도리 칵테일 드레스 TOPFLAT)
+- 2026-12-20 케이 팟캐스트 릴스 "She texts 'I had a bad day'" 52초(1080×1920, 소리·영한 자막·밝은 표정, 구도 B 가슴 위): 무대 `tools/characters/kay_reel/stage.js`, 시안 `tools/characters/kay_reel_shot.js`, 목소리 `kay_reel/voice.py`, 영상 `kay_reel/video.js`, 대본 `kay_reel/bad_day_script.json`. 표정 전체 바둑판 `tools/room1009/face_sheet.js`

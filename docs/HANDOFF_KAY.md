@@ -34,3 +34,4 @@
 - 고르지 않아서 넣지 않은 시안: 반바지 끝단(hem.py, 원본 반바지 좌우 비대칭이 원인), 손가락 펴기(사진 자세 설정), 티셔츠 Cake 글씨(teetext.py, 사용자가 취소).
 - 남은 흠: 반바지 밑단 각짐, 게임 모델 표정 없음, 앞머리 없어 이마가 넓어 보임, 앉기·점프는 떠 보임
 - 다음에 할 수 있는 것(사용자가 아직 고르지 않음): 실제 게임에 넣기, 조수석 가방 소품, 요가 자세 다듬기·맨발·매트, 모션 캡처 동작, 게임 거리 배경에서 찍기, Blender 렌더링, 게임에 적용, 18번 화난 얼굴을 덜 세게
+- 팟캐스트 릴스(2026-12-20): 어두운 커튼·마이크·가슴 위 구도(사용자 선택 B)·영어 아래 한글 자막·안전영역. 부정적 표정은 쓰지 않음(사용자 요청). 만들기: 목소리 `<venv>/bin/python tools/characters/kay_reel/voice.py <대본.json> <kokoro 모델폴더> <출력폴더>`(af_bella 1.05) → 서버 8802 → `node tools/characters/kay_reel/video.js <저장.mp4> <대본.json> <출력폴더>`(30fps, 52초에 약 8분). 시안 10장은 `node tools/characters/kay_reel_shot.js <저장.jpg> tools/characters/kay_reel/bad_day_frames.json 5`
