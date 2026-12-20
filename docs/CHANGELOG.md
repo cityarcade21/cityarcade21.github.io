@@ -1831,3 +1831,4 @@
 - 로라 얼굴 100번·머리 22번(자료실 1685) 확정 기록(docs/WORLD.md, laura/looks.json), 머리 96가지 번호표 hair_lib/hair96.txt(페이블36). 인물 모델 만들기는 아직
 - 로라 맨몸 모델 만드는 법 정함(페이블36): makehuman 폴더에서 `FACE=f100 FACESRC=<후보 100 모델> FACETEX=<face18_tex 100 그림> python3 laura/make_laura.py <재료> <출력> N B22`(재료 sys/comm/h1685에 자료실 머리 1685). 면 수 충분·뼈 문제 없음, 케이와 맨몸 비교 사진 보냄. 게임 파일(chars/laura)은 아직
 - 로라 가슴 살짝 모음(페이블36, laura/body.json breast-dist-decr 0.2, 꼭지 사이 20.7cm), 맨몸 점검 사진 다시 보냄. 사용자 확인 기다림
+- 로라 가슴 좀 더 모음(페이블36, breast-dist-decr 0.3), 정면 전신 사진 보냄. 사용자 확인 기다림

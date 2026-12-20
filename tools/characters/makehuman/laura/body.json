@@ -43,7 +43,7 @@
   "macrodetails/universal-female-young-maxmuscle-averageweight": 0.3,
   "macrodetails/universal-female-young-averagemuscle-maxweight": 0.25,
   "macrodetails/caucasian-female-young": 1.0,
-  "breast/breast-dist-decr": 0.2
+  "breast/breast-dist-decr": 0.3
  },
- "_bust": "가슴 살짝 모음(2026-12-20 사용자 '가슴 살짝 모으고'): breast-dist-decr 0.2 → 꼭지 사이 21.9cm에서 기준(19.6~21.6cm) 안으로. 치수는 python3 tools/body_size.py --file <laura.json>"
+ "_bust": "가슴 모음(2026-12-20 사용자 '가슴 살짝 모으고' 0.2 → '좀더모아서' 0.3): breast-dist-decr. 치수는 python3 tools/body_size.py --file <laura.json>"
 }
