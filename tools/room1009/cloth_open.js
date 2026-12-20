@@ -26,10 +26,11 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
  //  ROLL = 멀리서 올라온 천일수록 더 앞(뒤)으로 내밀어 말린 두께를 만듦(긴 원피스), BACK이면 옆 너비도 그 높이의 원래 옷 너비 안으로 모음(엉덩이 너비 천이 가슴 옆으로 삐져나오지 않게)
  //  V2 = [v아래,v위,|x|최대]: 그림 자리가 소매와 겹치는 몸판 조각(승무원 재킷 앞 깃 v 1.0)을 x로 골라 더함
  //  CELL = 앞면·너비를 찾는 칸 크기(기본 .1, 점이 성긴 옷은 크게 — 칸이 비면 그 점은 밀려나지 않아 톱니처럼 깨짐)
+ //  XS = |x|가 이보다 작은 점만 올림(소매가 몸판과 한 조각인 옷), XSY = 이 높이 아래는 XS 없이(엉덩이까지 오는 긴 윗옷)
  //  XM = 올라가는 천의 옆 끝 |x| 최대(겨드랑이 쪽 천이 말린 단 끝에서 팔 밖으로 삐져나오지 않게)
  //  REF = 다른 조각의 C: 그 옷 위에 얹힌 조각(목걸이)이 그 옷과 같은 높이·앞면을 따라 같이 올라감(NOY면 높이는 그대로, 십자가가 맨가슴 위에 늘어짐)
  function liftPrep(mesh,O){const g=mesh.geometry,pos=g.attributes.position,uv=g.attributes.uv,n=pos.count,base=Float32Array.from(pos.array),wf=new Float32Array(n);let ymin=1e9;
-  const Q=1/(O.CELL??.1),G=new Map(),GB=new Map(),XW=new Map(),key=(x,y)=>Math.round(x*Q)+','+Math.round(y*Q),sel=i=>O.V1==null||(uv.getY(i)>=(O.V0??0)&&uv.getY(i)<=O.V1)||(O.V2&&uv.getY(i)>=O.V2[0]&&uv.getY(i)<=O.V2[1]&&Math.abs(base[i*3])<O.V2[2]);
+  const Q=1/(O.CELL??.1),G=new Map(),GB=new Map(),XW=new Map(),key=(x,y)=>Math.round(x*Q)+','+Math.round(y*Q),sel=i=>(!O.XS||Math.abs(base[i*3])<O.XS||base[i*3+1]<(O.XSY??-9))&&(O.V1==null||(uv.getY(i)>=(O.V0??0)&&uv.getY(i)<=O.V1)||(O.V2&&uv.getY(i)>=O.V2[0]&&uv.getY(i)<=O.V2[1]&&Math.abs(base[i*3])<O.V2[2]));
   for(let i=0;i<n;i++){if(!sel(i))continue;const x=base[i*3],y=base[i*3+1],z=base[i*3+2];ymin=Math.min(ymin,y);wf[i]=O.ANG?sm(O.ANG[0],O.ANG[1],Math.atan2(z-(O.ZC||0),Math.abs(x))*57.3):sm(O.Z0??-.4,O.Z1??.5,z);const k=key(x,y),ky=Math.round(y*Q);if(z>0){if(!(G.get(k)>z))G.set(k,z)}else if(!(GB.get(k)<z))GB.set(k,z);if(!(XW.get(ky)>Math.abs(x)))XW.set(ky,Math.abs(x))}
   const near=(M,sg)=>(x,y)=>{let m=-1e9;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const v=M.get((Math.round(x*Q)+dx)+','+(Math.round(y*Q)+dy));if(v!=null&&sg*v>m)m=sg*v}return m},R=O.REF,front=R?R.front:near(G,1),back=R?R.back:near(GB,-1),xw=y=>{const k=Math.round(y*Q);return Math.max(XW.get(k)??0,XW.get(k-1)??0,XW.get(k+1)??0)};if(R)ymin=R.ymin;
   const m0=mesh.material;mesh.material=Array.isArray(m0)?m0.map(m=>{m=m.clone();m.side=2;return m}):Object.assign(m0.clone(),{side:2});
