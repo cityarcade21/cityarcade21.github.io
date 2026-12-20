@@ -1886,3 +1886,4 @@
 - 2026-12-20 main 0.608(미도리 brasuit 캐미솔+바지) 합치며 새 chars/midori/outfits/r_brasuit.json·brasuit_game.json에도 목 −1.5cm(midori_tall.py --more) 넣음
 - 배포 0.609: hopeful-gauss-yalt2i 251473bd (미도리 목 1.5cm 짧게·대사 말버릇 삭제 카지노 56줄·Room1009 21줄 새 목소리·idol_c 앞트임·teeset 어깨 깃)
 - 2026-12-20 룸1009호18: 가슴 모션 재킷 벌리기(COPN.jk, jacket·offjk·bsjacket) 삭제(사용자 "재킷벌리기는삭제", 미도리 승무원 재킷이 깨지던 것). 재킷 옷은 벌리지 않고 손동작만
+- 배포 0.610: sweet-rubin-ejh84p c578b528 (Room1009 후드티·승무원 재킷 끌어올리기, 후드티 밑 팬티, 미도리 옷 밑 몸, 목폴라 손 밑 천·목걸이, 가슴 모션 재킷 벌리기 삭제)
