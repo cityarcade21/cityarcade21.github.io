@@ -1864,3 +1864,5 @@
 - 2026-12-20 카지노 음료바: 바텐더 혼잣말 12줄 새로 씀(BAR_SOLO, 질문 없이 통하게, 네온 뮬 뺌), 로라·MIA 목소리 만듦(음성 인식 확인). 바 손님 'Mia makes the best Mule' → 'Mia pours the best bourbon in town'
 - 배포 0.603: laura-face-fable36 108214a3 (카지노 로라 20~45초마다 카운터 옆 엉덩이 춤, casino/index.html barDance)
 - 배포 0.604: funny-bohr-y3156k ba39abc4 (카지노 음료바 메뉴 6종 교체·대화 메뉴 뺌·로라 혼잣말 BAR_SOLO 12줄)
+- 2026-12-20 룸1009호16: Room1009 미도리 대사 36→108줄(docs/MIDORI_LINES.md 추가분, 목소리 sfx/midori 72개 새로)
+- 배포 0.605: sweet-rubin-ejh84p 4aefcf38 (Room1009 미도리 대사 36→108줄·목소리 72개)
