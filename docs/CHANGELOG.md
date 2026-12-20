@@ -1857,6 +1857,9 @@
 - 배포 0.600: laura-face-fable36 db0f6b46 (카지노 음료 바텐더 로라 전담, 목소리 없음·말풍선만, chars/laura)
 - 카지노 로라 바텐더 대사 목소리 32줄(af_heart+af_nicole 0.9, casino/voice/laura, casino_special.py BAR_ONLY), index.html SPECIAL LAURA sv:'laura'
 - 배포 0.601: laura-face-fable36 726a4630 (로라 눈 색 회청+동공 둘레 호박색, chars/laura/eyes.png)
+- 카지노 바텐더 로라: 음료 안 만들 때 20~45초마다 뒤돌아 8~12초 엉덩이 춤(casino/index.html barDance, 주문·바 열면 멈춤)
+- 카지노 로라 춤: 카운터 끝 옆(±4.3,-17.6)으로 걸어 나와 뒤돌아 추고 제자리로(barDance BD_SPOT)
 - 배포 0.602: laura-face-fable36 cccd6145 (카지노 로라 바텐더 대사 목소리 32줄, casino/voice/laura)
 - 2026-12-20 카지노 음료바: 바텐더 대화 메뉴(TALK·DRINK MENU 바꾸기 버튼) 뺌, 음료 메뉴만 늘 보임. 바텐더는 딜러처럼 9~16초마다 혼자 한마디(TOPICS 대답, 다 쓸 때까지 안 겹침, barIdle). 키 1~6 주문
 - 2026-12-20 카지노 음료바: 바텐더 혼잣말 12줄 새로 씀(BAR_SOLO, 질문 없이 통하게, 네온 뮬 뺌), 로라·MIA 목소리 만듦(음성 인식 확인). 바 손님 'Mia makes the best Mule' → 'Mia pours the best bourbon in town'
+- 배포 0.603: laura-face-fable36 108214a3 (카지노 로라 20~45초마다 카운터 옆 엉덩이 춤, casino/index.html barDance)
