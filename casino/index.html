@@ -1410,7 +1410,7 @@ function hSettle(){const live=HP.filter(p=>!p.fold);let title,sub='';
   const top=live.filter(p=>p.won>0).sort((a,b)=>b.won-a.won),w=top[0];
   title=top.length>1?'SPLIT POT':(w.kay?'YOU WIN ':w.name+' WINS ')+fmt(w.won);sub=hName(w.ev);
   // light up the winning hand's cards on the board and in Kay's hand
-  setTimeout(()=>{const ks=hUsed(w.hole.concat(hBoard),w.ev);document.querySelectorAll('#hBoard .card,#hMine .card').forEach(e=>{if(ks.has(e.dataset.k)&&w.ev.cat>0)e.classList.add('hl')})},30)}
+  {const wc=w.hole.concat(hBoard);setTimeout(()=>{if(hst!=='done')return;const ks=hUsed(wc,w.ev);document.querySelectorAll('#hBoard .card,#hMine .card').forEach(e=>{if(ks.has(e.dataset.k)&&w.ev.cat>0)e.classList.add('hl')})},30)}}
  HP.forEach(p=>{if(p.kay){S.chips=p.stack;save()}else{p.g.hstack=p.stack;if(p.won>0){p.g.hs='WIN +'+fmt(p.won);p.g.hc='win'}}});
  const k=kayP(),net=k.stack-k.start;hKayLast='';
  $('hResult').innerHTML=title+'<small>'+(sub?sub+' · ':'')+(net>0?'YOU +'+fmt(net):net<0?'YOU −'+fmt(-net):'YOU ±$0')+'</small>';$('hResult').style.display='block';
