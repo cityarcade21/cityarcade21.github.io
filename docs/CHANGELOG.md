@@ -1880,3 +1880,4 @@
 - 2026-12-20 미도리 티&반바지(outfits/teeset.json) 어깨 깃 끝 흰 조각 고침: 목둘레 어깨 쪽(y>6.1, |x| 0.3~0.9) 티 점 중 몸에서 0.09(약 0.9cm) 넘게 뜬 24점을 몸 쪽으로 당김
 - 2026-12-20 main 9c5c91bb(Room1009 미도리 대사 72줄 추가) 합치며 새 대사 18줄의 말버릇(bella·cara·amore·ne?·sugoi)도 지우고 목소리 18개 다시 만듦(come_8은 음성 인식이 bite를 buy it으로 적지만 발음 기호 bˈaɪt 확인)
 - 2026-12-20 main 0.608(미도리 brasuit 캐미솔+바지) 합치며 새 chars/midori/outfits/r_brasuit.json·brasuit_game.json에도 목 −1.5cm(midori_tall.py --more) 넣음
+- 배포 0.609: hopeful-gauss-yalt2i 251473bd (미도리 목 1.5cm 짧게·대사 말버릇 삭제 카지노 56줄·Room1009 21줄 새 목소리·idol_c 앞트임·teeset 어깨 깃)
