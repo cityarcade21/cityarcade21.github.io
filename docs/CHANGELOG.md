@@ -1867,3 +1867,4 @@
 - 배포 0.604: funny-bohr-y3156k ba39abc4 (카지노 음료바 메뉴 6종 교체·대화 메뉴 뺌·로라 혼잣말 BAR_SOLO 12줄)
 - 2026-12-20 룸1009호16: Room1009 미도리 대사 36→108줄(docs/MIDORI_LINES.md 추가분, 목소리 sfx/midori 72개 새로)
 - 배포 0.605: sweet-rubin-ejh84p 4aefcf38 (Room1009 미도리 대사 36→108줄·목소리 72개)
+- 2026-12-20 카지노 블랙잭: 다른 손님 차례(카드 돌리는 중 포함)에 HIT·STAND·DOUBLE을 미리 눌러 예약(버튼 위 NEXT 표시), Kay 차례가 오면 실행, 같은 버튼 한 번 더 누르면 취소(casino/index.html setPre·queue).
