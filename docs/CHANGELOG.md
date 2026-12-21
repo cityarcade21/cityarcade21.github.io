@@ -1921,3 +1921,4 @@
 - 배포 0.622: dance-auto-1797600888 d42d9b65 (댄스 유진 빼고 로라 넣기, 맨몸·유진 자리)
 - Room1009 휴대폰 푸시 알림 켬: 쉬는 중 첫 화면 금테 버튼, 2시간 끝나면 다음 인물 말투 알림. 서버 Cloudflare Worker room1009-push(tools/push/README.md)
 - 배포 0.623: room1009-push 921cda4b (Room1009 휴대폰 푸시 알림 금테 버튼·sw.js, 항상 허용 목록)
+- 배포 0.624: room1009-push b958ebb8 (검사 장치 tools/hooks/guard.py·항상 허용 목록, CLAUDE.md 배포 요청·영상 규칙)
