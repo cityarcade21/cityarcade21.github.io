@@ -1897,3 +1897,4 @@
 - (맨해튼10) 2026-12-21 레지던스 인·코트야드 센트럴 파크(1717 브로드웨이, 사용자 선택 4안) 넣음: city.js ricp(지도 건물 아래 몸통 h 118) + extras.js 맨 아래 블록(엇갈린 두 판·비스듬한 왕관·첨탑, 1층 받침·금빛 로비·유리 차양·간판, 밤 보라 선·왕관 흰 조명, 세워 둔 택시·손님 둘). 게임 화면 docs/mockups/ny_ricp_game_*.jpg. 배포 전
 - 배포 0.613: cool-meitner-e3u47p b54e4ce8 (맨해튼 레지던스 인 센트럴 파크 1717 브로드웨이 명소)
 - 2026-12-21 댄스: 녹음 곡 Flashburn(일레븐뮤직, 100 BPM, dance/music/flashburn.mp3) 추가. 합성 곡 무작위 2곡 → Flashburn 순서로 돎, Flashburn 때 춤 속도 1.52(100 BPM) 고정, 다시보기는 합성 곡만(dance/index.html FSONGS·songFor)
+- 배포 0.614: pensive-ptolemy-3untrg 855fd985 (댄스 녹음 곡 Flashburn 추가, 합성 곡 2곡 뒤 Flashburn, 춤 속도 1.52)
