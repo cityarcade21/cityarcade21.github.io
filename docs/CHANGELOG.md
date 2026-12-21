@@ -1929,3 +1929,4 @@
 - 배포 0.625: room1009-push a6b8bbfb (메인·카지노·댄스·Room1009 앱 설치 manifest·아이콘, 배포 검사 장치 빼기)
 - 댄스: 녹음 곡 FLASHBURN·FLASHBURN II 음량 .4→.15(기존 합성 곡보다 너무 커서, dance/index.html FSONGS g)
 - 배포 0.626: dance-auto-1797600888 3a30f0b9 (댄스 FLASHBURN·FLASHBURN II 음량 .15)
+- 배포 0.627: sweet-rubin-ejh84p d5ab52b7 (Room1009 바지 내리기·미도리 정장/제복 가슴 동작 빼기·NOARM·미도리 셔츠 흰 조각)
