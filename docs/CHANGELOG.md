@@ -1790,3 +1790,4 @@
 - 2026-12-19 룸1009호14: Room1009 유진 대사·목소리(말투 D 지친 촬영 끝 배우, Kokoro af_aoede 0.95, tools/voice/eugene_lines.py → sfx/eugene/·room1009/voice/boob_eugene_*), 유진도 가슴·엉덩이 동작
 - 2026-12-19 룸1009호14: 유진 영어 이름 yujin → eugene 전부(폴더·파일·코드·주소·화면)
 - 배포 0.583: 룸1009호14 great-davinci 3d03e3dc (Room1009 케이 수건·비키니 가슴·엉덩이 동작 빼기, 목폴라 가슴 모션 끌어올리기, 유진 Room1009 대사·목소리, 유진 영어 이름 yujin→eugene)
+- 2026-12-21 룸1009호15: Room1009 가슴·엉덩이 동작 — 재킷 속 셔츠 구멍 메우개(cloth_open.js fill, 넥타이 색 포함), 슬립·칵테일·버니 윗단 끌어내리기(DOWN), 롱티 말아 올리기(NOARM), mh1239 스웨터 올리기(LIGHT), mh3239 지퍼 벌리기, 케이 정장·제복·브라수트·미도리 브라수트 안 셔츠·브라까지, 엉덩이 내밀기에서 바지 내리기(PDN)·롱티 뒷자락·버니·mh3239(CUT·YT)·승무원 셔츠 뒷자락, 옷 밑 몸 파일 미도리 brasuit·officer·turtleneck(허벅지까지), 베스 longtee. 세리나 제복 엉덩이는 아직(옷 밑 몸 없음)

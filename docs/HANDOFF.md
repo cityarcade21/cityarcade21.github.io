@@ -4,6 +4,11 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 룸1009호15 가슴·엉덩이 옷 고치기 (2026-12-21 18:22)
+- 브랜치 claude/great-davinci-okohbx. ①재킷 속 셔츠 찢김 ②가슴 보이게 ③바지 내려 엉덩이 보이게 — 대상 옷 모두 넣음(CHANGELOG 2026-12-21 줄). 배포 여부는 사용자 답 기다림
+- 남은 것: 세리나 제복 엉덩이(옷 밑 몸 파일 없음 — chars/ember 몸이 낮은 면이라 따로 만들어야 함), 정장 셔츠 열 때 목 아래 어두운 띠, 미도리 브라수트 재킷에 작은 구멍
+- 설정 자리: room1009/index.html COPN(가슴, DOWN·NOARM·LIGHT), SKL·SKL1(엉덩이, PDN 바지 내리기), cloth_open.js fill·liftPrep(DOWN·YT·CUT·LIGHT·NOARM). 옷 밑 몸 tools/room1009/make_under.py
+
 ## 룸1009호14 → 룸1009호15 (2026-12-19 11:30, 대화가 길어져 넘김)
 - 브랜치 claude/great-davinci-okohbx. 배포 요청 보냄(시티배포2): ea30e8c0(케이 하이힐 진짜 발), 3d03e3dc(수건·비키니 가슴·엉덩이 빼기, 케이 목폴라 끌어올리기, 유진 Room1009 대사·목소리 af_aoede, yujin→eugene 이름 전부). **실제 주소 확인 남음**(git fetch origin main 후 CHANGELOG, cityarcade21.com/room1009/?dbg&char=eugene&kind=word, /dance/ EUGENE)
 - 하이힐 발 남은 흠: 옆에서 뒤꿈치 쪽 톱니(tools/heel_feet_cover.js TOP=0.15,0.06, 사진 tools/heel_feet_shot.js)
