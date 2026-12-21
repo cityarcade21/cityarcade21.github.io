@@ -1,10 +1,10 @@
 # 메이 딜러복 A~D·간호사복 A~D(2026-12-18 메이8): 장교복(officer)·승무원복(kal) 모양의 재킷을 조끼(vest)·소매(sleeve)로 나누고 색칠, 앞 V 파기·어깨 둥글게·간호사 청진기
-# python3 tools/may_uniform.py → chars/maypark/outfits/uni_<dA..nC>.json(메시 tex = uni/<그림>) + chars/maypark/uni/(그림·list.json). 시험 출력은 python3 tools/may_uniform.py <폴더/>
-# 게임: 댄스 dance/index.html MAYUNI(간호사 기본·머리 무작위), Room1009·카지노는 chars/maypark/uni.js(MayUni.load). 올림머리 바탕 모델은 tools/may_updo.py
+# python3 tools/may_uniform.py → chars/mayparker/outfits/uni_<dA..nC>.json(메시 tex = uni/<그림>) + chars/mayparker/uni/(그림·list.json). 시험 출력은 python3 tools/may_uniform.py <폴더/>
+# 게임: 댄스 dance/index.html MAYUNI(간호사 기본·머리 무작위), Room1009·카지노는 chars/mayparker/uni.js(MayUni.load). 올림머리 바탕 모델은 tools/may_updo.py
 import json,sys,copy,numpy as np
 from PIL import Image,ImageDraw,ImageFilter
-R='/home/user/cityarcade21.github.io/';OUT=sys.argv[1] if len(sys.argv)>1 else R+'chars/maypark/uni/';SHP=R+'chars/maypark/outfits/' if len(sys.argv)<=1 else OUT;import os;os.makedirs(OUT,exist_ok=True)
-B=json.load(open(R+'chars/maypark/maybare_game.json'));BN=[b['name'] for b in B['bones']];BD={b['name']:b for b in B['bones']}
+R='/home/user/cityarcade21.github.io/';OUT=sys.argv[1] if len(sys.argv)>1 else R+'chars/mayparker/uni/';SHP=R+'chars/mayparker/outfits/' if len(sys.argv)<=1 else OUT;import os;os.makedirs(OUT,exist_ok=True)
+B=json.load(open(R+'chars/mayparker/maybare_game.json'));BN=[b['name'] for b in B['bones']];BD={b['name']:b for b in B['bones']}
 body=next(m for m in B['meshes'] if m['name']=='body');BP=np.array(body['pos']);BF=np.array(body['idx']).reshape(-1,3)
 ARM={i for i,n in enumerate(BN) if any(n.startswith(k) for k in('upperarm','lowerarm','hand','index','middle','ring','pinky','thumb'))}
 LOW={i for i,n in enumerate(BN) if any(n.startswith(k) for k in('lowerarm','hand','index','middle','ring','pinky','thumb'))}
@@ -261,7 +261,7 @@ def atlas(quads,S=1024):
   for (x,y),col in quads.items():a[y*S//2:(y+1)*S//2,x*S//2:(x+1)*S//2]=cloth(S//2,col)
   return a
 def save(img,name):img.convert('RGB').filter(ImageFilter.GaussianBlur(.6)).save(OUT+name,quality=80);return name
-OFF=json.load(open(R+'chars/maypark/outfits/officer.json'));KAL=json.load(open(R+'chars/maypark/outfits/kal.json'))
+OFF=json.load(open(R+'chars/mayparker/outfits/officer.json'));KAL=json.load(open(R+'chars/mayparker/outfits/kal.json'))
 def heel(col,name):toimg(np.ones((16,16,3))*np.array(col)).save(OUT+name);return name
 heel((20,20,22),'h_black.jpg');heel((242,242,240),'h_white.jpg')
 def solid(col,name,extra=None,m=None):
@@ -344,6 +344,6 @@ for k in sorted(C):
   O=json.load(open(OUT+k+'.json'));os.remove(OUT+k+'.json')
   for m in O['meshes']:m['tex']='uni/'+C[k][m['name']]
   json.dump(O,open(SHP+'uni_'+k+'.json','w'),separators=(',',':'))
-  L.append({'id':'uni_'+k,'shape':'uni_'+k,'name':NAME[k][0],'en':NAME[k][1],'kind':'dealer' if k[0]=='d' else 'nurse','tex':{n:'../../maypark/uni/'+f for n,f in C[k].items()}})
+  L.append({'id':'uni_'+k,'shape':'uni_'+k,'name':NAME[k][0],'en':NAME[k][1],'kind':'dealer' if k[0]=='d' else 'nurse','tex':{n:'../../mayparker/uni/'+f for n,f in C[k].items()}})
 json.dump(L,open(OUT+'list.json','w'),ensure_ascii=False,indent=0)
 print('ok',list(C))

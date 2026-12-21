@@ -1770,6 +1770,7 @@
 - 2026-12-19 카지노11: 바카라 휴대폰 카드 딜러 양옆 작게(시안 C), BACCARAT 안내 글씨 아래로
 - 2026-12-19 카지노10: 휴대폰 블랙잭 카메라 정면·양옆 손님 보이게(BJC), 케이 카드 케이 아래로
 - 배포 0.573: 카지노10 funny-pascal 6b7f2f1e (손님·딜러 세리나·메이·미도리·유진 가끔 춤, 휴대폰 세로 블랙잭 딜러 카드 오른쪽 위로 작게)
+- 2026-12-19 유진7: 유진 영어 이름 EUGENE으로 통일(카지노 이름표 YUJIN→EUGENE·로비 대사 I'm Eugene, Room1009 쪽지 Eugene. 댄스는 이미 EUGENE)
 - 배포 0.574: 유진7 keen-ptolemy 2d0d258d (유진 표정 43개 기본 입, 댄스 표정 2~4초마다 바뀜, 댄스 미도리 표정 고정 풀림)
 - 2026-12-19 배포 세션을 CA배포에서 시티배포2(session_01CejgdCCfKRfLMg5twmEDjC)로 바꿈(CLAUDE.md·decisions.md·HANDOFF.md)
 - 2026-12-19 미도리 승무원복(kal) 목 손질: 깃·스카프를 목 밑으로 내림, 머리 위 머리핀(pin) 뺌 — tools/midori_kal_neck.py (댄스·Room1009·카지노 공통, 댄스게임작업2)
@@ -1781,13 +1782,118 @@
 - 배포 0.577: 휴대폰 세로 바카라 걸기 안내 글씨(BACCARAT·배당·TAP A BOX TO BET)를 테이블 펠트 위로(casino/index.html #bRules 38%, #bHint 바로 아래, 사용자 요청)
 - 배포 0.578: 휴대폰 세로 바카라 걸기 안내 글씨를 딜러 머리 위로(시안 A, 사람 안 가리게, casino/index.html #bRules 103px·#bHint 139px)
 - 배포 0.579: 짧은 휴대폰(세로, 높이 720px 이하) 바카라 안내 글씨 더 작게·위로(casino/index.html max-height:720px 줄), 딜러 머리와 띄움
+- 2026-12-19 유진7: 유진(EUGENE) 카지노 목소리 af_aoede(사용자 선택 A), casino/voice/yujin 47줄, casino_special.py VX·GUEST_ONLY·SAYAS(Bet·All gone·Just juice)
+- 2026-12-19 유진7: 댄스 유진 옷 = 자기 옷 2벌 + 케이 옷 47벌(chars/yujin/outfits/dance_list.json, tools/fit_other.py yujin, 사용자 선택 1)
 - 2026-12-18 룸1009호14: 케이 하이힐 옷 20벌 진짜 발(bodyFeet) — 하이힐 자세 구두 윗선 기준 덮임(tools/heel_feet_cover.js TOP=0.15,0.06 → heel_feet_cover.json), 구두 앞당겨 그리기(index.html·dance.js·casino/kay.js). 남은 흠: 옆에서 뒤꿈치 쪽 톱니, offknit 사진 도구에서 안 불러짐(작업 전부터)
 - 배포 0.580: 룸1009호14 great-davinci ea30e8c0 (케이 하이힐 옷 19벌 진짜 발 bodyFeet, 구두 앞당겨 그리기 — Room1009·댄스·카지노)
 - 2026-12-19 미도리 승무원(kal_game.json) 하이힐 윗단 빈틈을 살로 채움: midori_game.json 몸에서 발목 아래(y<-6.9)·발가락 끝 안쪽(z<ball+.15) 삼각형 3,482개 중 해당분 되살림(FEETFILL 표시). 다른 옷 모델은 아직
 - 배포 0.581: 미도리 표정 sleepy-hopper e84a7155 (미도리 승무원 옷 하이힐 윗단·발목 빈틈 살로 채움, chars/midori/kal_game.json)
+- 2026-12-19 Room1009 미도리 승무원 모델(chars/midori/kal_game.json)도 목 손질(깃 내림·스카프 C, 드러난 목 면 20개 되살림) — tools/midori_kal_neck_game.py (댄스게임작업2)
+- 페이블36: 미도리 목·어깨선 C 적용(사용자 선택) — tools/midori_neck.py 1 .95 1 을 chars/midori 몸 19개·옷 파일 전체에. 댄스 옷 35벌·dance_check 확인, Room1009·카지노 안쪽 화면·치수표·배포 요청은 남음(브랜치 claude/midori-neck-fable36)
 - 배포 0.582: 댄스게임작업2 dance-auto ef024ea7 (댄스 미도리 승무원복 깃·스카프를 목 밑으로 내림, 후보 C, chars/midori/outfits/kal.json)
 - 2026-12-19 룸1009호14: Room1009 케이 수건·비키니(halter)는 가슴·엉덩이 동작 빼기, 케이 목폴라 가슴 모션 끌어올리기(COPN.turtleneck, 미도리 목폴라 값)
 - 2026-12-19 룸1009호14: Room1009 유진 대사·목소리(말투 D 지친 촬영 끝 배우, Kokoro af_aoede 0.95, tools/voice/eugene_lines.py → sfx/eugene/·room1009/voice/boob_eugene_*), 유진도 가슴·엉덩이 동작
 - 2026-12-19 룸1009호14: 유진 영어 이름 yujin → eugene 전부(폴더·파일·코드·주소·화면)
 - 배포 0.583: 룸1009호14 great-davinci 3d03e3dc (Room1009 케이 수건·비키니 가슴·엉덩이 동작 빼기, 목폴라 가슴 모션 끌어올리기, 유진 Room1009 대사·목소리, 유진 영어 이름 yujin→eugene)
-- 2026-12-21 룸1009호15: Room1009 가슴·엉덩이 동작 — 재킷 속 셔츠 구멍 메우개(cloth_open.js fill, 넥타이 색 포함), 슬립·칵테일·버니 윗단 끌어내리기(DOWN), 롱티 말아 올리기(NOARM), mh1239 스웨터 올리기(LIGHT), mh3239 지퍼 벌리기, 케이 정장·제복·브라수트·미도리 브라수트 안 셔츠·브라까지, 엉덩이 내밀기에서 바지 내리기(PDN)·롱티 뒷자락·버니·mh3239(CUT·YT)·승무원 셔츠 뒷자락, 옷 밑 몸 파일 미도리 brasuit·officer·turtleneck(허벅지까지), 베스 longtee. 세리나 제복 엉덩이는 아직(옷 밑 몸 없음)
+- 배포 0.584: 시티배포2 플러그수트(mh3239) 의상을 모든 게임·모든 인물에서 삭제(케이·세리나·베스·미도리·메이 댄스 목록, 케이 목록, Room1009 목록 2곳, 의상 파일·그림 10개). 사용자 "이 의상 전체게임 전체캐릭터에서 삭제"
+- 2026-12-19 카지노12: 카지노 심부름 알바(RUN ERRANDS) 삭제, 손님이 케이 길을 막으면 한마디(BLOCK_LINES)·춤추는 4명은 춤
+- 2026-12-19 카지노12: 길 막기 반응은 캐릭터(g.ch)만, 일반 손님 제외(사용자 요청)
+- 2026-12-19 카지노12: 길 막기 대사 7줄 캐릭터 11명 목소리(77개, 유진은 목소리 없음), 올드킹 목소리 효과 필터 순서 고침 — 예전 소리 없던 올드킹 파일 11개 다시 만듦
+- 배포 0.585: 카지노12 funny-pascal dbbef6fe (카지노 심부름 알바 삭제, 캐릭터가 케이 길 막으면 대사·목소리 77개/춤, 올드킹 목소리 11개 다시 만듦)
+- 2026-12-19 댄스 가슴 흔들림 후보 A(감쇠 7→9, 크기 .5→1), 케이 가슴 뼈 두 벌 중 옷이 묶인 첫 번째를 쓰게 고침(케이 가슴이 안 흔들리던 원인) (댄스게임작업2)
+- 배포 0.586: 댄스게임작업2 dance-auto 0ce06a15 (Room1009 미도리 승무원 깃·스카프 목 밑으로, 페이블36 미도리 목·어깨선 C 목 +1cm·굵기 95%, 미도리 플러그수트 파일 다시 지움)
+- 2026-12-20 댄스: 가슴·엉덩이 흔들림 전원 점검·수정 — 메이 가슴 자리가 예전 몸 기준이라 거의 안 흔들렸음, 미도리 가슴·유진 가슴·엉덩이 새로, 자리는 모델 몸에서 자동(dance.js softApex), 무게는 케이 가슴 뼈를 본뜸. 점검 tools/dance_jig_check.js (댄스게임작업3)
+- 2026-12-20 댄스: 엉덩이 흔들림 시험 주소 ?jb=단단함,최대,크기 (댄스게임작업3)
+- 2026-12-19 미도리댄스게임1: 미도리 티&반바지 반바지 살 비침·목둘레 검은 톱니, 칵테일 드레스 가랑이 접힘(dance.js skirt 가운데 골반 몫 CMID .4, 모든 인물 공통), 간호사복 3벌 두 팔 들 때 소매 톱니 고침, 티 소매 끝 살 조각 고침. 스타킹(mh138) 윗단 톱니·케이 롱드레스 소매 접힘은 그대로
+- 배포 0.587: 미도리댄스게임1 epic-maxwell 8b69f98c (댄스 미도리 티&반바지 살 비침·목둘레·소매 끝, 칵테일 드레스 가랑이 접힘 CMID .4 모든 인물 공통, 간호사복 3벌 팔 들 때 어깨 톱니)
+- 배포 0.588: 댄스게임작업3 dance-auto 9c443360 (댄스 가슴·엉덩이 흔들림 전원 점검·수정 softApex — 메이 가슴 자리, 미도리 가슴·유진 가슴·엉덩이 추가, 세리나 장교복 뼈, 가슴 후보 A 감쇠 9·크기 1 — 0.586엔 안 들어갔던 것, 시험 주소 ?jb=)
+- 2026-12-20 댄스: 엉덩이 흔들림 끔(bg 0), 가슴 흔들림 20%(g 1→.2) — 사용자 "아주 미세하게" (댄스게임작업3)
+- 2026-12-19 미도리댄스게임1: 댄스 어깨털기 손 A 기본·B 팔 벌리기·E 벌리고 낮추기·F 두 손 위 무작위, 팔 벌림 0.5 고정(dance/index.html MOVES·pickMove)
+- 배포 0.589: 댄스게임작업3 dance-auto 69fcbe1c (엉덩이 흔들림 끔, 가슴 흔들림 20%) + 미도리댄스게임1 epic-maxwell 6013eaff (어깨털기 손 A·B·E·F 무작위, 팔 벌림 .5)
+- 2026-12-19 미도리댄스게임1: 어깨털기 두 손 위(F)·골반 돌리기 두 손 위에 쇄골 자동 올림(AUTOCL, 엉덩이 춤 손 UP과 같은 값) — 팔 들 때 어깨 처짐·겨드랑이 꺼짐 고침(dance/moves.js clUp)
+- 2026-12-20 페이블36: 댄스 미도리 칵테일 드레스, 두 팔 들 때 윗단 옆 모서리가 겨드랑이로 뾰족하게 끌려 올라가던 것 고침 — 윗단 띠의 옷 점과 그 밑 몸 점의 팔·쇄골 무게를 같이 줄임(dance/dance.js TOPFLAT·'끈 없는 옷 윗단 펴기', 시험 ?tf=세기). 확인: dance/?t=2.6&c=midori&fit=cocktail_05&move=shimmy&form=F, dance_check 문제 없음 (미도리댄스게임1이 넘김)
+- 2026-12-20 게임 캐스팅 문서 docs/CASTING.md 추가(게임별 출연 인물·역할), HANDOFF 주제별 문서에 등록
+- 2026-12-20 docs/CASTING.md에 사용자가 정한 캐스팅(본게임 9명·댄스 5명·룸1009 케이·메이·미도리·카지노 전원)과 코드와 다른 곳 추가
+- 2026-12-20 docs/CASTING.md 카지노를 '케이를 제외한 전원'으로 고침(사용자)
+- 2026-12-20 시티세계관2: 파일·코드 이름 odin→oldking, maypark→mayparker(경로 513개, 예전 저장값 odin은 oldking으로 옮김). WORLD.md 예전 이야기·날짜 메모·메이 '나오는 곳' 줄 지움
+- 배포 0.590: 미도리댄스게임1 epic-maxwell 32936d9f (어깨털기·골반 돌리기 두 손 위 쇄골 자동 올림 clUp) + 시티세계관2 world-cleanup bef9bf13 (odin→oldking·maypark→mayparker 파일·코드 이름, WORLD.md 정리, CASTING.md)
+- 배포 0.591: Room1009 등장 케이·메이·미도리 각 1/3(사용자 캐스팅, docs/CASTING.md, 캐스팅 세션에서 바로 배포)
+- 2026-12-20 시티세계관2: 케이 돈 이야기 대사 13줄을 친구 돕기로 바꿈(index.html LINES·docs/KAY_LINES.md, 목소리 sfx/kay 13개 새로, 발음 확인함)
+- 배포 0.592: 시티세계관2 world-cleanup 47427eed (케이 대사 13줄 돈 이야기→친구 돕기·목소리 13개, HANDOFF 이름 맞춤, 규칙 한 줄)
+- 2026-12-19 카지노 음료바: 바 화면 돈 표시가 VIP와 같은 id(chips5)를 써서 안 줄어 보이던 것 고침(chips6)
+- 배포 0.593: funny-bohr b2fd499e (고장 수정: 카지노 음료바 돈 표시 id chips5→chips6, 음료 사면 숫자가 줄어 보임)
+- 2026-12-19 카지노 로비 칩 도둑(소매치기) 삭제(casino/crime.js): Kay·손님 대상 모두 치한 사건만 남김.
+- 2026-12-20 시티세계관2: 미도리 말씨를 일본·이탈리아계 말버릇 영어로(WORLD.md), 대사 4줄 darling→bella·cara·ne?·amore(room1009·카지노, 목소리 새로·발음 확인)
+- 2026-12-19 카지노 음료바 메뉴 6개 추가(버번·버번 더블·보드카·아이리시 위스키·데킬라 샷·진토닉, 목소리 포함), 세로 메뉴 4칸, 메뉴 볼 때 케이 말풍선을 메뉴판 위로. tools/voice/casino_bar.py CAST 오류 고침
+- 2026-12-20 카지노 음료바 원래 메뉴 6개(Neon Mule·Lucky 7·High Roller·Cherry Cola·Espresso·Sparkling) 삭제, 버번·버번 더블·보드카·아이리시·데킬라·진토닉 6개만 남김
+- 배포 0.594: 시티세계관2 world-cleanup 3b889ca7(미도리 말씨 대사 4줄·목소리) · relaxed-planck 12e5dc5d(카지노 메이·미도리 돌려 말하는 초대 대사, 미도리 대사 새 말씨·casino/voice/midori) · funny-bohr b2055282(음료바 메뉴 6개·세로 4칸) · 페이블36 cocktail-corner c5eab540(댄스 미도리 칵테일 드레스 TOPFLAT)
+- 2026-12-19 유진7: main 아이디 바꿈(yujin→eugene)에 맞춰 유진 옷 47벌을 chars/eugene/outfits로, 카지노 목소리 casino/voice/eugene(af_aoede, 새 대사 23줄 더)
+- 배포 0.595: 유진7 keen-ptolemy bb130f20 (댄스 유진 옷 49벌, 카지노 유진 EUGENE·목소리 af_aoede 70개, fit_other·casino_special eugene 설정)
+- 2026-12-20 카지노: 케이 대사 공통·게임 전용으로 나눔(228줄·목소리), 홀덤 이긴 패 빛내기와 다음 판 시작이 겹칠 때 나던 오류 고침 (claude/relaxed-planck-vpc0gp)
+- 배포 0.596: relaxed-planck e5f1c1d7 (카지노 케이 대사 공통·게임 전용 분리 228줄·목소리 af_bella, 홀덤 이긴 패 빛내기와 다음 판 겹칠 때 오류 고침)
+- 배포 0.597: 시티배포2 dealer-voice-fill (카지노 빠진 목소리 286개 채움: 메이 195·딥다크 17·am_puck 17·af_sarah 17·베스 13·af_sky 12 등, casino_special.py로 만들고 음성 인식 확인)
+- 2026-12-20 카지노: 목소리는 한 번에 한 명만(딜러·손님·케이 누가 말하는 중이면 나머지는 말풍선만, casino/index.html hVoice)
+- 배포 0.598: relaxed-planck 0b21e98c (카지노 목소리 한 번에 한 명만, 나머지는 말풍선만)
+- 카지노: 픽시를 손님 자리에서 뺌(바텐더 무작위 자리는 그대로) — casino/index.html NO_GUEST
+- 배포 0.599: relaxed-planck 36246c6d (카지노 손님 자리에서 픽시 제외, 바텐더 무작위는 그대로)
+- 로라 얼굴 후보 19~30 다시 만듦(페이블36): 예쁘면서 서로 확실히 다르게(face18.json 19~30, 스킬 face-new에 방법). 사용자 선택 기다림
+- 로라 얼굴 후보 31~42 더함(페이블36, 미도리 방식: 폭 비율·인종 비율·옅은 화장, face18.json rx·race). 사용자 선택 기다림
+- 로라 얼굴 후보 43~50 더함(페이블36, 미도리 방식에 인종 비율·피부톤 폭을 넓힘). 사용자 선택 기다림
+- 로라 얼굴 후보 51~58 더함(페이블36, 아이라인 연한 얼굴 8가지). 사용자 선택 기다림
+- 로라 얼굴 후보 59~77 더함(페이블36, MakeHuman 자료실 CC0 인물 모델 19명의 얼굴 값을 그대로 옮김, MPFB 2.0.18 재료로 만듦, face18.json src·_mh). 사용자 선택 기다림
+- 로라 얼굴 후보 78~87 더함(페이블36, MakeHuman 자료실 CC-BY 인물 모델 10명, face18.json src.author에 만든 사람). 사용자 선택 기다림
+- 로라 얼굴 후보 88~95 더함(페이블36, 북유럽 얼굴 8가지, face18.json _nordic). 사용자 선택 기다림
+- 로라 얼굴 후보 96~103 더함(페이블36, 북유럽 얼굴 8가지 더, face18.json _nordic). 사용자 선택 기다림
+- 얼굴 후보에 자료실 머리 씌우는 도구 더함(페이블36, tools/characters/makehuman/hair_lib/hair_on_face.py, 로라 100번에 머리 12가지 비교 사진). 사용자 선택 기다림
+- 얼굴 사진 도구에 옆모습(YAW) 더함(페이블36, face_shot_game.js, 로라 100번 머리 24가지 정면·옆 비교 사진). 사용자 선택 기다림
+- 로라 얼굴 100번·머리 22번(자료실 1685) 확정 기록(docs/WORLD.md, laura/looks.json), 머리 96가지 번호표 hair_lib/hair96.txt(페이블36). 인물 모델 만들기는 아직
+- 로라 맨몸 모델 만드는 법 정함(페이블36): makehuman 폴더에서 `FACE=f100 FACESRC=<후보 100 모델> FACETEX=<face18_tex 100 그림> python3 laura/make_laura.py <재료> <출력> N B22`(재료 sys/comm/h1685에 자료실 머리 1685). 면 수 충분·뼈 문제 없음, 케이와 맨몸 비교 사진 보냄. 게임 파일(chars/laura)은 아직
+- 로라 가슴 살짝 모음(페이블36, laura/body.json breast-dist-decr 0.2, 꼭지 사이 20.7cm), 맨몸 점검 사진 다시 보냄. 사용자 확인 기다림
+- 로라 가슴 좀 더 모음(페이블36, breast-dist-decr 0.3), 정면 전신 사진 보냄. 사용자 확인 기다림
+- 로라 가슴 조금 더 모음(페이블36, breast-dist-decr 0.4), 정면 전신 사진 보냄. 사용자 확인 기다림
+- 로라 맨몸(가슴 0.4) 여러 각도 사진 보냄(전신 8장·상반신 4장, 스크래치에서만): 꼭지 사이 19.5cm, 치수는 python3 tools/body_size.py --file <laura.json>. 사용자 확인 기다림
+- 로라 게임 파일 chars/laura 만듦(맨몸 laura_game.json + 그림, make_laura.py 출력 laura.json에서 그림 이름만 바꿈). 게임 코드에는 아직 안 넣음. 혼자 춤 5가지 영상·눈 색 12가지 상반신 사진 보냄(스크래치)
+- 카지노 음료 바텐더 로라 전담(맨몸, 목소리 없음): casino/index.html fix.bar='laura'·SPECIAL LAURA, casino/kay.js ONE.laura
+- 로라 눈 색: 자연스러운 회청+동공 둘레 호박색(사용자 선택 C), chars/laura/eyes.png, 만드는 법 tools/characters/makehuman/laura/eye_natural.py
+- 배포 0.600: laura-face-fable36 db0f6b46 (카지노 음료 바텐더 로라 전담, 목소리 없음·말풍선만, chars/laura)
+- 카지노 로라 바텐더 대사 목소리 32줄(af_heart+af_nicole 0.9, casino/voice/laura, casino_special.py BAR_ONLY), index.html SPECIAL LAURA sv:'laura'
+- 배포 0.601: laura-face-fable36 726a4630 (로라 눈 색 회청+동공 둘레 호박색, chars/laura/eyes.png)
+- 카지노 바텐더 로라: 음료 안 만들 때 20~45초마다 뒤돌아 8~12초 엉덩이 춤(casino/index.html barDance, 주문·바 열면 멈춤)
+- 카지노 로라 춤: 카운터 끝 옆(±4.3,-17.6)으로 걸어 나와 뒤돌아 추고 제자리로(barDance BD_SPOT)
+- 배포 0.602: laura-face-fable36 cccd6145 (카지노 로라 바텐더 대사 목소리 32줄, casino/voice/laura)
+- 2026-12-20 카지노 음료바: 바텐더 대화 메뉴(TALK·DRINK MENU 바꾸기 버튼) 뺌, 음료 메뉴만 늘 보임. 바텐더는 딜러처럼 9~16초마다 혼자 한마디(TOPICS 대답, 다 쓸 때까지 안 겹침, barIdle). 키 1~6 주문
+- 2026-12-20 카지노 음료바: 바텐더 혼잣말 12줄 새로 씀(BAR_SOLO, 질문 없이 통하게, 네온 뮬 뺌), 로라·MIA 목소리 만듦(음성 인식 확인). 바 손님 'Mia makes the best Mule' → 'Mia pours the best bourbon in town'
+- 배포 0.603: laura-face-fable36 108214a3 (카지노 로라 20~45초마다 카운터 옆 엉덩이 춤, casino/index.html barDance)
+- 배포 0.604: funny-bohr-y3156k ba39abc4 (카지노 음료바 메뉴 6종 교체·대화 메뉴 뺌·로라 혼잣말 BAR_SOLO 12줄)
+- 2026-12-20 룸1009호16: Room1009 미도리 대사 36→108줄(docs/MIDORI_LINES.md 추가분, 목소리 sfx/midori 72개 새로)
+- 2026-12-20 룸1009호17: Room1009 케이 후드티 가슴 모션을 몸판만 끌어올리기로(COPN.hoodie V1 .7), 후드티 밑 팬티 mh338(연한 분홍 민무늬 mh338_pink.jpg)
+- 2026-12-20 룸1009호17: Room1009 케이 승무원 재킷+블라우스 가슴 모션 끌어올리기(COPN.kal, cloth_open.js V2 = 소매와 그림 자리가 겹치는 몸판을 x로 골라 더함). 옆구리 띠도 고침(V2 |x|<2)
+- 2026-12-20 룸1009호17: 미도리 옷 밑 몸(turtleneck·kal·suit _under.json)을 지금 몸으로 다시 만듦(make_under.py) — 목폴라 끌어올릴 때 가슴·배에 검은 금이 보이던 것
+- 2026-12-20 룸1009호18: 목폴라 끌어올리기(케이 turtleneck·미도리 turtleneck) 손 밑 검은 천 조각(옆구리 반쯤 올라간 천 → Z0 -1·Z1 -.3)·말린 단 끝 삐져나온 천(cloth_open.js 새 값 XM 1.3) 없앰, 목걸이는 올리지 않고 늘어져 십자가가 말린 단 위로(NOY). 시험값 window.COPENX
+- 배포 0.605: sweet-rubin-ejh84p 4aefcf38 (Room1009 미도리 대사 36→108줄·목소리 72개)
+- 2026-12-20 카지노 블랙잭: 다른 손님 차례(카드 돌리는 중 포함)에 HIT·STAND·DOUBLE을 미리 눌러 예약(버튼 위 NEXT 표시), Kay 차례가 오면 실행, 같은 버튼 한 번 더 누르면 취소(casino/index.html setPre·queue).
+- 2026-12-20 케이 brasuit_01·02·03(Room1009·카지노): 재킷+브라 → 딱 붙는 끈 캐미솔(자료실 459, CC0, 목선 깊게·아랫배 1cm) + 슬림 정장 바지(자료실 790), 색은 01 블러시 핑크·02 더스티 로즈·03 미디엄 그레이 그대로, 바지 brasuit_pants.jpg. 원본은 git 기록(배포 0.605)
+- 배포 0.606: 케이 brasuit 캐미솔+슬림 바지
+- 배포 0.607: funny-pascal-6egd2z 9107d31f (카지노 칩 도둑 삭제·블랙잭 다른 손님 차례에 HIT·STAND·DOUBLE 예약)
+- 2026-12-20 미도리 brasuit(Room1009 기본·카지노): 케이와 같은 캐미솔(더스티 로즈)+슬림 정장 바지. ROOM=1 fit_other.py midori brasuit → brasuit_game.json은 옷 조각·숨김만 바꿈(몸·얼굴 손질 그대로)
+- 배포 0.608: 미도리 brasuit 캐미솔+슬림 바지
+- 2026-12-19 미도리19: 미도리 브라수트(brasuit_game.json) 하이힐 윗단 빈틈도 살로 채움(삼각형 778개, FEETFILL). 승무원과 같은 방법을 tools/midori_feetfill.py로 만듦(kal을 똑같이 다시 만들어 확인). 목폴라·정장·장교복은 구두가 없어 발 살이 이미 다 있음
+- 2026-12-20 미도리 목 1.5cm 짧게(사용자 시안 C 선택): `tools/midori_tall.py -0.15 1 <파일> <파일> --more`를 chars/midori의 TALL 표시 파일 54개 전부에(TALL.dy 0.1881→0.0381). 키 167.5cm, 둘레 그대로. bone_check·scale_check·dance_check 문제 없음 → main 합칠 때 main의 NECK2(목 +1cm, 12-19) 파일로 되돌림(두 손질이 충돌). 길이는 다시 정함
+- 2026-12-20 미도리 목 1.5cm 짧게(사용자 B, 12-19 NECK2 판 위에 `tools/midori_tall.py -0.15 1 <파일> <파일> --more`, 53개 파일, 키 167.5cm). 미도리 대사 말버릇(bella·cara·amore·ne?·sugoi) 전부 삭제(사용자 "스고이 벨라 등 삭제"): 카지노 56줄·Room1009 3줄, 목소리 다시 만듦(카지노 56·Room1009 3, 음성 인식 확인), WORLD.md 말씨 고침
+- 2026-12-20 미도리 아이돌 GIRL CRUSH(idol_c) 앞트임 들쭉날쭉 고침: 옷 밑 몸 숨김(hide) 중 앞트임 안쪽 22면을 되살림(몸 점에서 앞으로 쏜 선이 옷에 안 닿는 면). 티&반바지 목 검은 조각은 main 0.6대 댄스 옷 수정으로 이미 없어짐
+- 2026-12-20 미도리 티&반바지(outfits/teeset.json) 어깨 깃 끝 흰 조각 고침: 목둘레 어깨 쪽(y>6.1, |x| 0.3~0.9) 티 점 중 몸에서 0.09(약 0.9cm) 넘게 뜬 24점을 몸 쪽으로 당김
+- 2026-12-20 main 9c5c91bb(Room1009 미도리 대사 72줄 추가) 합치며 새 대사 18줄의 말버릇(bella·cara·amore·ne?·sugoi)도 지우고 목소리 18개 다시 만듦(come_8은 음성 인식이 bite를 buy it으로 적지만 발음 기호 bˈaɪt 확인)
+- 2026-12-20 main 0.608(미도리 brasuit 캐미솔+바지) 합치며 새 chars/midori/outfits/r_brasuit.json·brasuit_game.json에도 목 −1.5cm(midori_tall.py --more) 넣음
+- 배포 0.609: hopeful-gauss-yalt2i 251473bd (미도리 목 1.5cm 짧게·대사 말버릇 삭제 카지노 56줄·Room1009 21줄 새 목소리·idol_c 앞트임·teeset 어깨 깃)
+- 2026-12-20 룸1009호18: 가슴 모션 재킷 벌리기(COPN.jk, jacket·offjk·bsjacket) 삭제(사용자 "재킷벌리기는삭제", 미도리 승무원 재킷이 깨지던 것). 재킷 옷은 벌리지 않고 손동작만
+- 2026-12-20 룸1009호18: 끌어올리기 없는 재킷 옷(미도리 정장 등)은 가슴 보여주기에서 뺌(JX, 사용자 "재킷은 가슴보여주기에서 제외"). 미도리 승무원복은 케이 kal처럼 재킷+블라우스 끌어올리기(COPN1.midori_kal, kal_under.json을 가슴 위까지 다시 만듦 — make_under.py)
+- 2026-12-20 룸1009호18: 메이 간호사복 3·딜러복 4 윗옷 끌어올리기(COPN1 mayparker_uni_*, 뒤판까지 BACK, 청진기는 늘어짐). 메이 옷은 ?mayfit=uni_xx로만 불러옴(기본은 지금처럼 맨몸). mayU 옷 밑 몸을 모든 옷·가슴 위까지로, cloth_open.js 새 값 XS·XSY
+- 2026-12-21 룸1009호18: 메이 옷 이음매 틈(바지 앞 허벅지 세로 틈 — 같은 자리 점의 뼈 무게가 달라 벌어짐) 없앰(tools/mayparker_seam_weld.py로 uni_* 7벌 무게 맞춤). 끌어올린 말린 단 얼룩(접힌 면 어두움) → cloth_open.js 새 값 NF(메이 .85)
+- 2026-12-21 룸1009호18: Room1009 자막을 맨 아래로(#sub 아래 여백 18px+안전 영역, 예전 문 앞 162px). 메이 딜러 dB 치마도 엉덩이 동작에서 걷어 올림(SKL1). 메이 nC·dB 셔츠 앞판을 맨몸 면으로 새로 만듦(tools/mayparker_shirt_panel.py, 부서진 셔츠 조각 → V넥·목깃 들쭉날쭉 없앰), 끌어올릴 때 셔츠는 조끼 뒤로(XPZ -.02)
+- 배포 0.610: sweet-rubin-ejh84p c578b528 (Room1009 후드티·승무원 재킷 끌어올리기, 후드티 밑 팬티, 미도리 옷 밑 몸, 목폴라 손 밑 천·목걸이, 가슴 모션 재킷 벌리기 삭제)
+- 2026-12-21 룸1009호18: 맨몸(옷 조각 없음 — 메이 기본, 미도리·유진 bare)일 때 가슴 동작은 손동작 없이 똑바로 서서 가슴만 살짝 폄(사용자 "맨몸일때는 손동작하지않습니다")
+- 배포 0.611: sweet-rubin-ejh84p 2514b831 (Room1009 재킷 옷 가슴 보여주기 제외, 미도리 승무원복·메이 간호사·딜러복 끌어올리기(메이는 ?mayfit=), 메이 dB 치마 걷기, 자막 맨 아래, 메이 uni 옷 이음매·셔츠 앞판)
+- 배포 0.612: sweet-rubin-ejh84p 8494f013 (Room1009 맨몸일 때 가슴 동작은 손동작 없이 서서 가슴만 폄)
+- (맨해튼10) 2026-12-21 레지던스 인·코트야드 센트럴 파크(1717 브로드웨이, 사용자 선택 4안) 넣음: city.js ricp(지도 건물 아래 몸통 h 118) + extras.js 맨 아래 블록(엇갈린 두 판·비스듬한 왕관·첨탑, 1층 받침·금빛 로비·유리 차양·간판, 밤 보라 선·왕관 흰 조명, 세워 둔 택시·손님 둘). 게임 화면 docs/mockups/ny_ricp_game_*.jpg. 배포 전
+- 배포 0.613: cool-meitner-e3u47p b54e4ce8 (맨해튼 레지던스 인 센트럴 파크 1717 브로드웨이 명소)
+- 2026-12-21 룸1009호15: Room1009 가슴 동작 — 슬립·칵테일·버니 윗단 끌어내리기(cloth_open.js DOWN), 케이 롱티 말아 올리기(NOARM), mh1239 스웨터(LIGHT), mh3239 지퍼 벌리기. 엉덩이 내밀기 — 바지 내리기(PDN: 목폴라·제복·브라수트, 케이·미도리), 롱티 뒷자락(케이·베스), 버니·mh3239 뒤 끊어 내리기(CUT·YT), 승무원 셔츠 뒷자락. 옷 밑 몸: 미도리 brasuit·officer·turtleneck(허벅지까지), 베스 longtee. 재킷 벌리기 쪽은 룸1009호18 결정(삭제)을 따라 뺌

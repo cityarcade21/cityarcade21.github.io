@@ -1,5 +1,5 @@
 # 메이 딜러복·간호사복 가슴을 한 덩어리로(2026-12-18 메이9 → 페이블 세션, 사용자 "가슴이 두 덩어리처럼 말고 한 덩어리로 보이게").
-# python3 -I tools/may_unibust.py [옷 이름…]   (없으면 uni_dA~dD·uni_nA~nD 전부, chars/maypark/outfits/ 제자리에서 고침)   환경값 GEO(모양 옮기는 비율 .8) NRM(법선 섞는 비율 1) SX(.32) SY(.16)
+# python3 -I tools/may_unibust.py [옷 이름…]   (없으면 uni_dA~dD·uni_nA~nD 전부, chars/mayparker/outfits/ 제자리에서 고침)   환경값 GEO(모양 옮기는 비율 .8) NRM(법선 섞는 비율 1) SX(.32) SY(.16)
 # 원인(잰 것): 조끼 앞 단면은 이미 가운데와 양옆 z가 거의 같은데(메이8 bridge), 법선이 엉망이었음 — 가운데 앞섶 가장자리 점의 법선이 옆(nx .86~.99)을 보고,
 #   가슴 밑 점들도 nx ±.5로 들쭉날쭉(점이 성기고 겹친 앞자락 면에서 계산 + body_fit가 가슴 중심 둘로 법선을 돌림) → 빛이 가운데 골·가슴 밑 둥근 선을 그림.
 # 방법: 앞가슴 겉면(x·y마다 가장 앞 점)을 넓게 고르게 한 곡면 zs(x,y)를 만들고 ① 조끼·안 셔츠의 앞가슴 법선을 그 곡면의 법선으로 바꿈 ② 모양도 그 곡면 쪽으로 겹 간격 그대로 옮김.
@@ -7,7 +7,7 @@
 import sys, os, json, numpy as np
 from scipy.ndimage import gaussian_filter
 from scipy.interpolate import RegularGridInterpolator
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/chars/maypark/outfits/'
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/chars/mayparker/outfits/'
 names = sys.argv[1:] or ['uni_' + a + b for a in 'dn' for b in 'ABCD']
 GEO = float(os.environ.get('GEO', .8)); NRM = float(os.environ.get('NRM', 1)); SX = float(os.environ.get('SX', .32)); SY = float(os.environ.get('SY', .12)); Y0 = float(os.environ.get('Y0', 3.0)); INB = float(os.environ.get('INB', .06)); FLAT = float(os.environ.get('FLAT', .14))   # Y0 = 손대기 시작하는 허리 높이
 ss = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))

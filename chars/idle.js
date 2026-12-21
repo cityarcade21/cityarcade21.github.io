@@ -13,12 +13,12 @@ const WHO={jack:{sig:['wave', 'watch', 'fist'],tw:22,tuck:0,tf:0,file:'jack_game
            navis:{sig:['armchk', 'scan', 'fingers'],tw:20,tuck:9,tf:0,file:'navis_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47},   // 네이비스(2026-12-11): 케이 값 복사   // 블랙레드(2026-12-10): 잭 값 복사. 요정(2026-12-11): 케이 값 복사
            deepdark:{sig:['ripple', 'stare', 'beckon'],tw:20,tuck:9,tf:0,file:'deepdark_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:30,fins:[12,42,34,18],pl:{r:30,f:-15,e:115,t:80},pr:{r:-5,f:35,e:135,t:-60},asp:284/531,cut:.47},   // 딥다크 손(2026-12-11 딥다크8 사용자 선택 B 우아한 손): fins=[검지,중지,약지,새끼] 굽힘. pl·pr 팔별 값 = 자세 C 왼손 허리·오른손 얼굴 옆 마법 손짓(2026-12-12 딥다크9 사용자 선택 B), 없으면 fin+3*i
            ember:{fx:1,sig:['flame', 'snap', 'flame2'],tw:20,tuck:0,tf:0,file:'ember_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
-           maypark:{sig:[],tw:20,tuck:0,tf:0,file:'may_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,acl:[10,.3,36],hang:0,fz:-18,fin:34,asp:309/583,cut:.50}};   // 메이파커(2026-12-17 메이3, 댄스 카드 사진용·본게임 미연결)   // 세리나(2026-12-11, 파일 이름 ember): 시안 촬영과 같은 서 있기(잭 값)   // 딥다크(2026-12-11 마녀5): 케이 값 복사
+           mayparker:{sig:[],tw:20,tuck:0,tf:0,file:'may_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,acl:[10,.3,36],hang:0,fz:-18,fin:34,asp:309/583,cut:.50}};   // 메이파커(2026-12-17 메이3, 댄스 카드 사진용·본게임 미연결)   // 세리나(2026-12-11, 파일 이름 ember): 시안 촬영과 같은 서 있기(잭 값)   // 딥다크(2026-12-11 마녀5): 케이 값 복사
 WHO.midori=Object.assign({},WHO.ember,{fx:0,sig:['wave','reach','vsign'],file:'turtleneck_game.json'});   // 미도리(2026-12-16 어려운 일 25): 세리나 서 있기 값, 케이 손짓. 기본 옷 한 벌 모델
 WHO.eugene=Object.assign({},WHO.ember,{fx:0,sig:['wave','reach','vsign'],file:'eugene_game.json'});   // 유진(2026-12-18 유진4, 게임 모델은 아직 만드는 중): 미도리처럼 세리나 서 있기 값·케이 손짓
 WHO.oak=Object.assign({},WHO.jack,{file:'oak_game.json'});   // 오크(2026-12-12): 잭 값 복사
 WHO.bess=Object.assign({},WHO.kay,{file:'hero_game.json',sig:['curtsy','royal','haughty']});
-WHO.odin=Object.assign({},WHO.jack,{file:'odin_game.json',sig:['otap','obeard','ofar','ohail'],staff:1,sx:.7,tp:2.6,cut:1.2,pr:{r:-14,f:40,e:62,t:-50}});   // sx: 지팡이가 카드 틀 안에 들게 몸을 오른쪽으로 옮김   // 올드킹(2026-12-13 킹2): 잭 값 + 오른손 지팡이(게임 kayInst와 같은 모양)
+WHO.oldking=Object.assign({},WHO.jack,{file:'oldking_game.json',sig:['otap','obeard','ofar','ohail'],staff:1,sx:.7,tp:2.6,cut:1.2,pr:{r:-14,f:40,e:62,t:-50}});   // sx: 지팡이가 카드 틀 안에 들게 몸을 오른쪽으로 옮김   // 올드킹(2026-12-13 킹2): 잭 값 + 오른손 지팡이(게임 kayInst와 같은 모양)
 /* 2026-12-12 사용자 선택(캐릭터선택화면모션1): 대기 동작 5가지 모두 + 인물별 고유 동작(sig) 3개를 섞어 랜덤. 카드를 고르면 고유 동작 하나를 바로 한다(CharIdlePlay) */
 for(const k in WHO)WHO[k].acts=[...new Set(['neck','twist','reach','roll','side',...WHO[k].sig])];   // 베스(2026-12-11 공주5): 케이 값 복사, 카드는 분홍 드레스
 const ACTS=['reach','neck','roll','side','twist'],DUR={reach:5.2,neck:5.5,roll:4.2,side:7,twist:5.5};
@@ -41,7 +41,7 @@ mk('scan',4.6,u=>{const k=en(u,.1,.1),q=Math.round(S(u)*2)/2;return{k,hd:[0,30*q
 mk('fingers',4.6,u=>{const k=en(u);return{k,r:{r:-20,f:45,e:125,t:-30},fr:[0,1,2,3].map(i=>45+45*S(u*2.5-i*.12)),hd:[10*k,12*k,0]}});
 mk('ripple',4.6,(u,W)=>{const k=en(u),b=W.fins||[20,20,20,20];return{k,r:{},fr:b.map((x,i)=>x+28*S(u*3-i*.14)),wr:[12*S(u*1.5),0],hd:[0,8*k,5*k]}});
 mk('stare',5,u=>{const k=en(u,.3,.3);return{k,hd:[9*k,0,17*k],sp:[0,0,-3*k]}});
-/* 올드킹 고유 동작 4가지(2026-12-13 킹2 사용자 선택 5 전부, 시안 docs/mockups/odin_idle_ABCD.png): 지팡이 쿵 짚기·수염 쓸기·하늘 올려다보기·지팡이 들어 인사(sty: 지팡이를 손 위로 밀어 올림) */
+/* 올드킹 고유 동작 4가지(2026-12-13 킹2 사용자 선택 5 전부, 시안 docs/mockups/oldking_idle_ABCD.png): 지팡이 쿵 짚기·수염 쓸기·하늘 올려다보기·지팡이 들어 인사(sty: 지팡이를 손 위로 밀어 올림) */
 mk('otap',3.6,u=>{const k=en(u,.2,.2),q=Math.max(0,S(u*2));return{k,r:{r:-14+12*q,f:40+14*q,e:62+48*q,t:-50},fr:78,hd:[-4*k,0,0]}});
 mk('obeard',4.6,u=>{const k=en(u,.25,.25);return{k,l:{r:-8,f:72,e:150-12*Math.abs(S(u*2)),t:-35},fl:30,hd:[-12*k,-6*k,0]}});
 mk('ofar',4.6,u=>{const k=en(u,.3,.3);return{k,hd:[-24*k,12*k,0],sp:[-6*k,0,0],cl:[4*k,-4*k]}});
@@ -66,7 +66,7 @@ WHO.kay.rv=['kr0','kr1','kr2','kr3','kr4','kr5'];
 const cache={};
 function load(id){const W=WHO[id],dir='chars/'+id+'/';
   return cache[id]||(cache[id]=fetch(dir+W.file).then(r=>r.json()).then(M=>new Promise((res,rej)=>{const L=new T.TextureLoader(),MC={};let pend=1;const done=()=>{if(--pend===0)res(M)};M.G=[];
-    for(const m of M.meshes){if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;if(id==='odin'&&m.name==='prop')continue;if(/_seat$/.test(m.name))continue;   /* 운전석 치마(베스)는 카드에서 안 그림 */const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
+    for(const m of M.meshes){if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;if(id==='oldking'&&m.name==='prop')continue;if(/_seat$/.test(m.name))continue;   /* 운전석 치마(베스)는 카드에서 안 그림 */const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
       if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
       // 어깨 보정(잭, tools/characters/jack_shoulder.py): 팔을 내리면 어깨 솔기에 지는 단을 메우는 이동량. 게임(index.html kayShoulder)과 같다
       if(m.mph){const rel='morphTargetsRelative' in g;if(rel)g.morphTargetsRelative=true;g.morphAttributes.position=m.mph.map(h=>{const a=rel?new Float32Array(m.pos.length*3):Float32Array.from(m.pos.flat());h.i.forEach((v,k)=>{for(let c=0;c<3;c++)a[v*3+c]+=h.d[k*3+c]});const at=new T.Float32BufferAttribute(a,3);at.name='sh_'+h.s;return at})}

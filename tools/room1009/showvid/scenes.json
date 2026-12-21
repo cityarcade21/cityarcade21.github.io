@@ -1,0 +1,157 @@
+[
+{
+"id": "k1",
+"char": "kay",
+"q": "outfit=cocktail_01&room=music",
+"type": "skirt",
+"line": "You keep staring at my dress. Fine. Take a good look underneath."
+},
+{
+"id": "k2",
+"char": "kay",
+"q": "outfit=kal_01&room=music",
+"type": "skirt",
+"line": "Turbulence. Oops. My skirt flew right up. Enjoy the view."
+},
+{
+"id": "k3",
+"char": "kay",
+"q": "outfit=brasuit_01&nocov&room=music",
+"type": "pants",
+"line": "This suit is way too tight. Help me get it off. Slowly."
+},
+{
+"id": "k4",
+"char": "kay",
+"q": "outfit=officer_01&nocov&room=music",
+"type": "pants",
+"line": "At ease, soldier. Inspection time. Eyes on the target."
+},
+{
+"id": "m1",
+"char": "midori",
+"q": "fit=kal&kalv=01&room=music",
+"type": "skirt",
+"line": "Flight attendants aren't supposed to do this. Lucky you.",
+"sayas": "Flight attendants aren't supposed to do this. Lucky you."
+},
+{
+"id": "m2",
+"char": "midori",
+"q": "fit=msuit&room=music",
+"type": "skirt",
+"line": "Meeting's over. Now for the private presentation."
+},
+{
+"id": "m3",
+"char": "midori",
+"q": "fit=brasuit&nocov&room=music",
+"type": "pants",
+"line": "Draw me like this. From behind. Take your time."
+},
+{
+"id": "m4",
+"char": "midori",
+"q": "fit=officer&nocov&room=music",
+"type": "pants",
+"line": "Officer's orders. Look all you want. No touching."
+},
+{
+"id": "y1",
+"char": "mayparker",
+"q": "mayfit=uni_nC&room=music",
+"type": "skirt",
+"line": "Doctor's orders. Show you exactly where it's warm."
+},
+{
+"id": "y2",
+"char": "mayparker",
+"q": "mayfit=uni_dB&room=music",
+"type": "skirt",
+"line": "The dealer always shows her cards. Every single one."
+},
+{
+"id": "y3",
+"char": "mayparker",
+"q": "mayfit=uni_dA&nocov&room=music",
+"type": "pants",
+"line": "All in. Everything comes off the table tonight."
+},
+{
+"id": "y4",
+"char": "mayparker",
+"q": "mayfit=uni_nB&nocov&room=music",
+"type": "pants",
+"line": "Checkup time. Mine first. Pants down, nurse's orders."
+},
+{
+"id": "k5",
+"char": "kay",
+"q": "outfit=tee_01&nude&room=music",
+"type": "nboob",
+"line": "Nothing on tonight. Go ahead, look. They don't bite."
+},
+{
+"id": "k6",
+"char": "kay",
+"q": "outfit=tee_01&nude&room=music",
+"type": "nbutt",
+"line": "No skirt. No pants. Just me. You like it?"
+},
+{
+"id": "m5",
+"char": "midori",
+"q": "fit=bare&nude&room=music",
+"type": "nboob",
+"line": "I forgot to get dressed. Don't pretend you mind."
+},
+{
+"id": "m6",
+"char": "midori",
+"q": "fit=bare&nude&room=music",
+"type": "nbutt",
+"line": "Pilates every morning. This is why."
+},
+{
+"id": "y5",
+"char": "mayparker",
+"q": "nude&room=music",
+"type": "nboob",
+"line": "Breast exam? I'll make it easy for you."
+},
+{
+"id": "y6",
+"char": "mayparker",
+"q": "nude&room=music",
+"type": "nbutt",
+"line": "Nurse's orders. Look closely. Take notes."
+},
+{
+"id": "k7",
+"char": "kay",
+"q": "outfit=suit_01&room=music",
+"type": "skirt",
+"line": "Office hours are over. Let's see what's under the skirt."
+},
+{
+"id": "k8",
+"char": "kay",
+"q": "outfit=tee_01&nocov&room=music",
+"type": "pants",
+"line": "These shorts are coming off. Don't you dare blink."
+},
+{
+"id": "m8",
+"char": "midori",
+"q": "fit=kbx&pdpart=mh9001&nocov&room=music",
+"type": "pants",
+"line": "Round one. Shorts down. You already lost."
+},
+{
+"id": "y9",
+"char": "mayparker",
+"q": "mayfit=uni_nA&nocov&room=music",
+"type": "pants",
+"line": "Night shift's over. Help me out of these scrubs. Slowly."
+}
+]

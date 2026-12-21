@@ -24,11 +24,15 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
  //  올라가는 동안 천은 그 높이의 원래 옷 앞면(가장 앞 z)보다 BZ만큼 앞에 있게 해 몸을 뚫지 않음. O = {H, H2, BZ, Z0, Z1}
  //  한 벌 모델(2026-12-18 페이블36, 베스 롱티·미도리 목폴라): V0~V1 = 올릴 조각의 그림 자리(uv 세로) 범위(몸판만 올리고 소매·바지는 그대로), BACK = 뒤쪽 천도 원래 옷 뒷면보다 뒤에 있게,
  //  ROLL = 멀리서 올라온 천일수록 더 앞(뒤)으로 내밀어 말린 두께를 만듦(긴 원피스), BACK이면 옆 너비도 그 높이의 원래 옷 너비 안으로 모음(엉덩이 너비 천이 가슴 옆으로 삐져나오지 않게)
+ //  V2 = [v아래,v위,|x|최대]: 그림 자리가 소매와 겹치는 몸판 조각(승무원 재킷 앞 깃 v 1.0)을 x로 골라 더함
  //  CELL = 앞면·너비를 찾는 칸 크기(기본 .1, 점이 성긴 옷은 크게 — 칸이 비면 그 점은 밀려나지 않아 톱니처럼 깨짐)
- //  REF = 다른 조각의 C: 그 옷 위에 얹힌 조각(목걸이)이 그 옷과 같은 높이·앞면을 따라 같이 올라감
+ //  XS = |x|가 이보다 작은 점만 올림(소매가 몸판과 한 조각인 옷), XSY = 이 높이 아래는 XS 없이(엉덩이까지 오는 긴 윗옷)
+ //  XM = 올라가는 천의 옆 끝 |x| 최대(겨드랑이 쪽 천이 말린 단 끝에서 팔 밖으로 삐져나오지 않게)
+ //  REF = 다른 조각의 C: 그 옷 위에 얹힌 조각(목걸이)이 그 옷과 같은 높이·앞면을 따라 같이 올라감(NOY면 높이는 그대로, 십자가가 맨가슴 위에 늘어짐)
  function liftPrep(mesh,O){const g=mesh.geometry,pos=g.attributes.position,uv=g.attributes.uv,n=pos.count,base=Float32Array.from(pos.array),wf=new Float32Array(n);let ymin=1e9;
-  const Q=1/(O.CELL??.1),G=new Map(),GB=new Map(),XW=new Map(),key=(x,y)=>Math.round(x*Q)+','+Math.round(y*Q),LT=O.LIGHT?(()=>{try{const sm=Array.isArray(mesh.material)?mesh.material[0]:mesh.material,im=sm.map.image,cv=document.createElement('canvas'),W=cv.width=Math.min(512,im.width),Hh=cv.height=Math.min(512,im.height),cx=cv.getContext('2d');cx.drawImage(im,0,0,W,Hh);const D=cx.getImageData(0,0,W,Hh).data,r=new Uint8Array(n);for(let i=0;i<n;i++){const u=uv.getX(i),v=uv.getY(i),fv=sm.map.flipY===false?v:1-v,px=Math.min(W-1,Math.max(0,(u-Math.floor(u))*W|0)),py=Math.min(Hh-1,Math.max(0,(fv-Math.floor(fv))*Hh|0)),o=(py*W+px)*4;r[i]=D[o]+D[o+1]+D[o+2]>=O.LIGHT}return r}catch(e){return null}})():null,   /* LIGHT: 그림 밝기(0~765)가 이 값 이상인 점만(한 조각인 스웨터+검은 바지에서 스웨터만) */
-  AR=O.NOARM&&mesh.skeleton?(()=>{const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bn=mesh.skeleton.bones.map(b=>b.name),r=new Uint8Array(n);for(let i=0;i<n;i++){let a=0;for(let k=0;k<4;k++)if(/arm|hand|clavicle/.test(bn[si.array[i*4+k]]||''))a+=sw.array[i*4+k];r[i]=a>.3}return r})():null,sel=i=>!(AR&&AR[i])&&(O.V1==null||(uv.getY(i)>=(O.V0??0)&&uv.getY(i)<=O.V1))&&(O.YB==null||base[i*3+1]>=O.YB)&&(!LT||LT[i])&&(O.YT==null||base[i*3+1]<=O.YT);let ymax=-1e9;
+  const Q=1/(O.CELL??.1),G=new Map(),GB=new Map(),XW=new Map(),key=(x,y)=>Math.round(x*Q)+','+Math.round(y*Q),
+  LT=O.LIGHT?(()=>{try{const sm=Array.isArray(mesh.material)?mesh.material[0]:mesh.material,im=sm.map.image,cv=document.createElement('canvas'),W=cv.width=Math.min(512,im.width),Hh=cv.height=Math.min(512,im.height),cx=cv.getContext('2d');cx.drawImage(im,0,0,W,Hh);const D=cx.getImageData(0,0,W,Hh).data,r=new Uint8Array(n);for(let i=0;i<n;i++){const u=uv.getX(i),v=uv.getY(i),fv=sm.map.flipY===false?v:1-v,px=Math.min(W-1,Math.max(0,(u-Math.floor(u))*W|0)),py=Math.min(Hh-1,Math.max(0,(fv-Math.floor(fv))*Hh|0)),o=(py*W+px)*4;r[i]=D[o]+D[o+1]+D[o+2]>=O.LIGHT}return r}catch(e){return null}})():null,   /* LIGHT: 그림 밝기(0~765)가 이 값 이상인 점만(한 조각인 스웨터+검은 바지에서 스웨터만) */
+  AR=O.NOARM&&mesh.skeleton?(()=>{const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bn=mesh.skeleton.bones.map(b=>b.name),r=new Uint8Array(n);for(let i=0;i<n;i++){let a=0;for(let k=0;k<4;k++)if(/arm|hand|clavicle/.test(bn[si.array[i*4+k]]||''))a+=sw.array[i*4+k];r[i]=a>.3}return r})():null,sel=i=>(!(AR&&AR[i]))&&(!LT||LT[i])&&(O.YB==null||base[i*3+1]>=O.YB)&&(O.YT==null||base[i*3+1]<=O.YT)&&(!O.XS||Math.abs(base[i*3])<O.XS||base[i*3+1]<(O.XSY??-9))&&(O.V1==null||(uv.getY(i)>=(O.V0??0)&&uv.getY(i)<=O.V1)||(O.V2&&uv.getY(i)>=O.V2[0]&&uv.getY(i)<=O.V2[1]&&Math.abs(base[i*3])<O.V2[2]));let ymax=-1e9;
   for(let i=0;i<n;i++){if(!sel(i))continue;const x=base[i*3],y=base[i*3+1],z=base[i*3+2];ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);wf[i]=O.ANG?sm(O.ANG[0],O.ANG[1],Math.atan2(z-(O.ZC||0),Math.abs(x))*57.3):sm(O.Z0??-.4,O.Z1??.5,z);const k=key(x,y),ky=Math.round(y*Q);if(z>0){if(!(G.get(k)>z))G.set(k,z)}else if(!(GB.get(k)<z))GB.set(k,z);if(!(XW.get(ky)>Math.abs(x)))XW.set(ky,Math.abs(x))}
   const near=(M,sg)=>(x,y)=>{let m=-1e9;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const v=M.get((Math.round(x*Q)+dx)+','+(Math.round(y*Q)+dy));if(v!=null&&sg*v>m)m=sg*v}return m},R=O.REF,front=R?R.front:near(G,1),back=R?R.back:near(GB,-1),xw=y=>{const k=Math.round(y*Q);return Math.max(XW.get(k)??0,XW.get(k-1)??0,XW.get(k+1)??0)};if(R)ymin=R.ymin;
   const m0=mesh.material;mesh.material=Array.isArray(m0)?m0.map(m=>{m=m.clone();m.side=2;return m}):Object.assign(m0.clone(),{side:2});
@@ -38,12 +42,13 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
  //  내려온 천은 그 높이 옷 앞면 + BZ로 붙음(가슴 앞 높이의 z를 끌고 내려오지 않게). 끈 없는 드레스·버니·브라
  function liftSet(C,o){const {pos,base,wf,O}=C,DN=!!O.DOWN,ymin=DN?C.ymax:C.ymin,a=pos.array,H=O.H,H2=O.H2??(DN?O.H-.35:O.H+.35),BZ=O.BZ??.05,RL=O.ROLL||0;
   for(let i=0;i<wf.length;i++){const i3=i*3,x=base[i3],y=base[i3+1],z=base[i3+2],w=wf[i]*o;if(w<=0||(DN?y<=H2:y>=H2)){a[i3]=x;a[i3+1]=y;a[i3+2]=z;continue}
+   if(O.NOY){const f=C.front(x,y),k=sm(H-.3,H-.05,y);a[i3]=x;a[i3+1]=y;a[i3+2]=f>-1e8?z+Math.max(0,f+(O.BZ??.05)*w-z)*k:z;continue}   // NOY: 목걸이는 올리지 않고 늘어진 채, 말린 단 높이부터 위로만 천 앞으로 내밈
    const y1=H+(y-ymin)/(H2-ymin)*(H2-H),yy=y+(y1-y)*w,bz=(BZ+RL*Math.sin(Math.PI*Math.min(1,Math.max(0,(H2-y)/(H2-ymin)))))*w;let zz=z;
    if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=DN?z+(Math.max(f+bz,z-.6)-z)*w:Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=DN?z+(Math.min(-f-bz,z+.6)-z)*w:Math.min(z,-f-bz)}
-   let xx=x;if(O.BACK){const m=C.xw(yy)+bz;if(Math.abs(x)>m)xx=x+(Math.sign(x)*m-x)*w}
+   let xx=x;if(O.BACK){const m=C.xw(yy)+bz;if(Math.abs(x)>m)xx=x+(Math.sign(x)*m-x)*w}if(O.XM&&Math.abs(xx)>O.XM)xx+=(Math.sign(x)*O.XM-xx)*w;
    a[i3]=xx;a[i3+1]=yy;a[i3+2]=zz}
   if(C.cut){const want=o>0?C.cut:C.idx0;C.g.index.array.set(want);C.g.index.needsUpdate=true}
-  pos.needsUpdate=true;C.g.computeVertexNormals();C.o=o}
+  pos.needsUpdate=true;C.g.computeVertexNormals();if(O.NF&&o>0){const N=C.g.attributes.normal.array;for(let i=0;i<wf.length;i++){const w=wf[i]*o,y=base[i*3+1];if(w<=0||y>=H2||base[i*3+2]<=0)continue;const k=O.NF*w,i3=i*3;let x=N[i3]*(1-k),yy=N[i3+1]*(1-k),z=N[i3+2]*(1-k)+k;const l=Math.hypot(x,yy,z)||1;N[i3]=x/l;N[i3+1]=yy/l;N[i3+2]=z/l}C.g.attributes.normal.needsUpdate=true}C.o=o}   // NF: 올린 앞 천의 면 방향을 앞(+z)으로 눕힘(말린 단이 접힌 면 때문에 어둡게 얼룩지지 않게)
  // 밑단 쥘 점: 앞쪽(z>.5)에서 가장 아래(gy를 주면 그 높이에 가까운, 긴 원피스는 손이 닿는 높이를 쥠), 옆 x가 sx에 가까운 점
  function hem(C,s,sx,gy){let bi=-1,bx=1e9;for(let i=0;i<C.wf.length;i++){const x=C.base[i*3],y=C.base[i*3+1],z=C.base[i*3+2];if(z<.5||Math.sign(x)!==s||!C.wf[i])continue;const d=Math.abs(y-(gy??C.ymin))*4+Math.abs(Math.abs(x)-sx);if(d<bx){bx=d;bi=i}}return bi}
  // 재킷 속 셔츠 메우기(2026-12-19 룸1009호15, 사용자 "재킷 벌릴 때 안 셔츠가 찢겨 보임"): 셔츠는 재킷에 덮인 자리 면이 잘려 있어 재킷을 벌리면 구멍(재킷 안쪽)이 보임.

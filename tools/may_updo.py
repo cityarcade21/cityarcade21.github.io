@@ -6,7 +6,7 @@
 import json,sys,shutil,numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 from scipy.spatial import cKDTree
-src,n,up=sys.argv[1:4];D='chars/maypark/'
+src,n,up=sys.argv[1:4];D='chars/mayparker/'
 B=json.load(open(D+'maybare_game.json'));G=json.load(open(f'{src}/o{n}/game/hero_game.json'))
 assert [b['name'] for b in G['bones']]==[b['name'] for b in B['bones']]
 bb=next(m for m in B['meshes'] if m['name']=='body');g=next(m for m in G['meshes'] if m['name']=='body')
