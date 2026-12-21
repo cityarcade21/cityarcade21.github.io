@@ -1914,3 +1914,4 @@
 - 배포 0.618: pensive-ptolemy-3untrg 48c76931 (댄스 녹음 곡 FLASHBURN II 추가, 곡마다 무작위 합성 50%·FLASHBURN 25%·II 25%)
 - 2026-12-21 댄스: 바로 앞과 같은 녹음 곡이면 다시 고름(nextSong)
 - 배포 0.619: pensive-ptolemy-3untrg 15d666de (댄스 바로 앞과 같은 녹음 곡이면 다시 고름)
+- 배포 0.620: sweet-rubin-ejh84p b706ba76 (Room1009 케이 버니·잠옷·제복 엉덩이 내밀기 빼기, mh1239 가슴·엉덩이 동작 빼기)
