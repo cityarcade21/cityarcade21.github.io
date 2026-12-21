@@ -341,9 +341,20 @@ const SONGS=[
  {n:'ITALO DISCO',k:'1000100010001000',s:'0000100000001000',h:'0000000000000000',o:'0010001000100010',b:[0,12,0,12,0,12,0,12,-2,10,-2,10,-4,8,-4,8],l:[24,22,19,15],r:65.41,w:'square'},
  {n:'BOUNCE CLUB',k:'1000100010001000',s:'0000100100001000',h:'1011101110111011',o:'0000000000000000',b:[0,null,null,0,null,null,0,null,3,null,null,3,null,null,5,null],l:[15,17,19,22],r:43.65,w:'square'},
  {n:'STARLIGHT RAVE',k:'1000100010001000',s:'0000100000001000',h:'0010001000100010',o:'0000000100000001',b:[0,0,0,12,0,0,0,12,-4,-4,-4,8,-2,-2,-2,10],l:[24,27,31,34],r:73.42,w:'sawtooth'}];   // 48곡(2026-12-15 24곡, 2026-12-16 댄스게임11 사용자 "48개로 추가" 24곡 더)
-let songOrder=[],songNow=null;
-function nextSong(){if(!songOrder.length){songOrder=SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);if(songOrder[0]===songNow)songOrder.push(songOrder.shift())}return songNow=songOrder.shift()}
-function music(speed,sec,si){stopMusic();const A=audio();if(!A)return;const S2=SONGS[si==null?nextSong():si],out=A.createGain();out.gain.value=.5;out.connect(A.destination);mus=out;
+let songOrder=[],songNow=null,songCnt=0;
+/* 녹음 곡(2026-12-21 사용자 "랜덤으로 합성2곡 나오고 이곡나오기로"): 곡마다 무작위로 고름(nextSong). 녹음 곡이 나오면 춤 속도를 곡 BPM에 맞춤(속도 = BPM/66, music()의 1박 = 1/(1.1×속도)초).
+   a: 첫 박 자리(초), le: 반복할 때 돌아가는 끝 자리(마지막 소리 줄어드는 곳 전, 4박 단위). Flashburn: 일레븐뮤직, 100 BPM, 110초 */
+const FSONGS=[{n:'FLASHBURN',src:'music/flashburn.mp3',bpm:100,a:.05,le:105.65,g:.4},{n:'FLASHBURN II',src:'music/flashburn2.mp3',bpm:100,a:.06,le:108.06,g:.4}],FBUF={};
+function fileSong(i){const F=FSONGS[i];if(FBUF[i]||!AC)return;FBUF[i]='load';fetch(F.src).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(B=>{FBUF[i]=B}).catch(e=>{console.warn('song',e);FBUF[i]=null})}
+function songFor(P){if(replayMode){songCnt=0;return synthSong()}const s=nextSong();if(typeof s==='string')P.speed=FSONGS[+s.slice(1)].bpm/66;return s}   // 다시보기는 기록된 속도 그대로라 합성 곡만
+function nextSong(){let r,i;do{r=Math.random();i=r<.25?0:r<.5?1:-1}while(i>=0&&songNow==='F'+i);   // 바로 앞과 같은 녹음 곡이면 다시 고름(2026-12-21 사용자 선택 1)
+     // 곡마다 무작위: 합성 곡 50%(25%+25%), FLASHBURN 25%, FLASHBURN II 25%(2026-12-21 사용자 "기존곡중 2곡랜덤 신규2곡이 25%씩")
+  if(i>=0&&FSONGS[i]){if(FBUF[i]instanceof AudioBuffer)return songNow='F'+i;fileSong(i)}return synthSong()}
+function synthSong(){if(!songOrder.length){songOrder=SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);if(songOrder[0]===songNow)songOrder.push(songOrder.shift())}return songNow=songOrder.shift()}
+function music(speed,sec,si){stopMusic();const A=audio();if(!A)return;for(let i=0;i<FSONGS.length;i++)fileSong(i);if(si==null)si=nextSong();
+  if(typeof si==='string'){const F=FSONGS[+si.slice(1)],B=FBUF[+si.slice(1)],out=A.createGain(),t0=A.currentTime+.05,src=A.createBufferSource();src.buffer=B;src.loop=true;src.loopStart=F.a;src.loopEnd=F.le;out.gain.value=F.g;src.connect(out).connect(A.destination);src.start(t0,F.a);mus=out;mus.src=src;   // 첫 박이 춤 시작(t0)에 오게 a부터 틂
+    out.gain.setValueAtTime(F.g,t0+sec-.6);out.gain.linearRampToValueAtTime(0,t0+sec);src.stop(t0+sec+.05);if($('song'))$('song').textContent='♪ '+F.n;return}
+  const S2=SONGS[si],out=A.createGain();out.gain.value=.5;out.connect(A.destination);mus=out;
   const beat=1/(2*.55*speed),st=beat/4,t0=A.currentTime+.05,ns=Math.ceil(sec/st)+1,hz=(r,n)=>r*Math.pow(2,n/12);
   const noise=A.createBuffer(1,A.sampleRate*.4,A.sampleRate),nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   const nz=(t,f,type,g,d)=>{const s=A.createBufferSource(),gg=A.createGain(),ff=A.createBiquadFilter();s.buffer=noise;ff.type=type;ff.frequency.value=f;gg.gain.setValueAtTime(g,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(ff).connect(gg).connect(out);s.start(t);s.stop(t+d+.02)};
@@ -357,7 +368,7 @@ function music(speed,sec,si){stopMusic();const A=audio();if(!A)return;const S2=S
   /* 미리 1.5초치만 만들고 0.25초마다 이어 만듦(2026-12-16 댄스게임10: 150초치 소리 부품 6천여 개를 한꺼번에 만들어 휴대폰 소리 처리가 밀려 음악이 안 나오던 것) */
   let k=0;const tick=()=>{if(mus!==out)return;const lim=A.currentTime+1.5;while(k<ns&&t0+k*st<lim)step(k++);if(k>=ns){clearInterval(mus.iv);}};mus.iv=setInterval(tick,250);tick();
   out.gain.setValueAtTime(.5,t0+sec-.6);out.gain.linearRampToValueAtTime(0,t0+sec);if($('song'))$('song').textContent='♪ '+S2.n}
-function stopMusic(){if(mus){clearInterval(mus.iv);try{mus.gain.cancelScheduledValues(0);mus.gain.value=0;mus.disconnect()}catch(e){}mus=null}}
+function stopMusic(){if(mus){clearInterval(mus.iv);if(mus.src)try{mus.src.stop()}catch(e){}try{mus.gain.cancelScheduledValues(0);mus.gain.value=0;mus.disconnect()}catch(e){}mus=null}}
 // ---------- 화면 흐름 ----------
 let phase='intro',tDance=0,round=0,rate=0;
 const show=id=>{for(const s of ['s1','s2','s3','s4','s5'])$(s).classList.toggle('on',s===id);$('back').classList.toggle('on',id==='s2'||id==='s3'||id==='s4');$('bg').classList.toggle('dn',id==='s2'||id==='s3')};
@@ -369,8 +380,8 @@ async function dance(c,P,f){phase='load';$('load').style.display='block';
   $('load').style.display='none';clearStage();const K=makeGirl(M);if(Y0[c]){K.y0=Y0[c];K.root.position.y=Y0[c]}/* .118: 미도리 발바닥을 바닥에 맞추는 높이 */K.root.rotation.y=front?0:Math.PI;K.hipK=c==='bess'?1.15:1;K.hd=c==='bess'?{hx:.11,hy:-.01,hz:.13}:null;S.add(K.root);cur={K,c,f,P};Face.setup(K,M,c);
   view='dance';rndCrowd();placeCrowd();show('s2');phase='dance';tDance=0;K.s=null;
   $('who').textContent=GIRLS[c].name;$('fitname').textContent=fitLabel(c,f);{const al=accLabel(f);$('accname').textContent=al?'+ '+al:'';$('accname').style.display=al?'block':'none'}
-  paintP(P);
-  music(P.speed,rndMode?3600:DUR+60);AUTO.t=0;AUTO.st='wait';$('hold').style.display=rndMode?'':'none'}
+  const sg=songFor(P);paintP(P);
+  music(P.speed,rndMode?3600:DUR+60,sg);AUTO.t=0;AUTO.st='wait';$('hold').style.display=rndMode?'':'none'}
 // 앞·뒤 돌기(토글, 다음 춤에도 이어짐)와 다음 옷(춤은 멈추지 않고 옷만 바꿈, 사용자 선택 1). 옷 순서는 목록 차례대로 돌아감
 let front=false,fitBusy=false,rndMode=false,HOLD=false;const AUTO={t:0,st:'wait'};   /* RANDOM 자동 진행(2026-12-18 사용자 요청): 4초 → TURN → 돌기 끝나고 4초 → NEXT(사용자 "4초 다음 4초로") 반복. HOLD를 켜면 멈추고 지금 춤을 계속, 다시 누르면 이어서 */
 function autoTick(dt){if(!rndMode||phase!=='dance'||HOLD||fitBusy||!cur)return;AUTO.t+=dt;if(AUTO.st==='wait'&&AUTO.t>=4){AUTO.st='turn';$('turn').click()}else if(AUTO.st==='turn'&&!TURN){AUTO.st='after';AUTO.t=0}else if(AUTO.st==='after'&&AUTO.t>=4){AUTO.st='load';$('nextfit').click()}}
@@ -386,7 +397,7 @@ $('nextfit').addEventListener('click',async()=>{if(!cur||fitBusy||phase!=='dance
   let f;if(c!==c0||BODY)f=pickFit(c);else{const i=L.findIndex(o=>o.id===cur.f.id);let j=Math.floor(Math.random()*L.length);if(L.length>1)while(j===i)j=Math.floor(Math.random()*L.length);f=c==='kay'?withAcc(L[j],[]):L[j]}   // 다음 옷 무작위(2026-12-15 사용자 요청)
   fitBusy=true;$('nextfit').classList.add('off');
   try{const M=await loadGirl(c,f);if(cur&&cur.c===c0&&phase==='dance'){const K=makeGirl(M);if(Y0[c]){K.y0=Y0[c];K.root.position.y=Y0[c]}/* .118: 미도리 발바닥을 바닥에 맞추는 높이 */K.root.rotation.y=front?0:Math.PI;Face.reset(cur.K);S.remove(cur.K.root);K.hipK=c==='bess'?1.15:1;K.hd=c==='bess'?{hx:.11,hy:-.01,hz:.13}:null;S.add(K.root);cur.K=K;cur.c=c;$('who').textContent=GIRLS[c].name;Face.setup(K,M,c);cur.f=f;$('fitname').textContent=fitLabel(c,f);$('accname').style.display='none';
-    const P=nextParams(c);cur.P=P;paintP(P);music(P.speed,rndMode?3600:DUR-tDance+60);AUTO.t=0;AUTO.st='wait'/* 다음 옷이면 스피드·바운스·음악도 새로(2026-12-15 사용자 요청) */}}catch(e){console.warn('nextfit',e)}
+    const P=nextParams(c);cur.P=P;const sg=songFor(P);paintP(P);music(P.speed,rndMode?3600:DUR-tDance+60,sg);AUTO.t=0;AUTO.st='wait'/* 다음 옷이면 스피드·바운스·음악도 새로(2026-12-15 사용자 요청) */}}catch(e){console.warn('nextfit',e)}
   fitBusy=false;$('nextfit').classList.remove('off');if(AUTO.st==='load'){AUTO.st='wait';AUTO.t=0}});
 function toRate(){phase='rate';show('s3');rate=0;paintStars();$('next').classList.add('off');{const Q=cur.P,f=x=>(x==null?.5:x).toFixed(2);$('rinfo').innerHTML='SPEED '+Q.speed.toFixed(2)+' · BOUNCE '+f(Q.bounce)+' · SWAY '+f(Q.sway)+'<br>DROP '+f(Q.drop)+' · TWIST '+f(Q.twist)+' · FLOW '+f(Q.flow)+' · HANDS '+handLabel(Q)}
   const B=best(cur.c);$('bestso').textContent=B?'BEST SO FAR · '+GIRLS[cur.c].name+' '+B.s.toFixed(2)+' / '+B.b.toFixed(2)+' · ★'+B.r:'';$('next').textContent='NEXT DANCE'}

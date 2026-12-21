@@ -4,6 +4,21 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 룸1009호15 가슴·엉덩이 옷 고치기 (2026-12-21 18:40, 사용자 "배포요청")
+- 브랜치 claude/great-davinci-okohbx, main(룸1009호18까지) 합침. 들어간 것: 슬립·칵테일·버니 윗단 끌어내리기(DOWN), 케이 롱티 말아 올리기(NOARM), mh1239 스웨터(LIGHT), 엉덩이 내밀기 바지 내리기(PDN: 케이·미도리 목폴라·제복·브라수트), 롱티 뒷자락(케이·베스), 버니 뒤 끊어 내리기(CUT·YT)(mh3239는 main에서 삭제된 옷이라 뺌), 승무원 셔츠 뒷자락
+- 재킷 벌리기·셔츠 메우개(cloth_open.js fill)·안 셔츠 벌리기는 합칠 때 뺌: main의 룸1009호18 사용자 결정 "재킷벌리기는삭제"·"재킷은 가슴보여주기에서 제외"를 따름(fill 함수는 cloth_open.js에 남아 있으나 쓰지 않음)
+- 세리나는 Room1009에 나오지 않음(2026-12-21 사용자 "세리나는 출연안합니다") → 세리나 제복 엉덩이 작업 없음
+- 설정 자리: room1009/index.html COPN(가슴), SKL·SKL1·PDN(엉덩이), cloth_open.js liftPrep(DOWN·YT·CUT·LIGHT·NOARM). 옷 밑 몸 tools/room1009/make_under.py(미도리 brasuit·officer·turtleneck 허벅지까지, 베스 longtee)
+
+## 룸1009호14 → 룸1009호15 (2026-12-19 11:30, 대화가 길어져 넘김)
+- 브랜치 claude/great-davinci-okohbx. 배포 요청 보냄(시티배포2): ea30e8c0(케이 하이힐 진짜 발), 3d03e3dc(수건·비키니 가슴·엉덩이 빼기, 케이 목폴라 끌어올리기, 유진 Room1009 대사·목소리 af_aoede, yujin→eugene 이름 전부). **실제 주소 확인 남음**(git fetch origin main 후 CHANGELOG, cityarcade21.com/room1009/?dbg&char=eugene&kind=word, /dance/ EUGENE)
+- 하이힐 발 남은 흠: 옆에서 뒤꿈치 쪽 톱니(tools/heel_feet_cover.js TOP=0.15,0.06, 사진 tools/heel_feet_shot.js)
+- **할 일(사용자 선택 "1 2 3", 3은 "바지는 내려서 엉덩이 보이도록")** — Room1009 가슴(GEST.boob)·엉덩이 내밀기(GEST.bshow) 전체 사진(38벌)에서 본 것:
+  1. 재킷 벌릴 때 안 셔츠가 찢긴 조각처럼 보임: 베스 정장, 세리나 제복, 미도리 승무원(kal)·정장(msuit)·제복(officer), 케이 정장(suit)·KAL
+  2. 가슴이 안 보이는 옷 → 벌리거나 끌어올려 보이게: 케이 슬립·칵테일·롱티·버니·mh1239·mh3239(재킷만 벌어지는 케이 정장·제복·브라수트, 미도리 브라수트도 안 셔츠·브라까지)
+  3. 엉덩이가 안 보이는 바지·긴 옷 → 바지(치마)를 내려 엉덩이 보이게: 케이 목폴라(청바지)·정장·제복·롱티·버니·브라수트·mh3239, 미도리 브라수트·목폴라·정장·제복, 세리나 제복, 베스 롱티(밑단 찢김도). 미도리 승무원 엉덩이 장면에 하늘색 윗옷이 보임
+- 사진 찍기: 서버 `python3 -m http.server 8811 --bind 127.0.0.1` 후 `GW=bshow T=3000 node tools/room1009/boob_shot.js <out.png> "kind=word&g=bshow&outfit=<케이옷id>"`(가슴은 GW 없이 T=3500 g=boob, 다른 인물 char=bess&fit=suit 등). 끌어올리기 설정 room1009/index.html COPN(케이)·COPN1(한 벌 모델 인물), 치마 걷기 SKL·SKL1, 엉덩이 내밀기 GEST.bshow
+- 확률(코드 확인): 노크당 가슴 14.6%, 엉덩이 11.0%(유진 포함 5명 같음, 베스 드레스는 엉덩이 대신 가슴)
 
 ## 룸1009호18 → 룸1009호19 (2026-12-21, 사용자 "룸1009호19에서 미도리차례")
 - 브랜치 `claude/sweet-rubin-ejh84p`. 호18이 한 일(배포 0.610·0.611, 그 뒤 8494f01·이 커밋 배포 요청함 — 반영은 CHANGELOG·실제 주소로 확인): 목폴라 끌어올리기 흠, 재킷 벌리기 삭제·끌어올리기 없는 재킷 옷은 가슴 보여주기 제외(JX), 미도리 승무원복 끌어올리기(COPN1.midori_kal), 메이 7벌 끌어올리기(메이 옷은 ?mayfit=로만, 기본 맨몸), 메이 dB 치마 걷기, 자막 맨 아래, 맨몸이면 가슴 동작 손동작 없음, 케이 옷별 동작 빼기(NOB·NOH: 버니·잠옷·제복 엉덩이, mh1239 둘 다)
