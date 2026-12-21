@@ -44,7 +44,7 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
   for(let i=0;i<wf.length;i++){const i3=i*3,x=base[i3],y=base[i3+1],z=base[i3+2],w=wf[i]*o;if(w<=0||(DN?y<=H2:y>=H2)){a[i3]=x;a[i3+1]=y;a[i3+2]=z;continue}
    if(O.NOY){const f=C.front(x,y),k=sm(H-.3,H-.05,y);a[i3]=x;a[i3+1]=y;a[i3+2]=f>-1e8?z+Math.max(0,f+(O.BZ??.05)*w-z)*k:z;continue}   // NOY: 목걸이는 올리지 않고 늘어진 채, 말린 단 높이부터 위로만 천 앞으로 내밈
    const y1=H+(y-ymin)/(H2-ymin)*(H2-H),yy=y+(y1-y)*w,bz=(BZ+RL*Math.sin(Math.PI*Math.min(1,Math.max(0,(H2-y)/(H2-ymin)))))*w;let zz=z;
-   if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=DN?z+(Math.max(f+bz,z-.6)-z)*w:Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=DN?z+(Math.min(-f-bz,z+.6)-z)*w:Math.min(z,-f-bz)}
+   if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=DN?z+(Math.max(f+bz,z-.6)-z)*w:O.ZW?z+(Math.max(z,f+bz)-z)*Math.min(1,w*O.ZW):Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=DN?z+(Math.min(-f-bz,z+.6)-z)*w:Math.min(z,-f-bz)}
    let xx=x;if(O.BACK){const m=C.xw(yy)+bz;if(Math.abs(x)>m)xx=x+(Math.sign(x)*m-x)*w}if(O.XM&&Math.abs(xx)>O.XM)xx+=(Math.sign(x)*O.XM-xx)*w;
    a[i3]=xx;a[i3+1]=yy;a[i3+2]=zz}
   if(C.cut){const want=o>0?C.cut:C.idx0;C.g.index.array.set(want);C.g.index.needsUpdate=true}
