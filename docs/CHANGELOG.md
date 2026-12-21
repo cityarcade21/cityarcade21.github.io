@@ -1897,3 +1897,4 @@
 - (맨해튼10) 2026-12-21 레지던스 인·코트야드 센트럴 파크(1717 브로드웨이, 사용자 선택 4안) 넣음: city.js ricp(지도 건물 아래 몸통 h 118) + extras.js 맨 아래 블록(엇갈린 두 판·비스듬한 왕관·첨탑, 1층 받침·금빛 로비·유리 차양·간판, 밤 보라 선·왕관 흰 조명, 세워 둔 택시·손님 둘). 게임 화면 docs/mockups/ny_ricp_game_*.jpg. 배포 전
 - 배포 0.613: cool-meitner-e3u47p b54e4ce8 (맨해튼 레지던스 인 센트럴 파크 1717 브로드웨이 명소)
 - 2026-12-21 잭개선1: 잭 신발 목 통이 긴 바지를 뚫고 밑단에 회색 얼룩으로 보이던 것 고침(통을 위로 갈수록 0.55배로 가늘게, tools/characters/jack_shoe_tube.py, chars/jack/jack_game.json·outfits/base.json). 테니스 반바지 양말 모양은 아직 확인 안 함
+- 2026-12-21 잭개선1: 잭 게임 몸(chars/jack/outfits/base.json)을 촘촘한 몸으로 바꿈(7,200→22,148면, 위팔 571·아래팔 494·허벅지 663, make_jack_base.sh 고해상도 몸 그대로 + body_feet_fill + expr_game UNITS=all, 옷 6벌 hide는 remap_hide.py로 옮김, 뼈 같음·bone_check 문제 없음). 파일 1.1MB→약 2.3MB. 고르기 카드(jack_game.json)는 그대로
