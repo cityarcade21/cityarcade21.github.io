@@ -1920,3 +1920,4 @@
 - 댄스: 유진 빼고 로라 넣음(유진 자리 앞줄 왼쪽, 버튼 LAURA, 옷 없이 맨몸 chars/laura/laura_game.json). dance/index.html ORDER·GIRLS.laura, dance.js SOFT·DENSE에 laura
 - 배포 0.622: dance-auto-1797600888 d42d9b65 (댄스 유진 빼고 로라 넣기, 맨몸·유진 자리)
 - Room1009 휴대폰 푸시 알림 켬: 쉬는 중 첫 화면 금테 버튼, 2시간 끝나면 다음 인물 말투 알림. 서버 Cloudflare Worker room1009-push(tools/push/README.md)
+- 배포 0.623: room1009-push 921cda4b (Room1009 휴대폰 푸시 알림 금테 버튼·sw.js, 항상 허용 목록)
