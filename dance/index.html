@@ -344,7 +344,7 @@ const SONGS=[
 let songOrder=[],songNow=null,songCnt=0;
 /* 녹음 곡(2026-12-21 사용자 "랜덤으로 합성2곡 나오고 이곡나오기로"): 합성 곡 2곡(무작위) → 녹음 곡 1곡 순서로 돎. 녹음 곡이 나오면 춤 속도를 곡 BPM에 맞춤(속도 = BPM/66, music()의 1박 = 1/(1.1×속도)초).
    a: 첫 박 자리(초), le: 반복할 때 돌아가는 끝 자리(마지막 소리 줄어드는 곳 전, 4박 단위). Flashburn: 일레븐뮤직, 100 BPM, 110초 */
-const FSONGS=[{n:'FLASHBURN',src:'music/flashburn.mp3',bpm:100,a:.05,le:105.65,g:.4}],FBUF={};
+const FSONGS=[{n:'FLASHBURN',src:'music/flashburn.mp3',bpm:100,a:.05,le:105.65,g:.4},{n:'FLASHBURN II',src:'music/flashburn2.mp3',bpm:100,a:.06,le:108.06,g:.4}],FBUF={};   // 2곡이면 합성2 → 녹음1 → 합성2 → 녹음2 순서(2026-12-21 사용자가 두 번째 버전 올림)
 function fileSong(i){const F=FSONGS[i];if(FBUF[i]||!AC)return;FBUF[i]='load';fetch(F.src).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(B=>{FBUF[i]=B}).catch(e=>{console.warn('song',e);FBUF[i]=null})}
 function songFor(P){if(replayMode){songCnt=0;return synthSong()}const s=nextSong();if(typeof s==='string')P.speed=FSONGS[+s.slice(1)].bpm/66;return s}   // 다시보기는 기록된 속도 그대로라 합성 곡만
 function nextSong(){songCnt++;if(FSONGS.length&&songCnt%3===0){const i=(songCnt/3-1)%FSONGS.length;if(FBUF[i]instanceof AudioBuffer)return songNow='F'+i;fileSong(i)}return synthSong()}
