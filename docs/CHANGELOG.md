@@ -1896,6 +1896,12 @@
 - 배포 0.612: sweet-rubin-ejh84p 8494f013 (Room1009 맨몸일 때 가슴 동작은 손동작 없이 서서 가슴만 폄)
 - (맨해튼10) 2026-12-21 레지던스 인·코트야드 센트럴 파크(1717 브로드웨이, 사용자 선택 4안) 넣음: city.js ricp(지도 건물 아래 몸통 h 118) + extras.js 맨 아래 블록(엇갈린 두 판·비스듬한 왕관·첨탑, 1층 받침·금빛 로비·유리 차양·간판, 밤 보라 선·왕관 흰 조명, 세워 둔 택시·손님 둘). 게임 화면 docs/mockups/ny_ricp_game_*.jpg. 배포 전
 - 배포 0.613: cool-meitner-e3u47p b54e4ce8 (맨해튼 레지던스 인 센트럴 파크 1717 브로드웨이 명소)
+- 2026-12-21 댄스: 녹음 곡 Flashburn(일레븐뮤직, 100 BPM, dance/music/flashburn.mp3) 추가. 합성 곡 무작위 2곡 → Flashburn 순서로 돎, Flashburn 때 춤 속도 1.52(100 BPM) 고정, 다시보기는 합성 곡만(dance/index.html FSONGS·songFor)
+- 배포 0.614: pensive-ptolemy-3untrg 855fd985 (댄스 녹음 곡 Flashburn 추가, 합성 곡 2곡 뒤 Flashburn, 춤 속도 1.52)
+- 2026-12-21 룸1009호15: Room1009 가슴 동작 — 슬립·칵테일·버니 윗단 끌어내리기(cloth_open.js DOWN), 케이 롱티 말아 올리기(NOARM), mh1239 스웨터(LIGHT). 엉덩이 내밀기 — 바지 내리기(PDN: 목폴라·제복·브라수트, 케이·미도리), 롱티 뒷자락(케이·베스), 버니 뒤 끊어 내리기(CUT·YT), 승무원 셔츠 뒷자락. 옷 밑 몸: 미도리 brasuit·officer·turtleneck(허벅지까지), 베스 longtee. 재킷 벌리기 쪽은 룸1009호18 결정(삭제)을 따라 뺌
+- 배포 0.615: great-davinci-okohbx 15ddd632 (Room1009 가슴 동작 슬립·칵테일·버니 윗단 내리기·롱티 말아 올리기·스웨터 올리기, 엉덩이 내밀기 바지 내리기·롱티·승무원 셔츠 뒷자락·버니)
+- 2026-12-21 룸1009호15: Room1009 브라수트 캐미솔(케이·미도리) 가슴 동작 — 밑단 끌어올리기(사용자 시안 B, COPN.brasuit·COPN1.midori_brasuit)
+- 배포 0.616: great-davinci-okohbx 3ab3fe7b (Room1009 브라수트 캐미솔 케이·미도리 가슴 동작 밑단 끌어올리기)
 - 2026-12-21 잭개선1: 잭 신발 목 통이 긴 바지를 뚫고 밑단에 회색 얼룩으로 보이던 것 고침(통을 위로 갈수록 0.55배로 가늘게, tools/characters/jack_shoe_tube.py, chars/jack/jack_game.json·outfits/base.json). 테니스 반바지 양말 모양은 아직 확인 안 함
 - 2026-12-21 잭개선1: 잭 게임 몸(chars/jack/outfits/base.json)을 촘촘한 몸으로 바꿈(7,200→22,148면, 위팔 571·아래팔 494·허벅지 663, make_jack_base.sh 고해상도 몸 그대로 + body_feet_fill + expr_game UNITS=all, 옷 6벌 hide는 remap_hide.py로 옮김, 뼈 같음·bone_check 문제 없음). 파일 1.1MB→약 2.3MB. 고르기 카드(jack_game.json)는 그대로
 - 2026-12-21 잭개선1: 고르기 카드 잭(chars/jack/jack_game.json)을 게임과 같은 촘촘한 몸 + suit_01 매끈한 셔츠로 다시 만듦(예전 셔츠 그림 suit.jpg의 앞 V자 주름·등판 얼룩 무늬 없어짐). 그림은 outfits/ 것을 씀

@@ -30,19 +30,49 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
  //  XM = 올라가는 천의 옆 끝 |x| 최대(겨드랑이 쪽 천이 말린 단 끝에서 팔 밖으로 삐져나오지 않게)
  //  REF = 다른 조각의 C: 그 옷 위에 얹힌 조각(목걸이)이 그 옷과 같은 높이·앞면을 따라 같이 올라감(NOY면 높이는 그대로, 십자가가 맨가슴 위에 늘어짐)
  function liftPrep(mesh,O){const g=mesh.geometry,pos=g.attributes.position,uv=g.attributes.uv,n=pos.count,base=Float32Array.from(pos.array),wf=new Float32Array(n);let ymin=1e9;
-  const Q=1/(O.CELL??.1),G=new Map(),GB=new Map(),XW=new Map(),key=(x,y)=>Math.round(x*Q)+','+Math.round(y*Q),sel=i=>(!O.XS||Math.abs(base[i*3])<O.XS||base[i*3+1]<(O.XSY??-9))&&(O.V1==null||(uv.getY(i)>=(O.V0??0)&&uv.getY(i)<=O.V1)||(O.V2&&uv.getY(i)>=O.V2[0]&&uv.getY(i)<=O.V2[1]&&Math.abs(base[i*3])<O.V2[2]));
-  for(let i=0;i<n;i++){if(!sel(i))continue;const x=base[i*3],y=base[i*3+1],z=base[i*3+2];ymin=Math.min(ymin,y);wf[i]=O.ANG?sm(O.ANG[0],O.ANG[1],Math.atan2(z-(O.ZC||0),Math.abs(x))*57.3):sm(O.Z0??-.4,O.Z1??.5,z);const k=key(x,y),ky=Math.round(y*Q);if(z>0){if(!(G.get(k)>z))G.set(k,z)}else if(!(GB.get(k)<z))GB.set(k,z);if(!(XW.get(ky)>Math.abs(x)))XW.set(ky,Math.abs(x))}
+  const Q=1/(O.CELL??.1),G=new Map(),GB=new Map(),XW=new Map(),key=(x,y)=>Math.round(x*Q)+','+Math.round(y*Q),
+  LT=O.LIGHT?(()=>{try{const sm=Array.isArray(mesh.material)?mesh.material[0]:mesh.material,im=sm.map.image,cv=document.createElement('canvas'),W=cv.width=Math.min(512,im.width),Hh=cv.height=Math.min(512,im.height),cx=cv.getContext('2d');cx.drawImage(im,0,0,W,Hh);const D=cx.getImageData(0,0,W,Hh).data,r=new Uint8Array(n);for(let i=0;i<n;i++){const u=uv.getX(i),v=uv.getY(i),fv=sm.map.flipY===false?v:1-v,px=Math.min(W-1,Math.max(0,(u-Math.floor(u))*W|0)),py=Math.min(Hh-1,Math.max(0,(fv-Math.floor(fv))*Hh|0)),o=(py*W+px)*4;r[i]=D[o]+D[o+1]+D[o+2]>=O.LIGHT}return r}catch(e){return null}})():null,   /* LIGHT: 그림 밝기(0~765)가 이 값 이상인 점만(한 조각인 스웨터+검은 바지에서 스웨터만) */
+  AR=O.NOARM&&mesh.skeleton?(()=>{const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bn=mesh.skeleton.bones.map(b=>b.name),r=new Uint8Array(n);for(let i=0;i<n;i++){let a=0;for(let k=0;k<4;k++)if(/arm|hand|clavicle/.test(bn[si.array[i*4+k]]||''))a+=sw.array[i*4+k];r[i]=a>.3}return r})():null,sel=i=>(!(AR&&AR[i]))&&(!LT||LT[i])&&(O.YB==null||base[i*3+1]>=O.YB)&&(O.YT==null||base[i*3+1]<=O.YT)&&(!O.XS||Math.abs(base[i*3])<O.XS||base[i*3+1]<(O.XSY??-9))&&(O.V1==null||(uv.getY(i)>=(O.V0??0)&&uv.getY(i)<=O.V1)||(O.V2&&uv.getY(i)>=O.V2[0]&&uv.getY(i)<=O.V2[1]&&Math.abs(base[i*3])<O.V2[2]));let ymax=-1e9;
+  for(let i=0;i<n;i++){if(!sel(i))continue;const x=base[i*3],y=base[i*3+1],z=base[i*3+2];ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);wf[i]=O.ANG?sm(O.ANG[0],O.ANG[1],Math.atan2(z-(O.ZC||0),Math.abs(x))*57.3):sm(O.Z0??-.4,O.Z1??.5,z);const k=key(x,y),ky=Math.round(y*Q);if(z>0){if(!(G.get(k)>z))G.set(k,z)}else if(!(GB.get(k)<z))GB.set(k,z);if(!(XW.get(ky)>Math.abs(x)))XW.set(ky,Math.abs(x))}
   const near=(M,sg)=>(x,y)=>{let m=-1e9;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const v=M.get((Math.round(x*Q)+dx)+','+(Math.round(y*Q)+dy));if(v!=null&&sg*v>m)m=sg*v}return m},R=O.REF,front=R?R.front:near(G,1),back=R?R.back:near(GB,-1),xw=y=>{const k=Math.round(y*Q);return Math.max(XW.get(k)??0,XW.get(k-1)??0,XW.get(k+1)??0)};if(R)ymin=R.ymin;
   const m0=mesh.material;mesh.material=Array.isArray(m0)?m0.map(m=>{m=m.clone();m.side=2;return m}):Object.assign(m0.clone(),{side:2});
-  return {mesh,g,pos,base,wf,O,ymin,front,back,xw,o:0,lift:1}}
- function liftSet(C,o){const {pos,base,wf,O,ymin}=C,a=pos.array,H=O.H,H2=O.H2??O.H+.35,BZ=O.BZ??.05,RL=O.ROLL||0;
-  for(let i=0;i<wf.length;i++){const i3=i*3,x=base[i3],y=base[i3+1],z=base[i3+2],w=wf[i]*o;if(w<=0||y>=H2){a[i3]=x;a[i3+1]=y;a[i3+2]=z;continue}
+  let cut=null;if(O.CUT&&g.index){const ix=g.index.array,on=i=>wf[i]>.5;cut=Uint32Array.from(ix);for(let t=0;t<cut.length;t+=3){const a=cut[t],b=cut[t+1],c=cut[t+2],k=on(a)+on(b)+on(c);if(k&&k<3)cut[t]=cut[t+1]=cut[t+2]=a}}   // CUT: 옮기는 점과 안 옮기는 점을 잇는 면은 지움(몸에 붙는 한 벌 옷의 뒤만 허리 YT에서 끊어 내림: 버니·슈트)
+  return {mesh,g,pos,base,wf,O,ymin,ymax,front,back,xw,o:0,lift:1,cut,idx0:g.index&&Uint32Array.from(g.index.array)}}
+ // 끌어내리기(2026-12-19 룸1009호15, 사용자 "가슴이 안 보이는 옷은 벌리거나 끌어올려"): DOWN이면 위(가슴 덮은 윗단)를 아래로 모아 윗단이 H(가슴 밑)에 오게 함. H2 = 그대로 두는 아래 끝(H2 < H).
+ //  내려온 천은 그 높이 옷 앞면 + BZ로 붙음(가슴 앞 높이의 z를 끌고 내려오지 않게). 끈 없는 드레스·버니·브라
+ function liftSet(C,o){const {pos,base,wf,O}=C,DN=!!O.DOWN,ymin=DN?C.ymax:C.ymin,a=pos.array,H=O.H,H2=O.H2??(DN?O.H-.35:O.H+.35),BZ=O.BZ??.05,RL=O.ROLL||0;
+  for(let i=0;i<wf.length;i++){const i3=i*3,x=base[i3],y=base[i3+1],z=base[i3+2],w=wf[i]*o;if(w<=0||(DN?y<=H2:y>=H2)){a[i3]=x;a[i3+1]=y;a[i3+2]=z;continue}
    if(O.NOY){const f=C.front(x,y),k=sm(H-.3,H-.05,y);a[i3]=x;a[i3+1]=y;a[i3+2]=f>-1e8?z+Math.max(0,f+(O.BZ??.05)*w-z)*k:z;continue}   // NOY: 목걸이는 올리지 않고 늘어진 채, 말린 단 높이부터 위로만 천 앞으로 내밈
    const y1=H+(y-ymin)/(H2-ymin)*(H2-H),yy=y+(y1-y)*w,bz=(BZ+RL*Math.sin(Math.PI*Math.min(1,Math.max(0,(H2-y)/(H2-ymin)))))*w;let zz=z;
-   if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=Math.min(z,-f-bz)}
+   if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=DN?z+(Math.max(f+bz,z-.6)-z)*w:Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=DN?z+(Math.min(-f-bz,z+.6)-z)*w:Math.min(z,-f-bz)}
    let xx=x;if(O.BACK){const m=C.xw(yy)+bz;if(Math.abs(x)>m)xx=x+(Math.sign(x)*m-x)*w}if(O.XM&&Math.abs(xx)>O.XM)xx+=(Math.sign(x)*O.XM-xx)*w;
    a[i3]=xx;a[i3+1]=yy;a[i3+2]=zz}
+  if(C.cut){const want=o>0?C.cut:C.idx0;C.g.index.array.set(want);C.g.index.needsUpdate=true}
   pos.needsUpdate=true;C.g.computeVertexNormals();if(O.NF&&o>0){const N=C.g.attributes.normal.array;for(let i=0;i<wf.length;i++){const w=wf[i]*o,y=base[i*3+1];if(w<=0||y>=H2||base[i*3+2]<=0)continue;const k=O.NF*w,i3=i*3;let x=N[i3]*(1-k),yy=N[i3+1]*(1-k),z=N[i3+2]*(1-k)+k;const l=Math.hypot(x,yy,z)||1;N[i3]=x/l;N[i3+1]=yy/l;N[i3+2]=z/l}C.g.attributes.normal.needsUpdate=true}C.o=o}   // NF: 올린 앞 천의 면 방향을 앞(+z)으로 눕힘(말린 단이 접힌 면 때문에 어둡게 얼룩지지 않게)
  // 밑단 쥘 점: 앞쪽(z>.5)에서 가장 아래(gy를 주면 그 높이에 가까운, 긴 원피스는 손이 닿는 높이를 쥠), 옆 x가 sx에 가까운 점
  function hem(C,s,sx,gy){let bi=-1,bx=1e9;for(let i=0;i<C.wf.length;i++){const x=C.base[i*3],y=C.base[i*3+1],z=C.base[i*3+2];if(z<.5||Math.sign(x)!==s||!C.wf[i])continue;const d=Math.abs(y-(gy??C.ymin))*4+Math.abs(Math.abs(x)-sx);if(d<bx){bx=d;bi=i}}return bi}
- return {prep,set,edge,world,liftPrep,liftSet,hem}})();
+ // 재킷 속 셔츠 메우기(2026-12-19 룸1009호15, 사용자 "재킷 벌릴 때 안 셔츠가 찢겨 보임"): 셔츠는 재킷에 덮인 자리 면이 잘려 있어 재킷을 벌리면 구멍(재킷 안쪽)이 보임.
+ //  재킷 앞자락(벌리는 점, 닫힌 자리)을 본떠 셔츠 바로 뒤로 밀어 넣은 메우개를 셔츠 색으로 깔아 둠(벌린 동안만 보임). 셔츠가 있는 곳은 셔츠가 앞에 그대로 보임.
+ //  fill(C(재킷), 셔츠 mesh, {GAP 셔츠 뒤 거리}) → SkinnedMesh
+ function fill(C,sh,F){const T=THREE,me=C.mesh,B=C.base,n=C.wt.length,GAP=(F&&F.GAP)??.012,g0=new T.BufferGeometry();g0.setAttribute('position',new T.Float32BufferAttribute(B,3));g0.setIndex(Array.from(C.idx0));g0.computeVertexNormals();const N=g0.attributes.normal.array;
+  const sp=sh.geometry.attributes.position.array,su=sh.geometry.attributes.uv,sn=sp.length/3,Q=10,G=new Map(),k=(x,y)=>x+','+y;
+  for(let i=0;i<sn;i++){if(sp[i*3+2]<0)continue;const kk=k(Math.round(sp[i*3]*Q),Math.round(sp[i*3+1]*Q));(G.get(kk)||G.set(kk,[]).get(kk)).push(i)}
+  const P=new Float32Array(n*3),gaps=[],dep=new Float32Array(n).fill(NaN);
+  for(let i=0;i<n;i++){if(!C.wt[i])continue;const x=B[i*3],y=B[i*3+1],z=B[i*3+2],nx=N[i*3],ny=N[i*3+1],nz=N[i*3+2];let bd=.04,bj=-1;const cx=Math.round(x*Q),cy=Math.round(y*Q);
+   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const j of G.get(k(cx+a,cy+b))||[]){const dx=x-sp[j*3],dy=y-sp[j*3+1],dz=z-sp[j*3+2],dn=dx*nx+dy*ny+dz*nz,l2=dx*dx+dy*dy+dz*dz-dn*dn;if(dn>-.02&&l2<bd){bd=l2;bj=j}}
+   if(bj>=0){const d=(x-sp[bj*3])*nx+(y-sp[bj*3+1])*ny+(z-sp[bj*3+2])*nz;dep[i]=d;gaps.push(d)}}
+  gaps.sort((a,b)=>a-b);const md=gaps.length?gaps[gaps.length>>1]:.05;
+  for(let i=0;i<n;i++){const d=(isNaN(dep[i])?md:dep[i])+GAP;for(let q=0;q<3;q++)P[i*3+q]=B[i*3+q]-N[i*3+q]*d}
+  const ix=[];for(let t=0;t<C.idx0.length;t+=3){const a=C.idx0[t],b=C.idx0[t+1],c=C.idx0[t+2];if(Math.max(C.wt[a],C.wt[b],C.wt[c])>0)ix.push(a,b,c)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(ix);g.setAttribute('skinIndex',me.geometry.attributes.skinIndex);g.setAttribute('skinWeight',me.geometry.attributes.skinWeight);g.computeVertexNormals();
+  const sm=Array.isArray(sh.material)?sh.material[0]:sh.material,col=new T.Color(1,1,1);let TIE=null;
+  try{const im=sm.map&&sm.map.image;if(im&&su){const cv=document.createElement('canvas'),W=cv.width=Math.min(256,im.width),H=cv.height=Math.min(256,im.height),cx=cv.getContext('2d');cx.drawImage(im,0,0,W,H);const D=cx.getImageData(0,0,W,H).data;const px3=[],tie=[];
+   for(let i=0;i<sn;i++){if(sp[i*3+2]<.3)continue;const u=su.getX(i),v=su.getY(i),px=Math.min(W-1,Math.max(0,(u-Math.floor(u))*W|0)),py=Math.min(H-1,Math.max(0,((sm.map.flipY===false?v:1-v)-Math.floor(sm.map.flipY===false?v:1-v))*H|0)),o=(py*W+px)*4;(Math.abs(sp[i*3])<.035?tie:px3).push([D[o],D[o+1],D[o+2]])}
+   px3.sort((a,b)=>(b[0]+b[1]+b[2])-(a[0]+a[1]+a[2]));const hb=px3.slice(0,Math.max(1,px3.length>>1)),c=hb.length,r=hb.reduce((t,q)=>t+q[0],0),gg=hb.reduce((t,q)=>t+q[1],0),bb=hb.reduce((t,q)=>t+q[2],0);   /* 밝은 절반 평균(그림에 구운 그늘·단추 빼기) */
+   if(c)col.setRGB(r/c/255,gg/c/255,bb/c/255).convertSRGBToLinear?.();
+   if(tie.length>3){const L=q=>q[0]+q[1]+q[2],tl=tie.map(L).sort((a,b)=>a-b)[tie.length>>1];if(r/c+gg/c+bb/c-tl>180){const dk=tie.filter(q=>L(q)<=tl),tc=new T.Color(dk.reduce((t,q)=>t+q[0],0)/dk.length/255,dk.reduce((t,q)=>t+q[1],0)/dk.length/255,dk.reduce((t,q)=>t+q[2],0)/dk.length/255);tc.convertSRGBToLinear?.();TIE=tc}}}}catch(e){}   /* 넥타이: 셔츠 가운데 줄이 셔츠보다 많이 어두우면 메우개 가운데(TW 안)도 그 색 */
+  if(sm.color)col.multiply(sm.color);
+  if(TIE){const TW=(F&&F.TW)??.07,vc=new Float32Array(n*3);for(let i=0;i<n;i++){const t=Math.abs(P[i*3])<TW,cc=t?TIE:col;vc[i*3]=cc.r;vc[i*3+1]=cc.g;vc[i*3+2]=cc.b}g.setAttribute('color',new T.Float32BufferAttribute(vc,3))}
+  const mat=new T.MeshStandardMaterial({color:TIE?0xffffff:col,vertexColors:!!TIE,skinning:true,roughness:sm.roughness??.8,side:T.DoubleSide});if(sm.emissive&&sm.emissiveMap){mat.emissive=sm.emissive.clone().multiply(col)}
+  const fm=new T.SkinnedMesh(g,mat);fm.bind(me.skeleton,me.bindMatrix);fm.position.copy(me.position);fm.quaternion.copy(me.quaternion);fm.scale.copy(me.scale);fm.renderOrder=me.renderOrder;fm.frustumCulled=false;fm.visible=false;me.parent.add(fm);return fm}
+ return {prep,set,edge,world,liftPrep,liftSet,hem,fill}})();
