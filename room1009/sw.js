@@ -17,3 +17,4 @@ self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil
  for(const w of L)if(w.url.startsWith(url)&&'focus' in w){try{await w.navigate(url)}catch(x){}return w.focus()}
  return self.clients.openWindow(url);
 })())});
+self.addEventListener('fetch',()=>{});   // 앱 설치 조건(옛 크롬)
