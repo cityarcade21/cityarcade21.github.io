@@ -1898,3 +1898,4 @@
 - 배포 0.613: cool-meitner-e3u47p b54e4ce8 (맨해튼 레지던스 인 센트럴 파크 1717 브로드웨이 명소)
 - 2026-12-21 잭개선1: 잭 신발 목 통이 긴 바지를 뚫고 밑단에 회색 얼룩으로 보이던 것 고침(통을 위로 갈수록 0.55배로 가늘게, tools/characters/jack_shoe_tube.py, chars/jack/jack_game.json·outfits/base.json). 테니스 반바지 양말 모양은 아직 확인 안 함
 - 2026-12-21 잭개선1: 잭 게임 몸(chars/jack/outfits/base.json)을 촘촘한 몸으로 바꿈(7,200→22,148면, 위팔 571·아래팔 494·허벅지 663, make_jack_base.sh 고해상도 몸 그대로 + body_feet_fill + expr_game UNITS=all, 옷 6벌 hide는 remap_hide.py로 옮김, 뼈 같음·bone_check 문제 없음). 파일 1.1MB→약 2.3MB. 고르기 카드(jack_game.json)는 그대로
+- 2026-12-21 잭개선1: 고르기 카드 잭(chars/jack/jack_game.json)을 게임과 같은 촘촘한 몸 + suit_01 매끈한 셔츠로 다시 만듦(예전 셔츠 그림 suit.jpg의 앞 V자 주름·등판 얼룩 무늬 없어짐). 그림은 outfits/ 것을 씀
