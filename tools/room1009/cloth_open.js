@@ -42,7 +42,7 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
    if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=Math.min(z,-f-bz)}
    let xx=x;if(O.BACK){const m=C.xw(yy)+bz;if(Math.abs(x)>m)xx=x+(Math.sign(x)*m-x)*w}if(O.XM&&Math.abs(xx)>O.XM)xx+=(Math.sign(x)*O.XM-xx)*w;
    a[i3]=xx;a[i3+1]=yy;a[i3+2]=zz}
-  pos.needsUpdate=true;C.g.computeVertexNormals();C.o=o}
+  pos.needsUpdate=true;C.g.computeVertexNormals();if(O.NF&&o>0){const N=C.g.attributes.normal.array;for(let i=0;i<wf.length;i++){const w=wf[i]*o,y=base[i*3+1];if(w<=0||y>=H2||base[i*3+2]<=0)continue;const k=O.NF*w,i3=i*3;let x=N[i3]*(1-k),yy=N[i3+1]*(1-k),z=N[i3+2]*(1-k)+k;const l=Math.hypot(x,yy,z)||1;N[i3]=x/l;N[i3+1]=yy/l;N[i3+2]=z/l}C.g.attributes.normal.needsUpdate=true}C.o=o}   // NF: 올린 앞 천의 면 방향을 앞(+z)으로 눕힘(말린 단이 접힌 면 때문에 어둡게 얼룩지지 않게)
  // 밑단 쥘 점: 앞쪽(z>.5)에서 가장 아래(gy를 주면 그 높이에 가까운, 긴 원피스는 손이 닿는 높이를 쥠), 옆 x가 sx에 가까운 점
  function hem(C,s,sx,gy){let bi=-1,bx=1e9;for(let i=0;i<C.wf.length;i++){const x=C.base[i*3],y=C.base[i*3+1],z=C.base[i*3+2];if(z<.5||Math.sign(x)!==s||!C.wf[i])continue;const d=Math.abs(y-(gy??C.ymin))*4+Math.abs(Math.abs(x)-sx);if(d<bx){bx=d;bi=i}}return bi}
  return {prep,set,edge,world,liftPrep,liftSet,hem}})();
