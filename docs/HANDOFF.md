@@ -20,6 +20,12 @@
 - 사진 찍기: 서버 `python3 -m http.server 8811 --bind 127.0.0.1` 후 `GW=bshow T=3000 node tools/room1009/boob_shot.js <out.png> "kind=word&g=bshow&outfit=<케이옷id>"`(가슴은 GW 없이 T=3500 g=boob, 다른 인물 char=bess&fit=suit 등). 끌어올리기 설정 room1009/index.html COPN(케이)·COPN1(한 벌 모델 인물), 치마 걷기 SKL·SKL1, 엉덩이 내밀기 GEST.bshow
 - 확률(코드 확인): 노크당 가슴 14.6%, 엉덩이 11.0%(유진 포함 5명 같음, 베스 드레스는 엉덩이 대신 가슴)
 
+## 룸1009호18 → 룸1009호19 (2026-12-21, 사용자 "룸1009호19에서 미도리차례")
+- 브랜치 `claude/sweet-rubin-ejh84p`. 호18이 한 일(배포 0.610·0.611, 그 뒤 8494f01·이 커밋 배포 요청함 — 반영은 CHANGELOG·실제 주소로 확인): 목폴라 끌어올리기 흠, 재킷 벌리기 삭제·끌어올리기 없는 재킷 옷은 가슴 보여주기 제외(JX), 미도리 승무원복 끌어올리기(COPN1.midori_kal), 메이 7벌 끌어올리기(메이 옷은 ?mayfit=로만, 기본 맨몸), 메이 dB 치마 걷기, 자막 맨 아래, 맨몸이면 가슴 동작 손동작 없음, 케이 옷별 동작 빼기(NOB·NOH: 버니·잠옷·제복 엉덩이, mh1239 둘 다)
+- **다음: 미도리 차례**(사용자 말 그대로). 케이에서 한 것(옷별로 가슴·엉덩이 동작이 되는지 보고 안 되는 옷은 빼기, 끌어올리기 흠 고치기)을 미도리 옷(?char=midori&fit=bare|kal|brasuit|turtleneck|msuit|officer)에 할 차례로 보임 → 무엇을 할지 사용자에게 번호로 먼저 물을 것
+- 도구: 사진 `node tools/room1009/boob_shot.js <png> "room=music&char=midori&fit=kal&kind=word&g=boob"`(GW=bshow로 엉덩이), 끌어올리기 시험값 `window.COPENX={...}`(5번째 인자로 넣음), 옷 밑 몸 `python3 tools/room1009/make_under.py`
+- 남은 흠: 메이 dB 치마 아래 어두운 톱니 얼룩(뒤집힌 면·무게 펴기 아님, 면 두 겹 겹침 확인 중 멈춤), dB 말린 단 흰 줄
+
 ## Room1009 보여 주기 영상 → 룸1009호16 (2026-12-20 15:45, 사용자 "룸1009호16에 이어서")
 - 브랜치 `claude/sweet-rubin-ejh84p`. 게임은 안 바꿈, 시험용 영상만 만듦. 도구·장면 목록은 `tools/room1009/showvid/`(README에 순서)
 - 마지막 결과: 22장면 4분 28초 영상(케이 치마3·바지3·옷없음2, 미도리 치마2·바지3·옷없음2, 메이 치마2·바지3·옷없음2), 소리 포함. 영상 파일은 이전 세션 스크래치에만 있음 → 필요하면 README대로 다시 찍기
