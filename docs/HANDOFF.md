@@ -4,6 +4,11 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## Room1009 휴대폰 푸시 알림 (2026-12-22 05:30, 알림 세션)
+- 사용자 선택: 안드로이드, 2시간 쉼 끝나면 그 사람에게만, 서버 Cloudflare Worker, 버튼 시안 A(금테), 알림 글은 다음 방문 인물(케이·메이·미도리) 말투 무작위
+- 브랜치 `claude/room1009-push` bb71206c: room1009/index.html(#ntf 버튼, r9_nextChar, PUSH_URL 빈 글자라 지금은 버튼 숨김), room1009/sw.js(대사 목록), tools/push/(worker.js·wrangler.toml·README 올리는 법). 시험: 크롬 실제 구독·FCM 201·알림 글 세 인물 확인
+- **남은 일: Worker 올리기** — 사용자가 claude.ai 커넥터에 Cloudflare(mcp.cloudflare.com) 연결을 추가하기로 함(선택 2) → 새 세션에서 그 도구로 올림. 개인키는 이 세션 스크래치에만 있어 사라짐 → 새 VAPID 키를 만들어 worker.js PUB·index.html PUSH_PUB를 같이 바꾸고 개인키는 비밀 값 VAPID_JWK로. KV 만들고 id 넣기, cron 5분. 올린 주소를 PUSH_URL에 넣고 main 합침 → 배포 요청 → 실제 주소에서 버튼 확인
+
 ## 룸1009호15 가슴·엉덩이 옷 고치기 (2026-12-21 18:40, 사용자 "배포요청")
 - 브랜치 claude/great-davinci-okohbx, main(룸1009호18까지) 합침. 들어간 것: 슬립·칵테일·버니 윗단 끌어내리기(DOWN), 케이 롱티 말아 올리기(NOARM), mh1239 스웨터(LIGHT), 엉덩이 내밀기 바지 내리기(PDN: 케이·미도리 목폴라·제복·브라수트), 롱티 뒷자락(케이·베스), 버니 뒤 끊어 내리기(CUT·YT)(mh3239는 main에서 삭제된 옷이라 뺌), 승무원 셔츠 뒷자락
 - 재킷 벌리기·셔츠 메우개(cloth_open.js fill)·안 셔츠 벌리기는 합칠 때 뺌: main의 룸1009호18 사용자 결정 "재킷벌리기는삭제"·"재킷은 가슴보여주기에서 제외"를 따름(fill 함수는 cloth_open.js에 남아 있으나 쓰지 않음)
