@@ -1910,3 +1910,4 @@
 - 배포 0.617: youthful-dirac-gfxvue 39e5bcc5 (잭 촘촘한 몸 22,148면·고르기 카드 잭 같은 몸·셔츠 다듬기·소매 띠 손목으로·신발 목 뚫림 고침)
 - 2026-12-21 댄스: 녹음 곡 2번 FLASHBURN II(dance/music/flashburn2.mp3, 100 BPM) 추가. 합성2 → FLASHBURN → 합성2 → FLASHBURN II 순서
 - 2026-12-21 댄스: 곡 고르기를 순서 대신 곡마다 무작위로(합성 곡 50%, FLASHBURN 25%, FLASHBURN II 25%, dance/index.html nextSong)
+- 배포 0.618: pensive-ptolemy-3untrg 48c76931 (댄스 녹음 곡 FLASHBURN II 추가, 곡마다 무작위 합성 50%·FLASHBURN 25%·II 25%)
