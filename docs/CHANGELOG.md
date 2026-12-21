@@ -1903,3 +1903,4 @@
 - 2026-12-21 룸1009호15: Room1009 브라수트 캐미솔(케이·미도리) 가슴 동작 — 밑단 끌어올리기(사용자 시안 B, COPN.brasuit·COPN1.midori_brasuit)
 - 배포 0.616: great-davinci-okohbx 3ab3fe7b (Room1009 브라수트 캐미솔 케이·미도리 가슴 동작 밑단 끌어올리기)
 - 2026-12-21 댄스: 녹음 곡 2번 FLASHBURN II(dance/music/flashburn2.mp3, 100 BPM) 추가. 합성2 → FLASHBURN → 합성2 → FLASHBURN II 순서
+- 2026-12-21 댄스: 곡 고르기를 순서 대신 곡마다 무작위로(합성 곡 50%, FLASHBURN 25%, FLASHBURN II 25%, dance/index.html nextSong)

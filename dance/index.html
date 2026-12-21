@@ -342,12 +342,13 @@ const SONGS=[
  {n:'BOUNCE CLUB',k:'1000100010001000',s:'0000100100001000',h:'1011101110111011',o:'0000000000000000',b:[0,null,null,0,null,null,0,null,3,null,null,3,null,null,5,null],l:[15,17,19,22],r:43.65,w:'square'},
  {n:'STARLIGHT RAVE',k:'1000100010001000',s:'0000100000001000',h:'0010001000100010',o:'0000000100000001',b:[0,0,0,12,0,0,0,12,-4,-4,-4,8,-2,-2,-2,10],l:[24,27,31,34],r:73.42,w:'sawtooth'}];   // 48곡(2026-12-15 24곡, 2026-12-16 댄스게임11 사용자 "48개로 추가" 24곡 더)
 let songOrder=[],songNow=null,songCnt=0;
-/* 녹음 곡(2026-12-21 사용자 "랜덤으로 합성2곡 나오고 이곡나오기로"): 합성 곡 2곡(무작위) → 녹음 곡 1곡 순서로 돎. 녹음 곡이 나오면 춤 속도를 곡 BPM에 맞춤(속도 = BPM/66, music()의 1박 = 1/(1.1×속도)초).
+/* 녹음 곡(2026-12-21 사용자 "랜덤으로 합성2곡 나오고 이곡나오기로"): 곡마다 무작위로 고름(nextSong). 녹음 곡이 나오면 춤 속도를 곡 BPM에 맞춤(속도 = BPM/66, music()의 1박 = 1/(1.1×속도)초).
    a: 첫 박 자리(초), le: 반복할 때 돌아가는 끝 자리(마지막 소리 줄어드는 곳 전, 4박 단위). Flashburn: 일레븐뮤직, 100 BPM, 110초 */
-const FSONGS=[{n:'FLASHBURN',src:'music/flashburn.mp3',bpm:100,a:.05,le:105.65,g:.4},{n:'FLASHBURN II',src:'music/flashburn2.mp3',bpm:100,a:.06,le:108.06,g:.4}],FBUF={};   // 2곡이면 합성2 → 녹음1 → 합성2 → 녹음2 순서(2026-12-21 사용자가 두 번째 버전 올림)
+const FSONGS=[{n:'FLASHBURN',src:'music/flashburn.mp3',bpm:100,a:.05,le:105.65,g:.4},{n:'FLASHBURN II',src:'music/flashburn2.mp3',bpm:100,a:.06,le:108.06,g:.4}],FBUF={};
 function fileSong(i){const F=FSONGS[i];if(FBUF[i]||!AC)return;FBUF[i]='load';fetch(F.src).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(B=>{FBUF[i]=B}).catch(e=>{console.warn('song',e);FBUF[i]=null})}
 function songFor(P){if(replayMode){songCnt=0;return synthSong()}const s=nextSong();if(typeof s==='string')P.speed=FSONGS[+s.slice(1)].bpm/66;return s}   // 다시보기는 기록된 속도 그대로라 합성 곡만
-function nextSong(){songCnt++;if(FSONGS.length&&songCnt%3===0){const i=(songCnt/3-1)%FSONGS.length;if(FBUF[i]instanceof AudioBuffer)return songNow='F'+i;fileSong(i)}return synthSong()}
+function nextSong(){const r=Math.random(),i=r<.25?0:r<.5?1:-1;   // 곡마다 무작위: 합성 곡 50%(25%+25%), FLASHBURN 25%, FLASHBURN II 25%(2026-12-21 사용자 "기존곡중 2곡랜덤 신규2곡이 25%씩")
+  if(i>=0&&FSONGS[i]){if(FBUF[i]instanceof AudioBuffer)return songNow='F'+i;fileSong(i)}return synthSong()}
 function synthSong(){if(!songOrder.length){songOrder=SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);if(songOrder[0]===songNow)songOrder.push(songOrder.shift())}return songNow=songOrder.shift()}
 function music(speed,sec,si){stopMusic();const A=audio();if(!A)return;for(let i=0;i<FSONGS.length;i++)fileSong(i);if(si==null)si=nextSong();
   if(typeof si==='string'){const F=FSONGS[+si.slice(1)],B=FBUF[+si.slice(1)],out=A.createGain(),t0=A.currentTime+.05,src=A.createBufferSource();src.buffer=B;src.loop=true;src.loopStart=F.a;src.loopEnd=F.le;out.gain.value=F.g;src.connect(out).connect(A.destination);src.start(t0,F.a);mus=out;mus.src=src;   // 첫 박이 춤 시작(t0)에 오게 a부터 틂
