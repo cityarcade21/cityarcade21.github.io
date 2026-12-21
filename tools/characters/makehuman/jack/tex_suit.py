@@ -52,8 +52,7 @@ P = np.ones((N, N, 3)) * hx(SET['pants'])
 P += rng.normal(0, 1.5, (N, N, 1))
 cr = np.minimum(u, 1 - u)
 if SET['crease']:
-    P[cr < 0.006] += 14                                                       # 앞 주름선(빛 받는 선)
-    P[(np.abs(cr - 0.009) < 0.003)] -= 6
+    P += (5 * np.exp(-(cr / 0.012) ** 2))[..., None]                          # 앞 주름선: 넓고 옅은 빛(2026-12-21 잭개선1: +14 가는 줄은 3D에서 굽은 회색 솔기처럼 보였음)
 else:                                                                         # 면바지: 능직 사선 결, 주름선 없음
     iy, ix = np.mgrid[0:N, 0:N]; P += (((ix + iy) % 4) < 2)[..., None] * 5 - 2.5
 P[(np.abs(u - 0.5) < 0.004)] -= 8                                             # 뒤 솔기
