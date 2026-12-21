@@ -1923,3 +1923,4 @@
 - 배포 0.623: room1009-push 921cda4b (Room1009 휴대폰 푸시 알림 금테 버튼·sw.js, 항상 허용 목록)
 - 배포 0.624: room1009-push b958ebb8 (검사 장치 tools/hooks/guard.py·항상 허용 목록, CLAUDE.md 배포 요청·영상 규칙)
 - 앱 설치: 메인·카지노·댄스·Room1009에 manifest(크롬 '설치'로 홈 화면 앱)
+- 배포 0.625: room1009-push a6b8bbfb (메인·카지노·댄스·Room1009 앱 설치 manifest·아이콘, 배포 검사 장치 빼기)
