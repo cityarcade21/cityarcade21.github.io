@@ -7,4 +7,4 @@ crons = ["*/5 * * * *"]
 
 [[kv_namespaces]]
 binding = "PUSH"
-id = "KV_ID"
+id = "cc002e7ccfc943c2b3955e84acf243ba"

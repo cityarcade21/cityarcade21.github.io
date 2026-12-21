@@ -1125,7 +1125,7 @@ function vTick(){const l=vLeft(),on=l>0;$('title').classList.toggle('rest',on);i
 vTick();const vIv=setInterval(vTick,1000);
 // 푸시 알림(2026-12-22 사용자 선택: 쉼 끝나면 그 사람에게만·서버 Cloudflare·시안 A·인물 말투): 쉬는 동안 첫 화면 금테 버튼 → 알림 허락 → 서버(tools/push/worker.js)에 쉼 끝나는 시각 예약.
 // 알림 글은 room1009/sw.js가 캐시 r9push/next(다음 인물)를 읽어 고름. 한 번 켜면 문을 닫을 때마다(새 visitAt) 다시 예약. PUSH_URL이 비면 버튼 안 보임
-const PUSH_URL='',PUSH_PUB='BO4KHAKmSV22z005BKjVCvpX16dpYhiW1A69kI4K24CbxUvPIH-wmL8iUlRsOJimZnv553qIwEeQzZOZYnzsFIA';
+const PUSH_URL='https://room1009-push.avecvalse.workers.dev',PUSH_PUB='BO4KHAKmSV22z005BKjVCvpX16dpYhiW1A69kI4K24CbxUvPIH-wmL8iUlRsOJimZnv553qIwEeQzZOZYnzsFIA';
 const pOK=!!PUSH_URL&&!vDbg&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,ntf=$('ntf');
 const ntfShow=st=>{ntf.dataset.st=st;ntf.textContent=st=='on'?'Notified \u2713':st=='no'?'Notifications blocked':'\uD83D\uDD14 Notify me when it opens'};
 async function pushSched(sub){const at=LS.get('visitAt',0)+VGAP;if(at<Date.now()+60e3||LS.get('pushAt',0)==at)return;

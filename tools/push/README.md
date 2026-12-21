@@ -5,6 +5,7 @@
 - `worker.js`: 예약 받기(`POST /sub {sub, at}`), 지우기(`/unsub`), 바로 한 번 보내기(`/test`), 5분마다 때가 된 것 보내기(cron). 내용 없는 푸시 + VAPID 서명만 함
 - `room1009/sw.js`: 푸시를 받으면 캐시 `r9push/next`의 인물로 알림 글을 고름(대사 목록도 여기)
 - `room1009/index.html`: `PUSH_URL`·`PUSH_PUB`, 금테 버튼 `#ntf`, 다음 방문 인물 `r9_nextChar`(VISIT 누르면 지움)
+- 올린 곳: Worker `room1009-push`(https://room1009-push.avecvalse.workers.dev), KV `room1009-push-PUSH`, 비밀 값 VAPID_JWK. Cloudflare 커넥터(Workers Scripts·KV 편집 권한)로 올림
 - `PUSH_URL`이 빈 글자면 버튼이 안 보인다(서버를 올리기 전 안전장치)
 
 ## 올리기

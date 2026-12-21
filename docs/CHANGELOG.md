@@ -1917,3 +1917,4 @@
 - 배포 0.620: sweet-rubin-ejh84p b706ba76 (Room1009 케이 버니·잠옷·제복 엉덩이 내밀기 빼기, mh1239 가슴·엉덩이 동작 빼기)
 - 2026-12-21 잭개선1: 잭 검은 슬랙스(pants_01.jpg, suit_01·03) 앞 주름선을 가는 밝은 줄(+14)에서 넓고 옅은 빛(+5)으로(tex_suit.py). 3D에서 굽은 회색 솔기처럼 보이던 것 없앰. 바지 그물 자체에는 틈 없음(솔기 점 겹침·무게 같음 확인)
 - 배포 0.621: youthful-dirac-gfxvue cffcc3cb (잭 검은 슬랙스 앞 주름선 옅게)
+- Room1009 휴대폰 푸시 알림 켬: 쉬는 중 첫 화면 금테 버튼, 2시간 끝나면 다음 인물 말투 알림. 서버 Cloudflare Worker room1009-push(tools/push/README.md)
