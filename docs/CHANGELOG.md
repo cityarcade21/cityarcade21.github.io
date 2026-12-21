@@ -1897,4 +1897,9 @@
 - (맨해튼10) 2026-12-21 레지던스 인·코트야드 센트럴 파크(1717 브로드웨이, 사용자 선택 4안) 넣음: city.js ricp(지도 건물 아래 몸통 h 118) + extras.js 맨 아래 블록(엇갈린 두 판·비스듬한 왕관·첨탑, 1층 받침·금빛 로비·유리 차양·간판, 밤 보라 선·왕관 흰 조명, 세워 둔 택시·손님 둘). 게임 화면 docs/mockups/ny_ricp_game_*.jpg. 배포 전
 - 배포 0.613: cool-meitner-e3u47p b54e4ce8 (맨해튼 레지던스 인 센트럴 파크 1717 브로드웨이 명소)
 - 2026-12-21 댄스: 녹음 곡 Flashburn(일레븐뮤직, 100 BPM, dance/music/flashburn.mp3) 추가. 합성 곡 무작위 2곡 → Flashburn 순서로 돎, Flashburn 때 춤 속도 1.52(100 BPM) 고정, 다시보기는 합성 곡만(dance/index.html FSONGS·songFor)
+- 배포 0.614: pensive-ptolemy-3untrg 855fd985 (댄스 녹음 곡 Flashburn 추가, 합성 곡 2곡 뒤 Flashburn, 춤 속도 1.52)
+- 2026-12-21 룸1009호15: Room1009 가슴 동작 — 슬립·칵테일·버니 윗단 끌어내리기(cloth_open.js DOWN), 케이 롱티 말아 올리기(NOARM), mh1239 스웨터(LIGHT). 엉덩이 내밀기 — 바지 내리기(PDN: 목폴라·제복·브라수트, 케이·미도리), 롱티 뒷자락(케이·베스), 버니 뒤 끊어 내리기(CUT·YT), 승무원 셔츠 뒷자락. 옷 밑 몸: 미도리 brasuit·officer·turtleneck(허벅지까지), 베스 longtee. 재킷 벌리기 쪽은 룸1009호18 결정(삭제)을 따라 뺌
+- 배포 0.615: great-davinci-okohbx 15ddd632 (Room1009 가슴 동작 슬립·칵테일·버니 윗단 내리기·롱티 말아 올리기·스웨터 올리기, 엉덩이 내밀기 바지 내리기·롱티·승무원 셔츠 뒷자락·버니)
+- 2026-12-21 룸1009호15: Room1009 브라수트 캐미솔(케이·미도리) 가슴 동작 — 밑단 끌어올리기(사용자 시안 B, COPN.brasuit·COPN1.midori_brasuit)
+- 배포 0.616: great-davinci-okohbx 3ab3fe7b (Room1009 브라수트 캐미솔 케이·미도리 가슴 동작 밑단 끌어올리기)
 - 2026-12-21 댄스: 녹음 곡 2번 FLASHBURN II(dance/music/flashburn2.mp3, 100 BPM) 추가. 합성2 → FLASHBURN → 합성2 → FLASHBURN II 순서

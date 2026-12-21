@@ -44,7 +44,7 @@ A = json.load(open('chars/midori/midori_game.json')); B = json.load(open('chars/
 P, UV, Fb, I, W = arrs(next(m for m in B['meshes'] if m['name'] == 'body')); Fa = arrs(next(m for m in A['meshes'] if m['name'] == 'body'))[2]
 N = normals(P, Fa); have = {tuple(f) for f in Fb.tolist()}; miss = np.array([tuple(f) not in have for f in Fa.tolist()])
 cy = P[Fa][:, :, 1].mean(1); tn = next(m for m in B['meshes'] if m['name'] == 'turtleneck'); tv = np.array(tn['uv'], float).reshape(-1, 2)[:, 1] < .31
-AP = apex(P); YLO, YHI = np.array(tn['pos'], float).reshape(-1, 3)[tv, 1].min() - .3, AP + 1.1          # 윗옷 밑단 조금 아래(청바지 허리) ~ 끌어올린 밑단 조금 위
+AP = apex(P); YLO, YHI = .3, AP + 1.1          # 허벅지(엉덩이 내밀기에서 청바지를 엉덩이 밑까지 내림, 2026-12-21 룸1009호15) ~ 끌어올린 밑단 조금 위
 keep = miss & (gw(I, W, Fa, bn, ARM) < .5) & (cy > YLO) & (cy < YHI)
 order = np.where(keep)[0][np.argsort(cy[keep])]
 save('chars/midori/turtleneck_under.json', {'apex': AP, 'always': 0, 'hide': [], 'meshes': [pack(P, UV, N, Fa, I, W, order, True)]})
@@ -76,3 +76,30 @@ for fn in ('kal', 'suit'):
     N = normals(P, Fa); have = {tuple(f) for f in Fb.tolist()}; miss = np.array([tuple(f) not in have for f in Fa.tolist()])
     cy = P[Fa][:, :, 1].mean(1); keep = miss & (gw(I, W, Fa, bn, ARM) < .5) & (cy < (apex(P) + 1.1 if fn == 'kal' else 3.6))   # kal은 가슴 끌어올리기(2026-12-20 룸1009호18)에도 써서 가슴 위까지
     save('chars/midori/%s_under.json' % fn, {'apex': apex(P), 'always': 0, 'hide': [], 'meshes': [pack(P, UV, N, Fa, I, W, np.where(keep)[0][np.argsort(cy[keep])], src=True)]})
+
+# ── 미도리 브라수트·제복(2026-12-19 룸1009호15, 가슴 모션에서 재킷과 브라까지 벌림, 엉덩이 내밀기에서 바지 내림): 몸통·다리에서 빠진 면
+for fn in ('brasuit', 'officer'):
+  B = json.load(open('chars/midori/%s_game.json' % fn)); bn = [b['name'] for b in B['bones']]
+  P, UV, Fb, I, W = arrs(next(m for m in B['meshes'] if m['name'] == 'body'))
+  N = normals(P, Fa); have = {tuple(f) for f in Fb.tolist()}; miss = np.array([tuple(f) not in have for f in Fa.tolist()])
+  cy = P[Fa][:, :, 1].mean(1); keep = miss & (gw(I, W, Fa, bn, ARM) < .5)
+  save('chars/midori/%s_under.json' % fn, {'apex': apex(P), 'always': 0, 'hide': [], 'meshes': [pack(P, UV, N, Fa, I, W, np.where(keep)[0][np.argsort(cy[keep])], src=True)]})
+
+# ── 베스 롱티(2026-12-21 룸1009호15, 엉덩이 내밀기에서 뒷자락 걷어 올리기): 정장 치마와 같은 방법
+G = json.load(open('chars/bess/longtee_game.json')); bn = [b['name'] for b in G['bones']]
+P, UV, F, I, W = arrs(sk); N = normals(P, F); cy = P[F][:, :, 1].mean(1)
+bP, _, bF, bI, bW = arrs(next(m for m in G['meshes'] if m['name'] == 'body'))
+hid = np.zeros(len(bF), bool); h = S['hide']
+for i in range(0, len(h), 2): hid[h[i]:h[i] + h[i + 1]] = True
+hid = hid[:len(bF)] & (gw(bI, bW, bF, bn, LEG) > .5); ytop = bP[bF[hid]][:, :, 1].max() if hid.any() else -9
+keep = (gw(I, W, F, bn, ARM) < .5) & (cy < 3.5)
+alw = keep & (gw(I, W, F, bn, LEG) > .5) & (cy < ytop)
+order = np.concatenate([np.where(alw)[0][np.argsort(cy[alw])], np.where(keep & ~alw)[0][np.argsort(cy[keep & ~alw])]])
+hide = []; i = 0
+while i < len(hid):
+    if hid[i]:
+        j = i
+        while j < len(hid) and hid[j]: j += 1
+        hide += [i, j - i]; i = j
+    else: i += 1
+save('chars/bess/longtee_under.json', {'apex': apex(P), 'always': int(alw.sum()), 'hide': hide, 'meshes': [pack(P, UV, N, F, I, W, order)]})
