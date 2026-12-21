@@ -1917,3 +1917,4 @@
 - 배포 0.620: sweet-rubin-ejh84p b706ba76 (Room1009 케이 버니·잠옷·제복 엉덩이 내밀기 빼기, mh1239 가슴·엉덩이 동작 빼기)
 - 2026-12-21 잭개선1: 잭 검은 슬랙스(pants_01.jpg, suit_01·03) 앞 주름선을 가는 밝은 줄(+14)에서 넓고 옅은 빛(+5)으로(tex_suit.py). 3D에서 굽은 회색 솔기처럼 보이던 것 없앰. 바지 그물 자체에는 틈 없음(솔기 점 겹침·무게 같음 확인)
 - 배포 0.621: youthful-dirac-gfxvue cffcc3cb (잭 검은 슬랙스 앞 주름선 옅게)
+- 댄스: 유진 빼고 로라 넣음(유진 자리 앞줄 왼쪽, 버튼 LAURA, 옷 없이 맨몸 chars/laura/laura_game.json). dance/index.html ORDER·GIRLS.laura, dance.js SOFT·DENSE에 laura

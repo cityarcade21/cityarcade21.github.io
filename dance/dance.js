@@ -75,7 +75,7 @@ const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter
 /* 출렁이는 뼈 더하기(2026-12-15 댄스게임5 사용자: 세리나 가슴 뼈 새로 만들기 1번, "엉덩이도 살짝 흔들리기"). 모델 파일은 고치지 않고 불러올 때만:
    SOFT[인물] 가장 튀어나온 자리(apex, 모델 좌표 — 몸·옷 속 살에서 잼)에서 몸 안쪽(n) depth만큼 들어간 곳에 뼈를 두고, 그 둘레 R 안의 점(몸·옷 모두 같은 식이라 옷과 살이 함께 움직임)에
    wmax까지 무게를 줌(가운데에서 멀수록 부드럽게 줄고, 안쪽 반은 안 줌). 케이·베스 가슴은 원래 뼈가 있어 엉덩이만. 흔드는 건 index.html danceJig */
-const SOFT={kay:{butt:1},midori:{butt:1,breast:1},eugene:{butt:1,breast:1},bess:{butt:[.471,1.121,-1.09]},ember:{butt:1,breast:1},mayparker:{butt:1,breast:1}},
+const SOFT={kay:{butt:1},midori:{butt:1,breast:1},eugene:{butt:1,breast:1},laura:{butt:1,breast:1},bess:{butt:[.471,1.121,-1.09]},ember:{butt:1,breast:1},mayparker:{butt:1,breast:1}},
   SOFTP={butt:{par:'pelvis',n:[0,0,1],depth:.6,R:1.05,w:.75},breast:{par:'spine_03',n:[0,0,-1],depth:.45,R:.8,w:.85}},
   SOFTA={butt:{r0:.3,R:.95,w:.7},breast:{r0:.5,R:1.1,w:.9}};   /* 자동 자리일 때 무게: 꼭짓점(apex)에서 r0까지 w 그대로, R까지 부드럽게 0 — 케이 MakeHuman 가슴 뼈 무게(꼭짓점 .5까지 .9, 1.1에서 0)를 본뜸 */
 /* 값 1 = 자리를 그 모델 몸에서 자동으로 찾음(2026-12-20 사용자 "전원 가슴·엉덩이 흔들리는지 체크해서 수정": 메이 몸이 바뀌어 손으로 적은 자리가 가슴에 거의 안 닿았고, 케이·세리나·미도리 엉덩이 자리도 몸 밖으로 어긋나 있었음).
@@ -123,7 +123,7 @@ function load(id,file,fit){const BARE=!!(fit&&fit.bare);if(BARE&&!fit.shape)fit=
     for(const m of M0.meshes){if(/_seat$/.test(m.name))continue;if(BARE&&!/^(body|eyes|brows|lashes|hair|teeth|tongue|earrings|glasses)$/.test(m.name))continue;if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;if(m.name==='earrings'&&A.some(D=>D&&D.noEar))continue;
       if(O&&(m.name==='tee'||m.name==='shorts'||(O.noBase||[]).includes(m.name)))continue;let idx=m.idx;
       if(O&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=O.hide;for(let i=0;i<H.length;i+=2)hd.fill(1,H[i],H[i]+H[i+1]);
-        if(SK){const DENSE=id==='midori'||id==='mayparker'||id==='eugene';/* 촘촘한 몸 인물 */const bi=['thigh_l','thigh_r','calf_l','calf_r'].map(n=>M0.bones.findIndex(b=>b.name===n)),w=v=>{let a=0;for(let j=0;j<4;j++)if(bi.includes(m.skinIndex[4*v+j]))a+=m.skinWeight[4*v+j];return a},hy=M0.bones[bi[0]].head[1],lk=hy-M0.bones[bi[2]].head[1];let hem=9;   // 치마 속에 숨긴 허벅지 면을 다시 그림(Room1009 K.cover와 같음, skirt-fix 스킬): 엉덩이춤에서 밑단이 들리면 숨긴 면의 들쭉날쭉한 경계가 앞 가운데 톱니로 보였음
+        if(SK){const DENSE=id==='midori'||id==='mayparker'||id==='eugene'||id==='laura';/* 촘촘한 몸 인물 */const bi=['thigh_l','thigh_r','calf_l','calf_r'].map(n=>M0.bones.findIndex(b=>b.name===n)),w=v=>{let a=0;for(let j=0;j<4;j++)if(bi.includes(m.skinIndex[4*v+j]))a+=m.skinWeight[4*v+j];return a},hy=M0.bones[bi[0]].head[1],lk=hy-M0.bones[bi[2]].head[1];let hem=9;   // 치마 속에 숨긴 허벅지 면을 다시 그림(Room1009 K.cover와 같음, skirt-fix 스킬): 엉덩이춤에서 밑단이 들리면 숨긴 면의 들쭉날쭉한 경계가 앞 가운데 톱니로 보였음
           for(const o of O.meshes)if(!/^(skin|heels)$/.test(o.name))for(const p of o.pos)if(p[1]<hem&&p[1]>hy-lk*1.05)hem=p[1];const yk=Math.max(hy-.4*lk,hem+.3*lk);
           for(let t=0;t<hd.length;t++)if(hd[t]&&m.pos[m.idx[t*3]][1]<yk&&Math.min(w(m.idx[t*3]),w(m.idx[t*3+1]),w(m.idx[t*3+2]))>(DENSE?.3:.6))hd[t]=0;
           if(DENSE)for(let t=0;t<hd.length;t++)if(!hd[t]){const a=m.idx[t*3],b=m.idx[t*3+1],c=m.idx[t*3+2],P=m.pos;if(Math.max(P[a][1],P[b][1],P[c][1])<yk&&Math.min(P[a][1],P[b][1],P[c][1])>hem-.25*lk&&Math.max(Math.abs(P[a][0]),Math.abs(P[b][0]),Math.abs(P[c][0]))<.6&&Math.min(w(a),w(b),w(c))<=.3)hd[t]=1}   // 다리 사이에 혼자 떠 보이던 살 조각(숨김 목록 밖의 사타구니 면)도 숨김
