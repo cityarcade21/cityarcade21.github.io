@@ -1911,3 +1911,4 @@
 - 2026-12-21 댄스: 녹음 곡 2번 FLASHBURN II(dance/music/flashburn2.mp3, 100 BPM) 추가. 합성2 → FLASHBURN → 합성2 → FLASHBURN II 순서
 - 2026-12-21 댄스: 곡 고르기를 순서 대신 곡마다 무작위로(합성 곡 50%, FLASHBURN 25%, FLASHBURN II 25%, dance/index.html nextSong)
 - 배포 0.618: pensive-ptolemy-3untrg 48c76931 (댄스 녹음 곡 FLASHBURN II 추가, 곡마다 무작위 합성 50%·FLASHBURN 25%·II 25%)
+- 2026-12-21 댄스: 바로 앞과 같은 녹음 곡이면 다시 고름(nextSong)
