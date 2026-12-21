@@ -1902,5 +1902,11 @@
 - 배포 0.615: great-davinci-okohbx 15ddd632 (Room1009 가슴 동작 슬립·칵테일·버니 윗단 내리기·롱티 말아 올리기·스웨터 올리기, 엉덩이 내밀기 바지 내리기·롱티·승무원 셔츠 뒷자락·버니)
 - 2026-12-21 룸1009호15: Room1009 브라수트 캐미솔(케이·미도리) 가슴 동작 — 밑단 끌어올리기(사용자 시안 B, COPN.brasuit·COPN1.midori_brasuit)
 - 배포 0.616: great-davinci-okohbx 3ab3fe7b (Room1009 브라수트 캐미솔 케이·미도리 가슴 동작 밑단 끌어올리기)
+- 2026-12-21 잭개선1: 잭 신발 목 통이 긴 바지를 뚫고 밑단에 회색 얼룩으로 보이던 것 고침(통을 위로 갈수록 0.55배로 가늘게, tools/characters/jack_shoe_tube.py, chars/jack/jack_game.json·outfits/base.json). 테니스 반바지 양말 모양은 아직 확인 안 함
+- 2026-12-21 잭개선1: 잭 게임 몸(chars/jack/outfits/base.json)을 촘촘한 몸으로 바꿈(7,200→22,148면, 위팔 571·아래팔 494·허벅지 663, make_jack_base.sh 고해상도 몸 그대로 + body_feet_fill + expr_game UNITS=all, 옷 6벌 hide는 remap_hide.py로 옮김, 뼈 같음·bone_check 문제 없음). 파일 1.1MB→약 2.3MB. 고르기 카드(jack_game.json)는 그대로
+- 2026-12-21 잭개선1: 고르기 카드 잭(chars/jack/jack_game.json)을 게임과 같은 촘촘한 몸 + suit_01 매끈한 셔츠로 다시 만듦(예전 셔츠 그림 suit.jpg의 앞 V자 주름·등판 얼룩 무늬 없어짐). 그림은 outfits/ 것을 씀
+- 2026-12-21 잭개선1: 잭 셔츠(suit.json, suit_01~03) 가슴을 곧게 떨어지게(shirt_drape.py, 옆모습 둥근 가슴 없앰), 셔츠 그림 커프스 줄을 아래팔 중간(v .93)에서 손목(v .957)으로 옮기고 옅게(tex_suit.py, shirt_01~03.jpg, 소매 회색 띠 없앰). 카드 모델 다시 만듦
+- 2026-12-21 잭개선1: 잭 셔츠 등 날개뼈 위 볼록함(3~6cm 뜸)을 몸 쪽으로(shirt_front.py SIDE=-1), 소매 머리 4~8cm 뜬 점을 2cm로(shirt_sleeve.py). 게임 서기·걷기·달리기 suit_01·02 오류·뚫림 없음
+- 배포 0.617: youthful-dirac-gfxvue 39e5bcc5 (잭 촘촘한 몸 22,148면·고르기 카드 잭 같은 몸·셔츠 다듬기·소매 띠 손목으로·신발 목 뚫림 고침)
 - 2026-12-21 댄스: 녹음 곡 2번 FLASHBURN II(dance/music/flashburn2.mp3, 100 BPM) 추가. 합성2 → FLASHBURN → 합성2 → FLASHBURN II 순서
 - 2026-12-21 댄스: 곡 고르기를 순서 대신 곡마다 무작위로(합성 곡 50%, FLASHBURN 25%, FLASHBURN II 25%, dance/index.html nextSong)
