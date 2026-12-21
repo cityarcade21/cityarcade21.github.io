@@ -44,7 +44,7 @@ A = json.load(open('chars/midori/midori_game.json')); B = json.load(open('chars/
 P, UV, Fb, I, W = arrs(next(m for m in B['meshes'] if m['name'] == 'body')); Fa = arrs(next(m for m in A['meshes'] if m['name'] == 'body'))[2]
 N = normals(P, Fa); have = {tuple(f) for f in Fb.tolist()}; miss = np.array([tuple(f) not in have for f in Fa.tolist()])
 cy = P[Fa][:, :, 1].mean(1); tn = next(m for m in B['meshes'] if m['name'] == 'turtleneck'); tv = np.array(tn['uv'], float).reshape(-1, 2)[:, 1] < .31
-AP = apex(P); YLO, YHI = np.array(tn['pos'], float).reshape(-1, 3)[tv, 1].min() - .3, AP + 1.1          # 윗옷 밑단 조금 아래(청바지 허리) ~ 끌어올린 밑단 조금 위
+AP = apex(P); YLO, YHI = .3, AP + 1.1          # 허벅지(엉덩이 내밀기에서 청바지를 엉덩이 밑까지 내림, 2026-12-21 룸1009호15) ~ 끌어올린 밑단 조금 위
 keep = miss & (gw(I, W, Fa, bn, ARM) < .5) & (cy > YLO) & (cy < YHI)
 order = np.where(keep)[0][np.argsort(cy[keep])]
 save('chars/midori/turtleneck_under.json', {'apex': AP, 'always': 0, 'hide': [], 'meshes': [pack(P, UV, N, Fa, I, W, order, True)]})
