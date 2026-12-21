@@ -1924,3 +1924,4 @@
 - 배포 0.624: room1009-push b958ebb8 (검사 장치 tools/hooks/guard.py·항상 허용 목록, CLAUDE.md 배포 요청·영상 규칙)
 - 앱 설치: 메인·카지노·댄스·Room1009에 manifest(크롬 '설치'로 홈 화면 앱)
 - 배포 0.625: room1009-push a6b8bbfb (메인·카지노·댄스·Room1009 앱 설치 manifest·아이콘, 배포 검사 장치 빼기)
+- 댄스: 녹음 곡 FLASHBURN·FLASHBURN II 음량 .4→.15(기존 합성 곡보다 너무 커서, dance/index.html FSONGS g)
