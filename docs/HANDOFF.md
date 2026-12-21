@@ -5,7 +5,7 @@
 
 
 ## 룸1009호15 가슴·엉덩이 옷 고치기 (2026-12-21 18:40, 사용자 "배포요청")
-- 브랜치 claude/great-davinci-okohbx, main(룸1009호18까지) 합침. 들어간 것: 슬립·칵테일·버니 윗단 끌어내리기(DOWN), 케이 롱티 말아 올리기(NOARM), mh1239 스웨터(LIGHT), mh3239 지퍼 벌리기, 엉덩이 내밀기 바지 내리기(PDN: 케이·미도리 목폴라·제복·브라수트), 롱티 뒷자락(케이·베스), 버니·mh3239 뒤 끊어 내리기(CUT·YT), 승무원 셔츠 뒷자락
+- 브랜치 claude/great-davinci-okohbx, main(룸1009호18까지) 합침. 들어간 것: 슬립·칵테일·버니 윗단 끌어내리기(DOWN), 케이 롱티 말아 올리기(NOARM), mh1239 스웨터(LIGHT), 엉덩이 내밀기 바지 내리기(PDN: 케이·미도리 목폴라·제복·브라수트), 롱티 뒷자락(케이·베스), 버니 뒤 끊어 내리기(CUT·YT)(mh3239는 main에서 삭제된 옷이라 뺌), 승무원 셔츠 뒷자락
 - 재킷 벌리기·셔츠 메우개(cloth_open.js fill)·안 셔츠 벌리기는 합칠 때 뺌: main의 룸1009호18 사용자 결정 "재킷벌리기는삭제"·"재킷은 가슴보여주기에서 제외"를 따름(fill 함수는 cloth_open.js에 남아 있으나 쓰지 않음)
 - 세리나는 Room1009에 나오지 않음(2026-12-21 사용자 "세리나는 출연안합니다") → 세리나 제복 엉덩이 작업 없음
 - 설정 자리: room1009/index.html COPN(가슴), SKL·SKL1·PDN(엉덩이), cloth_open.js liftPrep(DOWN·YT·CUT·LIGHT·NOARM). 옷 밑 몸 tools/room1009/make_under.py(미도리 brasuit·officer·turtleneck 허벅지까지, 베스 longtee)
