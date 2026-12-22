@@ -1930,3 +1930,4 @@
 - 댄스: 녹음 곡 FLASHBURN·FLASHBURN II 음량 .4→.15(기존 합성 곡보다 너무 커서, dance/index.html FSONGS g)
 - 배포 0.626: dance-auto-1797600888 3a30f0b9 (댄스 FLASHBURN·FLASHBURN II 음량 .15)
 - 배포 0.627: sweet-rubin-ejh84p d5ab52b7 (Room1009 바지 내리기·미도리 정장/제복 가슴 동작 빼기·NOARM·미도리 셔츠 흰 조각)
+- 2026-12-22 룸1009호20: 케이 바지 내리기 — 제복 재킷 들 때 소매 제외(cloth_open ART, XJ ART .05), 몸 보이는 높이 BY(제복 .6·브라수트 -.05, 기본 .25, 시험값 window.PDBY·SKXJ). 버니는 사용자 '제외'(엉덩이 동작은 원래 NOH로 빠져 있음)
