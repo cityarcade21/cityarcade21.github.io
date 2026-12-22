@@ -345,7 +345,7 @@ const SONGS=[
 let songOrder=[],songNow=null,songCnt=0;
 /* 녹음 곡(2026-12-21 사용자 "랜덤으로 합성2곡 나오고 이곡나오기로"): 곡마다 무작위로 고름(nextSong). 녹음 곡이 나오면 춤 속도를 곡 BPM에 맞춤(속도 = BPM/66, music()의 1박 = 1/(1.1×속도)초).
    a: 첫 박 자리(초), le: 반복할 때 돌아가는 끝 자리(마지막 소리 줄어드는 곳 전, 4박 단위). Flashburn: 일레븐뮤직, 100 BPM, 110초 */
-const FSONGS=[{n:'FLASHBURN',src:'music/flashburn.mp3',bpm:100,a:.05,le:105.65,g:.4},{n:'FLASHBURN II',src:'music/flashburn2.mp3',bpm:100,a:.06,le:108.06,g:.4}],FBUF={};
+const FSONGS=[{n:'FLASHBURN',src:'music/flashburn.mp3',bpm:100,a:.05,le:105.65,g:.15},{n:'FLASHBURN II',src:'music/flashburn2.mp3',bpm:100,a:.06,le:108.06,g:.15}],FBUF={};   /* 녹음 곡 음량 .4→.15(2026-12-22 사용자 "기존음악에비해 새음악이 음량이너무크다", 비교 파일 C 선택) */
 function fileSong(i){const F=FSONGS[i];if(FBUF[i]||!AC)return;FBUF[i]='load';fetch(F.src).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(B=>{FBUF[i]=B}).catch(e=>{console.warn('song',e);FBUF[i]=null})}
 function songFor(P){if(replayMode){songCnt=0;return synthSong()}const s=nextSong();if(typeof s==='string')P.speed=FSONGS[+s.slice(1)].bpm/66;return s}   // 다시보기는 기록된 속도 그대로라 합성 곡만
 function nextSong(){let r,i;do{r=Math.random();i=r<.25?0:r<.5?1:-1}while(i>=0&&songNow==='F'+i);   // 바로 앞과 같은 녹음 곡이면 다시 고름(2026-12-21 사용자 선택 1)
