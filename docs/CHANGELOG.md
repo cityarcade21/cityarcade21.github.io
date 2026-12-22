@@ -1931,3 +1931,4 @@
 - 배포 0.626: dance-auto-1797600888 3a30f0b9 (댄스 FLASHBURN·FLASHBURN II 음량 .15)
 - 배포 0.627: sweet-rubin-ejh84p d5ab52b7 (Room1009 바지 내리기·미도리 정장/제복 가슴 동작 빼기·NOARM·미도리 셔츠 흰 조각)
 - Room1009 쉬는 중 화면: 카드에 DND 팻말 걸침(시안 B), 알림 켜고 끄기 스위치(DOOR ALERT)
+- 배포 0.628: room1009-push bdfb88e7 (Room1009 쉬는 중 화면 카드키에 팻말, DOOR ALERT 알림 스위치)
