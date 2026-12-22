@@ -36,7 +36,7 @@
 - 도구: 사진 `node tools/room1009/boob_shot.js <png> "room=music&char=midori&fit=kal&kind=word&g=boob"`(GW=bshow로 엉덩이), 끌어올리기 시험값 `window.COPENX={...}`(5번째 인자로 넣음), 옷 밑 몸 `python3 tools/room1009/make_under.py`
 - 남은 흠: 메이 dB 치마 아래 어두운 톱니 얼룩(뒤집힌 면·무게 펴기 아님, 면 두 겹 겹침 확인 중 멈춤), dB 말린 단 흰 줄
 
-## 의상 점검 및 수정 (2026-12-22, 브랜치 claude/hopeful-gauss-yalt2i, 사용자 "전부 다 하기")
+## 의상 점검 및 수정 (2026-12-23, 브랜치 claude/hopeful-gauss-yalt2i, 사용자 "전부 다 하기")
 - 점검 사진 도구: `tools/dance_outfit_shot.js`(머리말에 쓰는 법). 댄스 네 인물(케이·세리나·미도리·메이) 옷을 모양마다 하나씩 두 팔 위·허리 손 앞뒤로 찍어 봄. 고친 것은 아직 없음
 - 찾은 흠(사진으로 본 것, 고치기 전): ① mh3440 줄무늬 원피스 등 쪽이 통째로 없음(케이·세리나) ② mh27 흰 바지 뒤 종아리 찢김(케이·세리나 크게, 미도리·메이 작게) ③ 미도리 teeset 티 뒤 밑단 들쭉날쭉 ④ 앞 밑단 찢김: 케이 hoodie·cocktail, 미도리 idol_d 치마·cocktail ⑤ longtee 뒤 밑단 들쭉날쭉(케이·메이) ⑥ 스타킹 윗단·얼룩: mh26·mh138·mh294 뒤(케이·세리나·메이), 미도리 mh138 앞 허벅지 보라 얼룩 ⑦ 케이 turtleneck 청바지에 살 점 ⑧ 케이 mh1239 스웨터 허리단, kal 머리 위 검은 줄(케이·메이)
 - 안 본 것: 색만 다른 옷, Room1009·카지노 한 벌 모델, 유진(댄스에 없음). `tools/fit_check.py`는 옷 폴더의 목록 파일(list.json 등)에서 멈춤(안 고침)

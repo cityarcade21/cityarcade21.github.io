@@ -1,4 +1,4 @@
-// 댄스 옷 점검 사진(2026-12-22): 인물의 댄스 옷을 모양마다 하나씩 BOTH UP·HIPS 자세 앞·뒤로 찍어 6벌씩 한 장(8칸×3줄)
+// 댄스 옷 점검 사진(2026-12-23): 인물의 댄스 옷을 모양마다 하나씩 BOTH UP·HIPS 자세 앞·뒤로 찍어 6벌씩 한 장(8칸×3줄)
 // 저장소 맨 위에서 python3 -m http.server 8811 --bind 127.0.0.1 띄운 뒤: node tools/dance_outfit_shot.js <kay|ember|midori|mayparker> <저장 앞이름> [옷 id…]  (끝나면 서버 끄기)
 // 환경값 LIST=1(옷 목록만) ALLV=1(색만 다른 옷도 전부) SCALE(배율) PER(한 장에 옷 수) CLIP="x,y,w,h"
 const {chromium}=require('playwright'),fs=require('fs');
