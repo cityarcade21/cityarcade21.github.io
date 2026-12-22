@@ -1935,3 +1935,4 @@
 - Room1009 쉬는 중 화면: 카드에 DND 팻말 걸침(시안 B), 알림 켜고 끄기 스위치(DOOR ALERT)
 - 배포 0.628: room1009-push bdfb88e7 (Room1009 쉬는 중 화면 카드키에 팻말, DOOR ALERT 알림 스위치)
 - 배포 0.629: sweet-rubin-ejh84p 72eb1920 (Room1009 케이 바지 내리기 손질·제복 엉덩이 동작 다시·방문 쉼 1시간)
+- Room1009 케이 기본 옷(tee_01~07) 겉면 매끈하게: 반바지 시안 D·티 시안 A(tools/room1009/tee_smooth.py, 원본 b49a5107)
