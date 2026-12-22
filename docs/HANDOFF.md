@@ -5,7 +5,7 @@
 
 
 ## Room1009 휴대폰 푸시 알림 (2026-12-22 05:30, 알림 세션)
-- 사용자 선택: 안드로이드, 2시간 쉼 끝나면 그 사람에게만, 서버 Cloudflare Worker, 버튼 시안 A(금테), 알림 글은 다음 방문 인물(케이·메이·미도리) 말투 무작위
+- 사용자 선택: 안드로이드, 1시간 쉼 끝나면(2026-12-22 2시간→1시간) 그 사람에게만, 서버 Cloudflare Worker, 버튼 시안 A(금테), 알림 글은 다음 방문 인물(케이·메이·미도리) 말투 무작위
 - 브랜치 `claude/room1009-push` bb71206c: room1009/index.html(#ntf 버튼, r9_nextChar, PUSH_URL 빈 글자라 지금은 버튼 숨김), room1009/sw.js(대사 목록), tools/push/(worker.js·wrangler.toml·README 올리는 법). 시험: 크롬 실제 구독·FCM 201·알림 글 세 인물 확인
 - **남은 일: Worker 올리기** — 사용자가 claude.ai 커넥터에 Cloudflare(mcp.cloudflare.com) 연결을 추가하기로 함(선택 2) → 새 세션에서 그 도구로 올림. 개인키는 이 세션 스크래치에만 있어 사라짐 → 새 VAPID 키를 만들어 worker.js PUB·index.html PUSH_PUB를 같이 바꾸고 개인키는 비밀 값 VAPID_JWK로. KV 만들고 id 넣기, cron 5분. 올린 주소를 PUSH_URL에 넣고 main 합침 → 배포 요청 → 실제 주소에서 버튼 확인
 

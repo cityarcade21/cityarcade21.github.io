@@ -1,4 +1,4 @@
-// Room1009 푸시 알림 받기(2026-12-22 사용자 선택: 2시간 쉼이 끝나면 알림, 글은 다음에 나올 인물 말투로 무작위)
+// Room1009 푸시 알림 받기(2026-12-22 사용자 선택: 1시간 쉼이 끝나면(2026-12-22 2시간→1시간) 알림, 글은 다음에 나올 인물 말투로 무작위)
 // 서버(tools/push/worker.js)는 내용 없는 푸시만 보낸다. 누가 나올지는 게임(index.html)이 캐시 'r9push'의 'next'에 적어 둔다.
 const LINES={
  kay:{n:'K',l:["Door's unlocked. Don't make it weird.","Coffee's on. Knock if you're coming.","I'm up. Old records, no plans. 1009.","You can stop waiting now."]},

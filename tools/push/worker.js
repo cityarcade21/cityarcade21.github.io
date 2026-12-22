@@ -4,7 +4,7 @@
 // 비밀 값 VAPID_JWK(개인키 JWK 글자)는 저장소에 넣지 않는다 — 올리는 법은 README.md
 const PUB='BO4KHAKmSV22z005BKjVCvpX16dpYhiW1A69kI4K24CbxUvPIH-wmL8iUlRsOJimZnv553qIwEeQzZOZYnzsFIA';
 const ORIGINS=['https://cityarcade21.com','https://www.cityarcade21.com','http://127.0.0.1:8811','http://localhost:8811'];
-const MAXWAIT=3*3600e3;   // 2시간 쉼보다 너무 먼 예약은 받지 않음
+const MAXWAIT=3*3600e3;   // 1시간 쉼(예전 2시간)보다 너무 먼 예약은 받지 않음
 
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const enc=s=>new TextEncoder().encode(s);
