@@ -365,7 +365,7 @@ body.fp #bHands{top:38%}
 <script src="../chars/mayparker/uni.js?v=3"></script>
 <script src="../chars/face_expr.js?v=1"></script>
 <script src="../dance/dance.js"></script><script src="../dance/hips.js"></script><script src="../dance/moves.js"></script>
-<script src="kay.js?v=24"></script>
+<script src="kay.js?v=25"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -480,7 +480,7 @@ function table(x,z,name,open,dealer,stools){
  half(2.6,NR,.14,.79,0x4a2a10);half(2.5,NR+.1,.2,.59,0x2a1a0c);half(2.4,NR+.2,.06,.92,open?0x0e7a4e:0x0b5a3a);// dark wooden body under the top, so the cut-out reads as solid
  
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.32,.5,.8,12),L(0x2a1a0c));base.position.set(0,.4,NR+.6);g.add(base);// stands in front of the dealer's cut-out
- if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});d.ch=dealer.ch;d.kind={BLACKJACK:'bj',BACCARAT:'bac',"HOLD'EM":'hold'}[name];FIGS.push(d);g.dealer=d}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,NR-.57);g.add(d);
+ if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});d.ch=dealer.ch;d.kind={BLACKJACK:'bj',BACCARAT:'bac',"HOLD'EM":'hold'}[name];FIGS.push(d);g.dealer=d}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,NR-.57);g.add(d);g.dfig=d;
   // stools
   for(const a of stools||[-.5,0,.5]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,12),L(0xd0102a));s.position.set(Math.sin(a)*3.1,.55,Math.cos(a)*3.1);g.add(s);const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,6),goldM);p.position.set(Math.sin(a)*3.1,.275,Math.cos(a)*3.1);g.add(p)}}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(name,open?'#ffd24a':'#999999','56px Bungee',640,100,open?10:0),transparent:true}));
@@ -679,10 +679,12 @@ const _sv=new THREE.Vector3();
 function pelvisOf(f){if(f.__pv)return f.__pv;let b=null,c=null;f.traverse(o=>{if(!o.isBone)return;if(!b&&/pelvis/i.test(o.name))b=o;if(!c&&/hips|spine/i.test(o.name))c=o});return f.__pv=b||c}
 function sitDrop(){if(!window.__PS)return;const on=peopleS>1;__PS.forEach(f=>{const sp=f.__sp,same=sp&&f.position.distanceToSquared(sp.set)<1e-8;
  if(!(on&&f.want==='sit')){if(sp){if(same&&f.want==='sit')f.position.copy(sp.p0);f.__sp=null}return}
+ if(f.K||f.ch||f.dance){if(sp){if(same)f.position.copy(sp.p0);f.__sp=null}return}// 케이 몸(kay.js) 인물은 sit()이 크기에 맞춰 엉덩이 높이를 잡음 — 여기서 옮기면 서로 밀어내 다시 뜸
  const pv=pelvisOf(f);if(!pv)return;if(!same)f.__sp={p0:f.position.clone(),set:new THREE.Vector3()};
  pv.getWorldPosition(_sv);f.worldToLocal(_sv);_sv.multiplyScalar(1-peopleS).applyQuaternion(f.quaternion);f.position.copy(f.__sp.p0).add(_sv);f.__sp.set.copy(f.position)})}
 function peopleScale(){sitDrop();const s=(tableOpen&&(CUR.kind==='bj'||CUR.kind==='bac'||CUR.kind==='hold'))?PEOPLE_BJ:1;if(s===peopleS)return;peopleS=s;const S=new Set(FIGS);S.add(kay);roam.forEach(g=>g.fig&&S.add(g.fig));S.forEach(f=>f.scale.setScalar(s));window.__PS=S}
-function stepGuests(dt){peopleScale();dealerDance(dt);barDance(dt);
+function bjTurn(dt){const T=tables.find(t=>t.name==='BLACKJACK'),d=T&&T.g.dealer;if(d&&d.rdY!=null&&!d.dancing())d.rotation.y+=(d.rdY-d.rotation.y)*Math.min(1,dt*9)}
+function stepGuests(dt){peopleScale();bjTurn(dt);dealerDance(dt);barDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
   if(g.ch&&!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
@@ -1057,7 +1059,7 @@ const DLN_BAC={deal:["No more bets.","Cards, please."],p:["Player wins.","Player
 const DLN_HOLD={deal:["Blinds, please.","New hand. Good luck."],FLOP:["The flop."],TURN:["The turn."],RIVER:["And the river."],SHOWDOWN:["Let's see them."]};
 let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;hVoice(v,t)}
 let dT;function dsay(kind,k,p){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;hVoice(DV[kind],t);
- const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);if(+getComputedStyle(b).opacity>.1)return 1;b.textContent='Dealer: "'+t+'"';b.style.opacity=1;clearTimeout(dT);
+ const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);if(+getComputedStyle(b).opacity>.1)return 1;b.textContent='Dealer: "'+t+'"';dealerBub(b,kind);b.style.opacity=1;clearTimeout(dT);
  dT=setTimeout(()=>{if(b.textContent.startsWith('Dealer'))b.style.opacity=0},2400);return 1}
 function gsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(seats[i],GL,t,'bj');if(Math.random()<.5)vSay(seats[i]&&seats[i].v,t);const b=$(i?'gbubR':'gbubL');b.textContent=t;b.style.opacity=1;clearTimeout(gbT[i]);gbT[i]=setTimeout(()=>b.style.opacity=0,2200)}
 function guestWantsHit(g){const t=total(g.hand),up=cv(D[0]);if(g.style==='bold')return t<17||(t===17&&isSoft(g.hand));return t<12||(t<17&&up>=7)}
@@ -1084,7 +1086,12 @@ let bubT;
 // 케이 대사는 화면 아래가 아니라 케이 등 위에(2026-12-23 사용자 요청). 1인칭(FP)이면 케이가 안 보이므로 원래 자리
 function kayBub(b){const st=b.style;if(typeof FP!=='undefined'&&FP){st.cssText=st.cssText.replace(/(left|right|top|bottom|width|max-width|transform|text-align):[^;]*;?/g,'');return}
  V3.set(0,1.18,0);kay.localToWorld(V3);V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
- st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='230px';st.transform='translate(-50%,-50%)';st.textAlign='center'}
+ st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top+10)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='230px';st.transform='translate(-50%,-50%)';st.textAlign='center'}
+// 딜러 대사는 딜러 머리 위에(2026-12-23 사용자 요청)
+function dealerBub(b,kind){const T=tables.find(t=>t.name==={bj:'BLACKJACK',bac:'BACCARAT',hold:"HOLD'EM"}[kind]),f=T&&T.g.dfig;if(!f)return;const st=b.style;
+ V3.set(0,1.76,0);f.localToWorld(V3);V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
+ st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top-2)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='190px';st.transform='translate(-50%,-100%)';st.textAlign='center';
+ if(innerWidth<innerHeight){const w=b.offsetWidth/2,x=parseFloat(st.left);st.left=Math.max(w+6,Math.min(x,innerWidth*.69-w))+'px'}}// 휴대폰: 오른쪽 위 딜러 카드를 가리지 않게 왼쪽으로 비킴
 function say(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
 const pick=a=>a[Math.random()*a.length|0];
 // 케이 대사(2026-12-19 사용자 승인): CK 세 게임 공통, LN·LNB·LNH 게임 전용. 원문 목록 docs/KAY_LINES.md 카지노. 목소리 tools/voice/casino_tables.py·casino_holdem.py
@@ -1178,12 +1185,15 @@ function shuffleSeats(){
   else if(!g&&Math.random()<.3){const c=pickRoam(bjOK);if(c){roam.splice(roam.indexOf(c),1);seatGuest(i,c);gsay(i,pick(GL.join))}}}}
 // 판 사이 딜러 가슴춤(2026-12-23 카지노14 사용자 "중간중간에 랜덤으로 딜러가 가슴춤을 추고 다음판 시작"): NEXT HAND를 누르면 BJ_DANCE_P 확률로
 // 딜러가 어깨 털기(shimmy)를 BJ_DANCE_SEC초 추고 나서 거는 화면. 시험 ?dance=1이면 늘 춤. 춤추는 동안 dealerDance가 멈추지 않게 d.rd
-const BJ_DANCE_P=/[?&]dance=1/.test(location.search)?1:.3,BJ_DANCE_SEC=4.5;let bjDanceOn=false;
+const BJ_DANCE_P=/[?&]dance=1/.test(location.search)?1:.15/* 2026-12-23 사용자 "확률 절반으로" .3→.15 */,BJ_DANCE_SEC=4.5;let bjDanceOn=false;
 $('next').onclick=()=>{if(st!=='done'||bjDanceOn)return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
  shuffleSeats();resetSeats();
  const go=()=>{bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()},d=(tables.find(t=>t.name==='BLACKJACK')||{g:{}}).g.dealer;
- if(d&&d.dance&&Math.random()<BJ_DANCE_P&&d.dance('shimmy',BJ_DANCE_SEC)){bjDanceOn=true;d.rd=true;$('doneActs').style.display='none';
-  setTimeout(()=>{bjDanceOn=false;d.rd=false;if(tableOpen&&CUR.kind==='bj'&&st==='done')go()},BJ_DANCE_SEC*1000+200)}
+ if(d&&d.dance&&window.Moves&&window.DanceHips&&Math.random()<BJ_DANCE_P){bjDanceOn=true;d.rd=true;$('doneActs').style.display='none';
+  // 반은 가슴춤(shimmy), 반은 뒤돌아서 엉덩이춤(hips) — 2026-12-23 사용자 "돌아서서 엉덩이춤이랑 반반". 돌기 .45초 → 춤 → 다시 앞으로 .45초
+  const hips=Math.random()<.5,TURN=hips?450:0;if(d.rdBase==null)d.rdBase=d.rotation.y;if(hips)d.rdY=d.rdBase+Math.PI;
+  setTimeout(()=>d.dance(hips?'hips':'shimmy',BJ_DANCE_SEC),TURN);
+  setTimeout(()=>{d.rdY=d.rdBase;setTimeout(()=>{bjDanceOn=false;d.rd=false;d.rdY=null;d.rotation.y=d.rdBase;if(tableOpen&&CUR.kind==='bj'&&st==='done')go()},TURN)},TURN+BJ_DANCE_SEC*1000+200)}
  else go()};
 function tableKey(e){const k=e.code;if(CUR.kind==='bar'){barKey(e);return}if(CUR.kind==='bac'){bacKey(e);return}if(CUR.kind==='hold'){holdKey(e);return}
  if(st==='play'||st==='others'||st==='deal'){if(k==='KeyH')$('hit').click();if(k==='KeyS')$('stand').click();if(k==='KeyD')$('dbl').click()}
