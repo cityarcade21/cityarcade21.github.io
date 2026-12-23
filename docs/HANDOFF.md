@@ -43,11 +43,15 @@
 - 도구: 사진 `node tools/room1009/boob_shot.js <png> "room=music&char=midori&fit=kal&kind=word&g=boob"`(GW=bshow로 엉덩이), 끌어올리기 시험값 `window.COPENX={...}`(5번째 인자로 넣음), 옷 밑 몸 `python3 tools/room1009/make_under.py`
 - 남은 흠: 메이 dB 치마 아래 어두운 톱니 얼룩(뒤집힌 면·무게 펴기 아님, 면 두 겹 겹침 확인 중 멈춤), dB 말린 단 흰 줄
 
-## 의상 점검 및 수정 (2026-12-23, 브랜치 claude/hopeful-gauss-yalt2i, 사용자 "전부 다 하기")
-- 점검 사진 도구: `tools/dance_outfit_shot.js`(머리말에 쓰는 법). 댄스 네 인물(케이·세리나·미도리·메이) 옷을 모양마다 하나씩 두 팔 위·허리 손 앞뒤로 찍어 봄. 고친 것은 아직 없음
-- 찾은 흠(사진으로 본 것, 고치기 전): ① mh3440 줄무늬 원피스 등 쪽이 통째로 없음(케이·세리나) ② mh27 흰 바지 뒤 종아리 찢김(케이·세리나 크게, 미도리·메이 작게) ③ 미도리 teeset 티 뒤 밑단 들쭉날쭉 ④ 앞 밑단 찢김: 케이 hoodie·cocktail, 미도리 idol_d 치마·cocktail ⑤ longtee 뒤 밑단 들쭉날쭉(케이·메이) ⑥ 스타킹 윗단·얼룩: mh26·mh138·mh294 뒤(케이·세리나·메이), 미도리 mh138 앞 허벅지 보라 얼룩 ⑦ 케이 turtleneck 청바지에 살 점 ⑧ 케이 mh1239 스웨터 허리단, kal 머리 위 검은 줄(케이·메이)
-- 사용자가 더 짚은 것: ⑨ Room1009 케이 잠옷 벌리기 깨짐 → 2번 고쳐도 안 풀려 페이블36에 넘김(2026-12-23, 원인: 돌린 자락이 가슴 살 속에 잠겨 만나는 금이 톱니. tools/room1009/cloth_open.js는 이 세션에서 고치지 않음) ⑩ Room1009 미도리 brasuit 분홍 캐미솔 목선 톱니·허리 밑단 검은 조각(사용자 화면 사진, 아직 안 고침)
-- 안 본 것: 색만 다른 옷, Room1009·카지노 한 벌 모델, 유진(댄스에 없음). `tools/fit_check.py`는 옷 폴더의 목록 파일(list.json 등)에서 멈춤(안 고침)
+## 의상 점검 및 수정 → 의상점검2가 이어받음 (2026-12-23, 브랜치 claude/hopeful-gauss-yalt2i, 사용자 "전부 다 하기")
+- 사용자 요청: "의상 점검 및 수정" → 범위·고칠 것 모두 "전부 다 하기". 10분마다 멈추고 보고(번호 질문). **배포 요청은 아직 안 함**(사용자가 하라고 할 때만)
+- 점검 방법: `tools/dance_outfit_shot.js`(머리말에 쓰는 법, 서버 8811) — 댄스 네 인물 옷을 모양마다 하나씩 두 팔 위·허리 손 앞뒤로 찍음. Room1009는 `tools/room1009/boob_shot.js`(T=150이면 서 있는 모습, SCALE=4로 확대)
+- **고친 것**: ① Room1009 미도리 brasuit 허리 검은 줄(`tools/hide_uncovered.py … --force 1.95,2.36 --write`: 바지 허리단 밑 숨긴 몸 면 되살림) ② 브라수트 캐미솔 목선 톱니(케이·미도리 Room1009, `tools/neckline_smooth.py <파일> bsbra --write`) ③ 댄스 mh27 흰 긴 치마 뒤 종아리 찢김(네 인물, `tools/skirt_leg_hide.py`: 치마 속 종아리 살 숨김)
+- **깨진 것이 아닌 것**: mh3440 줄무늬 원피스 등 쪽 — 원래 등 가운데에 천이 없는 옷(가운데 |x|<.5, 높이 0.5~4.5에 뒤쪽 점 없음). 사용자가 "전부 다 하기"로 등판 시안도 고름 → HTML 목업으로 후보 3~4개를 한 장에 그려 보이고 고른 뒤에만 만들기
+- **넘긴 것**: Room1009 케이 잠옷 벌리기 깨짐(사용자 "케이잠옷벌리기도 다깨짐") → 페이블36에 넘김. 원인: 자락을 몸 가운데 축으로 돌리면 가슴 살 속에 잠겨, 살과 만나는 금이 톱니로 보임(COPN.pajama·옷 파일은 12-17 이후 그대로). 이 세션에서 해 본 두 가지(원래 옷 앞면보다 앞에 두기 → 가슴을 다시 덮음 / 가슴 바깥 옆으로 좁혀 밀기 → 가슴 밑 분홍 띠)는 되돌림. tools/room1009/cloth_open.js는 이 브랜치에서 고치지 않음
+- **의상점검2가 고친 것(12-23)**: ① 미도리 teeset 뒤 허리 살 구멍(`tools/outfit_hide_uncovered.py`) ② 짧은 치마 앞 밑단(dance.js CMID .7, 사용자 B 고름) ③ longtee 뒤 V 틈·앞 옆선(dance.js longW 폭 5배, 앞쪽 허벅지 중간 위만 원래 무게). 자세한 것은 CHANGELOG 맨 아래. 미도리 teeset 반바지 앞 작은 살 점 2개는 원인 못 찾음(몸 면·그림 아님)
+- **남은 흠(순서대로)**: ④ 스타킹 윗단·얼룩: mh26·mh138·mh294 뒤(케이·세리나·메이), 미도리 mh138 앞 허벅지 보라 얼룩 ⑤ 케이 turtleneck 청바지 살 점 ⑥ 케이 mh1239 스웨터 허리단, kal 머리 위 검은 줄(케이·메이) ⑦ 캐미솔 작은 흠: 목선 가운데 양쪽 어두운 점, 미도리 오른쪽 골반 옆 검은 조각, 카지노 화면의 미도리 캐미솔 확인 ⑧ mh3440 등판 시안 ⑨ 아직 안 본 것 점검: 색만 다른 옷(`ALLV=1`), Room1009·카지노 한 벌 모델, 유진(댄스에 없음)
+- 알아 둘 것: `tools/fit_check.py`는 옷 폴더의 목록 파일(list.json 등)에서 멈춤(안 고침, scipy 필요). 케이·세리나 댄스 옷은 바탕 몸 hide 목록과 옷 파일의 살 조각(skin)을 둘 다 씀(종아리는 바탕 몸에서 나옴). 옷 파일의 pos는 겹친 목록([[x,y,z],…])인 것도 있음. 허용 목록(.claude/settings.json)에 kill·mkdir·cp·timeout 추가함(사용자 "왜 승인창 뜨는거지?")
 
 ## Room1009 보여 주기 영상 → 룸1009호16 (2026-12-20 15:45, 사용자 "룸1009호16에 이어서")
 - 브랜치 `claude/sweet-rubin-ejh84p`. 게임은 안 바꿈, 시험용 영상만 만듦. 도구·장면 목록은 `tools/room1009/showvid/`(README에 순서)
@@ -1454,3 +1458,19 @@
 
 - three.js: MIT License (`lib/THREE-LICENSE`)
 - 지도: NYC Open Data(뉴욕시 공개 데이터). 시작 화면에 출처 표시가 있다
+
+## 페이블36 인수인계 (2026-12-23 22시)
+- 배포됨: 0.632 Room1009 케이 잠옷·가운 벌리기(cloth_open.js FOLD), 0.633 케이 자료실 옷 4벌 가슴 뚫림(body_fit + tools/room1009/mh_hide_bust.py). 둘 다 실제 주소에서 확인함
+- 배포 전: 브랜치 `claude/dance-poke-fable36`(의상점검2 `claude/hopeful-gauss-yalt2i` afa5918 위, main 안 합침) — 댄스 춤 자세 살 뚫림(세리나 mh26, 미도리 teeset, 비치는 스타킹 mh138·mh294, 케이 turtleneck). 사용자가 배포 요청 여부를 아직 고르지 않음. 배포하려면 main 합친 뒤 dance_check, Room1009·카지노 한 번씩(dance.js를 같이 씀)
+- 방법 세 가지(도구): 옷 무게를 살 무게로 `tools/outfit_skin_weights.py`, 살과 틈 벌리기 `tools/outfit_gap.py`, 몸에 붙는 바지류에서 dance.js SK의 "숨긴 허벅지 면 다시 그리기" 끄기 = 옷 파일 `noCover:true`
+- 남은 것: dance.js skirt()가 치마 아닌 옷(스타킹·바지·윗옷 조각)에도 켜지는 뿌리 문제는 안 고침(옷별 noCover로 막음). 미도리 mh138 앞 발목 작은 흰 점 2개. 가운 벌리기 끝 장면 자락 안쪽 잔 톱니
+- Room1009 케이 스타킹·속옷 자료실 옷(mh 26·27·138·140·294·295·338)은 12-17·18 치수 변경이 안 들어가 있음(가슴과 무관해 그대로 둠)
+- (22시 24분 추가) 의상점검2가 같은 원인 사례를 더 넘김: 미도리 승무원복 kal_01·02·03 뒤, 엉덩이 밑 치마 위로 살이 줄처럼 비침(`&nocov`면 거의 없어짐, 메이 kal은 깨끗). 아직 안 고침. 치마라서 noCover로 통째로 끄면 밑단 톱니가 돌아올 수 있음 → 카지노 kay.js skirtW처럼 "허벅지 앞쪽 절반만 다시 그리기"나 skirt()/SK 뿌리 수정 쪽. 확인: `SCALE=3 PER=1 CLIP="100,330,190,170" node tools/dance_outfit_shot.js midori <앞이름> kal_01`
+- 이 뒤 일은 새 세션 "페이블37"이 이어받음(이 세션은 대화가 20만 토큰을 넘어 멈춤)
+
+## 페이블37 (2026-12-23 22시 45분)
+- 어려운 일 받는 곳은 이제 **페이블37**(session_01CejgdBoz4GkJHt24harZ7M, CLAUDE.md 반영). 브랜치는 그대로 `claude/dance-poke-fable36`(main 안 합침, 배포 요청 전 — 사용자 답 기다림)
+- 고침: ① dance.js `isTube`(밑단 테두리가 골반 아래·두 다리에 걸침·그 조각의 맨 아래) — skirt()는 통치마가 있을 때만 SK를 켜고, 골반 아래로 내려오는데 통이 아닌 조각(스타킹·속살)은 치마 무게로 안 바꿈(골반 위에서 끝나는 윗옷은 전처럼 바꿈) ② 촘촘한 몸(DENSE)은 허벅지 앞쪽 절반만 다시 그림(카지노 cov.fr와 같음) ③ 미도리 `outfits/kal.json` 치마 tube [0.5,0.3,0.4] ④ 메이 `outfits/teeset.json` cover:true(숨김 목록이 반바지 밑단보다 길어 다시 그리기가 필요 — 옷 파일 `cover`면 치마가 아니어도 켬)
+- 옷별 noCover(미도리 teeset, 케이 turtleneck)는 그대로 둠(이제 없어도 꺼지지만 해가 없음)
+- 확인 방법: `QS="&oldsk&covall" node tools/dance_outfit_shot.js <인물> <앞이름>`(예전 방식)과 QS 없이 찍어 비교. 자세가 실행마다 조금 달라 픽셀 비교는 안 되고 눈으로 봄. kay·ember·midori·mayparker·eugene 모든 옷 모양 전후 같음(바뀐 곳은 미도리 kal·메이 teeset뿐)
+- 남은 것: 미도리 mh138 앞 발목 흰 점 2개(흰 구두 조각이 스타킹 위로 나옴, 안 고침). 케이·유진 승무원 치마 kal은 tube가 없어 춤출 때 바지처럼 두 다리로 갈라짐(살 뚫림은 없음). 배포 전 할 일: main 합치기 → dance_check → Room1009·카지노 한 번씩
