@@ -1451,3 +1451,10 @@
 
 - three.js: MIT License (`lib/THREE-LICENSE`)
 - 지도: NYC Open Data(뉴욕시 공개 데이터). 시작 화면에 출처 표시가 있다
+
+## 페이블36 인수인계 (2026-12-23 22시)
+- 배포됨: 0.632 Room1009 케이 잠옷·가운 벌리기(cloth_open.js FOLD), 0.633 케이 자료실 옷 4벌 가슴 뚫림(body_fit + tools/room1009/mh_hide_bust.py). 둘 다 실제 주소에서 확인함
+- 배포 전: 브랜치 `claude/dance-poke-fable36`(의상점검2 `claude/hopeful-gauss-yalt2i` afa5918 위, main 안 합침) — 댄스 춤 자세 살 뚫림(세리나 mh26, 미도리 teeset, 비치는 스타킹 mh138·mh294, 케이 turtleneck). 사용자가 배포 요청 여부를 아직 고르지 않음. 배포하려면 main 합친 뒤 dance_check, Room1009·카지노 한 번씩(dance.js를 같이 씀)
+- 방법 세 가지(도구): 옷 무게를 살 무게로 `tools/outfit_skin_weights.py`, 살과 틈 벌리기 `tools/outfit_gap.py`, 몸에 붙는 바지류에서 dance.js SK의 "숨긴 허벅지 면 다시 그리기" 끄기 = 옷 파일 `noCover:true`
+- 남은 것: dance.js skirt()가 치마 아닌 옷(스타킹·바지·윗옷 조각)에도 켜지는 뿌리 문제는 안 고침(옷별 noCover로 막음). 미도리 mh138 앞 발목 작은 흰 점 2개. 가운 벌리기 끝 장면 자락 안쪽 잔 톱니
+- Room1009 케이 스타킹·속옷 자료실 옷(mh 26·27·138·140·294·295·338)은 12-17·18 치수 변경이 안 들어가 있음(가슴과 무관해 그대로 둠)
