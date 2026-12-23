@@ -7,13 +7,14 @@ hide는 바탕 몸(base) 면 번호의 [시작,개수,…] 목록이다. 몸 면
 
 쓰는 법:  python3 tools/outfit_hide_uncovered.py <옷.json> [--y 아래,위] [--force 아래,위] [--far 거리] [--noalpha 1] [--write]
   --noalpha 1: 비치는 옷 조각(alpha)은 덮는 옷으로 치지 않음(비치는 스타킹 밑 살을 숨기면 살 대신 배경이 비침).
+  --base 파일: 바탕 몸 모델을 직접 줌(Room1009 케이 옷은 room1009/outfits/base.json).
   --x 값: 가운데에서 옆으로 그만큼 넘게 떨어진 면만 살핌(손목 등).
   --y 그 높이 안의 면만 살핌.  --force 그 높이의 숨긴 면은 덮였어도 모두 되살림.  --far 옷을 찾는 거리(기본 .8).  --write 없으면 세기만 함.
 """
 import json, sys, os, numpy as np
 a = [x for x in sys.argv[1:] if not x.startswith('--')]
 opt = {sys.argv[i]: (sys.argv[i + 1] if i + 1 < len(sys.argv) else '') for i in range(len(sys.argv)) if sys.argv[i].startswith('--')}
-D = json.load(open(a[0])); G = json.load(open(os.path.join(os.path.dirname(a[0]), '..', D.get('base') or 'hero_game.json')))
+D = json.load(open(a[0])); G = json.load(open(opt['--base'] if '--base' in opt else os.path.join(os.path.dirname(a[0]), '..', D.get('base') or 'hero_game.json')))
 gb = next(m for m in G['meshes'] if m['name'] == 'body')
 P = np.array(gb['pos'], float).reshape(-1, 3); F = np.array(gb['idx']).reshape(-1, 3)
 hid = np.zeros(len(F), bool); H = D['hide']
