@@ -1968,3 +1968,4 @@
 - 배포 0.634: funny-pascal-6egd2z dcba6145 (카지노 블랙잭·바카라 DEAL 가로 100%·CLEAR 노란 글씨, NEXT HAND 뒤 30% 딜러 가슴춤, EMPTY SEAT 삭제, 블랙잭 사람 1.2배, 배경음악 20곡 무작위 sound.js?v=3)
 - 배포 0.635: funny-pascal-6egd2z 584adb0e (카지노 사람 1.2배를 바카라·홀덤에도, 앉은 사람이 의자 위에 뜨던 것 고침, 케이 대사 등 위로, 휴대폰 블랙잭 버튼·칩·베팅 원·카드 약 60px 위로)
 - 2026-12-24 페이블37: 케이·유진 승무원 치마(chars/kay·eugene/outfits/kal.json)에도 tube [0.5,0.3,0.4] — 춤출 때 바지처럼 갈라지지 않고 한 통으로 움직임(사용자 요청). dance_check 문제 없음. 배포 요청 전
+- 배포 0.636: dance-poke-fable36 c1a4f34f (댄스 춤 자세 살 뚫림 고침: 세리나 mh26·미도리 teeset 반바지·비치는 스타킹 mh138·mh294·케이 turtleneck 청바지, 치마 판정을 통치마만으로, 미도리 승무원 치마 뒤 살 줄, 메이 teeset, 의상점검2 afa5918 포함)
