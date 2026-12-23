@@ -55,8 +55,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 @media (max-aspect-ratio:1/1){/* 휴대폰 세로: 딜러를 가리지 않게 딜러 카드를 오른쪽 위로 비켜 작게 겹침(2026-12-19 카지노10 사용자 시안 C) */
  #dLbl{top:15%!important;left:auto;right:14px;text-align:right}#dHand{top:calc(15% + 24px)!important;left:auto;right:14px;height:66px;justify-content:flex-end}
  #dHand .card{width:44px;height:62px;font-size:17px;padding:3px 5px;margin:0 0 0 4px}#dHand .card:first-child{margin-left:0}#dHand .card small{font-size:19px;right:4px;bottom:3px}#dHand.many .card{margin-left:-22px}#dHand.many .card:first-child{margin-left:0}}
-@media (max-aspect-ratio:1/1){#table #pLbl{top:64%!important}#table #pHand{top:calc(64% + 28px)!important}#table #wait{top:calc(64% + 122px)}}
-@media (max-aspect-ratio:1/1){#table .acts{bottom:calc(88px + env(safe-area-inset-bottom))}#table #chipRow{bottom:calc(166px + env(safe-area-inset-bottom))}#table #betBox{top:55%}}/* 휴대폰 블랙잭: 케이 카드와 HIT·STAND·DOUBLE을 조금 위로(2026-12-23 카지노14 사용자 사진 표시) *//* 휴대폰 블랙잭: 케이 카드는 케이 아래 빈 자리(카메라 BJC와 함께, 2026-12-19) */
+@media (max-aspect-ratio:1/1){#table #pLbl{top:71%!important}#table #pHand{top:calc(71% + 28px)!important}#table #wait{top:calc(71% + 122px)}}
 @media (min-aspect-ratio:1/1){#table{left:calc(50% - 330px);right:calc(50% - 330px);overflow:visible;background:none}}/* PC: wide 3D view, controls centered (option A, 2026-12-17) */
 .lbl{position:absolute;left:0;right:0;text-align:center;font:800 13px Inter;letter-spacing:.05em}
 .tot{display:inline-block;background:#000a;border-radius:10px;padding:2px 9px;margin-left:5px;color:#ffd24a;min-width:30px;text-align:center}
@@ -674,9 +673,14 @@ function barDance(dt){const b=barMIA;if(!b||CAST.bar!=='laura'||!b.dance)return;
  if(b.bdT<0){const sd=Math.random()<.5?0:1;b.bst='out';barGo(b,[BD_W[sd],BD_SPOT[sd]]);b.bdT=20+Math.random()*25}}
 // 블랙잭·바카라·홀덤 테이블에 앉아 있는 동안 사람(케이·딜러·손님 모두)을 PEOPLE_BJ배로 크게(2026-12-23 카지노14 사용자 시안 B "사람만 1.2배"). 테이블을 떠나면 원래 크기
 const PEOPLE_BJ=1.2;let peopleS=1;// 2026-12-23 사용자 선택 2: 바카라·홀덤 테이블에도
-// 커진 만큼 앉은 사람 엉덩이가 의자(윗면 .59) 위로 뜨므로 앉은 사람만 SIT_DROP 내림(2026-12-23 사용자 "의자 위에 떠 있는 오류")
-const SIT_DROP=.59*(PEOPLE_BJ-1);
-function sitDrop(){if(!window.__PS)return;const on=peopleS>1;__PS.forEach(f=>{const d=on&&f.want==='sit';if(d){if(f.position.y>-.06-SIT_DROP+.02){f.position.y=-.05-SIT_DROP;f.__dr=1}}else if(f.__dr){f.__dr=0;if(f.want==='sit')f.position.y=-.05}})}
+// 커진 사람이 의자 위에 뜨던 것(2026-12-23 사용자 "의자 위에 떠 있는 오류" 2번째): 발밑을 기준으로 커져 골반이 위·앞으로 밀렸음 →
+// 앉은 사람은 원래 크기일 때의 골반 자리가 그대로 있도록 몸 자리를 옮김(높이만 내리던 SIT_DROP은 뺌)
+const _sv=new THREE.Vector3();
+function pelvisOf(f){if(f.__pv)return f.__pv;let b=null,c=null;f.traverse(o=>{if(!o.isBone)return;if(!b&&/pelvis/i.test(o.name))b=o;if(!c&&/hips|spine/i.test(o.name))c=o});return f.__pv=b||c}
+function sitDrop(){if(!window.__PS)return;const on=peopleS>1;__PS.forEach(f=>{const sp=f.__sp,same=sp&&f.position.distanceToSquared(sp.set)<1e-8;
+ if(!(on&&f.want==='sit')){if(sp){if(same&&f.want==='sit')f.position.copy(sp.p0);f.__sp=null}return}
+ const pv=pelvisOf(f);if(!pv)return;if(!same)f.__sp={p0:f.position.clone(),set:new THREE.Vector3()};
+ pv.getWorldPosition(_sv);f.worldToLocal(_sv);_sv.multiplyScalar(1-peopleS).applyQuaternion(f.quaternion);f.position.copy(f.__sp.p0).add(_sv);f.__sp.set.copy(f.position)})}
 function peopleScale(){sitDrop();const s=(tableOpen&&(CUR.kind==='bj'||CUR.kind==='bac'||CUR.kind==='hold'))?PEOPLE_BJ:1;if(s===peopleS)return;peopleS=s;const S=new Set(FIGS);S.add(kay);roam.forEach(g=>g.fig&&S.add(g.fig));S.forEach(f=>f.scale.setScalar(s));window.__PS=S}
 function stepGuests(dt){peopleScale();dealerDance(dt);barDance(dt);
  for(const g of roam){const f=g.fig;
