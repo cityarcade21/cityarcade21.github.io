@@ -75,7 +75,8 @@ function CasinoSound(ac,dest,opt){
  function nextTrack(){let n;do{n=TRACKS[Math.random()*TRACKS.length|0]}while(n===trk&&TRACKS.length>1);trk=n;left=14+(Math.random()*11|0);bar=0}
  function chordOf(i){const P=PR[trk[1]],c=P[i%P.length],r=43+((c[0]+trk[2]+5)%12+12)%12;return Q[c[1]].map(x=>r+x)}// root kept in G2..F#3
  function melody(t0,ch,beat,p,lead){if(Math.random()<p){const sc=ch.map(n=>n+24);let tt=t0+beat*pick([0,.5,1,2]);for(let k=0;k<pick([1,2,3]);k++){tone(tt,pick(sc),.06,beat*.8,lead);tt+=beat*pick([.5,1,1.5])}}}
- function musicBar(){
+ function musicBar(){try{musicBar1()}catch(e){console.warn('music',e);later(musicBar,2000)}}   // 한 마디에서 오류가 나도 음악이 끊기지 않게 다음 마디를 꼭 잇는다(2026-12-24)
+ function musicBar1(){
   if(ac.state!=='running'){later(musicBar,500);return}   // 화면이 꺼져 소리가 멈춘 동안에는 음을 쌓아 두지 않는다(다시 켜질 때 한꺼번에 터져 소리가 죽는 것 방지, 2026-12-24)
   const t0=ac.currentTime+.08;
   if(opt.style==='ambient'){const ch=PROG[bar%PROG.length],dur=8;ch.slice(0,4).forEach((n,i)=>pad(t0,n+12,dur,.05));
