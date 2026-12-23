@@ -27,7 +27,11 @@
       "Bash(tail:*)",
       "Bash(sleep:*)",
       "Bash(date:*)",
-      "Bash(pkill -f http.server:*)"
+      "Bash(pkill -f http.server:*)",
+      "Bash(kill:*)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(timeout:*)"
     ],
     "deny": [
       "Read(./lib/three.min.js)",
