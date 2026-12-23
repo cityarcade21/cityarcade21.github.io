@@ -39,22 +39,67 @@ function CasinoSound(ac,dest,opt){
   const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(900,t+dur/2);f.frequency.linearRampToValueAtTime(500,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.35);g.gain.linearRampToValueAtTime(0,t+dur+1.5);f.connect(g);g.connect(musicG);
   for(const d of[-6,6]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=mf(n);o.detune.value=d;o.connect(f);o.start(t);o.stop(t+dur+2)}}
- let bar=0;
+ // ---------- 20 tracks, changing at random (2026-12-23 카지노14 사용자 "배경음악 20개 만들고 계속 랜덤으로 바뀌게") ----------
+ // A track = chord progression + key + tempo + feel + lead sound. Each plays 14-24 bars, then another one is picked at random.
+ const Q={m9:[0,3,7,10,14],M9:[0,4,7,11,14],d9:[0,4,7,10,14],h7:[0,3,6,10,13],b9:[0,4,7,10,13],s6:[0,4,7,9,14]};
+ const PR={
+  a:[[2,'m9'],[7,'d9'],[0,'M9'],[9,'m9']],                       // ii V I vi
+  b:[[0,'M9'],[9,'m9'],[2,'m9'],[7,'d9']],                       // I vi ii V
+  c:[[0,'m9'],[5,'m9'],[10,'d9'],[3,'M9']],                      // i iv bVII bIII
+  d:[[2,'h7'],[7,'b9'],[0,'m9'],[0,'m9']],                       // minor ii V i
+  e:[[0,'M9'],[2,'d9'],[2,'m9'],[7,'d9']],                       // bossa I II7 ii V
+  f:[[0,'d9'],[0,'d9'],[0,'d9'],[0,'d9'],[5,'d9'],[5,'d9'],[0,'d9'],[0,'d9'],[7,'d9'],[5,'d9'],[0,'d9'],[7,'d9']], // blues
+  g:[[5,'M9'],[4,'m9'],[2,'m9'],[0,'s6']],                       // IV iii ii I
+  h:[[0,'m9'],[8,'M9'],[3,'M9'],[10,'d9']]};                     // i bVI bIII bVII
+ const TRACKS=[
+  ['Velvet Lounge','a',0,70,'swing','ep'],['Late Table','b',5,66,'swing','vibe'],['Blue Chip Blues','f',7,76,'swing','organ'],['Midnight Dealer','d',2,62,'swing','ep'],
+  ['Rio Roulette','e',0,84,'bossa','pluck'],['Copacabana Chips','b',3,88,'bossa','vibe'],['Sand And Dice','g',10,80,'bossa','ep'],['Night Ferry','c',9,82,'bossa','pluck'],
+  ['Slow Hand','a',8,56,'ballad','ep'],['Last Call','g',5,54,'ballad','vibe'],['Empty Glass','h',4,58,'ballad','pluck'],['Rain On Neon','d',11,52,'ballad','ep'],
+  ['High Roller','c',2,96,'groove','organ'],['Double Down','h',7,100,'groove','ep'],['Lucky Seven','f',0,92,'groove','pluck'],['Neon Strut','b',10,94,'groove','vibe'],
+  ['Smoke Room','c',5,60,'pads','ep'],['After Hours','h',0,58,'pads','vibe'],['Penthouse','g',3,64,'pads','ep'],['Golden Hour','e',7,62,'pads','pluck']];
+ function tone(t,n,v,dur,kind){
+  if(kind==='ep'||!kind){ep(t,n,v,dur);return}
+  const o=ac.createOscillator(),g=ac.createGain(),end=t+dur+1.6;o.frequency.value=mf(n);
+  if(kind==='vibe'){o.type='sine';const o2=ac.createOscillator(),g2=ac.createGain(),tr=ac.createOscillator(),tg=ac.createGain();o2.type='sine';o2.frequency.value=mf(n)*4;g2.gain.setValueAtTime(.12,t);g2.gain.setTargetAtTime(0,t,.12);
+   tr.frequency.value=5.5;tg.gain.value=v*.25;tr.connect(tg);tg.connect(g.gain);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.setTargetAtTime(0,t+.02,Math.max(.5,dur*.7));
+   o.connect(g);o2.connect(g2);g2.connect(g);g.connect(musicG);o.start(t);o2.start(t);tr.start(t);o.stop(end+1.5);o2.stop(end+1.5);tr.stop(end+1.5);return}
+  if(kind==='pluck'){o.type='triangle';const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(3200,t);f.frequency.setTargetAtTime(700,t,.12);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*1.3,t+.006);g.gain.setTargetAtTime(0,t+.01,Math.min(.45,dur*.5+.1));o.connect(f);f.connect(g);g.connect(musicG);o.start(t);o.stop(end);return}
+  // organ: three soft drawbars
+  o.type='sine';const o2=ac.createOscillator(),o3=ac.createOscillator(),g2=ac.createGain(),g3=ac.createGain();o2.type='sine';o3.type='sine';o2.frequency.value=mf(n)*2;o3.frequency.value=mf(n)*3;g2.gain.value=.4;g3.gain.value=.2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.6,t+.03);g.gain.setTargetAtTime(0,t+dur*.9,.08);o.connect(g);o2.connect(g2);o3.connect(g3);g2.connect(g);g3.connect(g);g.connect(musicG);
+  o.start(t);o2.start(t);o3.start(t);o.stop(end);o2.stop(end);o3.stop(end)}
+ function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.setTargetAtTime(0,t+.04,.07);o.connect(g);g.connect(musicG);o.start(t);o.stop(t+.5)}
+ let bar=0,trk=null,left=0;
+ function nextTrack(){let n;do{n=TRACKS[Math.random()*TRACKS.length|0]}while(n===trk&&TRACKS.length>1);trk=n;left=14+(Math.random()*11|0);bar=0}
+ function chordOf(i){const P=PR[trk[1]],c=P[i%P.length],r=43+((c[0]+trk[2]+5)%12+12)%12;return Q[c[1]].map(x=>r+x)}// root kept in G2..F#3
+ function melody(t0,ch,beat,p,lead){if(Math.random()<p){const sc=ch.map(n=>n+24);let tt=t0+beat*pick([0,.5,1,2]);for(let k=0;k<pick([1,2,3]);k++){tone(tt,pick(sc),.06,beat*.8,lead);tt+=beat*pick([.5,1,1.5])}}}
  function musicBar(){
-  const t0=ac.currentTime+.08,ch=PROG[bar%PROG.length];
-  if(opt.style==='ambient'){const dur=8;ch.slice(0,4).forEach((n,i)=>pad(t0,n+12,dur,.05));
+  const t0=ac.currentTime+.08;
+  if(opt.style==='ambient'){const ch=PROG[bar%PROG.length],dur=8;ch.slice(0,4).forEach((n,i)=>pad(t0,n+12,dur,.05));
    for(let k=0;k<2;k++)if(Math.random()<.7)ep(t0+rnd(1,6),pick(ch)+24,.07,1.5);
    bar++;later(musicBar,dur*1000-80);return}
-  const beat=60/70,dur=beat*4;
-  // chords: beat 1, sometimes the "and" of 2
-  ch.slice(1).forEach(n=>ep(t0+rnd(0,.02),n+12,.055,beat*1.6));
-  if(Math.random()<.6)ch.slice(1,4).forEach(n=>ep(t0+beat*1.5+rnd(0,.02),n+12,.04,beat*.9));
-  // walking bass
-  const root=ch[0]-12,walk=[root,root+pick([3,4]),root+7,root+pick([9,10,11])];
-  walk.forEach((n,i)=>bass(t0+i*beat,n,beat*.95));
-  brush(t0+beat,.03);brush(t0+beat*3,.03);
-  // sparse melody
-  if(Math.random()<.75){const sc=ch.map(n=>n+24);let tt=t0+beat*pick([0,.5,1,2]);for(let k=0;k<pick([1,2,3]);k++){ep(tt,pick(sc),.06,beat*.8);tt+=beat*pick([.5,1,1.5])}}
+  if(!trk||left<=0)nextTrack();left--;
+  const ch=chordOf(bar),beat=60/trk[3],dur=beat*4,feel=trk[4],lead=trk[5],root=ch[0]-12;
+  if(feel==='swing'){// chords on 1 and the "and" of 2, walking bass, brush on 2 and 4
+   ch.slice(1).forEach(n=>tone(t0+rnd(0,.02),n+12,.055,beat*1.6,lead==='organ'?'organ':'ep'));
+   if(Math.random()<.6)ch.slice(1,4).forEach(n=>tone(t0+beat*1.5+rnd(0,.02),n+12,.04,beat*.9,lead==='organ'?'organ':'ep'));
+   [root,root+pick([3,4]),root+7,root+pick([9,10,11])].forEach((n,i)=>bass(t0+i*beat,n,beat*.95));
+   brush(t0+beat,.03);brush(t0+beat*3,.03);melody(t0,ch,beat,.75,lead)}
+  else if(feel==='bossa'){// syncopated chords, root-fifth bass, soft shaker
+   for(const b of[0,1.5,3])ch.slice(1,5).forEach(n=>tone(t0+beat*b+rnd(0,.015),n+12,.042,beat*.8,'ep'));
+   bass(t0,root,beat*1.4);bass(t0+beat*1.5,root+7,beat*.45);bass(t0+beat*2,root,beat*1.4);bass(t0+beat*3.5,root+7,beat*.45);
+   for(let k=0;k<8;k++)brush(t0+beat*k*.5,k%2?.012:.02);melody(t0,ch,beat,.8,lead)}
+  else if(feel==='ballad'){// slow broken chords, long bass, no drums
+   const ar=[ch[1],ch[2],ch[3],ch[4],ch[3],ch[2],ch[1],ch[2]];ar.forEach((n,i)=>tone(t0+beat*i*.5,n+12,.045,beat*1.2,'ep'));
+   bass(t0,root,beat*3.6);melody(t0,ch,beat,.6,lead)}
+  else if(feel==='groove'){// kick on 1 and 3, off-beat stabs, moving bass
+   kick(t0,.13);kick(t0+beat*2,.13);if(Math.random()<.4)kick(t0+beat*3.5,.08);for(let k=0;k<8;k++)brush(t0+beat*k*.5,k%2?.022:.01);
+   for(const b of[.5,2.5])ch.slice(1,4).forEach(n=>tone(t0+beat*b,n+12,.04,beat*.4,lead==='organ'?'organ':'ep'));
+   bass(t0,root,beat*.7);bass(t0+beat*1.5,root+12,beat*.4);bass(t0+beat*2,root+7,beat*.7);bass(t0+beat*3.5,root+pick([10,12]),beat*.4);melody(t0,ch,beat,.7,lead)}
+  else{// pads: warm sustained chord, soft bass, slow melody
+   ch.slice(1,5).forEach(n=>pad(t0,n+12,dur,.035));bass(t0,root,beat*3.5);if(bar%2)brush(t0+beat*2,.012);melody(t0,ch,beat,.85,lead)}
   bar++;later(musicBar,dur*1000-80)}
 
  // ---------- crowd murmur ----------
@@ -91,7 +136,8 @@ function CasinoSound(ac,dest,opt){
   // card dealt: soft felt slide (2026-12-09 user choice: candidate 1 docs/mockups/casino_sound/card1_slide.mp3, "quieter, barely audible")
   card(v){if(!alive)return;const t=ac.currentTime+.01,s=noise(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(3200,t+.16);
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v==null?opt.card:v,t+.05);g.gain.exponentialRampToValueAtTime(.0005,t+.16);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+.2)},
-  start(){if(alive)return;alive=true;bar=0;musicBar();room();for(let i=0;i<opt.voices;i++)later(voice,i*rnd(80,500))},
+  track(){return trk?trk[0]:''},tracks:TRACKS.length,next(){left=0},
+  start(){if(alive)return;alive=true;bar=0;trk=null;left=0;musicBar();room();for(let i=0;i<opt.voices;i++)later(voice,i*rnd(80,500))},
   stop(){alive=false;timers.forEach(clearTimeout);timers=[];nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];out.gain.setTargetAtTime(0,ac.currentTime,.1)},
   set(k,v){if(k==='music')musicG.gain.setTargetAtTime(v,ac.currentTime,.2);if(k==='crowd')crowdG.gain.setTargetAtTime(v,ac.currentTime,.2);if(k==='all')out.gain.setTargetAtTime(v,ac.currentTime,.2)}
  }}

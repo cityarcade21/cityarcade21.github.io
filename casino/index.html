@@ -93,6 +93,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 .acts{position:absolute;left:14px;right:14px;bottom:calc(28px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .acts button{border-radius:14px;padding:16px 0;text-align:center;font:16px Bungee;border:0;cursor:pointer;color:#fff}
 .acts button:disabled{opacity:.35}
+/* 거는 화면: DEAL 가로 100%, CLEAR는 상자 없는 노란 글씨 — 블랙잭은 베팅 원 안 아래, 바카라는 베팅 상자 오른쪽 위(2026-12-23 카지노14 사용자 선택 위치 D·모양 C·바카라도) */
+#clear,#bBetActs #bClear{background:none;border:0;padding:4px 2px;font:11px Bungee;color:#ffd24a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#clear:after,#bClear:after{content:" ✕"}#clear:disabled,#bClear:disabled{opacity:.35}
+#clear{margin-top:4px}#bBetActs #bClear{position:absolute;right:0;bottom:264px}
 #playActs button{position:relative}#playActs button.pre{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 18px #fff;animation:prePulse 1s ease-in-out infinite}
 #playActs button.pre::after{content:'NEXT';position:absolute;left:50%;top:-11px;transform:translateX(-50%);font:10px Bungee;background:#fff;color:#222;border-radius:6px;padding:2px 6px}
 @keyframes prePulse{50%{box-shadow:0 0 4px #fff}}
@@ -289,7 +292,7 @@ body.fp #bHands{top:38%}
  <div class="lbl" id="pLbl" style="top:60%;display:none">KAY <span class="tot" id="pTot">–</span></div>
  <div class="hand" id="pHand" style="top:calc(60% + 28px)"></div>
  <div id="wait"><span class="st" id="waitTxt"></span></div>
- <div id="betBox"><div id="betRing"><div id="betAmt">$0</div><span>YOUR BET</span></div></div>
+ <div id="betBox"><div id="betRing"><div id="betAmt">$0</div><span>YOUR BET</span><button id="clear">CLEAR</button></div></div>
  <div id="result"></div>
  <div id="bubble"></div>
  <div class="chipRow" id="chipRow">
@@ -298,7 +301,7 @@ body.fp #bHands{top:38%}
   <div class="chip" data-v="50" style="background:#1b6fd8">50</div>
   <div class="chip" data-v="100" style="background:#111;border-color:#ffd24a;color:#ffd24a">100</div>
  </div>
- <div class="acts" id="betActs" style="grid-template-columns:1fr 2fr"><button class="dark" id="clear">CLEAR</button><button class="pink" id="deal">DEAL ▶</button></div>
+ <div class="acts" id="betActs" style="grid-template-columns:1fr"><button class="pink" id="deal">DEAL ▶</button></div>
  <div class="acts" id="playActs" style="display:none"><button id="hit" style="background:#29d6ff;color:#062">HIT</button><button id="stand" style="background:#ffd24a;color:#3a2200">STAND</button><button id="dbl" class="dark">DOUBLE</button></div>
  <div class="acts" id="doneActs" style="display:none;grid-template-columns:1fr"><button class="pink" id="next">NEXT HAND ▶</button></div>
 </div>
@@ -329,7 +332,7 @@ body.fp #bHands{top:38%}
   <div class="chip" data-v="50" style="background:#1b6fd8">50</div>
   <div class="chip" data-v="100" style="background:#111;border-color:#ffd24a;color:#ffd24a">100</div>
  </div>
- <div class="acts" id="bBetActs" style="grid-template-columns:1fr 2fr"><button class="dark" id="bClear">CLEAR</button><button class="pink" id="bDeal">DEAL ▶</button></div>
+ <div class="acts" id="bBetActs" style="grid-template-columns:1fr"><button class="pink" id="bDeal">DEAL ▶</button><button id="bClear">CLEAR</button></div>
  <div class="acts" id="bDoneActs" style="display:none;grid-template-columns:1fr"><button class="pink" id="bNext">NEXT HAND ▶</button></div>
 </div>
 
@@ -366,7 +369,7 @@ body.fp #bHands{top:38%}
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
-<script src="sound.js?v=2"></script>
+<script src="sound.js?v=3"></script>
 <script>
 'use strict';
 // ---------- chips (saved in this browser) ----------
@@ -647,7 +650,7 @@ function pickWP(g){if(!tableOpen)return WP[Math.random()*WP.length|0];if(CUR.kin
 const DANCERS=['ember','mayparker','midori','eugene'],DANCE_P=/[?&]dance=1/.test(location.search)?1:.3;
 // 딜러 춤(2026-12-19 카지노10 사용자 선택 1 "딜러 메이도 카드를 돌리지 않을 때 가끔 춤"): 춤추는 4명이 딜러면 케이가 그 테이블에 앉아 있지 않을 때 15~40초마다 한 번
 function dealerDance(dt){for(const t of tables){const d=t.g.dealer;if(!d||!DANCERS.includes(d.ch)||!d.dance)continue;
- if(tableOpen&&CUR.kind===d.kind){if(d.dancing())d.stopDance();d.dT=8+Math.random()*10;continue}
+ if(tableOpen&&CUR.kind===d.kind){if(d.dancing()&&!d.rd)d.stopDance();d.dT=8+Math.random()*10;continue}
  if(d.dT==null)d.dT=DANCE_P>=1?1:5+Math.random()*20;if(d.dancing())continue;d.dT-=dt;if(d.dT<0){d.dance(null,8+Math.random()*4);d.dT=15+Math.random()*25}}}
 // 길 막기(2026-12-19 카지노12 사용자 "손님이 케이 길을 막아서면 대사가 나오거나, 춤추는 사람이면 춤추기", "손님말고 캐릭터들만"): 로비에서 돌아다니는 캐릭터(g.ch 있음, 일반 손님 제외)가
 // 케이와 BLOCK_R 안으로 붙으면 케이 쪽을 보고 한마디(BLOCK_LINES, 말풍선 npcBub), DANCERS면 그 자리에서 춤. 손님마다 12~18초에 한 번
@@ -668,7 +671,10 @@ function barDance(dt){const b=barMIA;if(!b||CAST.bar!=='laura'||!b.dance)return;
  if(b.bst==='dance'){if(b.dancing())return;const sd=b.position.x<0?0:1;b.bst='back';barGo(b,[BD_W[sd],BD_HOME]);return}
  if(b.bdT==null)b.bdT=DANCE_P>=1?1:10+Math.random()*20;b.bdT-=dt;
  if(b.bdT<0){const sd=Math.random()<.5?0:1;b.bst='out';barGo(b,[BD_W[sd],BD_SPOT[sd]]);b.bdT=20+Math.random()*25}}
-function stepGuests(dt){dealerDance(dt);barDance(dt);
+// 블랙잭 테이블에 앉아 있는 동안 사람(케이·딜러·손님 모두)을 PEOPLE_BJ배로 크게(2026-12-23 카지노14 사용자 시안 B "사람만 1.2배"). 테이블을 떠나면 원래 크기
+const PEOPLE_BJ=1.2;let peopleS=1;
+function peopleScale(){const s=(tableOpen&&CUR.kind==='bj')?PEOPLE_BJ:1;if(s===peopleS)return;peopleS=s;const S=new Set(FIGS);S.add(kay);roam.forEach(g=>g.fig&&S.add(g.fig));S.forEach(f=>f.scale.setScalar(s))}
+function stepGuests(dt){peopleScale();dealerDance(dt);barDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
   if(g.ch&&!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
@@ -1025,7 +1031,7 @@ function renderHands(){
 const STC={ready:['#0008','#fff'],think:['#29d6ff','#062'],stand:['#ffd24a','#3a2200'],bust:['#d0102a','#fff'],win:['#7cff8a','#063'],lose:['#0008','#fff'],push:['#0008','#ffd24a'],bj:['#ffd24a','#3a2200']};
 function setSt(g,kind,txt){g.stK=kind;g.stT=txt}
 function renderSeat(i){const el=$('seat'+i),g=seats[i];
- if(!g){el.innerHTML='<div class="empty">EMPTY SEAT</div>';return}
+ if(!g){el.innerHTML='';return}
  const h=g.hand||[];let m='';h.forEach((c,k)=>{m+='<div class="mini'+(red(c)?' r':'')+(k>=(g.shown||0)?' in':'')+'">'+c.r+'<br>'+c.s+'</div>'});g.shown=h.length;
  const c=STC[g.stK||'ready'];
  el.innerHTML='<div class="minis">'+m+'</div><div class="av'+(g.turn?' turn':'')+'" style="background:'+hex(g.body)+';color:#fff;text-shadow:0 1px 2px #000">'+g.name[0]+'</div>'+
@@ -1158,9 +1164,15 @@ function shuffleSeats(){
  for(let i=0;i<2;i++){const g=seats[i];
   if(g&&Math.random()<.15){gsay(i,pick(GL.leave));seats[i]=null;startRoam(g)}
   else if(!g&&Math.random()<.3){const c=pickRoam(bjOK);if(c){roam.splice(roam.indexOf(c),1);seatGuest(i,c);gsay(i,pick(GL.join))}}}}
-$('next').onclick=()=>{if(st!=='done')return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
+// 판 사이 딜러 가슴춤(2026-12-23 카지노14 사용자 "중간중간에 랜덤으로 딜러가 가슴춤을 추고 다음판 시작"): NEXT HAND를 누르면 BJ_DANCE_P 확률로
+// 딜러가 어깨 털기(shimmy)를 BJ_DANCE_SEC초 추고 나서 거는 화면. 시험 ?dance=1이면 늘 춤. 춤추는 동안 dealerDance가 멈추지 않게 d.rd
+const BJ_DANCE_P=/[?&]dance=1/.test(location.search)?1:.3,BJ_DANCE_SEC=4.5;let bjDanceOn=false;
+$('next').onclick=()=>{if(st!=='done'||bjDanceOn)return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
  shuffleSeats();resetSeats();
- bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()};
+ const go=()=>{bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()},d=(tables.find(t=>t.name==='BLACKJACK')||{g:{}}).g.dealer;
+ if(d&&d.dance&&Math.random()<BJ_DANCE_P&&d.dance('shimmy',BJ_DANCE_SEC)){bjDanceOn=true;d.rd=true;$('doneActs').style.display='none';
+  setTimeout(()=>{bjDanceOn=false;d.rd=false;if(tableOpen&&CUR.kind==='bj'&&st==='done')go()},BJ_DANCE_SEC*1000+200)}
+ else go()};
 function tableKey(e){const k=e.code;if(CUR.kind==='bar'){barKey(e);return}if(CUR.kind==='bac'){bacKey(e);return}if(CUR.kind==='hold'){holdKey(e);return}
  if(st==='play'||st==='others'||st==='deal'){if(k==='KeyH')$('hit').click();if(k==='KeyS')$('stand').click();if(k==='KeyD')$('dbl').click()}
  else if(st==='bet'&&k==='Enter')$('deal').click();else if(st==='done'&&k==='Enter')$('next').click();
@@ -1203,7 +1215,7 @@ const bgT=[0,0];
 function bgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(bseats[i],GLB,t,'bac');if(Math.random()<.5)vSay(bseats[i]&&bseats[i].v,t);const b=$(i?'bgbubR':'bgbubL');b.textContent=t;b.style.opacity=1;clearTimeout(bgT[i]);bgT[i]=setTimeout(()=>b.style.opacity=0,2200)}
 let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bBubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>b.style.opacity=0,2600)}
 function renderBSeat(i){const el=$('bseat'+i),g=bseats[i];
- if(!g){el.innerHTML='<div class="empty">EMPTY SEAT</div>';return}const c=STC[g.stK||'ready'];
+ if(!g){el.innerHTML='';return}const c=STC[g.stK||'ready'];
  el.innerHTML='<div class="nm">'+g.name+'</div><div class="st" style="background:'+c[0]+';color:'+c[1]+'">'+(g.stT||'READY')+'</div>'}
 function renderBSeats(){renderBSeat(0);renderBSeat(1)}
 function renderBac(){
@@ -1343,7 +1355,7 @@ const kayP=()=>HP.find(p=>p.kay);
 const tmEl=(c,back)=>'<div class="tm'+(back?' b':red(c)?' r':'')+'">'+(back?'':c.r+'<small>'+c.s+'</small>')+'</div>';
 function hRenderTags(){[0,1,3].forEach(i=>{const el=$('htag'+i),g=hseats[i],p=HP.find(q=>q.i===i);
   const keep=el.querySelector('.hbub');const bub=keep?keep.outerHTML:'<div class="hbub"></div>';
-  if(!g){el.className='htag';el.innerHTML='<div class="empty">EMPTY SEAT</div>'+bub;return}
+  if(!g){el.className='htag';el.innerHTML=''+bub;return}
   el.className='htag'+(p&&p.fold?' fold':'')+(hTurn===i?' act':'')+(p&&p.won?' win':'');
   let cards='';if(p&&!p.fold&&p.hole.length)cards='<div class="tc">'+(hShow?p.hole.map(c=>tmEl(c)).join(''):tmEl(null,1)+tmEl(null,1))+'</div>';
   el.innerHTML='<div class="nm">'+g.name+(hBtn===i?'<span class="db">D</span>':'')+'</div><div class="stk">'+fmt(p?p.stack:g.hstack)+'</div><div class="hs '+(g.hc||'')+'">'+(g.hs||'')+'</div>'+cards+bub})}

@@ -1945,3 +1945,7 @@
 - Room1009 케이 자료실 옷 4벌(mh1239·2762·674·3440) 가슴이 옷을 뚫던 것 고침(페이블36, claude/pajama-open-fable36): 12-17·18 케이 치수 변경 때 mh/ 폴더가 빠져 옷이 옛 가슴 크기였음 → body_fit.py를 12-16 몸(b28b09cf base.json) 기준으로 mh 옷에 적용, 남은 살 점은 tools/room1009/mh_hide_bust.py(옷에 덮인 가슴 면 숨김). 스타킹·속옷 mh(26·27·138·140·294·295·338)는 안 건드림. 배포 요청은 아직
 - 배포 0.632: pajama-open-fable36 979a9c59 (Room1009 케이 잠옷·가운 벌리기 깨짐 고침, cloth_open FOLD ?v=10)
 - 배포 0.633: pajama-open-fable36 49102884 (Room1009 케이 자료실 옷 4벌 mh1239·2762·674·3440 가슴이 옷을 뚫던 것 고침, 옷 파일 ?v=hi18→hi19)
+- 2026-12-23 카지노14: 블랙잭 거는 화면 DEAL 가로 100%·CLEAR는 DEAL 오른쪽 위 작은 버튼, NEXT HAND 뒤 30% 확률로 딜러 가슴춤(shimmy 4.5초) 뒤 다음 판(casino/index.html BJ_DANCE_P, 시험 ?dance=1)
+- 2026-12-23 카지노14: 블랙잭·바카라·홀덤 빈자리 EMPTY SEAT 글씨 삭제
+- 2026-12-23 카지노14: CLEAR는 상자 없는 노란 글씨(블랙잭 베팅 원 안 아래, 바카라 베팅 상자 오른쪽 위)·바카라 DEAL도 가로 100%, 블랙잭 테이블에 앉은 동안 사람 1.2배(casino/index.html PEOPLE_BJ)
+- 2026-12-23 카지노14: 카지노 배경음악 20곡(스윙·보사·발라드·그루브·패드 각 4곡, casino/sound.js TRACKS), 14~24마디마다 무작위로 다른 곡, sound.js?v=3
