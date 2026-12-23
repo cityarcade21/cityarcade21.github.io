@@ -11,7 +11,7 @@
 import json, sys, os, numpy as np
 a = [x for x in sys.argv[1:] if not x.startswith('--')]
 opt = {sys.argv[i]: (sys.argv[i + 1] if i + 1 < len(sys.argv) else '') for i in range(len(sys.argv)) if sys.argv[i].startswith('--')}
-D = json.load(open(a[0])); G = json.load(open(os.path.join(os.path.dirname(a[0]), '..', D['base'])))
+D = json.load(open(a[0])); G = json.load(open(os.path.join(os.path.dirname(a[0]), '..', D.get('base') or 'hero_game.json')))
 gb = next(m for m in G['meshes'] if m['name'] == 'body')
 P = np.array(gb['pos'], float).reshape(-1, 3); F = np.array(gb['idx']).reshape(-1, 3)
 hid = np.zeros(len(F), bool); H = D['hide']
