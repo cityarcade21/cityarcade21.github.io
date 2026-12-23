@@ -1981,3 +1981,4 @@
 - 배포 0.639: funny-pascal-6egd2z 51291d2d (카지노: 케이 대사를 등에서 엉덩이 높이로 내림 — 블랙잭·바카라·홀덤)
 - 2026-12-24 카지노14: 카지노 케이 옷에서 바니걸(bunny_01·02) 뺌(casino/kay.js FIT_SHAPES, 옷 파일·list.json 줄은 그대로)
 - 배포 0.640: funny-pascal-6egd2z e306770d (카지노: 음성 나오는 횟수 절반 VOICE_P .5 — 나머지는 말풍선만, 판 사이 딜러 춤 15→7.5%)
+- 2026-12-24 카지노14: 소리 안 나옴 대비 — 화면을 누를 때 멈춘 소리 다시 켜기(pointerdown AC.resume), 소리가 멈춘 동안 음악 음 안 쌓기(sound.js musicBar), sound.js?v 올림. 원인은 사용자 휴대폰에서 확인 못 함

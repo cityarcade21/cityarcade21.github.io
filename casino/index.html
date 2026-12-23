@@ -370,7 +370,7 @@ body.fp #bHands{top:38%}
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
-<script src="sound.js?v=3"></script>
+<script src="sound.js?v=4"></script>
 <script>
 'use strict';
 // ---------- chips (saved in this browser) ----------
@@ -981,6 +981,8 @@ addEventListener('animationstart',e=>{if(SND&&/^deal/.test(e.animationName)){con
 addEventListener('pointerdown',soundStart);addEventListener('keydown',soundStart);
 $('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else soundStop()};
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
+// 휴대폰은 화면을 껐다 켜면 누르기 전에는 소리를 다시 못 켜는 일이 있다 → 화면을 누를 때마다 멈춰 있으면 다시 켠다(2026-12-24 사용자 "갑자기 음향이 안 나오는데")
+addEventListener('pointerdown',()=>{if(!soundOn)return;if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}},true);
 // ---------- title screen: ENTER goes full screen, starts the sound and opens the casino ----------
 (()=>{const t=$('ttl'),sc=t.querySelector('.sc');$('ttlChips').textContent='◉ '+fmt(S.chips);
  const fit=()=>{sc.style.transform='scale('+Math.min(innerWidth/390,innerHeight/844)+')'};fit();addEventListener('resize',fit);
