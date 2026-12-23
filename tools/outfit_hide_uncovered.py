@@ -5,7 +5,8 @@
 hide는 바탕 몸(base) 면 번호의 [시작,개수,…] 목록이다. 몸 면의 가운데와 세 꼭짓점에서 겉쪽(법선)으로 쏜 선이
 모두 옷 면에 닿을 때만 '덮임'으로 보고, 아니면 hide에서 뺀다. 한 벌 모델(<옷>_game.json)은 tools/hide_uncovered.py.
 
-쓰는 법:  python3 tools/outfit_hide_uncovered.py <옷.json> [--y 아래,위] [--force 아래,위] [--far 거리] [--write]
+쓰는 법:  python3 tools/outfit_hide_uncovered.py <옷.json> [--y 아래,위] [--force 아래,위] [--far 거리] [--noalpha 1] [--write]
+  --noalpha 1: 비치는 옷 조각(alpha)은 덮는 옷으로 치지 않음(비치는 스타킹 밑 살을 숨기면 살 대신 배경이 비침).
   --y 그 높이 안의 면만 살핌.  --force 그 높이의 숨긴 면은 덮였어도 모두 되살림.  --far 옷을 찾는 거리(기본 .8).  --write 없으면 세기만 함.
 """
 import json, sys, os, numpy as np
@@ -21,7 +22,7 @@ for k in range(3): np.add.at(N, F[:, k], fn)
 N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
 T = []
 for m in D['meshes']:
-    if m['name'] in ('skin', 'shoes'): continue
+    if m['name'] in ('skin', 'shoes') or ('--noalpha' in opt and m.get('alpha')): continue
     C = np.array(m['pos'], float).reshape(-1, 3); T.append(C[np.array(m['idx']).reshape(-1, 3)])
 T = np.concatenate(T); A, E1, E2 = T[:, 0], T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
 tmin, tmax = T.min(1), T.max(1); FAR = float(opt.get('--far', .8))
