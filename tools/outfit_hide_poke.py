@@ -28,7 +28,7 @@ def hit(o, d, far=FAR):
     a0, e1, e2 = A[q], E1[q], E2[q]; h = np.cross(d, e2); det = (e1 * h).sum(1); ok = abs(det) > 1e-12
     inv = np.where(ok, 1 / np.where(ok, det, 1), 0); s = o - a0; u = (s * h).sum(1) * inv; qv = np.cross(s, e1); v = (qv @ d) * inv; t = (qv * e2).sum(1) * inv
     return bool((ok & (u >= -1e-4) & (v >= -1e-4) & (u + v <= 1 + 1e-4) & (t > 0) & (t < far)).any())
-ylo, yhi = (map(float, opt['--y'].split(',')) if '--y' in opt else (C[:, 1].min(), C[:, 1].max()))
+ylo, yhi = (list(map(float, opt['--y'].split(','))) if '--y' in opt else (C[:, 1].min(), C[:, 1].max()))
 add = []
 for fi in np.where(~hid)[0]:
     t = F[fi]; c = P[t].mean(0)
@@ -37,6 +37,22 @@ for fi in np.where(~hid)[0]:
     pts = [(c, n)] + [(P[v], N[v]) for v in t]; out = [hit(o, d) for o, d in pts]; inn = [hit(o, -d) for o, d in pts]
     if (all(x or y for x, y in zip(out, inn)) and (any(inn) or "--under" in opt)) or ("--center" in opt and (out[0] or inn[0])): add.append(fi)
 print('옷을 뚫고 나온 몸 면', len(add))
+sk = next((x for x in D['meshes'] if x['name'] == 'skin'), None); sdel = []
+if sk:   # 옷 파일에 딸린 살 조각(케이·세리나): 같은 기준으로 면을 지움
+    P = np.array(sk['pos'], float).reshape(-1, 3); F = np.array(sk['idx']).reshape(-1, 3)
+    N = np.zeros_like(P); fn = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+    for k in range(3): np.add.at(N, F[:, k], fn)
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
+    for fi in range(len(F)):
+        t = F[fi]; c = P[t].mean(0)
+        if not (ylo <= c[1] <= yhi): continue
+        n = N[t].mean(0); n /= np.linalg.norm(n) + 1e-9
+        pts = [(c, n)] + [(P[v], N[v]) for v in t]; out = [hit(o, d) for o, d in pts]; inn = [hit(o, -d) for o, d in pts]
+        if (all(x or y for x, y in zip(out, inn)) and (any(inn) or "--under" in opt)) or ("--center" in opt and (out[0] or inn[0])): sdel.append(fi)
+    print('옷을 뚫고 나온 살 조각 면', len(sdel))
+    if '--write' in opt and sdel:
+        keep = np.ones(len(F), bool); keep[sdel] = False; sk['idx'] = F[keep].reshape(-1).tolist()
+        if not add: json.dump(D, open(a[0], 'w'), separators=(',', ':')); print('  지워 저장함', a[0])
 if '--write' in opt and add:
     hid[add] = True; R = []; i = 0; n = len(hid)
     while i < n:
