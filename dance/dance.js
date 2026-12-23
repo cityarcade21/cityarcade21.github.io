@@ -201,7 +201,7 @@ function stand(K,t){const B=K.B,w=Math.sin(t*1.3+(K.ph||0));B.pelvis.position.se
 /* 통치마 뼈(2026-12-24 페이블37, 사용자 "승무원 치마 앞 밑단이 한쪽은 들리고 한쪽은 처짐"): 치마가 두 허벅지를 그대로 따라가면 다리의 옆 기울기·비틀림까지 따라 돌아
    뒤(골반을 따름)와 어긋나 밑단이 비뚤어짐 → 골반에 붙인 뼈 skirt_tube가 두 허벅지 평균의 앞뒤 굽힘은 돌려서, 옆 기울기는 돌리지 않고 옆으로 밀어서(기울이기 — 밑단 높이는 그대로, 다리는 치마 안에 남음) 따라가고,
    치마의 허벅지 몫은 이 뼈에 묶음(tubeSkirt). 자세 함수 끝마다 부름(pose·stand·hips.js·moves.js). ?notb 로 끔(예전처럼 두 허벅지 반반) */
-const _tm=new T.Matrix4(),TUBE_ROLL=+(/[?&]tbr=([-\d.]+)/.exec(location.search)||[0,.3])[1];
+const _tm=new T.Matrix4(),TUBE_ROLL=+(/[?&]tbr=([-\d.]+)/.exec(location.search)||[0,0])[1];   /* 옆 기울기 중 치마를 돌려서 따라가는 몫(0=밀기만). 올리면 앞 밑단이 더 수평이지만 앞 허벅지에 살 구멍 */
 function tube(K){if(!K.B.skirt_tube_l)return;const a=K.B.thigh_l.quaternion,b=K.B.thigh_r.quaternion,g=a.dot(b)<0?-1:1;q1.set(g*a.x+b.x,g*a.y+b.y,g*a.z+b.z,g*a.w+b.w).normalize();
   v1.set(0,-1,0).applyQuaternion(q1);const th=Math.atan2(-v1.z,-v1.y),rz=TUBE_ROLL*Math.atan2(v1.x,Math.hypot(v1.y,v1.z)),ax=v1.x;
   const sl=Math.sign(K.B.thigh_l.position.x-K.B.thigh_r.position.x)||1;
