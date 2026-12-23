@@ -12,7 +12,7 @@ const C={sq:36,ln:34,pt:15,rl:9,tw:6,sw:.32,bb:.42,hand:'knee'};
 const cache={};
 /* 케이 옷: index.html kayFit·kayModel과 같은 방식. fit={shape,tex,heels} → 티·반바지(와 noBase)를 빼고, 몸 삼각형 중 옷 속(hide)을 빼고, 옷 메시를 더함.
    치마는 무릎을 굽히면 깨지므로 index.html kaySkirt(골반·허벅지 무게 다시 나눔)를 그대로 옮겨 씀 */
-/* 가운데 밑단은 골반 몫을 더 남김(CMID): 두 허벅지를 반반 따르면 다리를 벌릴 때 가운데가 가랑이로 끌려 올라가 접힘(2026-12-19 미도리댄스게임1, 미도리 칵테일) */const CMID=+(new URLSearchParams(location.search).get('cmid')||.4);
+/* 가운데 밑단은 골반 몫을 더 남김(CMID): 두 허벅지를 반반 따르면 다리를 벌릴 때 가운데가 가랑이로 끌려 올라가 접힘(2026-12-19 미도리댄스게임1, 미도리 칵테일) */const CMID=+(new URLSearchParams(location.search).get('cmid')||.7);
 function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),ci=[bi('calf_l'),bi('calf_r')],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,t)=>a+(b-a)*t;
   const hL=M.bones[tl].head,hR=M.bones[tr].head,kL=M.bones[ci[0]].head,hy=(hL[1]+hR[1])/2,ln=hy-kL[1],hw=Math.abs(hL[0]-hR[0])/2,sl=Math.sign(hL[0])||1,hz=(hL[2]+hR[2])/2;
   let any=0;for(const m of O.meshes){const SI=m.skinIndex,SW=m.skinWeight,P=m.pos,n=P.length;let skip=!!m.pants,cr=0;   /* m.pants: 치마 아님(미도리 킥복싱 kbx 반바지·정강이) — 치마 무게 바꾸기·허벅지 다시 그리기 안 함 */
