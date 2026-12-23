@@ -1086,8 +1086,8 @@ function waiting(txt){$('waitTxt').textContent=txt;$('wait').style.display=txt?'
 let bubT;
 // 케이 대사는 화면 아래가 아니라 케이 등 위에(2026-12-23 사용자 요청). 1인칭(FP)이면 케이가 안 보이므로 원래 자리
 function kayBub(b){const st=b.style;if(typeof FP!=='undefined'&&FP){st.cssText=st.cssText.replace(/(left|right|top|bottom|width|max-width|transform|text-align):[^;]*;?/g,'');return}
- V3.set(0,1.18,0);kay.localToWorld(V3);V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
- st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top+10)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='230px';st.transform='translate(-50%,-50%)';st.textAlign='center'}
+ const kp=kay.K&&kay.K.B&&kay.K.B.pelvis;if(kp)kp.getWorldPosition(V3);else{V3.set(0,.65,0);kay.localToWorld(V3)}V3.project(cam);/* 2026-12-24 사용자 "케이 엉덩이쯤": 등(1.18) → 골반 뼈 자리 */const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
+ st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top+4)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='230px';st.transform='translate(-50%,-50%)';st.textAlign='center'}
 // 딜러 대사는 딜러 머리 위에(2026-12-23 사용자 요청)
 function dealerBub(b,kind){const T=tables.find(t=>t.name==={bj:'BLACKJACK',bac:'BACCARAT',hold:"HOLD'EM"}[kind]),f=T&&T.g.dfig;if(!f)return;const st=b.style;
  V3.set(0,1.76,0);f.localToWorld(V3);V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
