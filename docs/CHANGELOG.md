@@ -1939,3 +1939,4 @@
 - 배포 0.630: sweet-rubin-ejh84p c147c572 + 0585163c (Room1009 메이 윗옷 끌어올리기 고장 수정(cloth_open XS 조건 지움), 케이 기본 티·반바지 겉면 매끈하게)
 - 2026-12-23 의상 점검: Room1009 미도리 brasuit 허리 검은 줄 고침 — 바지 허리단 밑에서 숨겨진 몸 면 121개(높이 1.95~2.36)를 되살림(`tools/hide_uncovered.py … --force 1.95,2.36 --write`, chars/midori/brasuit_game.json). 캐미솔 목선 톱니는 케이 것도 같은 그물이라 아직 남음
 - 2026-12-23 의상 점검: 브라수트 캐미솔 목선 톱니 고침(케이·미도리 Room1009) — 앞 목선 가장자리 35점이 계단처럼 최대 1mm 어긋나 있던 것을 매끈한 곡선에 맞춤(`tools/neckline_smooth.py <파일> bsbra --write`, room1009/outfits/brasuit.json·chars/midori/brasuit_game.json·outfits/r_brasuit.json). 남은 것: 목선 가운데 작은 어두운 점
+- 2026-12-23 의상 점검: 댄스 mh27 흰 긴 치마 뒤 종아리 찢김 고침(케이·세리나·미도리·메이) — 무릎을 굽히면 천 밖으로 나오던 종아리 살을 밑단 0.15 위부터 숨김(`tools/skirt_leg_hide.py`, 케이·세리나는 바탕 몸 hide와 살 조각 둘 다, 미도리·메이는 hide)
