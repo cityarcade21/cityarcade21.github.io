@@ -1101,7 +1101,7 @@ function dealerBub(b,kind){const T=tables.find(t=>t.name==={bj:'BLACKJACK',bac:'
  V3.set(0,1.76,0);f.localToWorld(V3);V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
  st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top-2)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='190px';st.transform='translate(-50%,-100%)';st.textAlign='center';
  if(innerWidth<innerHeight){const w=b.offsetWidth/2,x=parseFloat(st.left);st.left=Math.max(w+6,Math.min(x,innerWidth*.69-w))+'px'}}// 휴대폰: 오른쪽 위 딜러 카드를 가리지 않게 왼쪽으로 비킴
-function say(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
+function say(t,p){if(p!==undefined&&Math.random()>p)return;if(vForce){lastV=-1e9;hVoice('af_bella',t)}else if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
 const pick=a=>a[Math.random()*a.length|0];
 // 케이 대사(2026-12-19 사용자 승인): CK 세 게임 공통, LN·LNB·LNH 게임 전용. 원문 목록 docs/KAY_LINES.md 카지노. 목소리 tools/voice/casino_tables.py·casino_holdem.py
 const CK={
@@ -1181,7 +1181,7 @@ function settle(){
  S.chips+=pay;save();showChips();
  const r=$('result');r.innerHTML=HEAD[k]+'<small>'+sub+'</small>';r.style.display='block';
  const close1=(k==='win'||k==='lose')&&Math.abs(total(P)-total(D))===1;   // 1점 차: 딜러가 한마디, 케이가 받아침(늘 나옴)
- if(close1){const ds=dsay('bj','house',1,pick(k==='win'?CLOSE.dl:CLOSE.dw));setTimeout(()=>say(pick(k==='win'?CLOSE.kw:CLOSE.kl)),ds?2300:0)}
+ if(close1){vForce=1;lastV=-1e9;const ds=dsay('bj','house',1,pick(k==='win'?CLOSE.dl:CLOSE.dw));vForce=0;setTimeout(()=>{vForce=1;if(curV&&!curV.paused&&!curV.ended)curT=-1e9;say(pick(k==='win'?CLOSE.kw:CLOSE.kl));vForce=0},ds?2700:0)}
  else{const ds=dsay('bj',{bj:'bj',dbust:'dbust',dbj:'dbj',push:'push',win:'win'}[k]||'house',.45);setTimeout(()=>say(pick(LINE[k]),.7),ds?1700:0)}
  let talked=false;
  seats.forEach((g,i)=>{if(!g)return;const [gk,gp]=outcome(g.hand,g.bet),gn=gp-g.bet;g.turn=false;
@@ -1377,8 +1377,8 @@ const GLH={think:["Hmm...","Let me think.","Decisions, decisions.","What do you 
  bust:["I'm busted. Good game.","That's my night."],join:["Deal me in.","Mind if I sit?"],leave:["Good luck, Kay.","I'm cashing out."]};
 // voices (Kokoro, tools/voice/casino_holdem.py): Kay af_bella, each guest its own g.v; files casino/voice/<v>/<slug>.mp3, fetched on first use
 const HWORD={check:"Check.",call:"Call.",bet:"Bet.",raise:"Raise.",fold:"Fold.",allin:"All in!"};
-const VOICE_P=.5;const hVC={};let curV=null,curT=0;function hVoice(v,t){if(!soundOn||!v||!t)return;if(curV&&!curV.paused&&!curV.ended&&performance.now()-curT<8000)return;   // 한 번에 한 명만 소리(2026-12-20 사용자 "딜러나 손님들중 아무나 1명만 말한다 오디오안겹치게 나머지는 텍스트만") — 말하는 중이면 말풍선만
- if(Math.random()>=VOICE_P)return;   // 2026-12-24 사용자 "음성이 너무 자주 나와서 지금의 절반만": 절반은 말풍선만
+const VOICE_P=.5;let vForce=0;/* vForce: 1점 차 대사는 늘 목소리(2026-12-24 사용자 선택 2) */const hVC={};let curV=null,curT=0;function hVoice(v,t){if(!soundOn||!v||!t)return;if(curV&&!curV.paused&&!curV.ended&&performance.now()-curT<8000)return;   // 한 번에 한 명만 소리(2026-12-20 사용자 "딜러나 손님들중 아무나 1명만 말한다 오디오안겹치게 나머지는 텍스트만") — 말하는 중이면 말풍선만
+ if(!vForce&&Math.random()>=VOICE_P)return;   // 2026-12-24 사용자 "음성이 너무 자주 나와서 지금의 절반만": 절반은 말풍선만
  const u='voice/'+v+'/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.mp3';
  lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));curV=a;curT=performance.now();a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
 let hst='done',HP=[],hBoard=[],hPot=0,hCurBet=0,hMinR=BB,hBtn=-1,hTurn=-1,hSize='half',hKayRes=null,hDeck=[],hStreet='',hShow=false,hKayLast='';
