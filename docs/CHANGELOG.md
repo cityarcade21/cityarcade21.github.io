@@ -1942,3 +1942,4 @@
 - Room1009 케이 잠옷·가운 벌리기 깨짐 고침(페이블36, claude/pajama-open-fable36): 자락을 살 속에 묻던 방식 → 옆구리에서 바깥 앞으로 접어 세우고 가는 길에 늘 몸 앞면보다 앞에 둠(cloth_open.js FOLD, 값 COPN.pajama·robe의 FOLD·XE·FA·FC·BM). 몸 보이기는 높이마다 자락 끝 따라(K.bodyFull에 함수). 확인: tools/room1009/boob_shot.js 로 pajama_01·robe_01 중간·끝·닫힘. 배포 요청은 아직(사용자가 하라고 할 때)
 - 배포 0.631: sweet-rubin-ejh84p 1b3493aa (Room1009 미도리 옷 다섯 벌 무작위, 메이 간호사복·딜러복 7벌 무작위, 8% 맨몸, 메이 바지 옷 바지 내리기, 메이 가슴 동작 흠 고침)
 - 2026-12-23 배포 세션: tools/room1009/boob_shot.js — 동작이 무작위로 안 뽑히면 문이 닫히며 새로 열려 죽던 것 고침(g=·kind= 자동 붙임, 안 나오면 까닭 찍고 종료 1), 실제 주소용 env URL 추가
+- Room1009 케이 자료실 옷 4벌(mh1239·2762·674·3440) 가슴이 옷을 뚫던 것 고침(페이블36, claude/pajama-open-fable36): 12-17·18 케이 치수 변경 때 mh/ 폴더가 빠져 옷이 옛 가슴 크기였음 → body_fit.py를 12-16 몸(b28b09cf base.json) 기준으로 mh 옷에 적용, 남은 살 점은 tools/room1009/mh_hide_bust.py(옷에 덮인 가슴 면 숨김). 스타킹·속옷 mh(26·27·138·140·294·295·338)는 안 건드림. 배포 요청은 아직
