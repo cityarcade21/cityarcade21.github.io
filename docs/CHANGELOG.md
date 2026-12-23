@@ -1937,3 +1937,4 @@
 - 배포 0.629: sweet-rubin-ejh84p 72eb1920 (Room1009 케이 바지 내리기 손질·제복 엉덩이 동작 다시·방문 쉼 1시간)
 - Room1009 케이 기본 옷(tee_01~07) 겉면 매끈하게: 반바지 시안 D·티 시안 A(tools/room1009/tee_smooth.py, 원본 b49a5107)
 - 배포 0.630: sweet-rubin-ejh84p c147c572 + 0585163c (Room1009 메이 윗옷 끌어올리기 고장 수정(cloth_open XS 조건 지움), 케이 기본 티·반바지 겉면 매끈하게)
+- Room1009 케이 잠옷·가운 벌리기 깨짐 고침(페이블36, claude/pajama-open-fable36): 자락을 살 속에 묻던 방식 → 옆구리에서 바깥 앞으로 접어 세우고 가는 길에 늘 몸 앞면보다 앞에 둠(cloth_open.js FOLD, 값 COPN.pajama·robe의 FOLD·XE·FA·FC·BM). 몸 보이기는 높이마다 자락 끝 따라(K.bodyFull에 함수). 확인: tools/room1009/boob_shot.js 로 pajama_01·robe_01 중간·끝·닫힘. 배포 요청은 아직(사용자가 하라고 할 때)
