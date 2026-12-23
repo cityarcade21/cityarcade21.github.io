@@ -671,9 +671,9 @@ function barDance(dt){const b=barMIA;if(!b||CAST.bar!=='laura'||!b.dance)return;
  if(b.bst==='dance'){if(b.dancing())return;const sd=b.position.x<0?0:1;b.bst='back';barGo(b,[BD_W[sd],BD_HOME]);return}
  if(b.bdT==null)b.bdT=DANCE_P>=1?1:10+Math.random()*20;b.bdT-=dt;
  if(b.bdT<0){const sd=Math.random()<.5?0:1;b.bst='out';barGo(b,[BD_W[sd],BD_SPOT[sd]]);b.bdT=20+Math.random()*25}}
-// 블랙잭 테이블에 앉아 있는 동안 사람(케이·딜러·손님 모두)을 PEOPLE_BJ배로 크게(2026-12-23 카지노14 사용자 시안 B "사람만 1.2배"). 테이블을 떠나면 원래 크기
-const PEOPLE_BJ=1.2;let peopleS=1;
-function peopleScale(){const s=(tableOpen&&CUR.kind==='bj')?PEOPLE_BJ:1;if(s===peopleS)return;peopleS=s;const S=new Set(FIGS);S.add(kay);roam.forEach(g=>g.fig&&S.add(g.fig));S.forEach(f=>f.scale.setScalar(s))}
+// 블랙잭·바카라·홀덤 테이블에 앉아 있는 동안 사람(케이·딜러·손님 모두)을 PEOPLE_BJ배로 크게(2026-12-23 카지노14 사용자 시안 B "사람만 1.2배"). 테이블을 떠나면 원래 크기
+const PEOPLE_BJ=1.2;let peopleS=1;// 2026-12-23 사용자 선택 2: 바카라·홀덤 테이블에도
+function peopleScale(){const s=(tableOpen&&(CUR.kind==='bj'||CUR.kind==='bac'||CUR.kind==='hold'))?PEOPLE_BJ:1;if(s===peopleS)return;peopleS=s;const S=new Set(FIGS);S.add(kay);roam.forEach(g=>g.fig&&S.add(g.fig));S.forEach(f=>f.scale.setScalar(s))}
 function stepGuests(dt){peopleScale();dealerDance(dt);barDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
