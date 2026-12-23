@@ -1948,3 +1948,4 @@
 - 2026-12-23 카지노14: 블랙잭 거는 화면 DEAL 가로 100%·CLEAR는 DEAL 오른쪽 위 작은 버튼, NEXT HAND 뒤 30% 확률로 딜러 가슴춤(shimmy 4.5초) 뒤 다음 판(casino/index.html BJ_DANCE_P, 시험 ?dance=1)
 - 2026-12-23 카지노14: 블랙잭·바카라·홀덤 빈자리 EMPTY SEAT 글씨 삭제
 - 2026-12-23 카지노14: CLEAR는 상자 없는 노란 글씨(블랙잭 베팅 원 안 아래, 바카라 베팅 상자 오른쪽 위)·바카라 DEAL도 가로 100%, 블랙잭 테이블에 앉은 동안 사람 1.2배(casino/index.html PEOPLE_BJ)
+- 2026-12-23 카지노14: 카지노 배경음악 20곡(스윙·보사·발라드·그루브·패드 각 4곡, casino/sound.js TRACKS), 14~24마디마다 무작위로 다른 곡, sound.js?v=3
