@@ -5,7 +5,7 @@
 window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|breast_[lr])$/,sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
  function prep(mesh,names,O){const g=mesh.geometry,pos=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,n=pos.count,base=Float32Array.from(pos.array),wt=new Float32Array(n),side=new Int8Array(n);
   for(let i=0;i<n;i++){let best=-1,bw=-1;for(let k=0;k<4;k++){const w=sw.array[i*4+k];if(w>bw){bw=w;best=si.array[i*4+k]}}
-   const x=base[i*3],y=base[i*3+1],z=base[i*3+2];if(O.FOLD){if(Math.abs(x)<O.XE&&z>0){wt[i]=sm(O.Y0,O.Y1,y)*(1-sm(O.Y2,O.Y3,y));side[i]=x>=0?1:-1}continue}if(!TORSO.test(names[best]||''))continue;
+   const x=base[i*3],y=base[i*3+1],z=base[i*3+2];if(O.FOLD){side[i]=x>=0?1:-1;if(Math.abs(x)<O.XE&&z>0)wt[i]=sm(O.Y0,O.Y1,y)*(1-sm(O.Y2,O.Y3,y));continue}if(!TORSO.test(names[best]||''))continue;
    const wy=sm(O.Y0,O.Y1,y)*(1-sm(O.Y2,O.Y3,y)),wz=sm(O.Z0??-.3,O.Z1??.5,z),wx=1-sm(O.W0??(O.HX-.2),O.W1??(O.HX+.4),Math.abs(x));wt[i]=wy*wz*wx;side[i]=x>=0?1:-1}
   const ix=g.index,idx0=Uint32Array.from(ix.array),cut=Uint32Array.from(idx0);   // 가운데를 가로지르는 삼각형은 벌릴 때 지움(CUT)
   for(let t=0;t<cut.length;t+=3){const a=cut[t],b=cut[t+1],c=cut[t+2];if(Math.max(wt[a],wt[b],wt[c])>.02&&!(side[a]===side[b]&&side[b]===side[c]))cut[t]=cut[t+1]=cut[t+2]=a}
