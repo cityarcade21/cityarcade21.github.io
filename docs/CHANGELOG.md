@@ -1939,5 +1939,6 @@
 - 2026-12-22 룸1009호20: 메이 가슴 동작 흠 — 청진기·배지 띄움(XP BZ .04→.12), 안 셔츠 소매 제외(inner NOARM·ART .05), 메이 XPZ -.02→-.08(버건디 조끼 말린 단의 흰 줄)
 - Room1009 케이 기본 옷(tee_01~07) 겉면 매끈하게: 반바지 시안 D·티 시안 A(tools/room1009/tee_smooth.py, 원본 b49a5107)
 - 배포 0.630: sweet-rubin-ejh84p c147c572 + 0585163c (Room1009 메이 윗옷 끌어올리기 고장 수정(cloth_open XS 조건 지움), 케이 기본 티·반바지 겉면 매끈하게)
+- Room1009 케이 잠옷·가운 벌리기 깨짐 고침(페이블36, claude/pajama-open-fable36): 자락을 살 속에 묻던 방식 → 옆구리에서 바깥 앞으로 접어 세우고 가는 길에 늘 몸 앞면보다 앞에 둠(cloth_open.js FOLD, 값 COPN.pajama·robe의 FOLD·XE·FA·FC·BM). 몸 보이기는 높이마다 자락 끝 따라(K.bodyFull에 함수). 확인: tools/room1009/boob_shot.js 로 pajama_01·robe_01 중간·끝·닫힘. 배포 요청은 아직(사용자가 하라고 할 때)
 - 배포 0.631: sweet-rubin-ejh84p 1b3493aa (Room1009 미도리 옷 다섯 벌 무작위, 메이 간호사복·딜러복 7벌 무작위, 8% 맨몸, 메이 바지 옷 바지 내리기, 메이 가슴 동작 흠 고침)
 - 2026-12-23 배포 세션: tools/room1009/boob_shot.js — 동작이 무작위로 안 뽑히면 문이 닫히며 새로 열려 죽던 것 고침(g=·kind= 자동 붙임, 안 나오면 까닭 찍고 종료 1), 실제 주소용 env URL 추가
