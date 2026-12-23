@@ -185,7 +185,8 @@ body.fp #bHands{top:38%}
 #hBoard .card.dim{background:#fff1;border:2px dashed #fff3;box-shadow:none}
 #hBoard .card.hl,#hMine .card.hl{box-shadow:0 0 0 3px #7cff8a,0 0 14px #7cff8a}
 #hPot{position:absolute;left:0;right:0;top:calc(44% + 92px);text-align:center;font:16px Bungee;color:#ffd24a;text-shadow:0 2px 4px #000}
-@media (max-aspect-ratio:1/1){#hBoard{top:250px}#hStage{top:234px}#hPot{top:auto;bottom:calc(310px + env(safe-area-inset-bottom))}}/* phone: board above the dealer's head, pot above my cards (option A, 2026-12-19) */
+@media (max-aspect-ratio:1/1){#hBoard{top:250px}#hStage{top:234px}#hPot{top:auto;bottom:calc(310px + env(safe-area-inset-bottom))}}
+@media (max-aspect-ratio:1/1) and (min-height:701px){#hBoard{top:calc(47% + 4px);gap:4px}#hStage{top:calc(47% - 12px)}#hBoard .card{width:32px;height:46px;font-size:12px;padding:2px 4px;border-radius:5px}#hBoard .card small{font-size:14px;right:3px;bottom:2px}}/* 2026-12-23 카지노14 사용자 시안 B: 공용 카드가 딜러 얼굴을 가리지 않게 허벅지 높이·70% 크기(전에는 top 250px, 46×66) *//* phone: board above the dealer's head, pot above my cards (option A, 2026-12-19) */
 #hPot span{display:block;font:700 11px Inter;color:#fffb;min-height:14px}
 #hMine{position:absolute;left:0;right:0;bottom:calc(188px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px}
 #hName{position:absolute;left:0;right:0;bottom:calc(160px + env(safe-area-inset-bottom));text-align:center;font:800 13px Inter;color:#3ddc84;text-shadow:0 1px 3px #000}
