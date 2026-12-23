@@ -1937,3 +1937,4 @@
 - 배포 0.629: sweet-rubin-ejh84p 72eb1920 (Room1009 케이 바지 내리기 손질·제복 엉덩이 동작 다시·방문 쉼 1시간)
 - Room1009 케이 기본 옷(tee_01~07) 겉면 매끈하게: 반바지 시안 D·티 시안 A(tools/room1009/tee_smooth.py, 원본 b49a5107)
 - 배포 0.630: sweet-rubin-ejh84p c147c572 + 0585163c (Room1009 메이 윗옷 끌어올리기 고장 수정(cloth_open XS 조건 지움), 케이 기본 티·반바지 겉면 매끈하게)
+- 2026-12-23 의상 점검: Room1009 미도리 brasuit 허리 검은 줄 고침 — 바지 허리단 밑에서 숨겨진 몸 면 121개(높이 1.95~2.36)를 되살림(`tools/hide_uncovered.py … --force 1.95,2.36 --write`, chars/midori/brasuit_game.json). 캐미솔 목선 톱니는 케이 것도 같은 그물이라 아직 남음
