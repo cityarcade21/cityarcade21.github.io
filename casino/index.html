@@ -1027,7 +1027,7 @@ function renderHands(){
 const STC={ready:['#0008','#fff'],think:['#29d6ff','#062'],stand:['#ffd24a','#3a2200'],bust:['#d0102a','#fff'],win:['#7cff8a','#063'],lose:['#0008','#fff'],push:['#0008','#ffd24a'],bj:['#ffd24a','#3a2200']};
 function setSt(g,kind,txt){g.stK=kind;g.stT=txt}
 function renderSeat(i){const el=$('seat'+i),g=seats[i];
- if(!g){el.innerHTML='<div class="empty">EMPTY SEAT</div>';return}
+ if(!g){el.innerHTML='';return}
  const h=g.hand||[];let m='';h.forEach((c,k)=>{m+='<div class="mini'+(red(c)?' r':'')+(k>=(g.shown||0)?' in':'')+'">'+c.r+'<br>'+c.s+'</div>'});g.shown=h.length;
  const c=STC[g.stK||'ready'];
  el.innerHTML='<div class="minis">'+m+'</div><div class="av'+(g.turn?' turn':'')+'" style="background:'+hex(g.body)+';color:#fff;text-shadow:0 1px 2px #000">'+g.name[0]+'</div>'+
@@ -1211,7 +1211,7 @@ const bgT=[0,0];
 function bgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(bseats[i],GLB,t,'bac');if(Math.random()<.5)vSay(bseats[i]&&bseats[i].v,t);const b=$(i?'bgbubR':'bgbubL');b.textContent=t;b.style.opacity=1;clearTimeout(bgT[i]);bgT[i]=setTimeout(()=>b.style.opacity=0,2200)}
 let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bBubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>b.style.opacity=0,2600)}
 function renderBSeat(i){const el=$('bseat'+i),g=bseats[i];
- if(!g){el.innerHTML='<div class="empty">EMPTY SEAT</div>';return}const c=STC[g.stK||'ready'];
+ if(!g){el.innerHTML='';return}const c=STC[g.stK||'ready'];
  el.innerHTML='<div class="nm">'+g.name+'</div><div class="st" style="background:'+c[0]+';color:'+c[1]+'">'+(g.stT||'READY')+'</div>'}
 function renderBSeats(){renderBSeat(0);renderBSeat(1)}
 function renderBac(){
@@ -1351,7 +1351,7 @@ const kayP=()=>HP.find(p=>p.kay);
 const tmEl=(c,back)=>'<div class="tm'+(back?' b':red(c)?' r':'')+'">'+(back?'':c.r+'<small>'+c.s+'</small>')+'</div>';
 function hRenderTags(){[0,1,3].forEach(i=>{const el=$('htag'+i),g=hseats[i],p=HP.find(q=>q.i===i);
   const keep=el.querySelector('.hbub');const bub=keep?keep.outerHTML:'<div class="hbub"></div>';
-  if(!g){el.className='htag';el.innerHTML='<div class="empty">EMPTY SEAT</div>'+bub;return}
+  if(!g){el.className='htag';el.innerHTML=''+bub;return}
   el.className='htag'+(p&&p.fold?' fold':'')+(hTurn===i?' act':'')+(p&&p.won?' win':'');
   let cards='';if(p&&!p.fold&&p.hole.length)cards='<div class="tc">'+(hShow?p.hole.map(c=>tmEl(c)).join(''):tmEl(null,1)+tmEl(null,1))+'</div>';
   el.innerHTML='<div class="nm">'+g.name+(hBtn===i?'<span class="db">D</span>':'')+'</div><div class="stk">'+fmt(p?p.stack:g.hstack)+'</div><div class="hs '+(g.hc||'')+'">'+(g.hs||'')+'</div>'+cards+bub})}

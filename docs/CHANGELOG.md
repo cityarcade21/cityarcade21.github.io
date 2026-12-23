@@ -1946,3 +1946,4 @@
 - 배포 0.632: pajama-open-fable36 979a9c59 (Room1009 케이 잠옷·가운 벌리기 깨짐 고침, cloth_open FOLD ?v=10)
 - 배포 0.633: pajama-open-fable36 49102884 (Room1009 케이 자료실 옷 4벌 mh1239·2762·674·3440 가슴이 옷을 뚫던 것 고침, 옷 파일 ?v=hi18→hi19)
 - 2026-12-23 카지노14: 블랙잭 거는 화면 DEAL 가로 100%·CLEAR는 DEAL 오른쪽 위 작은 버튼, NEXT HAND 뒤 30% 확률로 딜러 가슴춤(shimmy 4.5초) 뒤 다음 판(casino/index.html BJ_DANCE_P, 시험 ?dance=1)
+- 2026-12-23 카지노14: 블랙잭·바카라·홀덤 빈자리 EMPTY SEAT 글씨 삭제
