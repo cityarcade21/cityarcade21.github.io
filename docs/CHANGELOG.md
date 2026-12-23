@@ -1995,3 +1995,4 @@
 - 배포 0.644: funny-pascal-6egd2z c6f5583a (카지노: 블랙잭 1점 차 판 전용 대사 40줄·목소리 60개(늘 목소리), 조이스틱 구역 60%×45%→45%×35%, 판 사이 딜러 춤 3%, sound.js?v=5)
 - 2026-12-24 페이블37(카지노14가 넘김): 카지노 배경음악이 휴대폰에서 지지직거리다 꺼짐 → casino/sound.js 음악을 마디마다 OfflineAudioContext(32kHz 한 줄)로 미리 만들어 버퍼 하나로 틂(barNotes·musicBar1, 실시간 발진기 수십 개 → 버퍼 1~2개). vibe 떨림을 곱하기로(꼬리 끝 딱 소리), 깨진 값 마디 건너뜀. 20곡·무작위 교체 그대로. opt.live=true면 예전 실시간. sound.js?v=6. PC 확인: 20곡 끊김·오류 0, 카지노 화면 CPU 6배 감속에서 이어짐. 사용자 휴대폰 확인은 배포 뒤 필요. 배포 요청 안 함
 - 배포 0.645: funny-pascal-6egd2z 2052034f (카지노: 휴대폰 배경음악 지지직거리다 꺼짐 — 급한 대로 0번 곡 Velvet Lounge만 계속 틀게 고정 pinMusic, sound.js는 그대로)
+- 배포 0.646: dance-poke-fable36 afadbfaf (카지노 배경음악을 마디마다 미리 만들어 버퍼로 틀기 — 휴대폰 지지직·꺼짐 고침, sound.js?v=6. 0번 곡 고정 pinMusic은 그대로)
