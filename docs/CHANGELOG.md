@@ -1993,3 +1993,4 @@
 - 배포 0.643: dance-poke-fable36 975fe13d (댄스 승무원 치마 kal·간호사 치마 uni 앞 밑단 쏠림 줄임 — 통치마 뼈 skirt_tube_l·r, dance.js tube()·hips.js·moves.js, 네 인물 kal.json tube 셋째 값 0.2. 케이 HIP 앞 기울기 일부 남음)
 - 2026-12-24 카지노14: 급한 대로 배경음악을 예전과 같은 한 곡(0번 Velvet Lounge)으로 고정(casino/index.html pinMusic, sound.js는 안 건드림) — 사용자 선택 3. 20곡 문제는 페이블37이 고치는 중, 고쳐지면 pinMusic 줄 지움
 - 배포 0.644: funny-pascal-6egd2z c6f5583a (카지노: 블랙잭 1점 차 판 전용 대사 40줄·목소리 60개(늘 목소리), 조이스틱 구역 60%×45%→45%×35%, 판 사이 딜러 춤 3%, sound.js?v=5)
+- 배포 0.645: funny-pascal-6egd2z 2052034f (카지노: 휴대폰 배경음악 지지직거리다 꺼짐 — 급한 대로 0번 곡 Velvet Lounge만 계속 틀게 고정 pinMusic, sound.js는 그대로)
