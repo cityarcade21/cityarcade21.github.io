@@ -10,11 +10,13 @@ C=json.loads(subprocess.run(['node','-e',src[i:j+1]+';console.log(JSON.stringify
 slug=lambda t:re.sub(r'^_|_$','',re.sub(r'[^a-z0-9]+','_',t.lower()))
 k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');n=0
 VX={'midori':('af_jessica',.9),'mayparker':(.5*k.get_voice_style('af_heart')+.5*k.get_voice_style('af_bella'),1.08),'af_bella':('af_bella',1.0)}
+# 미도리(af_jessica)가 다르게 읽은 줄은 소리만 바꿔 읽힘(음성 인식으로 확인, 2026-12-24). 'mine.'은 인식기가 'mines'로 적지만 여러 번 바꿔도 같아 그대로 둠
+SAYAS={'midori':{'You beat me by a hair, Kay.':'You beat me by a hair. Kay.','By one? Really?':'By one. Really?'}}
 for v,L in (('midori',C['dl']+C['dw']),('mayparker',C['dl']+C['dw']),('af_bella',C['kw']+C['kl'])):
   os.makedirs(f'{O}/{v}',exist_ok=True);vv,sp=VX[v]
   for t in L:
     f=f'{O}/{v}/{slug(t)}.mp3'
     if os.path.exists(f):continue
-    a,sr=speak(k,t,voice=vv,speed=sp,lang='en-us');w=f[:-4]+'.wav';sf.write(w,a,sr)
+    a,sr=speak(k,SAYAS.get(v,{}).get(t,t),voice=vv,speed=sp,lang='en-us');w=f[:-4]+'.wav';sf.write(w,a,sr)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ac','1','-ar','24000','-b:a','40k',f],check=True);os.remove(w);n+=1
 print('ok',n)
