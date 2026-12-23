@@ -93,8 +93,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 .acts{position:absolute;left:14px;right:14px;bottom:calc(28px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .acts button{border-radius:14px;padding:16px 0;text-align:center;font:16px Bungee;border:0;cursor:pointer;color:#fff}
 .acts button:disabled{opacity:.35}
-/* 블랙잭 거는 화면: DEAL 가로 100%, CLEAR는 DEAL 오른쪽 위 작은 버튼(2026-12-23 카지노14 사용자 요청) */
-#betActs #clear{position:absolute;right:0;bottom:calc(100% + 6px);padding:6px 14px;font-size:12px;border-radius:10px}#chipRow{bottom:calc(126px + env(safe-area-inset-bottom))}
+/* 거는 화면: DEAL 가로 100%, CLEAR는 상자 없는 노란 글씨 — 블랙잭은 베팅 원 안 아래, 바카라는 베팅 상자 오른쪽 위(2026-12-23 카지노14 사용자 선택 위치 D·모양 C·바카라도) */
+#clear,#bBetActs #bClear{background:none;border:0;padding:4px 2px;font:11px Bungee;color:#ffd24a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#clear:after,#bClear:after{content:" ✕"}#clear:disabled,#bClear:disabled{opacity:.35}
+#clear{margin-top:4px}#bBetActs #bClear{position:absolute;right:0;bottom:264px}
 #playActs button{position:relative}#playActs button.pre{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 18px #fff;animation:prePulse 1s ease-in-out infinite}
 #playActs button.pre::after{content:'NEXT';position:absolute;left:50%;top:-11px;transform:translateX(-50%);font:10px Bungee;background:#fff;color:#222;border-radius:6px;padding:2px 6px}
 @keyframes prePulse{50%{box-shadow:0 0 4px #fff}}
@@ -291,7 +292,7 @@ body.fp #bHands{top:38%}
  <div class="lbl" id="pLbl" style="top:60%;display:none">KAY <span class="tot" id="pTot">–</span></div>
  <div class="hand" id="pHand" style="top:calc(60% + 28px)"></div>
  <div id="wait"><span class="st" id="waitTxt"></span></div>
- <div id="betBox"><div id="betRing"><div id="betAmt">$0</div><span>YOUR BET</span></div></div>
+ <div id="betBox"><div id="betRing"><div id="betAmt">$0</div><span>YOUR BET</span><button id="clear">CLEAR</button></div></div>
  <div id="result"></div>
  <div id="bubble"></div>
  <div class="chipRow" id="chipRow">
@@ -300,7 +301,7 @@ body.fp #bHands{top:38%}
   <div class="chip" data-v="50" style="background:#1b6fd8">50</div>
   <div class="chip" data-v="100" style="background:#111;border-color:#ffd24a;color:#ffd24a">100</div>
  </div>
- <div class="acts" id="betActs" style="grid-template-columns:1fr"><button class="pink" id="deal">DEAL ▶</button><button class="dark" id="clear">CLEAR</button></div>
+ <div class="acts" id="betActs" style="grid-template-columns:1fr"><button class="pink" id="deal">DEAL ▶</button></div>
  <div class="acts" id="playActs" style="display:none"><button id="hit" style="background:#29d6ff;color:#062">HIT</button><button id="stand" style="background:#ffd24a;color:#3a2200">STAND</button><button id="dbl" class="dark">DOUBLE</button></div>
  <div class="acts" id="doneActs" style="display:none;grid-template-columns:1fr"><button class="pink" id="next">NEXT HAND ▶</button></div>
 </div>
@@ -331,7 +332,7 @@ body.fp #bHands{top:38%}
   <div class="chip" data-v="50" style="background:#1b6fd8">50</div>
   <div class="chip" data-v="100" style="background:#111;border-color:#ffd24a;color:#ffd24a">100</div>
  </div>
- <div class="acts" id="bBetActs" style="grid-template-columns:1fr 2fr"><button class="dark" id="bClear">CLEAR</button><button class="pink" id="bDeal">DEAL ▶</button></div>
+ <div class="acts" id="bBetActs" style="grid-template-columns:1fr"><button class="pink" id="bDeal">DEAL ▶</button><button id="bClear">CLEAR</button></div>
  <div class="acts" id="bDoneActs" style="display:none;grid-template-columns:1fr"><button class="pink" id="bNext">NEXT HAND ▶</button></div>
 </div>
 
@@ -670,7 +671,10 @@ function barDance(dt){const b=barMIA;if(!b||CAST.bar!=='laura'||!b.dance)return;
  if(b.bst==='dance'){if(b.dancing())return;const sd=b.position.x<0?0:1;b.bst='back';barGo(b,[BD_W[sd],BD_HOME]);return}
  if(b.bdT==null)b.bdT=DANCE_P>=1?1:10+Math.random()*20;b.bdT-=dt;
  if(b.bdT<0){const sd=Math.random()<.5?0:1;b.bst='out';barGo(b,[BD_W[sd],BD_SPOT[sd]]);b.bdT=20+Math.random()*25}}
-function stepGuests(dt){dealerDance(dt);barDance(dt);
+// 블랙잭 테이블에 앉아 있는 동안 사람(케이·딜러·손님 모두)을 PEOPLE_BJ배로 크게(2026-12-23 카지노14 사용자 시안 B "사람만 1.2배"). 테이블을 떠나면 원래 크기
+const PEOPLE_BJ=1.2;let peopleS=1;
+function peopleScale(){const s=(tableOpen&&CUR.kind==='bj')?PEOPLE_BJ:1;if(s===peopleS)return;peopleS=s;const S=new Set(FIGS);S.add(kay);roam.forEach(g=>g.fig&&S.add(g.fig));S.forEach(f=>f.scale.setScalar(s))}
+function stepGuests(dt){peopleScale();dealerDance(dt);barDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
   if(g.ch&&!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
