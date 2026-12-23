@@ -1186,7 +1186,7 @@ function shuffleSeats(){
   else if(!g&&Math.random()<.3){const c=pickRoam(bjOK);if(c){roam.splice(roam.indexOf(c),1);seatGuest(i,c);gsay(i,pick(GL.join))}}}}
 // 판 사이 딜러 가슴춤(2026-12-23 카지노14 사용자 "중간중간에 랜덤으로 딜러가 가슴춤을 추고 다음판 시작"): NEXT HAND를 누르면 BJ_DANCE_P 확률로
 // 딜러가 어깨 털기(shimmy)를 BJ_DANCE_SEC초 추고 나서 거는 화면. 시험 ?dance=1이면 늘 춤. 춤추는 동안 dealerDance가 멈추지 않게 d.rd
-const BJ_DANCE_P=/[?&]dance=1/.test(location.search)?1:.15/* 2026-12-23 사용자 "확률 절반으로" .3→.15 */,BJ_DANCE_SEC=4.5;let bjDanceOn=false;
+const BJ_DANCE_P=/[?&]dance=1/.test(location.search)?1:.075/* 사용자 "확률 절반으로" 2026-12-23 .3→.15, 2026-12-24 .15→.075 */,BJ_DANCE_SEC=4.5;let bjDanceOn=false;
 $('next').onclick=()=>{if(st!=='done'||bjDanceOn)return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
  shuffleSeats();resetSeats();
  const go=()=>{bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()},d=(tables.find(t=>t.name==='BLACKJACK')||{g:{}}).g.dealer;
