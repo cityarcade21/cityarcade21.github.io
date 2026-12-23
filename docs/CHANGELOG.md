@@ -1945,3 +1945,4 @@
 - Room1009 케이 자료실 옷 4벌(mh1239·2762·674·3440) 가슴이 옷을 뚫던 것 고침(페이블36, claude/pajama-open-fable36): 12-17·18 케이 치수 변경 때 mh/ 폴더가 빠져 옷이 옛 가슴 크기였음 → body_fit.py를 12-16 몸(b28b09cf base.json) 기준으로 mh 옷에 적용, 남은 살 점은 tools/room1009/mh_hide_bust.py(옷에 덮인 가슴 면 숨김). 스타킹·속옷 mh(26·27·138·140·294·295·338)는 안 건드림. 배포 요청은 아직
 - 배포 0.632: pajama-open-fable36 979a9c59 (Room1009 케이 잠옷·가운 벌리기 깨짐 고침, cloth_open FOLD ?v=10)
 - 배포 0.633: pajama-open-fable36 49102884 (Room1009 케이 자료실 옷 4벌 mh1239·2762·674·3440 가슴이 옷을 뚫던 것 고침, 옷 파일 ?v=hi18→hi19)
+- 2026-12-23 카지노14: 블랙잭 거는 화면 DEAL 가로 100%·CLEAR는 DEAL 오른쪽 위 작은 버튼, NEXT HAND 뒤 30% 확률로 딜러 가슴춤(shimmy 4.5초) 뒤 다음 판(casino/index.html BJ_DANCE_P, 시험 ?dance=1)
