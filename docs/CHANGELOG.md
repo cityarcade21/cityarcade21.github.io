@@ -1984,3 +1984,4 @@
 - 2026-12-24 카지노14: 소리 안 나옴 대비 — 화면을 누를 때 멈춘 소리 다시 켜기(pointerdown AC.resume), 소리가 멈춘 동안 음악 음 안 쌓기(sound.js musicBar), sound.js?v 올림. 원인은 사용자 휴대폰에서 확인 못 함
 - 2026-12-24 카지노14: 배경음악 한 마디에서 오류가 나도 다음 마디를 잇게(sound.js musicBar try/catch) — 사용자 "배경음악이 안 나옴"
 - 배포 0.641: funny-pascal-6egd2z 8610181a (카지노: 케이 옷에서 바니걸 bunny_01·02 뺌 — casino/kay.js FIT_SHAPES, kay.js?v=26, 옷 파일·list.json은 그대로)
+- 배포 0.642: funny-pascal-6egd2z a3139051 (카지노 배경음악 안 나오는 문제 대비: 화면 누를 때 멈춘 소리 다시 켜기, 멈춘 동안 음 안 쌓기, 한 마디 오류가 나도 다음 마디 잇기 — sound.js?v=4)
