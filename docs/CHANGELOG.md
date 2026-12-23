@@ -1935,6 +1935,8 @@
 - Room1009 쉬는 중 화면: 카드에 DND 팻말 걸침(시안 B), 알림 켜고 끄기 스위치(DOOR ALERT)
 - 배포 0.628: room1009-push bdfb88e7 (Room1009 쉬는 중 화면 카드키에 팻말, DOOR ALERT 알림 스위치)
 - 배포 0.629: sweet-rubin-ejh84p 72eb1920 (Room1009 케이 바지 내리기 손질·제복 엉덩이 동작 다시·방문 쉼 1시간)
+- 2026-12-22 룸1009호20: Room1009 미도리 옷 입고 나옴(다섯 벌 무작위), 메이 간호사복·딜러복 7벌 무작위, 케이·미도리·메이 8% 맨몸(RBARE, ?bare=1·0), 케이 맨몸 가슴 동작은 손동작 없음. 메이 바지 옷 5벌 바지 내리기(SKL1, BY .5)
+- 2026-12-22 룸1009호20: 메이 가슴 동작 흠 — 청진기·배지 띄움(XP BZ .04→.12), 안 셔츠 소매 제외(inner NOARM·ART .05), 메이 XPZ -.02→-.08(버건디 조끼 말린 단의 흰 줄)
 - Room1009 케이 기본 옷(tee_01~07) 겉면 매끈하게: 반바지 시안 D·티 시안 A(tools/room1009/tee_smooth.py, 원본 b49a5107)
 - 배포 0.630: sweet-rubin-ejh84p c147c572 + 0585163c (Room1009 메이 윗옷 끌어올리기 고장 수정(cloth_open XS 조건 지움), 케이 기본 티·반바지 겉면 매끈하게)
 - 2026-12-23 의상 점검: Room1009 미도리 brasuit 허리 검은 줄 고침 — 바지 허리단 밑에서 숨겨진 몸 면 121개(높이 1.95~2.36)를 되살림(`tools/hide_uncovered.py … --force 1.95,2.36 --write`, chars/midori/brasuit_game.json). 캐미솔 목선 톱니는 케이 것도 같은 그물이라 아직 남음
@@ -1948,3 +1950,9 @@
 - 댄스 춤 자세에서만 살이 옷을 뚫던 것 고침(페이블36, claude/dance-poke-fable36): ① 세리나 mh26 스타킹 윗단 — 스타킹 무게를 밑의 살 무게로(tools/outfit_skin_weights.py --ymin -5) ② 미도리 teeset 반바지 — 성긴 반바지가 치마로 판정돼 숨긴 허벅지 면이 다시 그려지던 것(dance.js SK) → 옷 파일 noCover:true, 허리 밑 안쪽 덮인 면 숨김(outfit_hide_poke --under 1 --center 1 --y -0.7,1.0), 앞 허리 밑 천 0.7cm 앞으로 ③ 비치는 스타킹 mh138·mh294(케이·세리나·미도리) — 살과 틈을 최소 1cm로(tools/outfit_gap.py --gap .1 --low .12), 무게도 살에 맞춤(--low .3). 확인: tools/dance_outfit_shot.js, dance_check 문제 없음. 배포 요청은 아직
 - 댄스 케이 turtleneck(윗옷+청바지 한 조각) 청바지 앞 허벅지·무릎 뒤 살 점 고침(페이블36, claude/dance-poke-fable36): 옷 파일 noCover:true(숨긴 허벅지 면 다시 그리기 끔). 배포 요청은 아직
 - 2026-12-23 페이블37: 댄스 dance.js 치마 판정 뿌리 수정 — skirt()가 '밑단 테두리가 골반 아래에서 두 다리를 한 통으로 감싸는 조각'(isTube)만 치마로 봄(전에는 재킷·조끼·스타킹만 있어도 켜져 숨긴 허벅지 면을 다시 그림). 촘촘한 몸은 허벅지 앞쪽 절반만 다시 그림. 미도리 승무원 치마 kal에 tube [0.5,0.3,0.4](뒤 살 줄·바지처럼 갈라짐 없앰), 메이 teeset은 cover:true. 확인: tools/dance_outfit_shot.js(QS="&oldsk&covall"이면 예전 방식) 5인물 전후 비교, dance_check 문제 없음. 배포 요청 전
+- Room1009 케이 잠옷·가운 벌리기 깨짐 고침(페이블36, claude/pajama-open-fable36): 자락을 살 속에 묻던 방식 → 옆구리에서 바깥 앞으로 접어 세우고 가는 길에 늘 몸 앞면보다 앞에 둠(cloth_open.js FOLD, 값 COPN.pajama·robe의 FOLD·XE·FA·FC·BM). 몸 보이기는 높이마다 자락 끝 따라(K.bodyFull에 함수). 확인: tools/room1009/boob_shot.js 로 pajama_01·robe_01 중간·끝·닫힘. 배포 요청은 아직(사용자가 하라고 할 때)
+- 배포 0.631: sweet-rubin-ejh84p 1b3493aa (Room1009 미도리 옷 다섯 벌 무작위, 메이 간호사복·딜러복 7벌 무작위, 8% 맨몸, 메이 바지 옷 바지 내리기, 메이 가슴 동작 흠 고침)
+- 2026-12-23 배포 세션: tools/room1009/boob_shot.js — 동작이 무작위로 안 뽑히면 문이 닫히며 새로 열려 죽던 것 고침(g=·kind= 자동 붙임, 안 나오면 까닭 찍고 종료 1), 실제 주소용 env URL 추가
+- Room1009 케이 자료실 옷 4벌(mh1239·2762·674·3440) 가슴이 옷을 뚫던 것 고침(페이블36, claude/pajama-open-fable36): 12-17·18 케이 치수 변경 때 mh/ 폴더가 빠져 옷이 옛 가슴 크기였음 → body_fit.py를 12-16 몸(b28b09cf base.json) 기준으로 mh 옷에 적용, 남은 살 점은 tools/room1009/mh_hide_bust.py(옷에 덮인 가슴 면 숨김). 스타킹·속옷 mh(26·27·138·140·294·295·338)는 안 건드림. 배포 요청은 아직
+- 배포 0.632: pajama-open-fable36 979a9c59 (Room1009 케이 잠옷·가운 벌리기 깨짐 고침, cloth_open FOLD ?v=10)
+- 배포 0.633: pajama-open-fable36 49102884 (Room1009 케이 자료실 옷 4벌 mh1239·2762·674·3440 가슴이 옷을 뚫던 것 고침, 옷 파일 ?v=hi18→hi19)
