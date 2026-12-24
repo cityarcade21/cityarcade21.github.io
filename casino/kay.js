@@ -229,10 +229,12 @@ const GEST={nod:[.9,t=>[13*Math.abs(Math.sin(Math.PI*t/.45)),0,0]],nod1:[.8,t=>[
 function gestTick(K,g,dt){const G=g.G;if(!G||!K.h0)return;G.t+=dt;const D=GEST[G.n],B=K.B;B.head.quaternion.copy(K.h0);B.neck_01.quaternion.copy(K.n0);if(G.t>=D[0]){g.G=null;return}
  const[x,y,z]=D[1](G.t);for(const[b,w]of[[B.head,.65],[B.neck_01,.35]])b.quaternion.multiply(_kq.setFromAxisAngle(_kX,x*w*DEG)).multiply(_kq.setFromAxisAngle(_kY,y*w*DEG)).multiply(_kq.setFromAxisAngle(_kZ,z*w*DEG))}
 // 춤 한 프레임(g.dance). 어깨 털기는 Room1009처럼 g2를 root로, 엉덩이 춤은 몸을 돌린 바깥 그룹 g를 root로(hips.js가 root 회전을 몸 방향으로 씀)
-function danceTick(K,g,dt){const D=g.D;D.t+=dt;if(D.t>=D.dur){danceEnd(K,g);return false}
+const ARMB=['clavicle','upperarm','lowerarm','hand'].flatMap(n=>[n+'_l',n+'_r']),ARM_IN=.9;   // 춤 시작 때 팔이 한순간에 튀지 않게: 춤 직전 팔 자세에서 춤 자세로 ARM_IN초에 걸쳐 넘어감(2026-12-25 사용자 "골반춤 시작할 때 손이 한순간에 머리로 튀는 것 고치기")
+function danceTick(K,g,dt){const D=g.D;if(!D.a0)D.a0=ARMB.map(n=>K.B[n]?K.B[n].quaternion.clone():null);D.t+=dt;if(D.t>=D.dur){danceEnd(K,g);return false}
  if(!K.dk){const px=K.B.pelvis.position.x,hl=K.heel?{foot:K.heel.foot,toe:K.heel.toe,lift:0}:null;
   K.dk={m:{B:K.B,px,py:K.py,root:K.g2,y0:K.g2.position.y,heel:hl},h:{B:K.B,px,py:K.py,root:g,y0:0,heel:hl,g2:K.g2,Lt:K.Lt,Lc:K.Lc,fk:K.fk}}}
- if(D.kind==='hips')DanceHips.pose(K.dk.h,D.t,D.P,D.dur);else Moves.pose(K.dk.m,D.t,D.P,'shimmy','B',D.dur);return true}
+ if(D.kind==='hips')DanceHips.pose(K.dk.h,D.t,D.P,D.dur);else Moves.pose(K.dk.m,D.t,D.P,'shimmy','B',D.dur);
+ if(D.t<ARM_IN){const x=D.t/ARM_IN,w=x*x*(3-2*x);ARMB.forEach((n,i)=>{const b=K.B[n];if(b&&D.a0[i]){_kq.copy(b.quaternion);b.quaternion.copy(D.a0[i]).slerp(_kq,w)}})}return true}
 function danceEnd(K,g){g.D=null;if(!K.dk)return;resetBones(K);K.B.pelvis.position.x=K.dk.m.px;K.g2.position.y=K.dk.m.y0;g.position.y=0;fingers(K,0)}
 window.makeKay=function(scene,o){o=o||{};
  const g=new T.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;
