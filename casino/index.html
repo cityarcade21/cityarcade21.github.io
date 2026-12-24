@@ -58,7 +58,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 @media (max-aspect-ratio:1/1){#table #pLbl{top:71%!important}#table #pHand{top:calc(71% + 28px)!important}#table #wait{top:calc(71% + 122px)}}
 @media (min-aspect-ratio:1/1){#table{left:calc(50% - 330px);right:calc(50% - 330px);overflow:visible;background:none}}
 @media (min-aspect-ratio:1/1){/* PC 블랙잭: 카드가 딜러 얼굴·케이 머리를 가리지 않게(2026-12-24 카지노14 사용자 시안 B) — 딜러 카드는 딜러 머리 오른쪽, 케이 카드는 케이 등 위 */
- #table #dLbl{left:calc(50% + 70px)!important;right:auto;text-align:left}#table #dHand{left:calc(50% + 70px)!important;right:auto;justify-content:flex-start}#table #pLbl{top:73%!important}#table #pHand{top:calc(73% + 26px)!important}}/* PC: wide 3D view, controls centered (option A, 2026-12-17) */
+ #table #dLbl{left:calc(50% + 70px)!important;right:auto;text-align:left}#table #dHand{left:calc(50% + 70px)!important;right:auto;justify-content:flex-start}#table #pLbl{top:73%!important}#table #pHand{top:calc(73% + 26px)!important}}
+@media (min-aspect-ratio:1/1){/* PC 1인칭 블랙잭(2026-12-24 사용자 선택: 딜러·케이는 시안 B, 다른 플레이어는 시안 A): 딜러 카드는 딜러 머리 오른쪽 위, 손님 카드는 양옆 테이블 위 */
+ body.fp #table #dLbl{left:calc(50% + 120px)!important;top:9%!important}body.fp #table #dHand{left:calc(50% + 120px)!important;top:calc(9% + 24px)!important}
+ body.fp #table #seat0{left:-190px!important;right:auto!important;top:58%!important}body.fp #table #seat1{left:738px!important;right:auto!important;top:58%!important}
+ body.fp #table #gbubL{left:-190px!important;top:calc(58% - 40px)!important}body.fp #table #gbubR{right:-190px!important;top:calc(58% - 40px)!important}}/* PC: wide 3D view, controls centered (option A, 2026-12-17) */
 .lbl{position:absolute;left:0;right:0;text-align:center;font:800 13px Inter;letter-spacing:.05em}
 .tot{display:inline-block;background:#000a;border-radius:10px;padding:2px 9px;margin-left:5px;color:#ffd24a;min-width:30px;text-align:center}
 .hand{position:absolute;left:0;right:0;height:96px;display:flex;justify-content:center}
@@ -140,7 +144,7 @@ body.fp #bHands{top:38%}
 #result small{display:block;font:800 16px Inter;color:#fff;margin-top:4px}
 /* drink bar (2026-12-06 user choice: back wall under the neon sign, talk first like mockup C, docs/mockups/casino_bar.png) */
 #bar{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0006,#0000 22%,#0000 48%,#000a 66%,#000e);overflow:hidden}
-@media (min-aspect-ratio:1/1){#bar{left:calc(50% - 260px);right:calc(50% - 260px);box-shadow:0 0 0 100vmax #0006;overflow:visible}}
+@media (min-aspect-ratio:1/1){#bar{left:calc(50% - 260px);right:calc(50% - 260px);background:none;overflow:visible}}/* PC: 다른 테이블처럼 넓은 3D 화면 그대로, 가운데에 조작만(2026-12-24 사용자 "PC 음료바에 앉으면 모바일 버전으로 나옴" — 양옆을 어둡게 덮던 것과 세로 띠 배경을 뺌) */
 #barSay{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);width:min(300px,80%);background:#fff;color:#222;border-radius:14px;padding:8px 12px;font:700 14px Inter;line-height:1.3;transition:opacity .3s}
 #barSay b{display:block;font:800 10px Inter;letter-spacing:1px;color:#c79a3a;margin-bottom:2px}
 #barSay:after{content:'';position:absolute;bottom:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
@@ -964,7 +968,7 @@ function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)
   if(FP){cam.position.set(T.x+Math.sin(a)*2.95,1.3,T.z+Math.cos(a)*2.95);cam.lookAt(T.x,.5,T.z-.3)}
   else if(k===1){cam.position.set(T.x,2.7,T.z+6.6);cam.lookAt(T.x,.8,T.z)}// phone portrait: lower, facing the dealer (option A, 2026-12-19)
   else{cam.position.set(T.x+.5,.2+5.2*k,T.z+2.6+4.8*k);cam.lookAt(T.x+.2,.2,T.z+1.6-(1-k)*1.6)}cam.updateMatrixWorld();return}
- if(innerWidth>innerHeight&&!FP){}else if(FP){cam.position.set(T.x,1.3,T.z+2.95);cam.lookAt(T.x,.5,T.z+.3)}// Kay's eyes on the stool
+ if(innerWidth>innerHeight&&!FP){}else if(FP){if(innerWidth>innerHeight&&CUR.kind==='bj'){cam.position.set(T.x,1.5,T.z+2.95);cam.lookAt(T.x,1.12,T.z-.3)}/* PC 1인칭 블랙잭: 사람이 1.2배라 딜러 머리가 잘려 눈높이·시선을 올림(2026-12-24 사용자 시안) */else{cam.position.set(T.x,1.3,T.z+2.95);cam.lookAt(T.x,.5,T.z+.3)}}// Kay's eyes on the stool
  else if(CUR.kind==='bj'){const c=BJC;cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+c[3]);if(cam.fov!==c[4]){cam.fov=c[4];cam.updateProjectionMatrix()}}// 휴대폰 블랙잭: 정면에서 딜러 가까이, 양옆 손님도 보이게(2026-12-19 카지노10 사용자 선택: 양옆 손님 보이기 우선)
  else{cam.position.set(T.x,.2+5.2*k,T.z+2.4+4.8*k);cam.lookAt(T.x,.2,T.z+2.4-(1-k)*1.6)}if(FP&&CUR.kind==='bj'&&innerWidth<innerHeight&&cam.fov!==62){cam.fov=62;cam.updateProjectionMatrix()}cam.updateMatrixWorld();
  // guest name tags and speech bubbles sit just above each 3D guest's head
