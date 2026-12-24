@@ -419,6 +419,8 @@ let S;try{S=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
 if(!S||typeof S.chips!=='number')S={chips:START,refill:''};
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+// 돈을 얻으면 칩 표시 아래에 '+$N'이 잠깐 떠오름. 이 함수가 빠져 있어 VIP 좋은 답·소매치기 보상에서 오류로 멈췄음(2026-12-25 카지노16 사용자 "다음 질문이 이어서 안 나오는 오류")
+function erPop(n){try{const e=document.createElement('div');e.textContent='+$'+n;e.style.cssText='position:fixed;left:22px;top:calc(env(safe-area-inset-top) + 96px);z-index:99;font:900 22px Inter,sans-serif;color:#6dff8a;text-shadow:0 2px 6px #000;pointer-events:none;transition:transform .9s ease-out,opacity .9s';document.body.appendChild(e);requestAnimationFrame(()=>{e.style.transform='translateY(-34px)';e.style.opacity='0'});setTimeout(()=>e.remove(),1000)}catch(e){}}
 function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips);document.getElementById('chips4').textContent='◉ '+fmt(S.chips);document.getElementById('chips5').textContent='◉ '+fmt(S.chips);document.getElementById('chips6').textContent='◉ '+fmt(S.chips);document.getElementById('chips7').textContent='◉ '+fmt(S.chips)}
 save();showChips();
 const $=id=>document.getElementById(id);
