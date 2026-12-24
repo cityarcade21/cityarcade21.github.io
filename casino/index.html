@@ -405,7 +405,8 @@ body.fp #bHands{top:38%}
 <script src="../chars/mayparker/uni.js?v=3"></script>
 <script src="../chars/face_expr.js?v=1"></script>
 <script src="../dance/dance.js"></script><script src="../dance/hips.js"></script><script src="../dance/moves.js"></script>
-<script src="kay.js?v=29"></script>
+<script src="../tools/characters/mouth.js?v=4"></script>
+<script src="kay.js?v=30"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -539,7 +540,7 @@ function table(x,z,name,open,dealer,stools){
  half(2.6,NR,.14,.79,0x4a2a10);half(2.5,NR+.1,.2,.59,0x2a1a0c);half(2.4,NR+.2,.06,.92,open?0x0e7a4e:0x0b5a3a);// dark wooden body under the top, so the cut-out reads as solid
  
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.32,.5,.8,12),L(0x2a1a0c));base.position.set(0,.4,NR+.6);g.add(base);// stands in front of the dealer's cut-out
- if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});d.ch=dealer.ch;d.kind={BLACKJACK:'bj',BACCARAT:'bac',"HOLD'EM":'hold'}[name];FIGS.push(d);g.dealer=d}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,NR-.57);g.add(d);g.dfig=d;
+ if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});d.ch=dealer.ch;d.kind={BLACKJACK:'bj',BACCARAT:'bac',"HOLD'EM":'hold'}[name];FIGS.push(d);g.dealer=d;d.ready.then(()=>window.requestIdleCallback?requestIdleCallback(()=>d.mouthPrep(),{timeout:4000}):setTimeout(d.mouthPrep,1500))}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,NR-.57);g.add(d);g.dfig=d;
   if(d.ch&&d.kind){const st=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.08,12),L(0xd0102a));st.position.set(0,DSIT-.04,NR-.57);g.add(st);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,DSIT-.08,8),L(0xc79a3a));sp.position.set(0,(DSIT-.08)/2,NR-.57);g.add(sp);g.dstool=[st,sp]}// 딜러 의자(2026-12-25 카지노16 사용자 시안 B)
 
   // stools
@@ -1123,7 +1124,7 @@ function renderHands(){
  for(let i=shownD;i<D.length;i++)dh.appendChild(cardEl(D[i],i===1&&hole,true));
  if(shownHole&&!hole&&dh.children[1])dh.replaceChild(cardEl(D[1],false,true),dh.children[1]);
  shownP=P.length;shownD=D.length;shownHole=hole;
- ph.classList.toggle('many',P.length>4);dh.classList.toggle('many',D.length>4);
+ ph.classList.toggle('many',P.length>4);dh.classList.toggle('many',D.length>3);
  // Kay's row sits between the guests' name tags: overlap her cards so the row stays narrow
  {const avail=Math.max(150,$('table').clientWidth-250),n=P.length,m=n?Math.min(4,(avail/n-62)/2):4;[...ph.children].forEach(c=>c.style.margin='0 '+m+'px')}
  $('pTot').textContent=P.length?total(P):'–';
@@ -1156,7 +1157,7 @@ const CLOSE={dl:["One point. One!","So close I could taste it.","You beat me by 
 const DLN_BAC={deal:["No more bets.","Cards, please."],p:["Player wins.","Player, this time."],b:["Banker wins.","Banker takes it."],t:["It's a tie!"]};
 const DLN_HOLD={deal:["Blinds, please.","New hand. Good luck."],FLOP:["The flop."],TURN:["The turn."],RIVER:["And the river."],SHOWDOWN:["Let's see them."]};
 let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;hVoice(v,t)}
-let dT;function dsay(kind,k,p,txt){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=txt||pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;hVoice(DV[kind],t);
+let dT;function dsay(kind,k,p,txt){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=txt||pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;{const a=hVoice(DV[kind],t),d=(tables.find(x=>x.g.dealer&&x.g.dealer.kind===kind)||{g:{}}).g.dealer;if(a&&d&&d.say&&window.Mouth)voiceTrack(a.__u).then(tr=>{if(tr&&curV===a)d.say(a,tr)})}   // 딜러 입 모양
  const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);if(+getComputedStyle(b).opacity>.1)return 1;b.textContent='Dealer: "'+t+'"';dealerBub(b,kind);b.style.opacity=1;clearTimeout(dT);
  dT=setTimeout(()=>{if(b.textContent.startsWith('Dealer'))b.style.opacity=0},2400);return 1}
 function gsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(seats[i],GL,t,'bj');if(Math.random()<.5)vSay(seats[i]&&seats[i].v,t);const b=$(i?'gbubR':'gbubL');b.textContent=t;b.style.opacity=1;clearTimeout(gbT[i]);gbT[i]=setTimeout(()=>b.style.opacity=0,2200)}
@@ -1469,7 +1470,10 @@ const HWORD={check:"Check.",call:"Call.",bet:"Bet.",raise:"Raise.",fold:"Fold.",
 const VOICE_P=.5;let vForce=0;/* vForce: 1점 차 대사는 늘 목소리(2026-12-24 사용자 선택 2) */const hVC={};let curV=null,curT=0;function hVoice(v,t){if(!soundOn||!v||!t)return;if(curV&&!curV.paused&&!curV.ended&&performance.now()-curT<8000)return;   // 한 번에 한 명만 소리(2026-12-20 사용자 "딜러나 손님들중 아무나 1명만 말한다 오디오안겹치게 나머지는 텍스트만") — 말하는 중이면 말풍선만
  if(!vForce&&Math.random()>=VOICE_P)return;   // 2026-12-24 사용자 "음성이 너무 자주 나와서 지금의 절반만": 절반은 말풍선만
  const u='voice/'+v+'/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.mp3';
- lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));curV=a;curT=performance.now();a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
+ lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));curV=a;curT=performance.now();a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{});a.__u=u;return a}catch(e){}}
+// 목소리 파일 → 입 모양 값(Mouth.track), 파일마다 한 번만 계산(2026-12-25 카지노17)
+const hVT={};function voiceTrack(u){return hVT[u]||(hVT[u]=fetch(u).then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100).decodeAudioData(b,y,n))).then(b=>Mouth.track(Mouth.feats(b.getChannelData(0),b.sampleRate,60),60,.8)).catch(()=>{delete hVT[u];return null}))}
+window.__curV=()=>curV;
 let hst='done',HP=[],hBoard=[],hPot=0,hCurBet=0,hMinR=BB,hBtn=-1,hTurn=-1,hSize='half',hKayRes=null,hDeck=[],hStreet='',hShow=false,hKayLast='';
 const hbT={};
 function hgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(hseats[i],GLH,t,'hold');const b=document.querySelector('#htag'+i+' .hbub');if(!b)return;hVoice(hseats[i]&&hseats[i].v,t);b.textContent=t;b.style.opacity=1;clearTimeout(hbT[i]);hbT[i]=setTimeout(()=>{const x=document.querySelector('#htag'+i+' .hbub');if(x)x.style.opacity=0},2000);return 1}

@@ -67,7 +67,7 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=!!ON
    const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});if(m.name==='heels'){mat.polygonOffset=true;mat.polygonOffsetFactor=-4;mat.polygonOffsetUnits=-40}/* 하이힐: 몸 진짜 발(bodyFeet)이 구두 입구에서 살과 겹치므로 구두를 조금 앞으로 당겨 그림(tools/heel_feet.py) */
    mat.color.setScalar(KC.bright);
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
-   M.G.push({g,mat,order:m.order||0,cross:m.cross,mo:m.morph||null})}})))}
+   M.G.push({g,mat,name:m.name,order:m.order||0,cross:m.cross,mo:m.morph||null})}})))}
 function inst(M,g){
  const root=new T.Group(),g2=new T.Group();const sc=KC.sc;g2.scale.setScalar(sc);   // 인물 크기는 모델 파일 그대로(배율 없음, 2026-12-18 사용자 "배율 다 삭제")
  let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*sc+.01+(M.heel?M.heel.lift*10*sc:0);root.add(g2);   /* heel.lift: Room1009 단위(몸 0.1배) → 몸 단위 ×10 */
@@ -81,7 +81,7 @@ function inst(M,g){
  K.palm={};for(const s of ['l','r']){const h=n=>new T.Vector3().fromArray(BD[n].head),f=h('middle_01_'+s).sub(h('hand_'+s)).normalize(),n=new T.Vector3().crossVectors(K.fk[s],f);if(s==='r')n.negate();n.addScaledVector(f,-n.dot(f)).normalize();K.palm[s]={inv:new T.Matrix4().makeBasis(f,n,new T.Vector3().crossVectors(f,n)).invert()}}
  fingers(K,0);
  /* 상황별 표정(세리나표정2, 2026-12-15 사용자 선택, ../chars/face_expr.js): 표정 데이터(morph)가 있는 메시만. 블랙레이는 데이터가 없어 저절로 빠짐 */
- K.ch=M.ch;K.FX=M.G.filter(o=>o.mo).map(o=>{const U=new Set();for(const k in o.mo)for(const i of o.mo[k].i)U.add(i);return {g:o.g,mo:o.mo,U:[...U],b:Float32Array.from(o.g.attributes.position.array)}});K.fx={E:null,nx:null,ex:0,hold:0,k:''};
+ K.ch=M.ch;K.M=M;K.FX=M.G.filter(o=>o.mo).map(o=>{const U=new Set();for(const k in o.mo)for(const i of o.mo[k].i)U.add(i);return {g:o.g,mo:o.mo,U:[...U],b:Float32Array.from(o.g.attributes.position.array)}});K.fx={E:null,nx:null,ex:0,hold:0,k:''};
  for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.renderOrder=o.order;if(o.cross){me.visible=false;K.crossM.push(me)}g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)}
  if(M.ch==='pixie'&&B.spine_03){   // 요정 날개 4장: 본편 index.html kayInst와 같은 모양(2026-12-11 요정12)
   const wm=new T.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false}),em=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}),u=.95,wg=new T.Group();
@@ -211,8 +211,17 @@ function faceTick(K,dt){const F=K.fx;if(!F||!K.FX.length)return;F.hold-=dt;const
  if(F.ex<.003){F.ex=0;if(F.nx){F.E=F.nx;F.nx=null}else if(!xt)F.E=null}const ex=F.ex,E=F.E,key=Math.round(ex*50)+(E?E.c:'');if(key===F.k)return;F.k=key;
  for(const X of K.FX){const a=X.g.attributes.position.array,b=X.b;for(const i of X.U){const j=3*i;a[j]=b[j];a[j+1]=b[j+1];a[j+2]=b[j+2]}
   if(E&&ex){const W=E.w;for(const k in W)if(k!=='mouth-open'){const v=W[k]*ex,D=X.mo[k];if(!v||!D)continue;for(let q=0;q<D.i.length;q++){const j=3*D.i[q];a[j]+=D.d[3*q]*v;a[j+1]+=D.d[3*q+1]*v;a[j+2]+=D.d[3*q+2]*v}}}
-  X.g.attributes.position.needsUpdate=true;const na=X.g.attributes.normal;if(!na)continue;if(!X.n0)X.n0=Float32Array.from(na.array);
+  if(K.mX===X||!('mouth' in K))X.x=a.slice();/* 입 벌리기 전 표정만의 점 값(mouthTick 바탕) */X.g.attributes.position.needsUpdate=true;const na=X.g.attributes.normal;if(!na)continue;if(!X.n0)X.n0=Float32Array.from(na.array);
   if(ex>.02&&!(E&&E.nn)){/* E.nn: 눈썹만 조금 움직이는 표정은 법선을 다시 계산하지 않음(턱 아래 줄 방지, 카지노 딜러 2026-12-25) */X.g.computeVertexNormals();const m=X.g.attributes.normal.array,t=X.U.map(i=>[m[3*i],m[3*i+1],m[3*i+2]]);m.set(X.n0);X.U.forEach((i,k)=>{m[3*i]=t[k][0];m[3*i+1]=t[k][1];m[3*i+2]=t[k][2]})}else na.array.set(X.n0);X.g.attributes.normal.needsUpdate=true}}
+// 말할 때 입 모양(2026-12-25 카지노17 사용자 "딜러 음성 나올 때 입 모양"): 공용 모듈 tools/characters/mouth.js. 표정(faceTick)이 점을 쓴 뒤 그 값을 바탕(o0)으로 넘기고 그 위에 입을 벌린다
+function mouthPrep(K){if(K.mouth!==undefined||!window.Mouth)return K.mouth;K.mouth=null;try{const o=K.M.G.find(o=>o.name==='body');if(o){K.mouth=Mouth.setup(K.M,o.g,K.B.head,{id:K.ch,srgb:1});K.mX=K.FX.find(X=>X.g===o.g)||null}}catch(e){window.__mouthErr=K.ch+': '+e.message}return K.mouth}
+function mouthTick(K){const m=K.mouth,s=K.talk;if(!m)return;let op=0,rd=0;
+ if(s){const n=performance.now(),c=s.a.currentTime;if(c!==s.c){s.c=c;s.n=n}   // currentTime이 띄엄띄엄 바뀌는 휴대폰: 사이는 시계로 잇는다
+  if(s.a.ended||s.a.paused&&n-s.t0>400||window.__curV&&window.__curV()!==s.a)K.talk=null;else{const i=Math.floor((c+(c?Math.min(.25,(n-s.n)/1000):0))*60);op=s.tr.open[i]||0;rd=s.tr.round[i]||0}}
+ K.mo1=(K.mo1||0)+(op-(K.mo1||0))*.6;K.mr1=(K.mr1||0)+(rd-(K.mr1||0))*.6;if(!s&&K.mo1<.01){K.mo1=0;K.mr1=0}
+ const k=Math.round(K.mo1*100)+','+Math.round(K.mr1*50)+','+K.fx.k;if(k===K.mk)return;K.mk=k;
+ if(K.mX){const a=m.A.array;if(K.mf!==K.fx.k){K.mf=K.fx.k;const o=m.o0,b=K.mX.x||K.mX.b;for(const i of K.mX.U){const j=3*i;o[j]=b[j];o[j+1]=b[j+1];o[j+2]=b[j+2]}}}
+ m.set(K.mo1,K.mr1)}
 // 고개 동작: [길이(초), t→[숙임 x, 돌림 y,기울임 z](도)]. 앉은 자세의 머리·목 값(K.h0·K.n0) 위에 얹고, 머리 .65·목 .35로 나눈다
 const GEST={nod:[.9,t=>[13*Math.abs(Math.sin(Math.PI*t/.45)),0,0]],nod1:[.8,t=>[18*Math.sin(Math.PI*t/.8),0,0]],
  shake:[1.1,t=>[2,16*Math.sin(2*Math.PI*t/.5)*Math.sin(Math.PI*t/1.1),0]],tilt:[1.3,t=>{const e=Math.sin(Math.PI*t/1.3);return[4*e,0,14*e]}],
@@ -223,7 +232,7 @@ function gestTick(K,g,dt){const G=g.G;if(!G||!K.h0)return;G.t+=dt;const D=GEST[G
 function danceTick(K,g,dt){const D=g.D;D.t+=dt;if(D.t>=D.dur){danceEnd(K,g);return false}
  if(!K.dk){const px=K.B.pelvis.position.x,hl=K.heel?{foot:K.heel.foot,toe:K.heel.toe,lift:0}:null;
   K.dk={m:{B:K.B,px,py:K.py,root:K.g2,y0:K.g2.position.y,heel:hl},h:{B:K.B,px,py:K.py,root:g,y0:0,heel:hl,g2:K.g2,Lt:K.Lt,Lc:K.Lc,fk:K.fk}}}
- if(D.kind==='hips')DanceHips.pose(K.dk.h,D.t,D.P,D.dur);else Moves.pose(K.dk.m,D.t,D.P,'shimmy','B',D.dur);faceTick(K,0);return true}
+ if(D.kind==='hips')DanceHips.pose(K.dk.h,D.t,D.P,D.dur);else Moves.pose(K.dk.m,D.t,D.P,'shimmy','B',D.dur);return true}
 function danceEnd(K,g){g.D=null;if(!K.dk)return;resetBones(K);K.B.pelvis.position.x=K.dk.m.px;K.g2.position.y=K.dk.m.y0;g.position.y=0;fingers(K,0)}
 window.makeKay=function(scene,o){o=o||{};
  const g=new T.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;
@@ -236,7 +245,8 @@ window.makeKay=function(scene,o){o=o||{};
  g.dance=(kind,dur)=>{if(!window.Moves||!window.DanceHips)return false;const R=Math.random,r2=x=>Math.round(x*100)/100;g.D={kind:kind||(R()<.5?'hips':'shimmy'),t:0,dur:dur||10,P:{speed:r2(1.4+.3*R()),bounce:r2(R()),sway:r2(R()),drop:r2(R()),twist:r2(R()),flow:r2(R()),rc:[1,1.8,2.6,3.4][R()*4|0],hands:['head','hip','knee'][R()*3|0]}};return true};
  g.dancing=()=>!!g.D;g.stopDance=()=>{if(g.D)g.D.t=Math.max(g.D.t,g.D.dur-.7)};   // 끝 동작(.6초)으로 부드럽게 멈춤
  g.face=(key,sec=2.8)=>{if(!K||!K.FX.length||!window.FACE_EXPR)return;const e=FACE_EXPR.get(K.ch||'kay',FACE_EXPR.cgroup(key));if(!e)return;const F=K.fx;if(F.E&&F.E.c!==e.c&&F.ex>.05)F.nx=e;else{F.E=e;F.nx=null}F.hold=sec};
- g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;faceTick(K,dt);if(K.wand)K.wand.visible=g.want!=='sit';
+ g.mouthPrep=()=>K&&mouthPrep(K);g.say=(a,tr)=>{if(K&&mouthPrep(K))K.talk={a,tr,c:-1,n:0,t0:performance.now()}};   // a: 재생 중인 Audio, tr: Mouth.track 결과
+ g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;faceTick(K,dt);mouthTick(K);if(K.wand)K.wand.visible=g.want!=='sit';
    if(g.D&&(g.want!=='idle'))danceEnd(K,g);
    if(g.D){if(danceTick(K,g,dt))return}
    if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+JSON.stringify(g.cross||0)+JSON.stringify(g.sitP||0)+g.seat+(g.rise||0)+g.position.y+g.rotation.y+KC.sc+g.scale.y;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k;K.h0=K.B.head.quaternion.clone();K.n0=K.B.neck_01.quaternion.clone();for(const me of K.crossM)me.visible=!!(g.cross&&g.seat!=null)}lx=null;jig(K,dt,.4);gestTick(K,g,dt);staffTick(K,g);return}
