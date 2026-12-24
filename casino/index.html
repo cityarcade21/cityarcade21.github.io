@@ -993,8 +993,8 @@ function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.upda
 // seated at the table: camera above and behind Kay, whole table in view (option B, 2026-12-04)
 let CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};
 // 휴대폰 블랙잭 카메라 [높이, 테이블에서 뒤로, 보는 높이, 보는 z, 화각]. 시험 ?bjc=3.4,6.8,.2,1.9,80
-// 휴대폰 1인칭 블랙잭 카메라 [눈높이, 테이블에서 뒤로, 보는 높이]. 시험 ?fpc=1.3,2.95,.5
-const FPC=(new URLSearchParams(location.search).get('fpc')||'1.3,2.95,.5').split(',').map(Number);
+// 휴대폰 1인칭 블랙잭 카메라 [눈높이, 테이블에서 뒤로, 보는 높이]. 2026-12-25 사용자 선택 A: 얼굴이 안 잘리게 조금 멀리(전 1.3,2.95,.5). 시험 ?fpc=1.3,3.25,.6
+const FPC=(new URLSearchParams(location.search).get('fpc')||'1.3,3.25,.6').split(',').map(Number);
 const BJC=(new URLSearchParams(location.search).get('bjc')||'3.4,6.8,.2,1.9,80').split(',').map(Number);
 function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
  if(CUR.kind==='slot'){slotWall(dt);return}
