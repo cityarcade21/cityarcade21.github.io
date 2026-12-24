@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 .chips{background:rgba(0,0,0,.55);border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;font:16px Bungee;color:#ffd24a}
 .tr{display:flex;gap:8px;align-items:center}
 .btn{background:rgba(0,0,0,.55);border:2px solid #fff4;border-radius:12px;padding:8px 12px;font:700 13px Inter;color:#fff;cursor:pointer}
-#joyZone{position:fixed;left:0;bottom:0;width:60%;height:45%;z-index:3}
+#joyZone{position:fixed;left:0;bottom:0;width:45%;height:35%;z-index:3}/* 2026-12-24 사용자 선택 3: 누르는 구역 좁힘(전 60%×45%) */
 #joy{position:fixed;left:34px;bottom:calc(60px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:3px solid #fff5;background:#0005;z-index:4;pointer-events:none}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff8}
 #sit{position:fixed;right:30px;bottom:calc(80px + env(safe-area-inset-bottom));width:110px;height:110px;border-radius:50%;background:#ff3d8b;font:18px Bungee;display:none;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 24px #ff3d8b;line-height:1.1;z-index:5;cursor:pointer;border:0;color:#fff}
@@ -370,7 +370,7 @@ body.fp #bHands{top:38%}
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
-<script src="sound.js?v=4"></script>
+<script src="sound.js?v=6"></script>
 <script>
 'use strict';
 // ---------- chips (saved in this browser) ----------
@@ -1058,10 +1058,16 @@ const gbT=[0,0];
 const DV={bj:CAST.bj?SP[CAST.bj].sv:'bf_alice',bac:CAST.bac?SP[CAST.bac].sv:'bm_daniel',hold:CAST.hold?SP[CAST.hold].sv:'af_kore'};// a friend dealer speaks in their own voice (2026-12-15)
 const DLN_BJ={deal:["Cards coming out.","Good luck, everyone.","Here we go."],bj:["Blackjack! Nicely done.","Twenty-one. Very nice."],dbust:["Dealer busts.","Too many for me."],
  dbj:["Dealer has blackjack. Sorry, folks."],win:["Player wins.","Nicely played."],push:["Push. Your bet stays."],house:["House takes this one.","Better luck next hand."]};
+// 1점 차로 갈린 판에만 나오는 말(2026-12-24 카지노14 사용자 "아슬아슬 딜러가 졌을 때 또는 이겼을 때 특별한 멘트", 후보 40줄 전부): dl 딜러가 짐·dw 딜러가 이김, kw·kl 케이가 받아침
+// 목소리: 딜러는 메이·미도리(casino/voice/mayparker·midori), 케이는 af_bella — tools/voice/casino_close.py
+const CLOSE={dl:["One point. One!","So close I could taste it.","You beat me by a hair, Kay.","One more pip and it was mine.","That one stings.","By one? Really?","I had you. Almost.","The cards love you tonight.","One point. I'll remember that.","Close only counts for you, it seems."],
+ dw:["By one. I'll take it.","That was close. Too close for you.","One point is still a win.","Just enough.","So close, Kay. So close.","The house wins by a whisker.","One point. That's all it takes.","Almost had me.","Tight one. My favorite kind.","A hair's width. Mine."],
+ kw:["One point is all I need.","Close? I call it perfect.","By one. On purpose.","Too close for you, not for me.","That's called timing.","I like it tight.","One point richer.","Did that hurt? It looked like it hurt.","Barely counts. Still counts.","Don't cry on the cards."],
+ kl:["One point. Seriously?","You're kidding me.","By one. Of course.","That's just rude.","I felt that one.","So close it's insulting.","One point. I want it back.","Fine. Enjoy your one point.","Next hand, I take that point back.","The table hates me."]};
 const DLN_BAC={deal:["No more bets.","Cards, please."],p:["Player wins.","Player, this time."],b:["Banker wins.","Banker takes it."],t:["It's a tie!"]};
 const DLN_HOLD={deal:["Blinds, please.","New hand. Good luck."],FLOP:["The flop."],TURN:["The turn."],RIVER:["And the river."],SHOWDOWN:["Let's see them."]};
 let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;hVoice(v,t)}
-let dT;function dsay(kind,k,p){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;hVoice(DV[kind],t);
+let dT;function dsay(kind,k,p,txt){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=txt||pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;hVoice(DV[kind],t);
  const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);if(+getComputedStyle(b).opacity>.1)return 1;b.textContent='Dealer: "'+t+'"';dealerBub(b,kind);b.style.opacity=1;clearTimeout(dT);
  dT=setTimeout(()=>{if(b.textContent.startsWith('Dealer'))b.style.opacity=0},2400);return 1}
 function gsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(seats[i],GL,t,'bj');if(Math.random()<.5)vSay(seats[i]&&seats[i].v,t);const b=$(i?'gbubR':'gbubL');b.textContent=t;b.style.opacity=1;clearTimeout(gbT[i]);gbT[i]=setTimeout(()=>b.style.opacity=0,2200)}
@@ -1095,7 +1101,7 @@ function dealerBub(b,kind){const T=tables.find(t=>t.name==={bj:'BLACKJACK',bac:'
  V3.set(0,1.76,0);f.localToWorld(V3);V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
  st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top-2)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='190px';st.transform='translate(-50%,-100%)';st.textAlign='center';
  if(innerWidth<innerHeight){const w=b.offsetWidth/2,x=parseFloat(st.left);st.left=Math.max(w+6,Math.min(x,innerWidth*.69-w))+'px'}}// 휴대폰: 오른쪽 위 딜러 카드를 가리지 않게 왼쪽으로 비킴
-function say(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
+function say(t,p){if(p!==undefined&&Math.random()>p)return;if(vForce){lastV=-1e9;hVoice('af_bella',t)}else if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
 const pick=a=>a[Math.random()*a.length|0];
 // 케이 대사(2026-12-19 사용자 승인): CK 세 게임 공통, LN·LNB·LNH 게임 전용. 원문 목록 docs/KAY_LINES.md 카지노. 목소리 tools/voice/casino_tables.py·casino_holdem.py
 const CK={
@@ -1174,7 +1180,9 @@ function settle(){
  const net=pay-stake,sub=net>0?'+'+fmt(net):net<0?'−'+fmt(-net):'Bet returned';
  S.chips+=pay;save();showChips();
  const r=$('result');r.innerHTML=HEAD[k]+'<small>'+sub+'</small>';r.style.display='block';
- {const ds=dsay('bj',{bj:'bj',dbust:'dbust',dbj:'dbj',push:'push',win:'win'}[k]||'house',.45);setTimeout(()=>say(pick(LINE[k]),.7),ds?1700:0)}
+ const close1=(k==='win'||k==='lose')&&Math.abs(total(P)-total(D))===1;   // 1점 차: 딜러가 한마디, 케이가 받아침(늘 나옴)
+ if(close1){vForce=1;lastV=-1e9;const ds=dsay('bj','house',1,pick(k==='win'?CLOSE.dl:CLOSE.dw));vForce=0;setTimeout(()=>{vForce=1;if(curV&&!curV.paused&&!curV.ended)curT=-1e9;say(pick(k==='win'?CLOSE.kw:CLOSE.kl));vForce=0},ds?2700:0)}
+ else{const ds=dsay('bj',{bj:'bj',dbust:'dbust',dbj:'dbj',push:'push',win:'win'}[k]||'house',.45);setTimeout(()=>say(pick(LINE[k]),.7),ds?1700:0)}
  let talked=false;
  seats.forEach((g,i)=>{if(!g)return;const [gk,gp]=outcome(g.hand,g.bet),gn=gp-g.bet;g.turn=false;
   if(gk==='bust'){setSt(g,'bust','BUST')}
@@ -1188,7 +1196,7 @@ function shuffleSeats(){
   else if(!g&&Math.random()<.3){const c=pickRoam(bjOK);if(c){roam.splice(roam.indexOf(c),1);seatGuest(i,c);gsay(i,pick(GL.join))}}}}
 // 판 사이 딜러 가슴춤(2026-12-23 카지노14 사용자 "중간중간에 랜덤으로 딜러가 가슴춤을 추고 다음판 시작"): NEXT HAND를 누르면 BJ_DANCE_P 확률로
 // 딜러가 어깨 털기(shimmy)를 BJ_DANCE_SEC초 추고 나서 거는 화면. 시험 ?dance=1이면 늘 춤. 춤추는 동안 dealerDance가 멈추지 않게 d.rd
-const BJ_DANCE_P=/[?&]dance=1/.test(location.search)?1:.075/* 사용자 "확률 절반으로" 2026-12-23 .3→.15, 2026-12-24 .15→.075 */,BJ_DANCE_SEC=4.5;let bjDanceOn=false;
+const BJ_DANCE_P=/[?&]dance=1/.test(location.search)?1:.03/* 사용자: 2026-12-23 .3→.15, 2026-12-24 .15→.075→.03("판 사이 딜러 춤: 3%") */,BJ_DANCE_SEC=4.5;let bjDanceOn=false;
 $('next').onclick=()=>{if(st!=='done'||bjDanceOn)return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
  shuffleSeats();resetSeats();
  const go=()=>{bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()},d=(tables.find(t=>t.name==='BLACKJACK')||{g:{}}).g.dealer;
@@ -1369,8 +1377,8 @@ const GLH={think:["Hmm...","Let me think.","Decisions, decisions.","What do you 
  bust:["I'm busted. Good game.","That's my night."],join:["Deal me in.","Mind if I sit?"],leave:["Good luck, Kay.","I'm cashing out."]};
 // voices (Kokoro, tools/voice/casino_holdem.py): Kay af_bella, each guest its own g.v; files casino/voice/<v>/<slug>.mp3, fetched on first use
 const HWORD={check:"Check.",call:"Call.",bet:"Bet.",raise:"Raise.",fold:"Fold.",allin:"All in!"};
-const VOICE_P=.5;const hVC={};let curV=null,curT=0;function hVoice(v,t){if(!soundOn||!v||!t)return;if(curV&&!curV.paused&&!curV.ended&&performance.now()-curT<8000)return;   // 한 번에 한 명만 소리(2026-12-20 사용자 "딜러나 손님들중 아무나 1명만 말한다 오디오안겹치게 나머지는 텍스트만") — 말하는 중이면 말풍선만
- if(Math.random()>=VOICE_P)return;   // 2026-12-24 사용자 "음성이 너무 자주 나와서 지금의 절반만": 절반은 말풍선만
+const VOICE_P=.5;let vForce=0;/* vForce: 1점 차 대사는 늘 목소리(2026-12-24 사용자 선택 2) */const hVC={};let curV=null,curT=0;function hVoice(v,t){if(!soundOn||!v||!t)return;if(curV&&!curV.paused&&!curV.ended&&performance.now()-curT<8000)return;   // 한 번에 한 명만 소리(2026-12-20 사용자 "딜러나 손님들중 아무나 1명만 말한다 오디오안겹치게 나머지는 텍스트만") — 말하는 중이면 말풍선만
+ if(!vForce&&Math.random()>=VOICE_P)return;   // 2026-12-24 사용자 "음성이 너무 자주 나와서 지금의 절반만": 절반은 말풍선만
  const u='voice/'+v+'/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.mp3';
  lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));curV=a;curT=performance.now();a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
 let hst='done',HP=[],hBoard=[],hPot=0,hCurBet=0,hMinR=BB,hBtn=-1,hTurn=-1,hSize='half',hKayRes=null,hDeck=[],hStreet='',hShow=false,hKayLast='';

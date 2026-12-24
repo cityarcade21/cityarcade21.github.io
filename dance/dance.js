@@ -37,11 +37,12 @@ function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis')
 /* 통치마(2026-12-18 어려운 일 32, 사용자 "치마가 쪼그릴 때 바지처럼 두 다리로 갈라짐", 메이 승무원 치마): 옷 파일의 메시에 tube:[높이,앞 z,뒤 골반 몫(없으면 0)]가 있으면
    ① 허벅지 몫을 좌우 반반으로(두 다리 평균을 따라 한 통으로 움직임 — 좌우를 자리로 나누면 다리마다 반쪽이 따라가 바지처럼 갈라짐)
    ② 치마 높이의 '높이' 비율 아래·앞쪽(z > 앞 z)은 골반 몫을 허벅지로 넘김(앞은 허벅지를 다 따라가야 무릎 굽힐 때 허벅지가 앞을 안 뚫고, 뒤는 골반 몫이 남아야 허벅지 뒤가 안 뚫음) */
-function tubeSkirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
-  for(const m of O.meshes){if(!m.tube)continue;const P=m.pos,n=P.length,SI=m.skinIndex.slice(),SW=m.skinWeight.slice(),[PC,FR,BK=0]=m.tube;let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+const TBK=(x=>x?+x[1]:null)(/[?&]tbk=([-\d.]+)/.exec(location.search));
+function tubeSkirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);let hb=bi('skirt_tube_l');const hL=M.bones[tl].head,hR=M.bones[tr].head,hw=Math.abs(hL[0]-hR[0])/2,sl=Math.sign(hL[0])||1,cx=(hL[0]+hR[0])/2;
+  for(const m of O.meshes){if(!m.tube)continue;if(hb<0&&!/[?&]notb/.test(location.search)){const h=[cx,(hL[1]+hR[1])/2,(hL[2]+hR[2])/2];hb=M.bones.length;for(const sd of ['l','r'])M.bones.push({name:'skirt_tube_'+sd,parent:'pelvis',head:h,tail:[h[0],h[1]-1,h[2]]})}const P=m.pos,n=P.length,SI=m.skinIndex.slice(),SW=m.skinWeight.slice(),[PC,FR,BK0=0]=m.tube,BK=TBK==null?BK0:TBK;let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
     for(let v=0;v<n;v++){const o4=4*v;let a=0,th=0;const ot=[];for(let j=0;j<4;j++){const b=SI[o4+j],w=SW[o4+j];if(b===pv)a+=w;else if(b===tl||b===tr)th+=w;else if(w>0)ot.push([b,w])}
       if(a+th<=0)continue;const mv=a*(1-sm((P[v][1]-(y0+(y1-y0)*PC))/((y1-y0)*.3)))*sm((P[v][2]-FR)/.6);a-=mv;th+=mv;{const lo=1-sm((P[v][1]-(y0+(y1-y0)*PC))/((y1-y0)*.3)),bk=BK*(a+th)*lo*(1-sm((P[v][2]-FR)/.6));if(a<bk){th-=bk-a;a=bk}}   /* BK: 뒤쪽 아래는 골반 몫이 적어도 이만큼(원래 승무원 치마는 밑단이 허벅지만 따라가 뒤 허벅지가 뚫음) */
-      const o=[[pv,a],[tl,th/2],[tr,th/2]].concat(ot).sort((x,y)=>y[1]-x[1]).slice(0,4);let t=0;for(const e of o)t+=e[1];for(let j=0;j<4;j++){SI[o4+j]=o[j]?o[j][0]:0;SW[o4+j]=o[j]?o[j][1]/t:0}}
+      const wl=hb<0?.5:sm((sl*(P[v][0]-cx)+hw*1.2)/(hw*2.4)),o=(hb<0?[[pv,a],[tl,th/2],[tr,th/2]]:[[pv,a],[hb,th*wl],[hb+1,th*(1-wl)]]).concat(ot).sort((x,y)=>y[1]-x[1]).slice(0,4);let t=0;for(const e of o)t+=e[1];for(let j=0;j<4;j++){SI[o4+j]=o[j]?o[j][0]:0;SW[o4+j]=o[j]?o[j][1]/t:0}}
     m.skinIndex=SI;m.skinWeight=SW}}
 /* 긴 드레스(베스 longtee) 종아리 깨짐(2026-12-13 사용자 "종아리깨짐개선"): 원래 무게는 무릎에서 허벅지→종아리가 1칸 만에 바뀌어 무릎을 굽히면 뒤쪽이 톱니로 찢어지고 종아리 살이 비침.
    골반·허벅지·종아리 몫의 합은 그대로 두고 위치로만 다시 나눔: 높이(엉덩이→골반·허벅지, 무릎 위 .3~아래 .3 허벅지 길이에서 허벅지→종아리, 뒤쪽은 .8까지 넓게 = 무릎 뒤 오금에 접혀 들지 않고 엉덩이→종아리로 한 판), 좌우(가운데 반반). 발 몫은 종아리로 넘김(밑단 톱니), 드레스 속 다리 살은 안 그림 */
@@ -190,12 +191,21 @@ function pose(K,t,P,dt){const B=K.B,c=Object.assign({},C,P.c||{}),f=P.speed||1.5
   if(c.hand==='knee'){aim(K,'upperarm_r','lowerarm_r',[-.12,-.75,.65],ein);aim(K,'lowerarm_r','hand_r',[.05,-.95,.3],ein);aim(K,'upperarm_l','lowerarm_l',[.12,-.75,.65],ein);aim(K,'lowerarm_l','hand_l',[-.05,-.95,.3],ein)}
   // 가슴 출렁임: 몸통 흔들림을 용수철로 늦게 따라감(게임 kayJig보다 단순)
   if(B.breast_l){const j=spring(S,'bj',bb,w*1.3,.18+.3*(1-e),dt)-bb;for(const sd of ['l','r']){const bn=B['breast_'+sd];if(!bn.r0)bn.r0=bn.position.clone();bn.position.copy(bn.r0);bn.position.y+=j*.25*ein}}
-  K.root.updateMatrixWorld(true)}
+  K.root.updateMatrixWorld(true);tube(K)}
 function stand(K,t){const B=K.B,w=Math.sin(t*1.3+(K.ph||0));B.pelvis.position.set(K.px+.12*w,K.py,B.pelvis.position.z);B.pelvis.quaternion.setFromAxisAngle(Z,.02*w);
   for(const sd of ['l','r']){B['thigh_'+sd].quaternion.setFromAxisAngle(Z,-.02*w);B['calf_'+sd].quaternion.identity();B['foot_'+sd].quaternion.identity();
     if(K.heel){B['foot_'+sd].quaternion.setFromAxisAngle(X,K.heel.foot*D);if(B['ball_'+sd])B['ball_'+sd].quaternion.setFromAxisAngle(X,-(K.heel.toe||K.heel.foot)*D)}}
   K.root.position.y=(K.y0||0)+(K.heel?K.heel.lift/.11:0);B.spine_01.quaternion.setFromAxisAngle(Z,-.015*w);B.spine_02.quaternion.identity();B.head.quaternion.setFromAxisAngle(Z,.02*w);
   for(const s of ['l','r']){const g=s==='l'?1:-1;aim(K,'upperarm_'+s,'lowerarm_'+s,[.2*g,-1,.04],1);aim(K,'lowerarm_'+s,'hand_'+s,[.1*g,-1,.14],1)}
-  K.root.updateMatrixWorld(true)}
-window.Dance={load,build,pose,stand,aim,C};
+  K.root.updateMatrixWorld(true);tube(K)}
+/* 통치마 뼈(2026-12-24 페이블37, 사용자 "승무원 치마 앞 밑단이 한쪽은 들리고 한쪽은 처짐"): 치마가 두 허벅지를 그대로 따라가면 다리의 옆 기울기·비틀림까지 따라 돌아
+   뒤(골반을 따름)와 어긋나 밑단이 비뚤어짐 → 골반에 붙인 뼈 skirt_tube가 두 허벅지 평균의 앞뒤 굽힘은 돌려서, 옆 기울기는 돌리지 않고 옆으로 밀어서(기울이기 — 밑단 높이는 그대로, 다리는 치마 안에 남음) 따라가고,
+   치마의 허벅지 몫은 이 뼈에 묶음(tubeSkirt). 자세 함수 끝마다 부름(pose·stand·hips.js·moves.js). ?notb 로 끔(예전처럼 두 허벅지 반반) */
+const _tm=new T.Matrix4(),TUBE_ROLL=+(/[?&]tbr=([-\d.]+)/.exec(location.search)||[0,0])[1];   /* 옆 기울기 중 치마를 돌려서 따라가는 몫(0=밀기만). 올리면 앞 밑단이 더 수평이지만 앞 허벅지에 살 구멍 */
+function tube(K){if(!K.B.skirt_tube_l)return;const a=K.B.thigh_l.quaternion,b=K.B.thigh_r.quaternion,g=a.dot(b)<0?-1:1;q1.set(g*a.x+b.x,g*a.y+b.y,g*a.z+b.z,g*a.w+b.w).normalize();
+  v1.set(0,-1,0).applyQuaternion(q1);const th=Math.atan2(-v1.z,-v1.y),rz=TUBE_ROLL*Math.atan2(v1.x,Math.hypot(v1.y,v1.z)),ax=v1.x;
+  const sl=Math.sign(K.B.thigh_l.position.x-K.B.thigh_r.position.x)||1;
+  for(const sd of ['l','r']){const h=K.B['skirt_tube_'+sd];v1.set(0,-1,0).applyQuaternion(K.B['thigh_'+sd].quaternion);h.matrixAutoUpdate=false;const out=Math.max(0,(sd==='l'?sl:-sl)*(v1.x-ax))*(sd==='l'?sl:-sl);   /* 다리가 평균보다 바깥으로 벌어질 때만 그쪽 반을 더 밂(안으로 모일 때 따라가면 치마가 허벅지보다 좁아져 살이 뚫음) */
+    h.matrix.makeRotationZ(rz).multiply(_tm.makeRotationX(th)).multiply(_tm.set(1,-(ax+out-TUBE_ROLL*ax),0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1)).setPosition(h.position);h.updateMatrixWorld(true)}}
+window.Dance={load,build,pose,stand,aim,tube,C};
 })();
