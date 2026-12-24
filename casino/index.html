@@ -938,16 +938,15 @@ function moveKay(nx,nz){const DW=DOOR-.35,inDoor=Math.abs(kay.position.z-VZC)<=D
   if(nx<SOFA.x+.8&&Math.abs(nz-SOFA.z)<2)nx=SOFA.x+.8}// VIP room (behind the left wall)
  else{nx=Math.min(X1-1.6,nx);nz=Math.max(Z0+.8,Math.min(2.5,nz));if(nx<X0+1.6){if(inDoor)nz=cl(nz);else nx=X0+1.6}}
  // 테이블: 딜러 옆(말굽 안쪽 파인 자리)까지 들어갈 수 있게(2026-12-24 카지노14 사용자 "딜러 옆으로 가려면 튕겨져 나오는데 그냥 갈 수 있게, 음료 바 포함").
- // 뒤쪽 반(딜러 등 뒤)은 열려 있고, 앞쪽 반은 파인 자리(반지름 NOTCH_IN) 안만 열림. 딜러 몸(.45)만 막음. 전에는 뒤 1.1·앞 3.5 원이라 옆으로 돌면 3.5 밖으로 튕겼음
+ // 뒤쪽 반(딜러 등 뒤)은 열려 있고, 앞쪽 반은 파인 자리(반지름 NOTCH_IN) 안만 열림. 전에는 뒤 1.1·앞 3.5 원이라 옆으로 돌면 3.5 밖으로 튕겼음
  for(const t of tables){const dx=nx-t.x,dz=nz-t.z,d=Math.hypot(dx,dz)||1e-6,sr=Math.sin(t.r||0),cr=Math.cos(t.r||0);
   if(t.vip){const r=tBack(t,dx,dz)?1.1:3.5;if(d<r){nx=t.x+dx/d*r;nz=t.z+dz/d*r}continue}
   if(!tBack(t,dx,dz)&&d>NOTCH_IN&&d<3.5){const px=kay.position.x-t.x,pz=kay.position.z-t.z,pd=Math.hypot(px,pz);
    if(tBack(t,px,pz)){const lz=dx*sr+dz*cr+.001;nx-=sr*lz;nz-=cr*lz}   // 뒤에서 왔으면 테이블 뒷선에서 멈춤
    else{const r=pd<=NOTCH_IN+.02?NOTCH_IN:3.5;nx=t.x+dx/d*r;nz=t.z+dz/d*r}}
-  const bx=nx-(t.x+sr*.73),bz=nz-(t.z+cr*.73),bd=Math.hypot(bx,bz);if(bd<.45){if(bd<1e-4){nx-=sr*.45;nz-=cr*.45}else{nx+=bx/bd*(.45-bd);nz+=bz/bd*(.45-bd)}}}
+  }// 딜러·바텐더 몸은 막지 않고 그냥 지나감(2026-12-25 카지노16 사용자 "딜러 바로 앞으로 가도 안 튕기게 그냥 지나가게")
  // 음료 바: 카운터·의자 자리(|x|<3.5, z -18.65~-16.6)만 막고, 양 끝으로 돌아 카운터 뒤 바텐더 옆까지 갈 수 있음
  if(Math.abs(nx)<3.5&&nz<-16.6&&nz>-18.65){const pz=kay.position.z,px=kay.position.x;if(pz>=-16.6)nz=-16.6;else if(pz<=-18.65)nz=-18.65;else nx=px<0?-3.5:3.5}
- if(barMIA&&nz<-18){const bx=nx-barMIA.position.x,bz=nz-barMIA.position.z,bd=Math.hypot(bx,bz);if(bd<.42&&bd>1e-4){nx+=bx/bd*(.42-bd);nz+=bz/bd*(.42-bd)}}
  kay.position.x=nx;kay.position.z=nz}
 function stepFP(dt){
  let mx=jx,mz=jz;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;
@@ -985,7 +984,7 @@ function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.upda
  stepGuests(dt);stepTalk(dt);stepVipLobby(dt);if(window.stepCrime)stepCrime(dt);
  near=null;for(const t of tables){if(t.vip)continue;const d=Math.hypot(kay.position.x-t.x,kay.position.z-t.z);if(d<4.3&&kay.position.z>t.z)near=t}
  if(Math.abs(kay.position.x-BAR.x)<3&&kay.position.z<BAR.z+3&&kay.position.z>BAR.z-1)near=BAR_SPOT;if(kay.position.z<-8)barMan();
- if(Math.abs(kay.position.x)>X1-(near?2.1:2.9))for(const m of slots)if(m.x*kay.position.x>0&&Math.abs(kay.position.z-m.z)<1.3){near=SLOT_SPOT;SLOT_SPOT.m=m}
+ if(kay.position.x>X0&&Math.abs(kay.position.x)>X1-(near?2.1:2.9))for(const m of slots)if(m.x*kay.position.x>0&&Math.abs(kay.position.z-m.z)<1.3){near=SLOT_SPOT;SLOT_SPOT.m=m}
  $('sit').style.display=near&&near.open?'flex':'none';
  const h=$('hint');if(near){const n=(near.name==='BACCARAT'?bseats:near.name==="HOLD'EM"?hseats:seats).filter(Boolean).length;h.textContent=near===SLOT_SPOT?'LUCKY 7 SLOT · TAP SIT':near===BAR_SPOT?('DRINK BAR · '+(barSeats.filter(Boolean).length?barSeats.filter(Boolean).length+' AT THE BAR':BARN+' IS FREE')+' · TAP SIT'):near.open?(near.name+' · '+(n?n+(n>1?' PLAYERS':' PLAYER'):'EMPTY TABLE')+' · TAP SIT'):'COMING SOON';h.style.opacity=1}else h.style.opacity=0;
  slotWall(dt);
@@ -996,6 +995,7 @@ let CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};
 // 휴대폰 1인칭 블랙잭 카메라 [눈높이, 테이블에서 뒤로, 보는 높이]. 2026-12-25 사용자 선택 A: 얼굴이 안 잘리게 조금 멀리(전 1.3,2.95,.5). 시험 ?fpc=1.3,3.25,.6
 const FPC=(new URLSearchParams(location.search).get('fpc')||'1.3,3.25,.6').split(',').map(Number);
 const BJC=(new URLSearchParams(location.search).get('bjc')||'3.4,6.8,.2,1.9,80').split(',').map(Number);
+const _q=n=>{const v=new URLSearchParams(location.search).get(n);return v?v.split(',').map(Number):null},BFC=_q('bfc'),B3C=_q('b3c');// 시험용: 휴대폰 바카라 1인칭 ?bfc=눈높이,뒤로,보는높이 · 3인칭 ?b3c=높이,뒤로,보는높이,보는앞뒤,시야각
 function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
  if(CUR.kind==='slot'){slotWall(dt);return}
  const k=innerWidth>innerHeight?.72:1,T=CUR.T;// wide screens: closer so the seats spread out
@@ -1005,8 +1005,9 @@ function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)
   if(FP){cam.position.set(T.x+Math.sin(a)*2.95,1.3,T.z+Math.cos(a)*2.95);cam.lookAt(T.x,.5,T.z-.3)}
   else if(k===1){cam.position.set(T.x,2.7,T.z+6.6);cam.lookAt(T.x,.8,T.z)}// phone portrait: lower, facing the dealer (option A, 2026-12-19)
   else{cam.position.set(T.x+.5,.2+5.2*k,T.z+2.6+4.8*k);cam.lookAt(T.x+.2,.2,T.z+1.6-(1-k)*1.6)}cam.updateMatrixWorld();return}
- if(innerWidth>innerHeight&&!FP){}else if(FP){if(innerWidth>innerHeight&&CUR.kind==='bj'){cam.position.set(T.x,1.5,T.z+2.95);cam.lookAt(T.x,1.12,T.z-.3)}/* PC 1인칭 블랙잭: 사람이 1.2배라 딜러 머리가 잘려 눈높이·시선을 올림(2026-12-24 사용자 시안) */else if(CUR.kind==='bj'){const c=FPC;cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+.3)}else{cam.position.set(T.x,1.3,T.z+2.95);cam.lookAt(T.x,.5,T.z+.3)}}// Kay's eyes on the stool
+ if(innerWidth>innerHeight&&!FP){}else if(FP){if(innerWidth>innerHeight&&CUR.kind==='bj'){cam.position.set(T.x,1.5,T.z+2.95);cam.lookAt(T.x,1.12,T.z-.3)}/* PC 1인칭 블랙잭: 사람이 1.2배라 딜러 머리가 잘려 눈높이·시선을 올림(2026-12-24 사용자 시안) */else if(CUR.kind==='bj'){const c=FPC;cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+.3)}else if(CUR.kind==='bac'&&BFC){const c=BFC;cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+.3)}else{cam.position.set(T.x,1.3,T.z+2.95);cam.lookAt(T.x,.5,T.z+.3)}}// Kay's eyes on the stool
  else if(CUR.kind==='bj'){const c=BJC;cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+c[3]);if(cam.fov!==c[4]){cam.fov=c[4];cam.updateProjectionMatrix()}}// 휴대폰 블랙잭: 정면에서 딜러 가까이, 양옆 손님도 보이게(2026-12-19 카지노10 사용자 선택: 양옆 손님 보이기 우선)
+ else if(CUR.kind==='bac'&&B3C){const c=B3C;cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+c[3]);if(c[4]&&cam.fov!==c[4]){cam.fov=c[4];cam.updateProjectionMatrix()}}
  else{cam.position.set(T.x,.2+5.2*k,T.z+2.4+4.8*k);cam.lookAt(T.x,.2,T.z+2.4-(1-k)*1.6)}if(FP&&CUR.kind==='bj'&&innerWidth<innerHeight&&cam.fov!==62){cam.fov=62;cam.updateProjectionMatrix()}cam.updateMatrixWorld();
  // guest name tags and speech bubbles sit just above each 3D guest's head
  const tb=$(CUR.ov),W=tb.clientWidth,Hh=tb.clientHeight,ox=tb.getBoundingClientRect().left;// name tags may sit outside the centered column
