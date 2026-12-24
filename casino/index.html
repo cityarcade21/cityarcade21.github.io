@@ -142,6 +142,27 @@ body.fp #bHands{top:38%}
 #bResult{position:absolute;left:0;right:0;top:calc(66% + 40px);text-align:center;font:30px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
 #bResult small{display:block;font:800 15px Inter;color:#fff;margin-top:4px}
 #result small{display:block;font:800 16px Inter;color:#fff;margin-top:4px}
+/* slot machine (2026-12-24 사용자 선택 1111: A 클래식 3릴·$5/$25/$100·약 95%·SIT→SPIN, 시안 docs/mockups/casino_slot_screens.html) */
+#slot{position:fixed;inset:0;z-index:10;display:none;background:radial-gradient(120% 70% at 50% 0%,#3a1d57 0%,#150c22 60%,#0d0a14 100%);overflow:hidden}
+#slotS{position:absolute;left:50%;top:0;width:390px;height:844px;margin-left:-195px;transform-origin:50% 0}
+#slotS .top{position:absolute;top:18px}
+#slName{position:absolute;left:0;right:0;top:74px;text-align:center;font:30px Bungee;letter-spacing:1px;color:#ffd24a;text-shadow:0 0 14px #ff9d00}
+#slCab{position:absolute;left:22px;right:22px;top:130px;border-radius:22px;padding:14px;background:linear-gradient(#d9a938,#8a5a12);box-shadow:0 0 0 4px #5a3a08,0 14px 30px rgba(0,0,0,.6)}
+#slWin{background:#1a0f08;border-radius:14px;padding:12px;position:relative}
+#slReels{display:flex;gap:8px;height:250px}
+.slReel{flex:1;background:linear-gradient(#d9d2c3,#fff 30%,#fff 70%,#d9d2c3);border-radius:10px;overflow:hidden;position:relative}
+.slStrip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.slStrip div{height:84px;display:flex;align-items:center;justify-content:center}.slStrip svg{width:74px;height:74px;display:block}
+#slLine{position:absolute;left:4px;right:4px;top:50%;height:4px;margin-top:-2px;background:#ff3d8b;box-shadow:0 0 10px #ff3d8b;border-radius:2px;opacity:.55}
+#slot.win #slLine{opacity:1;animation:slBlink .25s 8 alternate}@keyframes slBlink{to{background:#ffd24a;box-shadow:0 0 16px #ffd24a}}
+#slMsg{position:absolute;left:0;right:0;top:440px;text-align:center;font:24px Bungee;color:#ffd24a;white-space:nowrap}
+#slPay{position:absolute;left:22px;right:22px;top:486px;background:rgba(0,0,0,.45);border-radius:14px;padding:10px 12px;font:500 13px Inter;color:#e6dff5}
+#slPay div{display:flex;justify-content:space-between;align-items:center;padding:2px 0}#slPay b{color:#ffd24a;font:14px Bungee}#slPay span{display:flex;align-items:center;gap:3px}#slPay svg{width:22px;height:22px}
+#slBets{position:absolute;left:22px;right:22px;top:640px;display:flex;gap:8px}
+#slBets button{flex:1;border-radius:12px;padding:9px 0;font:15px Bungee;background:#241a36;border:2px solid #4b3a6b;color:#cbbfe6;cursor:pointer}
+#slBets button.on{background:#ffd24a;border-color:#fff3b0;color:#2a1400}#slBets button:disabled{opacity:.35}
+#slSpin{position:absolute;left:50%;top:696px;margin-left:-61px;width:122px;height:122px;border-radius:50%;border:0;font:30px Bungee;color:#fff;background:radial-gradient(circle at 35% 30%,#ff86b6,#ff3d8b 55%,#b81859);box-shadow:0 8px 0 #7c0f3c,0 0 30px rgba(255,61,139,.6);cursor:pointer}
+#slSpin:active,#slSpin.dn{transform:translateY(5px);box-shadow:0 3px 0 #7c0f3c,0 0 30px rgba(255,61,139,.6)}#slSpin:disabled{filter:grayscale(.6) brightness(.7)}
 /* drink bar (2026-12-06 user choice: back wall under the neon sign, talk first like mockup C, docs/mockups/casino_bar.png) */
 #bar{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0006,#0000 22%,#0000 48%,#000a 66%,#000e);overflow:hidden}
 @media (min-aspect-ratio:1/1){#bar{left:calc(50% - 260px);right:calc(50% - 260px);background:none;overflow:visible}}/* PC: 다른 테이블처럼 넓은 3D 화면 그대로, 가운데에 조작만(2026-12-24 사용자 "PC 음료바에 앉으면 모바일 버전으로 나옴" — 양옆을 어둡게 덮던 것과 세로 띠 배경을 뺌) */
@@ -359,6 +380,12 @@ body.fp #bHands{top:38%}
  <div class="acts" id="hDealActs" style="grid-template-columns:1fr"><button class="pink" id="hDeal">DEAL ▶</button></div>
 </div>
 
+<div id="slot"><div id="slotS">
+ <div class="top"><div class="chips" id="chips7">◉ $1,000</div><div class="tr"><button class="btn" id="slLeave" style="pointer-events:auto">✕ LEAVE</button></div></div>
+ <div id="slName">LUCKY 7</div>
+ <div id="slCab"><div id="slWin"><div id="slReels"><div class="slReel"><div class="slStrip"></div></div><div class="slReel"><div class="slStrip"></div></div><div class="slReel"><div class="slStrip"></div></div></div><div id="slLine"></div></div></div>
+ <div id="slMsg"></div><div id="slPay"></div><div id="slBets"></div><button id="slSpin">SPIN</button>
+</div></div>
 <div id="bar">
  <div class="top"><div class="chips" id="chips6">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="barLeave">✕ LEAVE</button></div></div>
  <div id="barSay"><b>MIA · BARTENDER</b><span id="barSayT"></span></div>
@@ -386,7 +413,7 @@ let S;try{S=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
 if(!S||typeof S.chips!=='number')S={chips:START,refill:''};
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
-function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips);document.getElementById('chips4').textContent='◉ '+fmt(S.chips);document.getElementById('chips5').textContent='◉ '+fmt(S.chips);document.getElementById('chips6').textContent='◉ '+fmt(S.chips)}
+function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips);document.getElementById('chips4').textContent='◉ '+fmt(S.chips);document.getElementById('chips5').textContent='◉ '+fmt(S.chips);document.getElementById('chips6').textContent='◉ '+fmt(S.chips);document.getElementById('chips7').textContent='◉ '+fmt(S.chips)}
 save();showChips();
 const $=id=>document.getElementById(id);
 
@@ -433,8 +460,8 @@ for(const side of[-1,1])for(let i=0;i<7;i++){if(side<0&&(i===2||i===3))continue;
  const z=3-i*3.1,x=side*(X1-.7);
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=-side*Math.PI/2;scene.add(g);
  B(1,1.9,.8,L(0x3b2a52),0,.95,0,g);B(1.05,.25,.85,goldM,0,1.98,0,g);
- const sm=new THREE.MeshBasicMaterial({color:slotCols[(i+(side>0?2:0))%4]});
- B(.7,.5,.02,sm,0,1.35,.41,g);slots.push(sm);B(.8,.1,.3,L(0x111111),0,.85,.5,g)}
+ const cv=document.createElement('canvas');cv.width=168;cv.height=120;const sm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)});sm.map.encoding=THREE.sRGBEncoding;
+ B(.7,.5,.02,sm,0,1.35,.41,g);slots.push({m:sm,cv,x,z,side,t:Math.random()*6,r:[0,0,0]});B(.8,.1,.3,L(0x111111),0,.85,.5,g)}
 // figures
 // ---------- Rocketbox characters (MIT, models/LICENSE.txt) ----------
 const GLTF=new THREE.GLTFLoader();GLTF.setMeshoptDecoder(MeshoptDecoder);
@@ -721,7 +748,7 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
 table(-5,-15,'BACCARAT',true,CAST.bac?{ch:CAST.bac}:['Police_Male_06','m']);// young man dealer (2026-12-04 user choice, docs/mockups/casino_bac_dealer3.png #3)
 table(5,-15,"HOLD'EM",true,CAST.hold?{ch:CAST.hold}:['Female_Adult_07_dealer','f'],HOLD_A);// young woman, wine vest + white shirt (2026-12-06 user choice #9, docs/mockups/casino_holdem_dealer_all.jpg)
 // ---------- drink bar (2026-12-06 user choice A spot + C screen, docs/mockups/casino_bar.png) ----------
-const BAR_SPOT={name:'BAR',open:true,x:0,z:-17.2};
+const BAR_SPOT={name:'BAR',open:true,x:0,z:-17.2};const SLOT_SPOT={name:'SLOT',open:true,m:null};
 {const bm=L(0x1d1430),top=L(0xc79a3a,{emissive:0x3a2600});
  B(6.4,1.0,.7,bm,0,.5,-18.1);B(6.6,.08,.86,top,0,1.04,-18.1);
  B(6.4,.04,.04,new THREE.MeshBasicMaterial({color:0xffc860}),0,.96,-17.74);// warm glow line under the top
@@ -952,15 +979,17 @@ function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.upda
  stepGuests(dt);stepTalk(dt);stepVipLobby(dt);if(window.stepCrime)stepCrime(dt);
  near=null;for(const t of tables){if(t.vip)continue;const d=Math.hypot(kay.position.x-t.x,kay.position.z-t.z);if(d<4.3&&kay.position.z>t.z)near=t}
  if(Math.abs(kay.position.x-BAR.x)<3&&kay.position.z<BAR.z+3&&kay.position.z>BAR.z-1)near=BAR_SPOT;if(kay.position.z<-8)barMan();
+ if(Math.abs(kay.position.x)>X1-(near?2.1:2.9))for(const m of slots)if(m.x*kay.position.x>0&&Math.abs(kay.position.z-m.z)<1.3){near=SLOT_SPOT;SLOT_SPOT.m=m}
  $('sit').style.display=near&&near.open?'flex':'none';
- const h=$('hint');if(near){const n=(near.name==='BACCARAT'?bseats:near.name==="HOLD'EM"?hseats:seats).filter(Boolean).length;h.textContent=near===BAR_SPOT?('DRINK BAR · '+(barSeats.filter(Boolean).length?barSeats.filter(Boolean).length+' AT THE BAR':BARN+' IS FREE')+' · TAP SIT'):near.open?(near.name+' · '+(n?n+(n>1?' PLAYERS':' PLAYER'):'EMPTY TABLE')+' · TAP SIT'):'COMING SOON';h.style.opacity=1}else h.style.opacity=0;
- const tt=performance.now()/1000;slots.forEach((s,i)=>s.color.setHSL(((i*.13+tt*.05)%1),.9,.55+.1*Math.sin(tt*3+i)).convertSRGBToLinear());
+ const h=$('hint');if(near){const n=(near.name==='BACCARAT'?bseats:near.name==="HOLD'EM"?hseats:seats).filter(Boolean).length;h.textContent=near===SLOT_SPOT?'LUCKY 7 SLOT · TAP SIT':near===BAR_SPOT?('DRINK BAR · '+(barSeats.filter(Boolean).length?barSeats.filter(Boolean).length+' AT THE BAR':BARN+' IS FREE')+' · TAP SIT'):near.open?(near.name+' · '+(n?n+(n>1?' PLAYERS':' PLAYER'):'EMPTY TABLE')+' · TAP SIT'):'COMING SOON';h.style.opacity=1}else h.style.opacity=0;
+ slotWall(dt);
 }
 // seated at the table: camera above and behind Kay, whole table in view (option B, 2026-12-04)
 let CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};
 // 휴대폰 블랙잭 카메라 [높이, 테이블에서 뒤로, 보는 높이, 보는 z, 화각]. 시험 ?bjc=3.4,6.8,.2,1.9,80
 const BJC=(new URLSearchParams(location.search).get('bjc')||'3.4,6.8,.2,1.9,80').split(',').map(Number);
 function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
+ if(CUR.kind==='slot'){slotWall(dt);return}
  const k=innerWidth>innerHeight?.72:1,T=CUR.T;// wide screens: closer so the seats spread out
  if(CUR.kind==='bar'){if(FP){cam.position.set(0,1.32,-17.05);cam.lookAt(0,1.45,-19.6)}else{cam.position.set(0,1.3+1.8*k,-12.9-1.2*(1-k));cam.lookAt(0,.95,-19.6)}cam.updateMatrixWorld();return}
  if(!FP&&innerWidth>innerHeight&&CUR.kind!=='bar'){cam.position.set(T.x,1.95,T.z+4.7);cam.lookAt(T.x,1.05,T.z-.4);cam.updateMatrixWorld();if(CUR.kind==='hold')return}// PC: back and low, the dealer's whole body above the table (option A, 2026-12-17)
@@ -1018,7 +1047,7 @@ addEventListener('pointerdown',()=>{if(!soundOn)return;if(AC&&AC.state!=='runnin
   const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
   try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(_){}},true);
  addEventListener('keydown',e=>{if(open&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();e.stopImmediatePropagation();go()}},true)})();
-const sitDown=()=>{if(!near||!near.open)return;if(near===BAR_SPOT)openBar();else if(near.name==='BACCARAT')openBac();else if(near.name==="HOLD'EM")openHold();else openTable()};
+const sitDown=()=>{if(!near||!near.open)return;if(near===SLOT_SPOT)openSlot();else if(near===BAR_SPOT)openBar();else if(near.name==='BACCARAT')openBac();else if(near.name==="HOLD'EM")openHold();else openTable()};
 $('sit').onclick=sitDown;
 addEventListener('keydown',e=>{if(e.code==='Enter'&&!tableOpen&&near&&near.open)sitDown()});
 
@@ -1026,8 +1055,8 @@ addEventListener('keydown',e=>{if(e.code==='Enter'&&!tableOpen&&near&&near.open)
 function checkBroke(){if(S.chips>=MIN_BET)return false;
  const can=S.refill!==today();$('brokeMsg').textContent=can?'Kay checks her pockets. The casino gives out free chips once a day.':'No more free chips today. The guests might tip you for a hand, though.';
  $('refill').style.display=can?'inline-block':'none';$('broke').style.display='flex';return true}
-$('refill').onclick=()=>{S.chips+=START;S.refill=today();save();showChips();$('broke').style.display='none';renderBet();renderBac();hRender()};
-$('brokeClose').onclick=()=>{$('broke').style.display='none';if(S.chips<MIN_BET&&tableOpen){if(CUR.kind==='bac')closeBac();else if(CUR.kind==='hold')closeHold();else closeTable()}}
+$('refill').onclick=()=>{S.chips+=START;S.refill=today();save();showChips();$('broke').style.display='none';renderBet();renderBac();hRender();slotUI()};
+$('brokeClose').onclick=()=>{$('broke').style.display='none';if(S.chips<MIN_BET&&tableOpen){if(CUR.kind==='slot')closeSlot();else if(CUR.kind==='bac')closeBac();else if(CUR.kind==='hold')closeHold();else closeTable()}}
 
 // ---------- blackjack ----------
 const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -1224,7 +1253,7 @@ $('next').onclick=()=>{if(st!=='done'||bjDanceOn)return;P=[];D=[];hole=true;rend
   setTimeout(()=>d.dance(hips?'hips':'shimmy',BJ_DANCE_SEC),TURN);
   setTimeout(()=>{d.rdY=d.rdBase;setTimeout(()=>{bjDanceOn=false;d.rd=false;d.rdY=null;d.rotation.y=d.rdBase;if(tableOpen&&CUR.kind==='bj'&&st==='done')go()},TURN)},TURN+BJ_DANCE_SEC*1000+200)}
  else go()};
-function tableKey(e){const k=e.code;if(CUR.kind==='bar'){barKey(e);return}if(CUR.kind==='bac'){bacKey(e);return}if(CUR.kind==='hold'){holdKey(e);return}
+function tableKey(e){const k=e.code;if(CUR.kind==='slot'){slotKey(e);return}if(CUR.kind==='bar'){barKey(e);return}if(CUR.kind==='bac'){bacKey(e);return}if(CUR.kind==='hold'){holdKey(e);return}
  if(st==='play'||st==='others'||st==='deal'){if(k==='KeyH')$('hit').click();if(k==='KeyS')$('stand').click();if(k==='KeyD')$('dbl').click()}
  else if(st==='bet'&&k==='Enter')$('deal').click();else if(st==='done'&&k==='Enter')$('next').click();
  if(k==='Escape')$('leave').click()}
@@ -1592,6 +1621,61 @@ function closeBar(){tableOpen=false;$('bar').style.display='none';clearTimeout(b
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
  kay.position.set(BAR.x,0,-15.9);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
 $('barLeave').onclick=closeBar;
+// ---------- slot machines (2026-12-24 사용자 선택 1111) ----------
+// 릴 3개·가운데 한 줄. 배수는 건 돈의 몇 배를 돌려주는지(건 돈 포함). 돌려받는 비율은 SL_W 무게로 정함 — 계산은 tools/casino_slot_rtp.js
+const SL_SYM=['seven','bar','bell','cherry','lemon'],SL_W=[163,200,250,270,117],SL_PAY=[50,20,10,5,0],SL_CH2=2,SL_BETS=[5,25,100];
+const SL_SVG={
+ seven:'<path d="M18 14h66v16L52 90H28l30-56H18z" fill="#e0142f" stroke="#5a0010" stroke-width="5" stroke-linejoin="round"/><path d="M24 20h54" stroke="#ff9aa8" stroke-width="4" stroke-linecap="round"/>',
+ bar:'<rect x="6" y="30" width="88" height="40" rx="8" fill="#16161c" stroke="#ffd24a" stroke-width="5"/><path d="M20 40v20h9a5 5 0 0 0 0-10a5 5 0 0 0 0-10zM20 50h9M40 60l7-20l7 20M43 53h8M62 60V40h8a5.5 5.5 0 0 1 0 11h-8M70 51l6 9" fill="none" stroke="#ffd24a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>',
+ bell:'<path d="M50 12c-18 0-26 14-26 32 0 16-6 22-12 28h76c-6-6-12-12-12-28 0-18-8-32-26-32z" fill="#ffc21a" stroke="#8a5a00" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="82" r="9" fill="#8a5a00"/><path d="M36 26c-4 6-5 12-5 18" stroke="#fff3b0" stroke-width="5" stroke-linecap="round" fill="none"/>',
+ cherry:'<path d="M34 62C36 36 52 20 74 12M68 62C66 40 68 24 74 12" fill="none" stroke="#2f8a2f" stroke-width="5" stroke-linecap="round"/><path d="M74 12c10-4 18 0 20 8-10 4-18 0-20-8z" fill="#3fb34a"/><circle cx="32" cy="70" r="19" fill="#e0142f" stroke="#7a0012" stroke-width="4"/><circle cx="68" cy="72" r="19" fill="#e0142f" stroke="#7a0012" stroke-width="4"/><circle cx="26" cy="64" r="5" fill="#ff9aa8"/><circle cx="62" cy="66" r="5" fill="#ff9aa8"/>',
+ lemon:'<ellipse cx="50" cy="52" rx="38" ry="28" fill="#ffe14a" stroke="#8a7a00" stroke-width="5"/><path d="M12 52c-6 0-8-3-8-3M88 52c6 0 8-3 8-3" stroke="#8a7a00" stroke-width="5" stroke-linecap="round"/><path d="M28 40c8-8 20-10 30-8" stroke="#fff8c0" stroke-width="5" stroke-linecap="round" fill="none"/>'};
+const slSvg=i=>'<svg viewBox="0 0 100 100">'+SL_SVG[SL_SYM[i]]+'</svg>';
+const SL_IMG=SL_SYM.map((k,i)=>{const im=new Image();im.onload=()=>slots.forEach(m=>m.t=0);im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">'+SL_SVG[k]+'</svg>');return im});
+const slRoll=()=>{let r=Math.random()*1000;for(let i=0;i<5;i++){r-=SL_W[i];if(r<0)return i}return 4};
+function slPayout(r){if(r[0]===r[1]&&r[1]===r[2])return SL_PAY[r[0]];return r.filter(x=>x===3).length===2?SL_CH2:0}
+// 벽의 기계 화면: 흰 릴 3칸에 그림. 몇 초마다 새로 돌고, 케이가 앉은 기계는 케이의 결과를 보여 준다
+function slotDraw(m){const g=m.cv.getContext('2d');g.fillStyle='#1a0f08';g.fillRect(0,0,168,120);
+ for(let i=0;i<3;i++){const x=6+i*54;g.fillStyle='#fff';g.fillRect(x,8,48,104);const im=SL_IMG[m.r[i]];if(im.complete&&im.naturalWidth)g.drawImage(im,x+2,38,44,44)}
+ g.fillStyle='#ff3d8b';g.fillRect(2,58,164,3);m.m.map.needsUpdate=true}
+function slotWall(dt){for(const m of slots){m.t-=dt;if(m.t>0)continue;m.t=3+Math.random()*7;if(!(tableOpen&&CUR.kind==='slot'&&SLOT_SPOT.m===m))m.r=[slRoll(),slRoll(),slRoll()];slotDraw(m)}}
+let slBet=+(localStorage.getItem('ca-casino-slotbet'))||25,slBusy=false,slRes=[0,1,2],slTm=[];if(!SL_BETS.includes(slBet))slBet=25;
+function slBeep(f,d,type,v,at){if(!soundOn||!AC)return;try{const t=AC.currentTime+(at||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function slotFit(){const k=Math.min(innerWidth/390,innerHeight/844);$('slotS').style.transform='scale('+k+')'}
+addEventListener('resize',slotFit);
+function slotStrip(i,cells){const st=document.querySelectorAll('#slot .slStrip')[i];st.innerHTML=cells.map(c=>'<div>'+slSvg(c)+'</div>').join('');return st}
+function slotUI(){const b=$('slBets');if(!b)return;b.innerHTML=SL_BETS.map((v,i)=>'<button class="'+(v===slBet?'on':'')+'" data-v="'+v+'"'+(slBusy||S.chips<v?' disabled':'')+'>$'+v+'</button>').join('');
+ b.querySelectorAll('button').forEach(x=>x.onclick=()=>{slBet=+x.dataset.v;try{localStorage.setItem('ca-casino-slotbet',slBet)}catch(e){}slotUI()});
+ $('slSpin').disabled=slBusy||S.chips<slBet}
+function slotPayTable(){const row=(i,n,txt,x)=>'<div><span>'+Array(n).fill(slSvg(i)).join('')+(txt||'')+'</span><b>×'+x+'</b></div>';
+ $('slPay').innerHTML=row(0,3,'',SL_PAY[0])+row(1,3,'',SL_PAY[1])+row(2,3,'',SL_PAY[2])+row(3,3,'',SL_PAY[3])+row(3,2,' &nbsp;ANY TWO',SL_CH2)}
+function openSlot(){const m=SLOT_SPOT.m;if(!m)return;CUR={kind:'slot',T:{x:m.x,z:m.z}};tableOpen=true;
+ kay.position.set(m.side*(X1-1.7),0,m.z);kay.rotation.y=m.side>0?Math.PI/2:-Math.PI/2;kay.play('idle',1);
+ bubG=null;$('npcBub').style.display='none';$('slot').style.display='block';slotFit();
+ ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
+ slBusy=false;$('slot').classList.remove('win');$('slMsg').textContent='';$('slMsg').style.color='#ffd24a';slRes=m.r.slice();
+ for(let i=0;i<3;i++){const st=slotStrip(i,[slRoll(),slRes[i],slRoll()]);st.style.transition='none';st.style.transform='translateY(-1px)'}
+ slotPayTable();showChips();slotUI();if(S.chips<SL_BETS[0])checkBroke()}
+function closeSlot(){tableOpen=false;slTm.forEach(clearTimeout);slTm=[];slBusy=false;$('slot').style.display='none';
+ ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
+ kay.play('idle',1);yaw=kay.rotation.y;camSnap();resize()}
+$('slLeave').onclick=closeSlot;
+function slotSpin(){if(slBusy||!tableOpen||CUR.kind!=='slot')return;if(S.chips<slBet){const lo=SL_BETS.filter(v=>v<=S.chips).pop();if(lo){slBet=lo;slotUI()}else checkBroke();return}
+ slBusy=true;S.chips-=slBet;save();showChips();slotUI();$('slot').classList.remove('win');$('slMsg').textContent='';
+ const bet=slBet,r=[slRoll(),slRoll(),slRoll()],prev=slRes;slRes=r;
+ for(let i=0;i<3;i++){const n=14+i*7,cells=[slRoll(),r[i],slRoll()];for(let k=0;k<n;k++)cells.push(slRoll());cells.push(slRoll(),prev[i],slRoll());
+  const st=slotStrip(i,cells),off=(cells.length-3)*84,d=900+i*450;st.style.transition='none';st.style.transform='translateY('+(-off-1)+'px)';st.offsetHeight;
+  st.style.transition='transform '+d+'ms cubic-bezier(.18,.7,.3,1.04)';st.style.transform='translateY(-1px)';
+  slTm.push(setTimeout(()=>slBeep(180,.09,'square',.08),d-40))}
+ for(let k=0;k<16;k++)slBeep(520+(k%4)*60,.03,'triangle',.025,k*.11);
+ slTm.push(setTimeout(()=>{const x=slPayout(r),win=x*bet;slBusy=false;if(SLOT_SPOT.m){SLOT_SPOT.m.r=r.slice();slotDraw(SLOT_SPOT.m)}
+  if(win){S.chips+=win;save();showChips();$('slot').classList.add('win');$('slMsg').style.color='#ffd24a';$('slMsg').textContent=(x>=50?'JACKPOT!  ':'')+'WIN '+fmt(win);
+   const notes=x>=50?[523,659,784,1047,784,1047,1319]:x>=10?[523,659,784,1047]:[659,784];notes.forEach((f,k)=>slBeep(f,.22,'triangle',.09,k*.12))}
+  else{$('slMsg').style.color='#8f84a8';$('slMsg').textContent='TRY AGAIN'}
+  slotUI();if(S.chips<SL_BETS[0])slTm.push(setTimeout(checkBroke,700))},900+2*450+120))}
+$('slSpin').onclick=slotSpin;
+function slotKey(e){const k=e.code;if(k==='Escape')closeSlot();else if(k==='Space'||k==='Enter'){e.preventDefault();slotSpin()}else{const n=+k.replace('Digit','');if(n>=1&&n<=3&&!slBusy&&S.chips>=SL_BETS[n-1]){slBet=SL_BETS[n-1];slotUI()}}}
+
 function barKey(e){const k=e.code,n=+k.replace('Digit','');
  if(k==='Escape')closeBar();else if(n>=1&&n<=DRINKS.length)barOrder(n-1)}
 
