@@ -514,6 +514,11 @@ const kay=makeKay(scene);FIGS.push(kay);kay.position.set(0,0,1.5);kay.rotation.y
 // tables
 let tableOpen=false;// Kay is seated at a table
 const tables=[];
+// 블랙잭·바카라 딜러는 조금 높은 의자(DSIT)에 앉아 케이와 눈높이를 맞추고, 춤출 때만 일어섬(뒤돌아 추는 춤 포함). 2026-12-25 카지노16 사용자 시안 B. 시험 ?dsit=높이
+const DSIT=+(new URLSearchParams(location.search).get('dsit')||.78);
+function dealerSit(){for(const t of tables){const d=t.g.dealer;if(!d||(d.kind!=='bj'&&d.kind!=='bac'))continue;
+ if(d.dance&&!d.__ds){d.__ds=1;const od=d.dance;d.dance=(...a)=>{d.play('idle',1);return od(...a)}}// 춤은 서 있어야 시작됨
+ const up=d.dancing&&d.dancing();if(up)d.play('idle',1);else{d.seat=DSIT;d.play('sit',1)}}}
 function table(x,z,name,open,dealer,stools){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  // half-round table with a round cut-out on the dealer side so the dealer stands closer (2026-12-17 user request)
@@ -523,6 +528,8 @@ function table(x,z,name,open,dealer,stools){
  
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.32,.5,.8,12),L(0x2a1a0c));base.position.set(0,.4,NR+.6);g.add(base);// stands in front of the dealer's cut-out
  if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});d.ch=dealer.ch;d.kind={BLACKJACK:'bj',BACCARAT:'bac',"HOLD'EM":'hold'}[name];FIGS.push(d);g.dealer=d}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,NR-.57);g.add(d);g.dfig=d;
+  if(d.ch&&(d.kind==='bj'||d.kind==='bac')){const st=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.08,12),L(0xd0102a));st.position.set(0,DSIT-.04,NR-.57);g.add(st);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,DSIT-.08,8),L(0xc79a3a));sp.position.set(0,(DSIT-.08)/2,NR-.57);g.add(sp);g.dstool=[st,sp]}// 딜러 의자(2026-12-25 카지노16 사용자 시안 B)
+
   // stools
   for(const a of stools||[-.5,0,.5]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,12),L(0xd0102a));s.position.set(Math.sin(a)*3.1,.55,Math.cos(a)*3.1);g.add(s);const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,6),goldM);p.position.set(Math.sin(a)*3.1,.275,Math.cos(a)*3.1);g.add(p)}}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(name,open?'#ffd24a':'#999999','56px Bungee',640,100,open?10:0),transparent:true}));
@@ -726,7 +733,7 @@ function sitDrop(){if(!window.__PS)return;const on=peopleS>1;__PS.forEach(f=>{co
  pv.getWorldPosition(_sv);f.worldToLocal(_sv);_sv.multiplyScalar(1-peopleS).applyQuaternion(f.quaternion);f.position.copy(f.__sp.p0).add(_sv);f.__sp.set.copy(f.position)})}
 function peopleScale(){sitDrop();const s=(tableOpen&&(CUR.kind==='bj'||CUR.kind==='bac'||CUR.kind==='hold'))?PEOPLE_BJ:1;if(s===peopleS)return;peopleS=s;const S=new Set(FIGS);S.add(kay);roam.forEach(g=>g.fig&&S.add(g.fig));S.forEach(f=>f.scale.setScalar(s));window.__PS=S}
 function bjTurn(dt){const T=tables.find(t=>t.name==='BLACKJACK'),d=T&&T.g.dealer;if(d&&d.rdY!=null&&!d.dancing())d.rotation.y+=(d.rdY-d.rotation.y)*Math.min(1,dt*9)}
-function stepGuests(dt){peopleScale();bjTurn(dt);dealerDance(dt);barDance(dt);
+function stepGuests(dt){peopleScale();bjTurn(dt);dealerDance(dt);dealerSit();barDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
   if(g.ch&&!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
@@ -995,21 +1002,18 @@ function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.upda
 let CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};
 // 휴대폰 블랙잭 카메라 [높이, 테이블에서 뒤로, 보는 높이, 보는 z, 화각]. 시험 ?bjc=3.4,6.8,.2,1.9,80
 // 휴대폰 1인칭 블랙잭 카메라 [눈높이, 테이블에서 뒤로, 보는 높이]. 2026-12-25 사용자 선택 A: 얼굴이 안 잘리게 조금 멀리(전 1.3,2.95,.5). 시험 ?fpc=1.3,3.25,.6
-const FPC=(new URLSearchParams(location.search).get('fpc')||'1.3,3.25,.6').split(',').map(Number);
+const FPC=(new URLSearchParams(location.search).get('fpc')||'1.55,3.25,.85').split(',').map(Number);// 2026-12-25 카지노16: 사람 1.2배 뒤 케이 눈높이(약 1.55)에 맞춰 올림(전 1.3,3.25,.6)
 const BJC=(new URLSearchParams(location.search).get('bjc')||'3.4,6.8,.2,1.9,80').split(',').map(Number);
-// 1인칭 블랙잭·바카라: ① 키 큰 딜러도 머리가 안 잘리게 휴대폰에서 카메라 시선을 필요한 만큼만 위로 ② 딜러가 고개를 숙여 케이와 시선을 맞춤(2026-12-25 카지노16 사용자 "키가 커도 안 잘리게, 시선을 마주치게")
+// 1인칭 블랙잭·바카라: ① 키 큰 딜러도 머리가 안 잘리게 휴대폰에서 카메라 시선을 필요한 만큼만 위로 ② 시선은 고개 숙이기 대신 딜러를 앉히고 카메라를 케이 눈높이로 올려 맞춤(dealerSit·FPC). 2026-12-25 카지노16 사용자
 const _fv=new THREE.Vector3(),_fq=new THREE.Quaternion(),_fx=new THREE.Vector3(1,0,0),FPD={k:'',up:0};const FPTOP=+(new URLSearchParams(location.search).get('fptop')||.9);// 머리 꼭대기가 화면 위에서 5%보다 위로 안 가게(화면 좌표 -1~1의 .9)
-const DSIT=+(new URLSearchParams(location.search).get('dsit')||0);// 시험용: 딜러 앉히기 ?dsit=의자높이
-function dealerSit(){if(!DSIT)return;const t=tables.find(t=>t.name===(CUR.kind==='bj'?'BLACKJACK':'BACCARAT')),d=t&&t.g.dealer;if(d&&!(d.dancing&&d.dancing())){d.seat=DSIT;d.play('sit',1)}}
 function fpDealer(T){const t=tables.find(t=>t.name===(CUR.kind==='bj'?'BLACKJACK':'BACCARAT')),d=t&&t.g.dealer,K=d&&d.K;if(!K||!K.B||!K.B.head)return;
  const hb=K.B.head,hl=.21*d.scale.y;/* 머리 뼈(턱 높이)에서 정수리까지 */hb.getWorldPosition(_fv);const hx=_fv.x,hy=_fv.y,hz=_fv.z,top=hy+hl;
  if(innerWidth<innerHeight){const c=(CUR.kind==='bac'&&BFC)||FPC,key=CUR.kind+d.ch+d.scale.y+'|'+(innerWidth/innerHeight).toFixed(3)+'|'+top.toFixed(1);
   if(FPD.k!==key){FPD.k=key;FPD.up=0;for(let u=0;u<=1.2;u+=.03){FPD.up=u;cam.lookAt(T.x,c[2]+u,T.z+.3);cam.updateMatrixWorld();if(_fv.set(hx,top,hz).project(cam).y<=(CUR.kind==='bac'?FPTOP-.16:FPTOP))break/* 바카라는 위쪽 기록판 아래로 얼굴이 오게 */}}
   cam.lookAt(T.x,c[2]+FPD.up,T.z+.3)}// 자리는 그대로 두고 시선만 필요한 만큼 위로
- if(DSIT||(d.dancing&&d.dancing()))return;const p=Math.atan2(hy+hl*.45-cam.position.y,Math.hypot(cam.position.x-hx,cam.position.z-hz))*.9;// 눈높이에서 카메라를 내려다보는 각
- K.B.neck_01.quaternion.multiply(_fq.setFromAxisAngle(_fx,p*.4));hb.quaternion.multiply(_fq.setFromAxisAngle(_fx,p*.6))}
+}
 const _q=n=>{const v=new URLSearchParams(location.search).get(n);return v?v.split(',').map(Number):null},BFC=_q('bfc'),B3C=_q('b3c');// 시험용: 휴대폰 바카라 1인칭 ?bfc=눈높이,뒤로,보는높이 · 3인칭 ?b3c=높이,뒤로,보는높이,보는앞뒤,시야각
-function stepTable(dt){dealerSit();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
+function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
  if(CUR.kind==='slot'){slotWall(dt);return}
  const k=innerWidth>innerHeight?.72:1,T=CUR.T;// wide screens: closer so the seats spread out
  if(CUR.kind==='bar'){if(FP){cam.position.set(0,1.32,-17.05);cam.lookAt(0,1.45,-19.6)}else{cam.position.set(0,1.3+1.8*k,-12.9-1.2*(1-k));cam.lookAt(0,.95,-19.6)}cam.updateMatrixWorld();return}
