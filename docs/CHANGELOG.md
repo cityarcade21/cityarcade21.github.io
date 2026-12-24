@@ -1997,3 +1997,4 @@
 - 배포 0.645: funny-pascal-6egd2z 2052034f (카지노: 휴대폰 배경음악 지지직거리다 꺼짐 — 급한 대로 0번 곡 Velvet Lounge만 계속 틀게 고정 pinMusic, sound.js는 그대로)
 - 배포 0.646: dance-poke-fable36 afadbfaf (카지노 배경음악을 마디마다 미리 만들어 버퍼로 틀기 — 휴대폰 지지직·꺼짐 고침, sound.js?v=6. 0번 곡 고정 pinMusic은 그대로)
 - 페이블38(12-24): 카지노 배경음악 0번 곡 고정(pinMusic) 지움 → 20곡 무작위 다시 켬(사용자 "20곡으로"). 잡음은 사용자 말로 오래된 폰(갤럭시 S21)에서만 — sound.js는 그대로(32kHz→기기 속도 버퍼는 PC 측정으로 차이 없어 안 넣음). 배포 요청 전
+- 배포 0.647: dance-poke-fable36 4c6d0352 (카지노 배경음악 0번 곡 고정 pinMusic 지움 → 20곡 무작위 다시 켬, sound.js는 그대로)
