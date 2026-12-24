@@ -153,7 +153,7 @@ function walk(K,dt,sp){
  B.head.quaternion.setFromAxisAngle(_kY,-1.8*DEG+tw*.05).multiply(q.setFromAxisAngle(_kX,2.4*DEG*(1-mv)))}
 const _h=new T.Vector3(),_p=new T.Vector3();
 function heelFeet(K){if(!K.heel)return;for(const s of ['l','r']){K.B['foot_'+s].quaternion.multiply(_kq.setFromAxisAngle(_kX,K.heel.foot*DEG));if(K.heel.toe)K.B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG)}}   // 하이힐 옷: 발끝 세우기
-function sit(K,g){const B=K.B,q=_kq,P=g.seat!=null?Object.assign({},KSIT,KSOFA,g.cross):KSIT,sc=K.g2.scale.x;resetBones(K);
+function sit(K,g){const B=K.B,q=_kq,P=g.seat!=null?Object.assign({},KSIT,KSOFA,g.cross,g.sitP):KSIT/* g.sitP: 그 사람만의 앉은 자세 값(카지노 딜러: 소파처럼 뒤로 젖히지 않고 케이를 바라봄, 2026-12-25) */,sc=K.g2.scale.x;resetBones(K);
  // 엉덩이: 골반 뼈를 의자 높이에 맞춘다(엉덩이 살 두께 약 .1m). g(바깥 그룹)의 y는 카지노 코드가 -.05로 둔다
  const gS=g.scale.y||1,hipW=((g.seat!=null?g.seat:P.seat)+.1*gS-g.position.y)/gS;/* gS: 바깥 그룹을 키워도(카지노 테이블 사람 1.2배, 2026-12-23) 엉덩이가 의자 높이에 그대로 *//* g.seat: 의자 대신 다른 높이(VIP 소파 2026-12-07) *//* g.rise 0~1: 앉은 자세에서 선 자세로 가는 중간(카지노 딜러가 춤추려고 일어설 때, 2026-12-25 카지노16). 0이면 예전과 같음 */const rs=Math.min(1,Math.max(0,g.rise||0)),sr=1-rs,hipS=(K.py+B.Root.position.y)*sc+K.g2.position.y,hipC=hipW+(hipS-hipW)*rs;B.pelvis.position.y=(hipC-K.g2.position.y)/sc-B.Root.position.y;B.pelvis.position.z=K.pz;K.g2.position.z=(P.fwd||0)*sr;
  for(const s of ['l','r']){const sg=s==='l'?1:-1,cr=P.cross&&s==='r';
@@ -239,7 +239,7 @@ window.makeKay=function(scene,o){o=o||{};
  g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;faceTick(K,dt);if(K.wand)K.wand.visible=g.want!=='sit';
    if(g.D&&(g.want!=='idle'))danceEnd(K,g);
    if(g.D){if(danceTick(K,g,dt))return}
-   if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+JSON.stringify(g.cross||0)+g.seat+(g.rise||0)+g.position.y+g.rotation.y+KC.sc+g.scale.y;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k;K.h0=K.B.head.quaternion.clone();K.n0=K.B.neck_01.quaternion.clone();for(const me of K.crossM)me.visible=!!(g.cross&&g.seat!=null)}lx=null;jig(K,dt,.4);gestTick(K,g,dt);staffTick(K,g);return}
+   if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+JSON.stringify(g.cross||0)+JSON.stringify(g.sitP||0)+g.seat+(g.rise||0)+g.position.y+g.rotation.y+KC.sc+g.scale.y;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k;K.h0=K.B.head.quaternion.clone();K.n0=K.B.neck_01.quaternion.clone();for(const me of K.crossM)me.visible=!!(g.cross&&g.seat!=null)}lx=null;jig(K,dt,.4);gestTick(K,g,dt);staffTick(K,g);return}
    if(sitK){sitK='';for(const me of K.crossM)me.visible=false;K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
    const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(6,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
    if(g.want!=='walk')sp=0;K.spF=(K.spF||0)+(sp-(K.spF||0))*Math.min(1,dt*10);
