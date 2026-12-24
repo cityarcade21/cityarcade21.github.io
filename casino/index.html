@@ -516,13 +516,17 @@ let tableOpen=false;// Kay is seated at a table
 const tables=[];
 // 블랙잭·바카라·홀덤 딜러는 조금 높은 의자(DSIT)에 앉아 케이와 눈높이를 맞추고, 춤출 때만 일어섬(뒤돌아 추는 춤 포함). 2026-12-25 카지노16 사용자 시안 B. 시험 ?dsit=높이
 const DSIT=+(new URLSearchParams(location.search).get('dsit')||.78);
-const DSITP=(v=>({lean:v[0],back:v[1],head:v[2]}))((new URLSearchParams(location.search).get('dsitp')||'2,0,7').split(',').map(Number));// 딜러 앉은 자세 [윗몸 앞으로, 뒤로 젖힘, 고개 숙임(도)]. 소파 자세(뒤로 젖히고 고개 듦)라 위를 보던 것을 케이 쪽을 보게(2026-12-25 카지노16 사용자 "위 말고 나를 바라보게"). 시험 ?dsitp=
+const DSITP=(v=>({lean:v[0],back:v[1],head:v[2]}))((new URLSearchParams(location.search).get('dsitp')||'2,0,3').split(',').map(Number));// 딜러 앉은 자세 [윗몸 앞으로, 뒤로 젖힘, 고개 숙임(도)]. 소파 자세(뒤로 젖히고 고개 듦)라 위를 보던 것을 케이 쪽을 보게(2026-12-25 카지노16 사용자 "위 말고 나를 바라보게"). 시험 ?dsitp=
+const _dv=new THREE.Vector3(),DGAZE=+(new URLSearchParams(location.search).get('dgaze')||0);// 시험 ?dgaze=도(+ 더 숙임)
 const DRISE=.45;// 앉았다 일어서는 데 걸리는 초
 function dealerSit(dt){for(const t of tables){const d=t.g.dealer;if(!d||!d.kind)continue;
  if(d.dance&&!d.__ds){d.__ds=1;d.rise=0;const od=d.dance;d.dance=(k,dur)=>{d.dUp=1;d.upT=20;setTimeout(()=>{d.rise=1;d.play('idle',1);od(k,dur!=null?Math.max(1,dur-DRISE):dur)},DRISE*1000);return true}}// 먼저 일어선 뒤에 춤 시작
  const dn=d.dancing&&d.dancing();if(d.dUp){d.upT-=dt||0;if(dn)d.dUp=2;else if(d.dUp===2||d.upT<0)d.dUp=0}
  const tg=(dn||d.dUp)?1:0,r0=d.rise||0;d.rise=tg?Math.min(1,r0+(dt||0)/DRISE):Math.max(0,r0-(dt||0)/DRISE);
- if(dn||d.rise>=1)d.play('idle',1);else{d.seat=DSIT;d.sitP=DSITP;d.play('sit',1)}}}
+ if(dn||d.rise>=1)d.play('idle',1);else{d.seat=DSIT;let h=DSITP.head;
+  // 1인칭으로 그 테이블에 앉아 있으면 고개 각도를 카메라(케이 눈) 쪽으로 정확히 맞춤: 눈에서 카메라까지 내려다보는 각 − 윗몸 기울기. 0.5도 단위(자세를 매번 다시 계산하지 않게)
+  if(FP&&tableOpen&&CUR.kind===d.kind&&d.K&&d.K.B&&d.K.B.head){d.K.B.head.getWorldPosition(_dv);const a=Math.atan2(_dv.y+.09*d.scale.y-cam.position.y,Math.hypot(_dv.x-cam.position.x,_dv.z-cam.position.z))*180/Math.PI;h=Math.round((a-DSITP.lean*1.1+DGAZE)*2)/2}
+  if(!d.sitP||d.sitP.head!==h)d.sitP={lean:DSITP.lean,back:DSITP.back,head:h};d.play('sit',1)}}}
 function table(x,z,name,open,dealer,stools){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  // half-round table with a round cut-out on the dealer side so the dealer stands closer (2026-12-17 user request)
