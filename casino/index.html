@@ -405,7 +405,7 @@ body.fp #bHands{top:38%}
 <script src="../chars/mayparker/uni.js?v=3"></script>
 <script src="../chars/face_expr.js?v=1"></script>
 <script src="../dance/dance.js"></script><script src="../dance/hips.js"></script><script src="../dance/moves.js"></script>
-<script src="kay.js?v=28"></script>
+<script src="kay.js?v=29"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -518,8 +518,11 @@ const tables=[];
 const DSIT=+(new URLSearchParams(location.search).get('dsit')||.78);
 const DSITP=(v=>({lean:v[0],back:v[1],head:v[2]}))((new URLSearchParams(location.search).get('dsitp')||'2,0,3').split(',').map(Number));// 딜러 앉은 자세 [윗몸 앞으로, 뒤로 젖힘, 고개 숙임(도)]. 소파 자세(뒤로 젖히고 고개 듦)라 위를 보던 것을 케이 쪽을 보게(2026-12-25 카지노16 사용자 "위 말고 나를 바라보게"). 시험 ?dsitp=
 const _dv=new THREE.Vector3(),DGAZE=+(new URLSearchParams(location.search).get('dgaze')||0);// 시험 ?dgaze=도(+ 더 숙임)
+// 세리나(ember) 딜러는 원래 얼굴이 찌푸려 보여 카지노 안에서만 눈썹 안쪽을 올린 무표정으로(2026-12-25 카지노16 사용자 시안 B). 다른 게임 얼굴은 그대로
+const DCALM={ember:{c:'dcalm',nn:1,w:{'eyebrows-left-inner-up':.9,'eyebrows-right-inner-up':.9,'eyebrows-left-extern-up':.15,'eyebrows-right-extern-up':.15}}};
 const DRISE=.45;// 앉았다 일어서는 데 걸리는 초
 function dealerSit(dt){for(const t of tables){const d=t.g.dealer;if(!d||!d.kind)continue;
+ {const F=d.K&&d.K.fx,C=DCALM[d.ch];if(C&&F&&!F.E&&!F.nx){F.E=C;F.hold=1e9}}
  if(d.dance&&!d.__ds){d.__ds=1;d.rise=0;const od=d.dance;d.dance=(k,dur)=>{d.dUp=1;d.upT=20;setTimeout(()=>{d.rise=1;d.play('idle',1);od(k,dur!=null?Math.max(1,dur-DRISE):dur)},DRISE*1000);return true}}// 먼저 일어선 뒤에 춤 시작
  const dn=d.dancing&&d.dancing();if(d.dUp){d.upT-=dt||0;if(dn)d.dUp=2;else if(d.dUp===2||d.upT<0)d.dUp=0}
  const tg=(dn||d.dUp)?1:0,r0=d.rise||0;d.rise=tg?Math.min(1,r0+(dt||0)/DRISE):Math.max(0,r0-(dt||0)/DRISE);

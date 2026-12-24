@@ -212,7 +212,7 @@ function faceTick(K,dt){const F=K.fx;if(!F||!K.FX.length)return;F.hold-=dt;const
  for(const X of K.FX){const a=X.g.attributes.position.array,b=X.b;for(const i of X.U){const j=3*i;a[j]=b[j];a[j+1]=b[j+1];a[j+2]=b[j+2]}
   if(E&&ex){const W=E.w;for(const k in W)if(k!=='mouth-open'){const v=W[k]*ex,D=X.mo[k];if(!v||!D)continue;for(let q=0;q<D.i.length;q++){const j=3*D.i[q];a[j]+=D.d[3*q]*v;a[j+1]+=D.d[3*q+1]*v;a[j+2]+=D.d[3*q+2]*v}}}
   X.g.attributes.position.needsUpdate=true;const na=X.g.attributes.normal;if(!na)continue;if(!X.n0)X.n0=Float32Array.from(na.array);
-  if(ex>.02){X.g.computeVertexNormals();const m=X.g.attributes.normal.array,t=X.U.map(i=>[m[3*i],m[3*i+1],m[3*i+2]]);m.set(X.n0);X.U.forEach((i,k)=>{m[3*i]=t[k][0];m[3*i+1]=t[k][1];m[3*i+2]=t[k][2]})}else na.array.set(X.n0);X.g.attributes.normal.needsUpdate=true}}
+  if(ex>.02&&!(E&&E.nn)){/* E.nn: 눈썹만 조금 움직이는 표정은 법선을 다시 계산하지 않음(턱 아래 줄 방지, 카지노 딜러 2026-12-25) */X.g.computeVertexNormals();const m=X.g.attributes.normal.array,t=X.U.map(i=>[m[3*i],m[3*i+1],m[3*i+2]]);m.set(X.n0);X.U.forEach((i,k)=>{m[3*i]=t[k][0];m[3*i+1]=t[k][1];m[3*i+2]=t[k][2]})}else na.array.set(X.n0);X.g.attributes.normal.needsUpdate=true}}
 // 고개 동작: [길이(초), t→[숙임 x, 돌림 y,기울임 z](도)]. 앉은 자세의 머리·목 값(K.h0·K.n0) 위에 얹고, 머리 .65·목 .35로 나눈다
 const GEST={nod:[.9,t=>[13*Math.abs(Math.sin(Math.PI*t/.45)),0,0]],nod1:[.8,t=>[18*Math.sin(Math.PI*t/.8),0,0]],
  shake:[1.1,t=>[2,16*Math.sin(2*Math.PI*t/.5)*Math.sin(Math.PI*t/1.1),0]],tilt:[1.3,t=>{const e=Math.sin(Math.PI*t/1.3);return[4*e,0,14*e]}],
