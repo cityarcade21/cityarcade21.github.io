@@ -4,6 +4,13 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 카지노16 → 카지노17 (2026-12-25 05:15, 대화가 길어져 넘김)
+- 브랜치 `claude/funny-pascal-6egd2z`. 카지노16이 한 일은 CHANGELOG "카지노16" 줄들. **배포·실제 주소 소스 확인 끝**: 0.652~0.655(VIP 대화 멈춤 erPop, 딜러·바텐더 통과, VIP룸 슬롯 SIT, 휴대폰 바카라·홀덤 카메라, 딜러 앉히기, 시선 계산). **배포 요청 보냄·확인 안 함**: a5ac9c94(세리나 딜러 무표정 DCALM, kay.js?v=29) → `git fetch origin main` 뒤 실제 주소 소스에 `DCALM` 확인. **배포 요청 안 보냄**: 그 뒤 커밋(미도리 딜러 덜 화난 얼굴)
+- **딜러(사용자 결정, 바꾸지 않기)**: 블랙잭·바카라·홀덤 딜러는 조금 높은 의자(index `DSIT` .78)에 앉고 춤출 때만 일어섬(`dealerSit`, `DRISE`, kay.js sit의 `g.rise`·`g.sitP`). 휴대폰 1인칭 카메라는 케이 눈높이(`FPC`), 바카라 3인칭은 블랙잭과 같게(`BJC`). 앉은 딜러 고개는 1인칭 카메라 쪽으로 계산(`DSITP`·`DGAZE`) — 고정 각도로 숙이면 사용자가 "억지로 눈 깐다/아래를 본다"고 함. 안내 글씨는 머리 위(`fpDealer`·`fpText0`). 표정은 카지노 안에서만 `DCALM`(ember 시안 B, midori 조금)
+- **하던 일(사용자 "딜러 음성 나올 때 입 모양 가능?")**: 아직 안 만듦. 확인한 것: ① 딜러 모델(K.FX[0].mo)에 `mouth-open` 값이 있지만 그대로 벌리면 입 속이 살색이라 혀를 내민 것처럼 보임(쓰지 말 것) ② 입 속까지 만드는 공용 모듈은 `tools/characters/mouth.js`(스킬 talk-mouth) — 카지노에는 아직 안 붙어 있음. kay.js faceTick이 표정 점을 원래 값으로 되돌리므로 Mouth가 고친 점과 겹치지 않게 순서를 맞춰야 함 ③ 목소리는 index `hVoice`가 `new Audio('voice/<v>/<글>.mp3')`로 틈(딜러는 `dsay`). 입 모양은 그 파일을 fetch→decodeAudioData→`Mouth.feats`→`Mouth.track`으로 만들고 `a.currentTime`에 맞춰 `set`
+- 시험 방법(스크래치, 다시 만들어야 함): `python3 -m http.server 8811 --bind 127.0.0.1` 뒤 playwright로 `#ttlGo` 클릭 → 8초 → `openTable()`/`openBac()`/`openHold()`. 딜러 고르기 `?cast=bj:midori,bac:ember,hold:navis`, 1인칭은 localStorage `ca-casino-view`=`fp`. 시험 값: `?fpc= ?bfc= ?b3c= ?hfc= ?dsit= ?dsitp= ?dgaze= ?fptop=`
+- 묻고 답 못 받은 것: 세리나가 손님일 때도 무표정으로 할지, 3인칭에서도 안내 글씨를 앉은 딜러 머리 위로 옮길지
+
 ## 카지노15 → 카지노16 (2026-12-25 01:30, 사용자 "카지노16"으로 넘김)
 - 브랜치 `claude/funny-pascal-6egd2z`. 카지노15가 한 일은 CHANGELOG "카지노15" 줄들. **배포·실제 주소 확인 끝**: 0.649(카지노14 것), 0.650(슬롯머신·블랙잭 카드·결과 글씨), 0.651(휴대폰 1인칭 블랙잭 카메라 — 사용자 "배포까지 직접"으로 main에 바로 올림)
 - **슬롯머신(사용자 선택 1111)**: 시안 A 클래식 3릴 LUCKY 7, $5·$25·$100, 약 95%, SIT→SPIN. casino/index.html `#slot`·`openSlot`·`slotSpin`·`SL_W`·`SL_PAY`·`slotWall`(벽 기계 화면). 비율 확인 `node tools/casino_slot_rtp.js`. 시안 docs/mockups/casino_slot_screens.html(B 네온 3×3·C 빠칭코 숫자·D 5릴은 안 만듦). 소리는 index.html 안 `slBeep`(sound.js는 페이블 담당이라 안 건드림)
