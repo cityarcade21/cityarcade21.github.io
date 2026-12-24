@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>카지노 슬롯머신 화면 시안 A·B·C·D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#17131f;font-family:Inter,system-ui,sans-serif;color:#fff;padding:26px 26px 30px;width:1760px}
+h1{font:26px Bungee,Impact,sans-serif;color:#ffd24a;margin-bottom:6px}
+.sub{font-size:15px;color:#bdb3d1;margin-bottom:20px}
+.row{display:flex;gap:36px}
+.col{width:390px}
+.tag{font:22px Bungee,Impact,sans-serif;margin-bottom:4px}
+.tag b{display:inline-block;background:#ff3d8b;color:#fff;border-radius:8px;padding:2px 12px;margin-right:8px}
+.desc{font-size:14px;color:#cfc6e0;height:60px;line-height:1.4}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;background:radial-gradient(120% 70% at 50% 0%,#3a1d57 0%,#150c22 60%,#0d0a14 100%);border:3px solid #2c2440}
+.top{position:absolute;left:14px;right:14px;top:18px;display:flex;justify-content:space-between;align-items:center}
+.chips{background:rgba(0,0,0,.55);border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;font:16px Bungee,Impact,sans-serif;color:#ffd24a}
+.leave{background:rgba(0,0,0,.55);border:2px solid #777;border-radius:20px;padding:6px 14px;font:14px Bungee,Impact,sans-serif;color:#ddd}
+.name{position:absolute;left:0;right:0;top:74px;text-align:center;font:30px Bungee,Impact,sans-serif;letter-spacing:1px}
+.cab{position:absolute;left:22px;right:22px;border-radius:22px;padding:14px}
+.reels{display:flex;gap:8px}
+.reel{flex:1;background:linear-gradient(#f7f2e6,#fff 30%,#fff 70%,#d9d2c3);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.reel svg{display:block}
+.msg{position:absolute;left:0;right:0;text-align:center;font:24px Bungee,Impact,sans-serif}
+.betrow{position:absolute;left:22px;right:22px;display:flex;gap:8px;align-items:center;justify-content:center}
+.bet{flex:1;text-align:center;border-radius:12px;padding:9px 0;font:15px Bungee,Impact,sans-serif;background:#241a36;border:2px solid #4b3a6b;color:#cbbfe6}
+.bet.on{background:#ffd24a;border-color:#fff3b0;color:#2a1400}
+.spin{position:absolute;left:50%;transform:translateX(-50%);width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:30px Bungee,Impact,sans-serif;color:#fff;background:radial-gradient(circle at 35% 30%,#ff86b6,#ff3d8b 55%,#b81859);box-shadow:0 8px 0 #7c0f3c,0 0 30px rgba(255,61,139,.6)}
+.pay{position:absolute;left:22px;right:22px;background:rgba(0,0,0,.45);border-radius:14px;padding:10px 12px;font-size:13px;color:#e6dff5}
+.pay div{display:flex;justify-content:space-between;align-items:center;padding:2px 0}
+.pay b{color:#ffd24a;font:14px Bungee,Impact,sans-serif}
+.mini{display:flex;align-items:center;gap:3px}
+.wall{margin-top:14px;height:150px;border-radius:16px;background:linear-gradient(#2a1c3f,#150c22);position:relative;overflow:hidden;border:2px solid #2c2440}
+.wall span{position:absolute;left:12px;top:8px;font-size:12px;color:#a99bc4}
+.mach{position:absolute;bottom:0;width:74px;height:118px;background:#3b2a52;border-radius:4px 4px 0 0}
+.mach:before{content:"";position:absolute;left:-2px;right:-2px;top:-6px;height:14px;background:#d9a938;border-radius:3px}
+.mach i{position:absolute;left:9px;right:9px;top:20px;height:44px;border-radius:3px;display:flex;align-items:center;justify-content:center;gap:2px;overflow:hidden}
+.mach u{position:absolute;left:6px;right:6px;top:74px;height:8px;background:#111;border-radius:2px}
+</style></head><body>
+<h1>카지노 슬롯머신 — 플레이 화면 시안 (휴대폰 세로 390×844)</h1>
+<div class="sub">위: 케이가 기계 앞에서 SIT을 누르면 뜨는 플레이 화면 · 아래: 카지노 벽에 서 있는 기계 화면이 어떻게 보이는지</div>
+<div class="row" id="row"></div>
+<script>
+const S={
+ seven:(s,c='#e0142f')=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><path d="M18 14h66v16L52 90H28l30-56H18z" fill="${c}" stroke="#5a0010" stroke-width="5" stroke-linejoin="round"/><path d="M24 20h54" stroke="#ff9aa8" stroke-width="4" stroke-linecap="round"/></svg>`,
+ bar:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><rect x="6" y="30" width="88" height="40" rx="8" fill="#16161c" stroke="#ffd24a" stroke-width="5"/><text x="50" y="62" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="30" fill="#ffd24a">BAR</text></svg>`,
+ cherry:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><path d="M34 62C36 36 52 20 74 12M68 62C66 40 68 24 74 12" fill="none" stroke="#2f8a2f" stroke-width="5" stroke-linecap="round"/><path d="M74 12c10-4 18 0 20 8-10 4-18 0-20-8z" fill="#3fb34a"/><circle cx="32" cy="70" r="19" fill="#e0142f" stroke="#7a0012" stroke-width="4"/><circle cx="68" cy="72" r="19" fill="#e0142f" stroke="#7a0012" stroke-width="4"/><circle cx="26" cy="64" r="5" fill="#ff9aa8"/><circle cx="62" cy="66" r="5" fill="#ff9aa8"/></svg>`,
+ bell:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><path d="M50 12c-18 0-26 14-26 32 0 16-6 22-12 28h76c-6-6-12-12-12-28 0-18-8-32-26-32z" fill="#ffc21a" stroke="#8a5a00" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="82" r="9" fill="#8a5a00"/><path d="M36 26c-4 6-5 12-5 18" stroke="#fff3b0" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`,
+ star:(s,c='#29d6ff')=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><path d="M50 8l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 39l30-3z" fill="${c}" stroke="#0a4a66" stroke-width="5" stroke-linejoin="round"/></svg>`,
+ gem:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><path d="M26 18h48l20 24-44 46L6 42z" fill="#7c5cff" stroke="#2a1470" stroke-width="5" stroke-linejoin="round"/><path d="M6 42h88M26 18l10 24 14 46 14-46 10-24M36 42l14-24 14 24" fill="none" stroke="#c9bcff" stroke-width="3"/></svg>`,
+ lemon:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><ellipse cx="50" cy="52" rx="38" ry="28" fill="#ffe14a" stroke="#8a7a00" stroke-width="5"/><path d="M12 52c-6 0-8-3-8-3M88 52c6 0 8-3 8-3" stroke="#8a7a00" stroke-width="5" stroke-linecap="round"/><path d="M28 40c8-8 20-10 30-8" stroke="#fff8c0" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`,
+ k:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#ff3d8b" stroke="#fff" stroke-width="5"/><text x="50" y="70" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="56" fill="#fff">K</text></svg>`,
+ num:(s,n,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><text x="50" y="82" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="92" fill="${c}" stroke="#fff" stroke-width="3">${n}</text></svg>`
+};
+const TOPB=`<div class="top"><div class="chips">$ 1,250</div><div class="leave">LEAVE</div></div>`;
+const bets=(y,on,arr=['$5','$25','$100'])=>`<div class="betrow" style="top:${y}px">${arr.map((b,i)=>`<div class="bet${i===on?' on':''}">${b}</div>`).join('')}</div>`;
+const mach=(x,inner,bg)=>`<div class="mach" style="left:${x}px"><i style="background:${bg}">${inner}</i><u></u></div>`;
+const wall=(inner,bg)=>`<div class="wall"><span>카지노 벽에서 보이는 모습</span>${[40,158,276].map((x,i)=>mach(x,inner[i%inner.length],bg)).join('')}</div>`;
+
+const A={tag:'A',title:'클래식 3릴',desc:'릴 3개·가운데 한 줄. 같은 그림 3개면 당첨. 가장 단순하고 한 판이 빠름(약 2초).',html:`
+${TOPB}<div class="name" style="color:#ffd24a;text-shadow:0 0 14px #ff9d00">LUCKY 7</div>
+<div class="cab" style="top:130px;background:linear-gradient(#d9a938,#8a5a12);box-shadow:0 0 0 4px #5a3a08,0 14px 30px rgba(0,0,0,.6)">
+ <div style="background:#1a0f08;border-radius:14px;padding:12px;position:relative">
+  <div class="reels" style="height:250px">
+   ${['cherry','seven','bell'].map((u,i)=>`<div class="reel"><div style="opacity:.35">${S[u](70)}</div>${S.seven(96)}<div style="opacity:.35">${S[['bar','lemon','cherry'][i]](70)}</div></div>`).join('')}
+  </div>
+  <div style="position:absolute;left:4px;right:4px;top:50%;height:4px;background:#ff3d8b;box-shadow:0 0 10px #ff3d8b;border-radius:2px"></div>
+ </div>
+</div>
+<div class="msg" style="top:440px;color:#ffd24a">7 7 7 &nbsp; WIN $1,250</div>
+<div class="pay" style="top:486px">
+ <div><span class="mini">${S.seven(22)}${S.seven(22)}${S.seven(22)}</span><b>×50</b></div>
+ <div><span class="mini">${S.bar(22)}${S.bar(22)}${S.bar(22)}</span><b>×20</b></div>
+ <div><span class="mini">${S.bell(22)}${S.bell(22)}${S.bell(22)}</span><b>×10</b></div>
+ <div><span class="mini">${S.cherry(22)}${S.cherry(22)}${S.cherry(22)}</span><b>×5</b></div>
+ <div><span class="mini">${S.cherry(22)}${S.cherry(22)}</span> 체리 2개<b>×2</b></div>
+</div>
+${bets(640,1)}<div class="spin" style="top:696px;width:122px;height:122px">SPIN</div>`,
+ wall:[S.seven(18)+S.seven(18)+S.seven(18),S.cherry(18)+S.bar(18)+S.bell(18)],wbg:'#fff'};
+
+const B={tag:'B',title:'네온 3×3 · 5줄',desc:'릴 3개·3줄이 다 보이고 가로 3줄+대각선 2줄 = 5줄 당첨. 당첨 줄이 네온으로 번쩍임.',html:`
+${TOPB}<div class="name" style="color:#29d6ff;text-shadow:0 0 14px #29d6ff">NEON NIGHTS</div>
+<div class="cab" style="top:130px;background:#0d0a14;box-shadow:0 0 0 3px #29d6ff,0 0 26px #29d6ff,inset 0 0 20px rgba(41,214,255,.25)">
+ <div style="position:relative">
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+  ${['gem','star','cherry','k','k','k','bell','gem','star'].map((u,i)=>`<div style="height:96px;border-radius:12px;background:${i>2&&i<6?'#2b0f2a':'#1b1430'};border:2px solid ${i>2&&i<6?'#ff3d8b':'#3a2d5c'};${i>2&&i<6?'box-shadow:0 0 14px #ff3d8b;':''}display:flex;align-items:center;justify-content:center">${S[u](70)}</div>`).join('')}
+ </div>
+ <div style="position:absolute;left:-6px;right:-6px;top:50%;height:4px;margin-top:-2px;background:#ff3d8b;box-shadow:0 0 12px #ff3d8b"></div>
+ ${[0,1,2,3,4].map(i=>`<div style="position:absolute;left:-12px;top:${[40,144,248,8,280][i]}px;width:18px;height:18px;border-radius:50%;background:${['#7cff8a','#ff3d8b','#ffd24a','#29d6ff','#7c5cff'][i]};font:10px Bungee,Impact;color:#000;text-align:center;line-height:18px">${i+1}</div>`).join('')}
+ </div>
+</div>
+<div class="msg" style="top:476px;color:#ff3d8b;text-shadow:0 0 12px #ff3d8b">LINE 2 &nbsp; +$500</div>
+<div class="pay" style="top:520px;display:grid;grid-template-columns:1fr 1fr;gap:0 16px">
+ <div><span class="mini">${S.k(20)}${S.k(20)}${S.k(20)}</span><b>×100</b></div>
+ <div><span class="mini">${S.gem(20)}${S.gem(20)}${S.gem(20)}</span><b>×30</b></div>
+ <div><span class="mini">${S.star(20)}${S.star(20)}${S.star(20)}</span><b>×15</b></div>
+ <div><span class="mini">${S.bell(20)}${S.bell(20)}${S.bell(20)}</span><b>×8</b></div>
+ <div><span class="mini">${S.cherry(20)}${S.cherry(20)}${S.cherry(20)}</span><b>×4</b></div>
+ <div>줄마다 따로 계산<b>5줄</b></div>
+</div>
+${bets(628,0,['$5','$25','$100'])}<div class="spin" style="top:684px;width:130px;height:130px;background:radial-gradient(circle at 35% 30%,#9defff,#29d6ff 55%,#0b7fa0);box-shadow:0 8px 0 #07546b,0 0 30px rgba(41,214,255,.6);color:#04222c">SPIN</div>`,
+ wall:[S.k(18)+S.k(18)+S.k(18),S.gem(18)+S.star(18)+S.bell(18)],wbg:'#1b1430'};
+
+const C={tag:'C',title:'빠칭코 숫자 3개 + 리치',desc:'일본 빠칭코 화면처럼 큰 숫자 3개. 2개가 맞으면 REACH! 연출로 마지막 숫자가 천천히 돎.',html:`
+${TOPB}<div class="name" style="color:#ff3d8b;text-shadow:0 0 14px #ff3d8b">FEVER 777</div>
+<div class="cab" style="top:126px;height:392px;border-radius:50% 50% 26px 26px/30% 30% 26px 26px;background:radial-gradient(circle at 50% 30%,#ff7ab0,#b81859 60%,#5a0a2c);box-shadow:0 0 0 4px #ffd24a,0 0 30px rgba(255,61,139,.6);padding:0">
+ ${Array.from({length:22},(_,i)=>{const a=Math.PI*(1+i/21),x=173+158*Math.cos(a),y=178+150*Math.sin(a);return `<div style="position:absolute;left:${x-6}px;top:${y-6}px;width:12px;height:12px;border-radius:50%;background:${i%2?'#ffd24a':'#fff'};box-shadow:0 0 8px ${i%2?'#ffd24a':'#fff'}"></div>`}).join('')}
+ <div style="position:absolute;left:36px;right:36px;top:76px;height:190px;border-radius:18px;background:linear-gradient(#0b1030,#241060);border:4px solid #ffd24a;overflow:hidden">
+  <div style="position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 120%,rgba(255,210,74,.18) 0 6deg,transparent 6deg 12deg)"></div>
+  <div style="position:absolute;left:0;right:0;top:8px;text-align:center;font:22px Bungee,Impact;color:#fff;text-shadow:0 0 10px #ff3d8b,0 0 4px #ff3d8b">REACH!</div>
+  <div style="position:absolute;left:6px;right:6px;top:44px;display:flex;justify-content:space-around;align-items:center">
+   ${S.num(92,7,'#ff2a4a')}<div style="filter:blur(3px);opacity:.8">${S.num(92,4,'#29d6ff')}</div>${S.num(92,7,'#ff2a4a')}
+  </div>
+ </div>
+ <div style="position:absolute;left:0;right:0;top:284px;display:flex;justify-content:center;gap:10px">
+  ${[1,1,1,0,0].map(o=>`<div style="width:26px;height:26px;border-radius:50%;background:${o?'radial-gradient(circle at 35% 30%,#fff,#c9c9d6 60%,#77778a)':'rgba(0,0,0,.4)'};border:2px solid rgba(255,255,255,.4)"></div>`).join('')}
+ </div>
+ <div style="position:absolute;left:0;right:0;top:326px;text-align:center;font:13px Inter;color:#ffe6f1;font-weight:700">구슬 3 / 5 · FEVER까지 2개</div>
+</div>
+<div class="pay" style="top:534px">
+ <div><span>7 7 7 (FEVER)</span><b>×77</b></div>
+ <div><span>같은 숫자 3개</span><b>×15</b></div>
+ <div><span>이어진 숫자 (1·2·3)</span><b>×5</b></div>
+ <div><span>같은 숫자 2개</span><b>×1 (본전)</b></div>
+</div>
+${bets(642,1)}<div class="spin" style="top:696px;width:122px;height:122px;font-size:24px">START</div>`,
+ wall:[S.num(20,7,'#ff2a4a')+S.num(20,7,'#ff2a4a')+S.num(20,7,'#ff2a4a'),S.num(20,3,'#29d6ff')+S.num(20,5,'#ffd24a')+S.num(20,3,'#29d6ff')],wbg:'linear-gradient(#0b1030,#241060)'};
+
+const D={tag:'D',title:'비디오 슬롯 5릴 + 프리 스핀',desc:'릴 5개·3줄. 왼쪽부터 3개 이상 이어지면 당첨. 별 3개면 공짜 스핀 5번. 한 판이 가장 화려함.',html:`
+${TOPB}<div class="name" style="color:#7cff8a;text-shadow:0 0 14px #2fd24a;font-size:26px">CITY JACKPOT</div>
+<div style="position:absolute;left:22px;right:22px;top:118px;background:#000;border:2px solid #ffd24a;border-radius:10px;text-align:center;padding:5px 0;font:18px Bungee,Impact;color:#ffd24a">JACKPOT &nbsp;$ 48,215</div>
+<div class="cab" style="top:166px;left:12px;right:12px;padding:10px;background:linear-gradient(#3d2a66,#1b1030);box-shadow:0 0 0 3px #7cff8a,0 0 24px rgba(124,255,138,.5)">
+ <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">
+  ${['bell','gem','star','lemon','cherry','k','k','k','k','bar','cherry','star','lemon','gem','seven'].map((u,i)=>`<div style="height:84px;border-radius:8px;background:${i>4&&i<9?'#3a1238':'#120b22'};border:2px solid ${i>4&&i<9?'#ffd24a':'#2c2248'};${i>4&&i<9?'box-shadow:0 0 12px #ffd24a;':''}display:flex;align-items:center;justify-content:center">${S[u](54)}</div>`).join('')}
+ </div>
+</div>
+<div class="msg" style="top:462px;color:#7cff8a;text-shadow:0 0 12px #2fd24a">K × 4 &nbsp; +$1,000</div>
+<div style="position:absolute;left:22px;right:22px;top:504px;display:flex;gap:8px">
+ <div style="flex:1;background:rgba(0,0,0,.45);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:#cfc6e0">FREE SPINS<br><b style="font:20px Bungee,Impact;color:#29d6ff">3</b></div>
+ <div style="flex:1;background:rgba(0,0,0,.45);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:#cfc6e0">LAST WIN<br><b style="font:20px Bungee,Impact;color:#ffd24a">$1,000</b></div>
+ <div style="flex:1;background:rgba(0,0,0,.45);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:#cfc6e0">PAYTABLE<br><b style="font:20px Bungee,Impact;color:#fff">?</b></div>
+</div>
+<div class="pay" style="top:576px;font-size:12px;padding:8px 12px">
+ <div><span class="mini">${S.k(18)} 3·4·5개</span><b>×10 · ×40 · ×200</b></div>
+ <div><span class="mini">${S.star(18)} 별 3개</span><b>공짜 스핀 5번</b></div>
+</div>
+${bets(642,2)}<div class="spin" style="top:696px;width:122px;height:122px;background:radial-gradient(circle at 35% 30%,#c8ffcf,#3fd35a 55%,#157a2a);box-shadow:0 8px 0 #0d4f1a,0 0 30px rgba(124,255,138,.6);color:#062b0e">SPIN</div>`,
+ wall:[S.k(13)+S.k(13)+S.k(13)+S.k(13)+S.bar(13),S.bell(13)+S.gem(13)+S.star(13)+S.lemon(13)+S.cherry(13)],wbg:'#120b22'};
+
+document.getElementById('row').innerHTML=[A,B,C,D].map(c=>`<div class="col"><div class="tag"><b>${c.tag}</b>${c.title}</div><div class="desc">${c.desc}</div><div class="ph">${c.html}</div>${wall(c.wall,c.wbg)}</div>`).join('');
+</script></body></html>
