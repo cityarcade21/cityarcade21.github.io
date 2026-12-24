@@ -405,7 +405,7 @@ body.fp #bHands{top:38%}
 <script src="../chars/mayparker/uni.js?v=3"></script>
 <script src="../chars/face_expr.js?v=1"></script>
 <script src="../dance/dance.js"></script><script src="../dance/hips.js"></script><script src="../dance/moves.js"></script>
-<script src="kay.js?v=26"></script>
+<script src="kay.js?v=27"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -514,11 +514,14 @@ const kay=makeKay(scene);FIGS.push(kay);kay.position.set(0,0,1.5);kay.rotation.y
 // tables
 let tableOpen=false;// Kay is seated at a table
 const tables=[];
-// 블랙잭·바카라 딜러는 조금 높은 의자(DSIT)에 앉아 케이와 눈높이를 맞추고, 춤출 때만 일어섬(뒤돌아 추는 춤 포함). 2026-12-25 카지노16 사용자 시안 B. 시험 ?dsit=높이
+// 블랙잭·바카라·홀덤 딜러는 조금 높은 의자(DSIT)에 앉아 케이와 눈높이를 맞추고, 춤출 때만 일어섬(뒤돌아 추는 춤 포함). 2026-12-25 카지노16 사용자 시안 B. 시험 ?dsit=높이
 const DSIT=+(new URLSearchParams(location.search).get('dsit')||.78);
-function dealerSit(){for(const t of tables){const d=t.g.dealer;if(!d||(d.kind!=='bj'&&d.kind!=='bac'))continue;
- if(d.dance&&!d.__ds){d.__ds=1;const od=d.dance;d.dance=(...a)=>{d.play('idle',1);return od(...a)}}// 춤은 서 있어야 시작됨
- const up=d.dancing&&d.dancing();if(up)d.play('idle',1);else{d.seat=DSIT;d.play('sit',1)}}}
+const DRISE=.45;// 앉았다 일어서는 데 걸리는 초
+function dealerSit(dt){for(const t of tables){const d=t.g.dealer;if(!d||!d.kind)continue;
+ if(d.dance&&!d.__ds){d.__ds=1;d.rise=0;const od=d.dance;d.dance=(k,dur)=>{d.dUp=1;d.upT=20;setTimeout(()=>{d.rise=1;d.play('idle',1);od(k,dur!=null?Math.max(1,dur-DRISE):dur)},DRISE*1000);return true}}// 먼저 일어선 뒤에 춤 시작
+ const dn=d.dancing&&d.dancing();if(d.dUp){d.upT-=dt||0;if(dn)d.dUp=2;else if(d.dUp===2||d.upT<0)d.dUp=0}
+ const tg=(dn||d.dUp)?1:0,r0=d.rise||0;d.rise=tg?Math.min(1,r0+(dt||0)/DRISE):Math.max(0,r0-(dt||0)/DRISE);
+ if(dn||d.rise>=1)d.play('idle',1);else{d.seat=DSIT;d.play('sit',1)}}}
 function table(x,z,name,open,dealer,stools){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  // half-round table with a round cut-out on the dealer side so the dealer stands closer (2026-12-17 user request)
@@ -528,7 +531,7 @@ function table(x,z,name,open,dealer,stools){
  
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.32,.5,.8,12),L(0x2a1a0c));base.position.set(0,.4,NR+.6);g.add(base);// stands in front of the dealer's cut-out
  if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});d.ch=dealer.ch;d.kind={BLACKJACK:'bj',BACCARAT:'bac',"HOLD'EM":'hold'}[name];FIGS.push(d);g.dealer=d}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,NR-.57);g.add(d);g.dfig=d;
-  if(d.ch&&(d.kind==='bj'||d.kind==='bac')){const st=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.08,12),L(0xd0102a));st.position.set(0,DSIT-.04,NR-.57);g.add(st);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,DSIT-.08,8),L(0xc79a3a));sp.position.set(0,(DSIT-.08)/2,NR-.57);g.add(sp);g.dstool=[st,sp]}// 딜러 의자(2026-12-25 카지노16 사용자 시안 B)
+  if(d.ch&&d.kind){const st=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.08,12),L(0xd0102a));st.position.set(0,DSIT-.04,NR-.57);g.add(st);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,DSIT-.08,8),L(0xc79a3a));sp.position.set(0,(DSIT-.08)/2,NR-.57);g.add(sp);g.dstool=[st,sp]}// 딜러 의자(2026-12-25 카지노16 사용자 시안 B)
 
   // stools
   for(const a of stools||[-.5,0,.5]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,12),L(0xd0102a));s.position.set(Math.sin(a)*3.1,.55,Math.cos(a)*3.1);g.add(s);const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,6),goldM);p.position.set(Math.sin(a)*3.1,.275,Math.cos(a)*3.1);g.add(p)}}
@@ -733,7 +736,7 @@ function sitDrop(){if(!window.__PS)return;const on=peopleS>1;__PS.forEach(f=>{co
  pv.getWorldPosition(_sv);f.worldToLocal(_sv);_sv.multiplyScalar(1-peopleS).applyQuaternion(f.quaternion);f.position.copy(f.__sp.p0).add(_sv);f.__sp.set.copy(f.position)})}
 function peopleScale(){sitDrop();const s=(tableOpen&&(CUR.kind==='bj'||CUR.kind==='bac'||CUR.kind==='hold'))?PEOPLE_BJ:1;if(s===peopleS)return;peopleS=s;const S=new Set(FIGS);S.add(kay);roam.forEach(g=>g.fig&&S.add(g.fig));S.forEach(f=>f.scale.setScalar(s));window.__PS=S}
 function bjTurn(dt){const T=tables.find(t=>t.name==='BLACKJACK'),d=T&&T.g.dealer;if(d&&d.rdY!=null&&!d.dancing())d.rotation.y+=(d.rdY-d.rotation.y)*Math.min(1,dt*9)}
-function stepGuests(dt){peopleScale();bjTurn(dt);dealerDance(dt);dealerSit();barDance(dt);
+function stepGuests(dt){peopleScale();bjTurn(dt);dealerDance(dt);dealerSit(dt);barDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
   if(g.ch&&!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
