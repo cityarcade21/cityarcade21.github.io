@@ -1183,15 +1183,21 @@ const queue=k=>{if(st!=='others'&&st!=='deal')return false;setPre(pre===k?null:k
 function waiting(txt){$('waitTxt').textContent=txt;$('wait').style.display=txt?'block':'none'}
 let bubT;
 // 케이 대사는 화면 아래가 아니라 케이 등 위에(2026-12-23 사용자 요청). 1인칭(FP)이면 케이가 안 보이므로 원래 자리
-function kayBub(b){const st=b.style;if(typeof FP!=='undefined'&&FP){['inset','left','right','top','bottom','width','max-width','transform','text-align'].forEach(k=>st.removeProperty(k));return}/* 2026-12-24: 브라우저가 top·left를 inset 한 줄로 묶어 정규식으로는 안 지워졌음 → 딜러 대사 뒤 케이 대사가 딜러 머리 위에 남던 것 */
+function kayBub(b){const st=b.style;st.padding=st.background=st.color=st.textShadow='';if(typeof FP!=='undefined'&&FP){['inset','left','right','top','bottom','width','max-width','transform','text-align'].forEach(k=>st.removeProperty(k));return}/* 2026-12-24: 브라우저가 top·left를 inset 한 줄로 묶어 정규식으로는 안 지워졌음 → 딜러 대사 뒤 케이 대사가 딜러 머리 위에 남던 것 */
  const kp=kay.K&&kay.K.B&&kay.K.B.pelvis;if(kp)kp.getWorldPosition(V3);else{V3.set(0,.65,0);kay.localToWorld(V3)}V3.project(cam);/* 2026-12-24 사용자 "케이 엉덩이쯤": 등(1.18) → 골반 뼈 자리 */const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
  st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top+4)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='230px';st.transform='translate(-50%,-50%)';st.textAlign='center'}
 // 딜러 대사는 딜러 머리 위에(2026-12-23 사용자 요청)
-function dealerBub(b,kind){const T=tables.find(t=>t.name==={bj:'BLACKJACK',bac:'BACCARAT',hold:"HOLD'EM"}[kind]),f=T&&T.g.dfig;if(!f)return;const st=b.style;
- V3.set(0,1.76,0);f.localToWorld(V3);V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
- st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top-2)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='190px';st.transform='translate(-50%,-100%)';st.textAlign='center';
- if(innerWidth<innerHeight){const w=b.offsetWidth/2,x=parseFloat(st.left);st.left=Math.max(w+6,Math.min(x,innerWidth*.69-w))+'px'}}// 휴대폰: 오른쪽 위 딜러 카드를 가리지 않게 왼쪽으로 비킴
-function say(t,p){if(p!==undefined&&Math.random()>p)return;if(vForce){lastV=-1e9;hVoice('af_bella',t)}else if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
+let dGT;function dealerBub(b,kind){const T=tables.find(t=>t.name==={bj:'BLACKJACK',bac:'BACCARAT',hold:"HOLD'EM"}[kind]),f=T&&T.g.dfig;if(!f)return;const st=b.style,tall=innerWidth<innerHeight;
+ // 실제 머리(앉은 딜러) 바로 위, 상자 없이 흰 글씨만(2026-12-25 카지노17 사용자 "그냥 흰글씨만"). 전에는 선 키 1.76 고정이라 앉은 딜러와 안 맞았음
+ const h=f.K&&f.K.B&&f.K.B.head;if(h){h.getWorldPosition(V3);V3.y+=.24*f.scale.y}else{V3.set(0,1.76,0);f.localToWorld(V3)}V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
+ st.right='auto';st.bottom='auto';st.left='0px';st.width='max-content';st.maxWidth=tall?'236px':'190px';st.padding='0 4px';st.background='none';st.color='#fff';st.textShadow='0 0 3px #000,0 0 3px #000,0 1px 6px #000,0 0 12px #000';st.transform='translate(-50%,-100%)';st.textAlign='center';
+ let x=(V3.x+1)/2*innerWidth,y=(1-V3.y)/2*innerHeight-2;const H=b.offsetHeight,w=b.offsetWidth/2;
+ if(tall){let lo=92;for(const e of document.querySelectorAll(kind==='bac'?'#road':kind==='hold'?'.htag':'.none')){const q=e.getBoundingClientRect();if(q.width&&q.bottom<y+20)lo=Math.max(lo,q.bottom+4)}y=Math.max(y,lo+H);// 위쪽 단추·기록판·이름표 아래로
+  let lim=innerWidth-6;if(kind==='bj'){const q=$('dHand').getBoundingClientRect(),l=$('dLbl').getBoundingClientRect();if(l.top<y&&q.bottom>y-H)lim=Math.min(q.width?q.left:1e9,innerWidth-106)-6}x=Math.max(w+6,Math.min(x,lim-w))}// 오른쪽 위 딜러 카드를 가리지 않게 왼쪽으로(2장 자리는 늘 비워 둠)
+ st.left=(x-r.left)+'px';st.top=(y-r.top)+'px';
+ // 같은 자리의 안내 글씨는 말하는 동안 숨김
+ const G=['rules','bRules','bHint'].map($);for(const g of G){const q=g.getBoundingClientRect();g.style.visibility=q.width&&q.top<y&&q.bottom>y-H?'hidden':''}clearTimeout(dGT);dGT=setTimeout(()=>G.forEach(g=>g.style.visibility=''),2500)}
+function say(t,p){if(p!==undefined&&Math.random()>p)return;if(vForce){lastV=-1e9;hVoice('af_bella',t)}else if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600)}
 const pick=a=>a[Math.random()*a.length|0];
 // 케이 대사(2026-12-19 사용자 승인): CK 세 게임 공통, LN·LNB·LNH 게임 전용. 원문 목록 docs/KAY_LINES.md 카지노. 목소리 tools/voice/casino_tables.py·casino_holdem.py
 const CK={
@@ -1336,7 +1342,7 @@ const GLB={bet:["Banker. Always banker.","Player's due.","Feeling a tie tonight.
  join:["Mind if I sit?","Room for one more?"],leave:["Good luck, Kay.","I'm out. Have fun."]};
 const bgT=[0,0];
 function bgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(bseats[i],GLB,t,'bac');if(Math.random()<.5)vSay(bseats[i]&&bseats[i].v,t);const b=$(i?'bgbubR':'bgbubL');b.textContent=t;b.style.opacity=1;clearTimeout(bgT[i]);bgT[i]=setTimeout(()=>b.style.opacity=0,2200)}
-let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bBubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>b.style.opacity=0,2600)}
+let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bBubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600)}
 function renderBSeat(i){const el=$('bseat'+i),g=bseats[i];
  if(!g){el.innerHTML='';return}const c=STC[g.stK||'ready'];
  el.innerHTML='<div class="nm">'+g.name+'</div><div class="st" style="background:'+c[0]+';color:'+c[1]+'">'+(g.stT||'READY')+'</div>'}
@@ -1477,7 +1483,7 @@ window.__curV=()=>curV;
 let hst='done',HP=[],hBoard=[],hPot=0,hCurBet=0,hMinR=BB,hBtn=-1,hTurn=-1,hSize='half',hKayRes=null,hDeck=[],hStreet='',hShow=false,hKayLast='';
 const hbT={};
 function hgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(hseats[i],GLH,t,'hold');const b=document.querySelector('#htag'+i+' .hbub');if(!b)return;hVoice(hseats[i]&&hseats[i].v,t);b.textContent=t;b.style.opacity=1;clearTimeout(hbT[i]);hbT[i]=setTimeout(()=>{const x=document.querySelector('#htag'+i+' .hbub');if(x)x.style.opacity=0},2000);return 1}
-let hkT;function hsay(t,p){if(p!==undefined&&Math.random()>p)return;hVoice('af_bella',t);const b=$('hBubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(hkT);hkT=setTimeout(()=>b.style.opacity=0,2600);return 1}
+let hkT;function hsay(t,p){if(p!==undefined&&Math.random()>p)return;hVoice('af_bella',t);const b=$('hBubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(hkT);hkT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600);return 1}
 const kayP=()=>HP.find(p=>p.kay);
 const tmEl=(c,back)=>'<div class="tm'+(back?' b':red(c)?' r':'')+'">'+(back?'':c.r+'<small>'+c.s+'</small>')+'</div>';
 function hRenderTags(){[0,1,3].forEach(i=>{const el=$('htag'+i),g=hseats[i],p=HP.find(q=>q.i===i);
