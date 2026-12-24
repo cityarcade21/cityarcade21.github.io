@@ -999,15 +999,17 @@ const FPC=(new URLSearchParams(location.search).get('fpc')||'1.3,3.25,.6').split
 const BJC=(new URLSearchParams(location.search).get('bjc')||'3.4,6.8,.2,1.9,80').split(',').map(Number);
 // 1인칭 블랙잭·바카라: ① 키 큰 딜러도 머리가 안 잘리게 휴대폰에서 카메라 시선을 필요한 만큼만 위로 ② 딜러가 고개를 숙여 케이와 시선을 맞춤(2026-12-25 카지노16 사용자 "키가 커도 안 잘리게, 시선을 마주치게")
 const _fv=new THREE.Vector3(),_fq=new THREE.Quaternion(),_fx=new THREE.Vector3(1,0,0),FPD={k:'',up:0};const FPTOP=+(new URLSearchParams(location.search).get('fptop')||.9);// 머리 꼭대기가 화면 위에서 5%보다 위로 안 가게(화면 좌표 -1~1의 .9)
+const DSIT=+(new URLSearchParams(location.search).get('dsit')||0);// 시험용: 딜러 앉히기 ?dsit=의자높이
+function dealerSit(){if(!DSIT)return;const t=tables.find(t=>t.name===(CUR.kind==='bj'?'BLACKJACK':'BACCARAT')),d=t&&t.g.dealer;if(d&&!(d.dancing&&d.dancing())){d.seat=DSIT;d.play('sit',1)}}
 function fpDealer(T){const t=tables.find(t=>t.name===(CUR.kind==='bj'?'BLACKJACK':'BACCARAT')),d=t&&t.g.dealer,K=d&&d.K;if(!K||!K.B||!K.B.head)return;
  const hb=K.B.head,hl=.21*d.scale.y;/* 머리 뼈(턱 높이)에서 정수리까지 */hb.getWorldPosition(_fv);const hx=_fv.x,hy=_fv.y,hz=_fv.z,top=hy+hl;
  if(innerWidth<innerHeight){const c=(CUR.kind==='bac'&&BFC)||FPC,key=CUR.kind+d.ch+d.scale.y+'|'+(innerWidth/innerHeight).toFixed(3)+'|'+top.toFixed(1);
   if(FPD.k!==key){FPD.k=key;FPD.up=0;for(let u=0;u<=1.2;u+=.03){FPD.up=u;cam.lookAt(T.x,c[2]+u,T.z+.3);cam.updateMatrixWorld();if(_fv.set(hx,top,hz).project(cam).y<=(CUR.kind==='bac'?FPTOP-.16:FPTOP))break/* 바카라는 위쪽 기록판 아래로 얼굴이 오게 */}}
   cam.lookAt(T.x,c[2]+FPD.up,T.z+.3)}// 자리는 그대로 두고 시선만 필요한 만큼 위로
- if(d.dancing&&d.dancing())return;const p=Math.atan2(hy+hl*.45-cam.position.y,Math.hypot(cam.position.x-hx,cam.position.z-hz))*.9;// 눈높이에서 카메라를 내려다보는 각
+ if(DSIT||(d.dancing&&d.dancing()))return;const p=Math.atan2(hy+hl*.45-cam.position.y,Math.hypot(cam.position.x-hx,cam.position.z-hz))*.9;// 눈높이에서 카메라를 내려다보는 각
  K.B.neck_01.quaternion.multiply(_fq.setFromAxisAngle(_fx,p*.4));hb.quaternion.multiply(_fq.setFromAxisAngle(_fx,p*.6))}
 const _q=n=>{const v=new URLSearchParams(location.search).get(n);return v?v.split(',').map(Number):null},BFC=_q('bfc'),B3C=_q('b3c');// 시험용: 휴대폰 바카라 1인칭 ?bfc=눈높이,뒤로,보는높이 · 3인칭 ?b3c=높이,뒤로,보는높이,보는앞뒤,시야각
-function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
+function stepTable(dt){dealerSit();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
  if(CUR.kind==='slot'){slotWall(dt);return}
  const k=innerWidth>innerHeight?.72:1,T=CUR.T;// wide screens: closer so the seats spread out
  if(CUR.kind==='bar'){if(FP){cam.position.set(0,1.32,-17.05);cam.lookAt(0,1.45,-19.6)}else{cam.position.set(0,1.3+1.8*k,-12.9-1.2*(1-k));cam.lookAt(0,.95,-19.6)}cam.updateMatrixWorld();return}
