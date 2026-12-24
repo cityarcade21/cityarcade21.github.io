@@ -2003,3 +2003,5 @@
 - 배포 0.647: dance-poke-fable36 4c6d0352 (카지노 배경음악 0번 곡 고정 pinMusic 지움 → 20곡 무작위 다시 켬, sound.js는 그대로)
 - Room1009 쉬는 중 화면: 알림 켜고 끄기 단추를 왼쪽 위로 옮기고 종 그림 + 스위치로(2026-12-24 사용자 시안 B, room1009/index.html #ntf·ntfShow). 브라우저가 막으면 스위치 옆에 BLOCKED IN BROWSER 2.5초
 - 배포 0.648: sweet-rubin-ejh84p 731bbebc (Room1009 쉬는 중 화면: 알림 켜고 끄기 단추를 왼쪽 위로, 종 그림 + 스위치)
+- 2026-12-24 카지노15: 양옆 슬롯머신을 실제로 플레이(사용자 선택 1111: 시안 A 클래식 3릴 LUCKY 7, $5·$25·$100, 약 95%, SIT→SPIN). casino/index.html `#slot`·`openSlot`·`slotSpin`·`SL_W`(무게)·`SL_PAY`(배수), 벽 기계 화면은 릴 3칸 그림(`slotWall`). 돌려받는 비율 확인 `node tools/casino_slot_rtp.js`. 시안 docs/mockups/casino_slot_screens.html. 벽에 붙으면(|x|>X1-2.1) 테이블보다 슬롯이 먼저 잡힘
+- 2026-12-24 카지노15: 블랙잭 다른 플레이어 카드 1.35배(`#table .mini`), 휴대폰 1인칭 손님 카드를 테이블 위로(top 40%→47%), 결과 글씨(YOU WIN·금액)·WAITING 글씨를 한 줄로 케이 카드와 버튼 사이에(`#result` bottom 86px, 화면이 낮으면 케이 카드가 위로 비킴 min()), 1인칭 케이 대사는 케이 카드 위(`body.fp #table #bubble`), kayBub이 inset을 못 지워 딜러 대사 뒤 케이 대사가 딜러 머리 위에 남던 것 고침
