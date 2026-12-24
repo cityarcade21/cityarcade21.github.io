@@ -979,7 +979,10 @@ function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)
   const sx=T.x+Math.sin(a)*3.1,sz=T.z+Math.cos(a)*3.1;
   V3.set(sx,0,sz).project(cam);const x=(V3.x+1)/2*innerWidth-ox,y=(1-V3.y)/2*Hh;// under the stool
   V3.set(sx,1.75,sz).project(cam);const hy=(1-V3.y)/2*Hh;// above the head
-  el.style.left=Math.max(4-ox,Math.min(W+ox-116,x-56))+'px';el.style.right='auto';el.style.top=(y+14)+'px';
+  if(innerWidth>innerHeight&&CUR.kind==='bj'){// PC 3인칭 블랙잭: 손님 카드를 그 손님 앞 초록 테이블 위에(2026-12-24 사용자 "초록색 테이블 위에 올라가게") — 전에는 의자 발밑 기준이라 화면 아래 밖으로 나갔음
+   V3.set(T.x+Math.sin(a)*2.15,.9,T.z+Math.cos(a)*2.15).project(cam);const fx=(V3.x+1)/2*innerWidth-ox,fy=(1-V3.y)/2*Hh;
+   el.style.left=Math.max(4-ox,Math.min(W+ox-116,fx-56))+'px';el.style.right='auto';el.style.top=(fy-44)+'px'}
+  else{el.style.left=Math.max(4-ox,Math.min(W+ox-116,x-56))+'px';el.style.right='auto';el.style.top=(y+14)+'px'}
   bb.style.top=(hy-30)+'px';if(i)bb.style.right=Math.max(8-ox,W-x-70)+'px';else bb.style.left=Math.max(8-ox,x-70)+'px'}}
 viewUI();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(paused||document.hidden)return;if(vipMode)stepVip(dt);else if(tableOpen)stepTable(dt);else step(dt);R.render(scene,cam)}
