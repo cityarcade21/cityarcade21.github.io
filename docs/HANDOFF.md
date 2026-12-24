@@ -4,6 +4,14 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 카지노15 → 카지노16 (2026-12-25 01:30, 사용자 "카지노16"으로 넘김)
+- 브랜치 `claude/funny-pascal-6egd2z`. 카지노15가 한 일은 CHANGELOG "카지노15" 줄들. **배포·실제 주소 확인 끝**: 0.649(카지노14 것), 0.650(슬롯머신·블랙잭 카드·결과 글씨), 0.651(휴대폰 1인칭 블랙잭 카메라 — 사용자 "배포까지 직접"으로 main에 바로 올림)
+- **슬롯머신(사용자 선택 1111)**: 시안 A 클래식 3릴 LUCKY 7, $5·$25·$100, 약 95%, SIT→SPIN. casino/index.html `#slot`·`openSlot`·`slotSpin`·`SL_W`·`SL_PAY`·`slotWall`(벽 기계 화면). 비율 확인 `node tools/casino_slot_rtp.js`. 시안 docs/mockups/casino_slot_screens.html(B 네온 3×3·C 빠칭코 숫자·D 5릴은 안 만듦). 소리는 index.html 안 `slBeep`(sound.js는 페이블 담당이라 안 건드림)
+- **블랙잭**: 다른 플레이어 카드 1.35배(`#table .mini`), 휴대폰 1인칭 손님 카드 top 47%, 결과·WAITING 글씨는 케이 카드와 버튼 사이 한 줄(`#result`), 1인칭 케이 대사는 케이 카드 위, 휴대폰 1인칭 카메라 `FPC`(시험 `?fpc=눈높이,뒤로,보는높이`, 사용자 선택 A). 키 큰 딜러는 정수리가 화면 맨 위에 닿음 — 더 빼 달라고 하면 A와 B(1.3,3.55,.68) 사이
+- **묻고 답 못 받은 것**: 블랙잭 테이블에 앉으면 딜러·손님 일부가 옷 없이 나옴(실제 주소도 같음, 로비에서는 입고 있음). 의도인지 기록에서 못 찾았고 건드리지 않음. 사용자에게 번호로 물었으나 고르지 않음 → 다시 묻지 말고 사용자가 말하면 함
+- 시험 방법(스크래치에 있던 것, 다시 만들어야 함): `python3 -m http.server 8811 --bind 127.0.0.1` 뒤 playwright로 `kay.position.set(BJ_TABLE.x,0,BJ_TABLE.z+3.3)`→Enter→`seatGuest(i,freeGuests()[0])`→칩·DEAL. 1인칭은 localStorage `ca-casino-view`=`fp`. 슬롯은 `kay.position.set(8.3,0,-3.2)`→Enter
+- 배포 요청은 사용자가 하라고 할 때만. main에 합칠 때 CHANGELOG는 늘 겹치니 표시 줄을 지우고 `git grep -nE '^(<{7}|={7}|>{7})( |$)'`가 빈 것을 본 뒤에 커밋할 것(카지노15가 한 번 표시를 남긴 채 올렸다가 바로 고침)
+
 ## 카지노14 → 카지노15 (2026-12-24 13:50, 대화가 길어져 넘김)
 - 브랜치 `claude/funny-pascal-6egd2z`. 카지노14가 한 일은 CHANGELOG "카지노14" 줄들. 배포·실제 주소 확인 끝난 것: 0.634~0.646(딜·클리어 배치, 딜러 춤, 사람 1.2배, 1점 차 대사·목소리, 조이스틱 구역 등)
 - **배포 요청 보냄, 실제 주소 확인 안 함**: a6c113dc(딜러 옆·바 카운터 뒤로 걸어가기 moveKay·NOTCH_IN, PC 블랙잭 3인칭·1인칭 카드 배치, PC 음료 바 넓은 화면, 손님 카드 초록 테이블 위) → `git fetch origin main` 뒤 https://cityarcade21.com/casino/ 에서 `NOTCH_IN`, `body.fp #table #dLbl` 확인
