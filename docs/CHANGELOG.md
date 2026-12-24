@@ -2003,3 +2003,4 @@
 - 배포 0.647: dance-poke-fable36 4c6d0352 (카지노 배경음악 0번 곡 고정 pinMusic 지움 → 20곡 무작위 다시 켬, sound.js는 그대로)
 - Room1009 쉬는 중 화면: 알림 켜고 끄기 단추를 왼쪽 위로 옮기고 종 그림 + 스위치로(2026-12-24 사용자 시안 B, room1009/index.html #ntf·ntfShow). 브라우저가 막으면 스위치 옆에 BLOCKED IN BROWSER 2.5초
 - 배포 0.648: sweet-rubin-ejh84p 731bbebc (Room1009 쉬는 중 화면: 알림 켜고 끄기 단추를 왼쪽 위로, 종 그림 + 스위치)
+- 배포 0.649: funny-pascal-6egd2z a6c113dc (카지노: 케이가 딜러 옆·음료 바 카운터 뒤까지 걸어가기, PC 블랙잭 3인칭·1인칭 카드 배치와 1인칭 카메라, PC 음료 바 넓은 화면)
