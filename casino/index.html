@@ -522,12 +522,13 @@ const _dv=new THREE.Vector3(),DGAZE=+(new URLSearchParams(location.search).get('
 // 세리나(ember) 딜러는 원래 얼굴이 찌푸려 보여 카지노 안에서만 눈썹 안쪽을 올린 무표정으로(2026-12-25 카지노16 사용자 시안 B). 다른 게임 얼굴은 그대로
 const _dc=(i,e,m)=>({c:'dcalm',nn:1,w:{'eyebrows-left-inner-up':i,'eyebrows-right-inner-up':i,'eyebrows-left-extern-up':e,'eyebrows-right-extern-up':e,'mouth-corner-puller':m||0}});
 const DCALM={ember:_dc(.9,.15),midori:_dc(.7,.1,.12)};// 미도리도 조금 덜 화난 얼굴로(2026-12-25 사용자 "표정도 조금만 덜 화난 표정이면"): 눈썹 안쪽 올림 + 입꼬리 아주 조금
-const DRISE=.45;// 앉았다 일어서는 데 걸리는 초
+const DRISE=.45,DDROP=+(new URLSearchParams(location.search).get('ddrop')||.15);// DDROP: 딜러 춤 무릎 굽힘을 이만큼만(다 굽히면 골반이 앉은 높이보다 낮아져 앉아서 추는 것처럼 보임, 2026-12-25 사용자 "춤출때 일어서서"). 시험 ?ddrop=
+const _DR=0;// 앉았다 일어서는 데 걸리는 초
 function dealerSit(dt){for(const t of tables){const d=t.g.dealer;if(!d||!d.kind)continue;
  {const F=d.K&&d.K.fx,C=DCALM[d.ch];if(C&&F&&!F.E&&!F.nx){F.E=C;F.hold=1e9}}
- if(d.dance&&!d.__ds){d.__ds=1;d.rise=0;const od=d.dance;d.dance=(k,dur)=>{d.dUp=1;d.upT=20;setTimeout(()=>{d.rise=1;d.play('idle',1);od(k,dur!=null?Math.max(1,dur-DRISE):dur)},DRISE*1000);return true}}// 먼저 일어선 뒤에 춤 시작
+ if(d.dance&&!d.__ds){d.__ds=1;d.rise=0;const od=d.dance;d.dance=(k,dur)=>{d.dUp=1;d.upT=20;setTimeout(()=>{d.rise=1;d.play('idle',1);od(k,dur!=null?Math.max(1,dur-DRISE):dur);if(d.D)d.D.P.drop*=DDROP},DRISE*1000);return true}}// 먼저 일어선 뒤에 춤 시작
  const dn=d.dancing&&d.dancing();if(d.dUp){d.upT-=dt||0;if(dn)d.dUp=2;else if(d.dUp===2||d.upT<0)d.dUp=0}
- const tg=(dn||d.dUp||!FP)?1:0,r0=d.rise||0;d.rise=tg?Math.min(1,r0+(dt||0)/DRISE):Math.max(0,r0-(dt||0)/DRISE);/* 3인칭에서는 서 있고 의자를 숨김, 1인칭에서만 앉음(2026-12-25 사용자 "1인칭일때만 의자에 앉고 3인칭일때는 일어나 있게") */if(t.g.dstool){const sv=FP||d.rise<1;for(const m of t.g.dstool)m.visible=sv}
+ const tg=(dn||d.dUp||!FP)?1:0,r0=d.rise||0;d.rise=tg?Math.min(1,r0+(dt||0)/DRISE):Math.max(0,r0-(dt||0)/DRISE);/* 3인칭에서는 서 있고 의자를 숨김, 1인칭에서만 앉음(2026-12-25 사용자 "1인칭일때만 의자에 앉고 3인칭일때는 일어나 있게") */if(t.g.dstool){const sv=d.rise<.5;/* 일어서 있는 동안(3인칭·춤)은 의자를 숨김: 춤출 때 다리와 겹침(2026-12-25 사용자) */for(const m of t.g.dstool)m.visible=sv}
  if(dn||d.rise>=1)d.play('idle',1);else{d.seat=DSIT;let h=DSITP.head;
   // 1인칭으로 그 테이블에 앉아 있으면 고개 각도를 카메라(케이 눈) 쪽으로 정확히 맞춤: 눈에서 카메라까지 내려다보는 각 − 윗몸 기울기. 0.5도 단위(자세를 매번 다시 계산하지 않게)
   if(FP&&tableOpen&&CUR.kind===d.kind&&d.K&&d.K.B&&d.K.B.head){d.K.B.head.getWorldPosition(_dv);const a=Math.atan2(_dv.y+.09*d.scale.y-cam.position.y,Math.hypot(_dv.x-cam.position.x,_dv.z-cam.position.z))*180/Math.PI;h=Math.round((a-DSITP.lean*1.1+DGAZE)*2)/2}
