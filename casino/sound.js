@@ -18,27 +18,30 @@ function CasinoSound(ac,dest,opt){
  crowdLP.connect(out);const crowdRev=ac.createGain();crowdRev.gain.value=.8;crowdLP.connect(crowdRev);crowdRev.connect(rev);
  // noise buffer (shared)
  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);{const d=nb.getChannelData(0);let p=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;p=.97*p+.03*w;d[i]=w*.5+p*3}}
- const noise=()=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;s.loopStart=Math.random();return s};
+ const noise=()=>{const s=(A||ac).createBufferSource();s.buffer=nb;s.loop=true;s.loopStart=Math.random();return s};
  let alive=false,timers=[],nodes=[];
  const later=(f,ms)=>{timers.push(setTimeout(()=>{if(alive)f()},ms))};
 
  // ---------- music ----------
+ // 음악은 실시간으로 음마다 발진기를 만들지 않고, 마디마다 OfflineAudioContext로 미리 만들어 버퍼 하나로 튼다(2026-12-24 페이블37: 20곡으로 늘린 뒤 휴대폰에서
+ // "지지직거리다 꺼짐" — 마디마다 음이 2~3배로 늘어 휴대폰 오디오 스레드가 버거움). A·MG = 지금 음을 만드는 곳(미리 만드는 동안만 오프라인 쪽으로 바뀜)
+ let A=ac,MG=musicG;
  // lounge: soft electric piano chords, walking bass, brush on 2 and 4, a sparse melody
  const PROG=[[50,53,57,60,64],[43,47,53,57,62],[48,52,55,59,62],[45,48,52,55,59],[50,53,57,60,64],[43,47,53,57,62],[52,55,59,62,65],[45,49,52,55,58]];
  function ep(t,n,v,dur){// electric-piano-ish tone
-  const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();
+  const o=A.createOscillator(),o2=A.createOscillator(),g=A.createGain(),g2=A.createGain();
   o.type='sine';o.frequency.value=mf(n);o2.type='sine';o2.frequency.value=mf(n)*2.001;g2.gain.value=.18;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.setTargetAtTime(v*.35,t+.05,.35);g.gain.setTargetAtTime(0,t+dur,.25);
-  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(musicG);o.start(t);o2.start(t);o.stop(t+dur+1.5);o2.stop(t+dur+1.5)}
- function bass(t,n,dur){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='triangle';o.frequency.value=mf(n);
+  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(MG);o.start(t);o2.start(t);o.stop(t+dur+1.5);o2.stop(t+dur+1.5)}
+ function bass(t,n,dur){const o=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();o.type='triangle';o.frequency.value=mf(n);
   f.type='lowpass';f.frequency.value=420;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.02);g.gain.setTargetAtTime(0,t+dur*.8,.12);
-  o.connect(f);f.connect(g);g.connect(musicG);o.start(t);o.stop(t+dur+.8)}
- function brush(t,v){const s=noise(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=5500;f.Q.value=.6;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setTargetAtTime(0,t+.05,.09);s.connect(f);f.connect(g);g.connect(musicG);s.start(t,rnd(0,1.5));s.stop(t+.6)}
+  o.connect(f);f.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.8)}
+ function brush(t,v){const s=noise(),f=A.createBiquadFilter(),g=A.createGain();f.type='bandpass';f.frequency.value=5500;f.Q.value=.6;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setTargetAtTime(0,t+.05,.09);s.connect(f);f.connect(g);g.connect(MG);s.start(t,rnd(0,1.5));s.stop(t+.6)}
  function pad(t,n,dur,v){// ambient: soft detuned saw pad through a slow filter
-  const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(900,t+dur/2);f.frequency.linearRampToValueAtTime(500,t+dur);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.35);g.gain.linearRampToValueAtTime(0,t+dur+1.5);f.connect(g);g.connect(musicG);
-  for(const d of[-6,6]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=mf(n);o.detune.value=d;o.connect(f);o.start(t);o.stop(t+dur+2)}}
+  const f=A.createBiquadFilter(),g=A.createGain();f.type='lowpass';f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(900,t+dur/2);f.frequency.linearRampToValueAtTime(500,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.35);g.gain.linearRampToValueAtTime(0,t+dur+1.5);f.connect(g);g.connect(MG);
+  for(const d of[-6,6]){const o=A.createOscillator();o.type='sawtooth';o.frequency.value=mf(n);o.detune.value=d;o.connect(f);o.start(t);o.stop(t+dur+2)}}
  // ---------- 20 tracks, changing at random (2026-12-23 카지노14 사용자 "배경음악 20개 만들고 계속 랜덤으로 바뀌게") ----------
  // A track = chord progression + key + tempo + feel + lead sound. Each plays 14-24 bars, then another one is picked at random.
  const Q={m9:[0,3,7,10,14],M9:[0,4,7,11,14],d9:[0,4,7,10,14],h7:[0,3,6,10,13],b9:[0,4,7,10,13],s6:[0,4,7,9,14]};
@@ -59,29 +62,27 @@ function CasinoSound(ac,dest,opt){
   ['Smoke Room','c',5,60,'pads','ep'],['After Hours','h',0,58,'pads','vibe'],['Penthouse','g',3,64,'pads','ep'],['Golden Hour','e',7,62,'pads','pluck']];
  function tone(t,n,v,dur,kind){
   if(kind==='ep'||!kind){ep(t,n,v,dur);return}
-  const o=ac.createOscillator(),g=ac.createGain(),end=t+dur+1.6;o.frequency.value=mf(n);
-  if(kind==='vibe'){o.type='sine';const o2=ac.createOscillator(),g2=ac.createGain(),tr=ac.createOscillator(),tg=ac.createGain();o2.type='sine';o2.frequency.value=mf(n)*4;g2.gain.setValueAtTime(.12,t);g2.gain.setTargetAtTime(0,t,.12);
-   tr.frequency.value=5.5;tg.gain.value=v*.25;tr.connect(tg);tg.connect(g.gain);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.setTargetAtTime(0,t+.02,Math.max(.5,dur*.7));
-   o.connect(g);o2.connect(g2);g2.connect(g);g.connect(musicG);o.start(t);o2.start(t);tr.start(t);o.stop(end+1.5);o2.stop(end+1.5);tr.stop(end+1.5);return}
-  if(kind==='pluck'){o.type='triangle';const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(3200,t);f.frequency.setTargetAtTime(700,t,.12);
-   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*1.3,t+.006);g.gain.setTargetAtTime(0,t+.01,Math.min(.45,dur*.5+.1));o.connect(f);f.connect(g);g.connect(musicG);o.start(t);o.stop(end);return}
+  const o=A.createOscillator(),g=A.createGain(),end=t+dur+1.6;o.frequency.value=mf(n);
+  if(kind==='vibe'){o.type='sine';const o2=A.createOscillator(),g2=A.createGain(),tr=A.createOscillator(),tg=A.createGain();o2.type='sine';o2.frequency.value=mf(n)*4;g2.gain.setValueAtTime(.12,t);g2.gain.setTargetAtTime(0,t,.12);
+   tr.frequency.value=5.5;tg.gain.value=.25;const tm=A.createGain();tr.connect(tg);tg.connect(tm.gain);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.setTargetAtTime(0,t+.02,Math.max(.5,dur*.7));
+   o.connect(g);o2.connect(g2);g2.connect(g);g.connect(tm);tm.connect(MG);o.start(t);o2.start(t);tr.start(t);o.stop(end+1.5);o2.stop(end+1.5);tr.stop(end+1.5);return}
+  if(kind==='pluck'){o.type='triangle';const f=A.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(3200,t);f.frequency.setTargetAtTime(700,t,.12);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*1.3,t+.006);g.gain.setTargetAtTime(0,t+.01,Math.min(.45,dur*.5+.1));o.connect(f);f.connect(g);g.connect(MG);o.start(t);o.stop(end);return}
   // organ: three soft drawbars
-  o.type='sine';const o2=ac.createOscillator(),o3=ac.createOscillator(),g2=ac.createGain(),g3=ac.createGain();o2.type='sine';o3.type='sine';o2.frequency.value=mf(n)*2;o3.frequency.value=mf(n)*3;g2.gain.value=.4;g3.gain.value=.2;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.6,t+.03);g.gain.setTargetAtTime(0,t+dur*.9,.08);o.connect(g);o2.connect(g2);o3.connect(g3);g2.connect(g);g3.connect(g);g.connect(musicG);
+  o.type='sine';const o2=A.createOscillator(),o3=A.createOscillator(),g2=A.createGain(),g3=A.createGain();o2.type='sine';o3.type='sine';o2.frequency.value=mf(n)*2;o3.frequency.value=mf(n)*3;g2.gain.value=.4;g3.gain.value=.2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.6,t+.03);g.gain.setTargetAtTime(0,t+dur*.9,.08);o.connect(g);o2.connect(g2);o3.connect(g3);g2.connect(g);g3.connect(g);g.connect(MG);
   o.start(t);o2.start(t);o3.start(t);o.stop(end);o2.stop(end);o3.stop(end)}
- function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.setTargetAtTime(0,t+.04,.07);o.connect(g);g.connect(musicG);o.start(t);o.stop(t+.5)}
+ function kick(t,v){const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.setTargetAtTime(0,t+.04,.07);o.connect(g);g.connect(MG);o.start(t);o.stop(t+.5)}
  let bar=0,trk=null,left=0;
  function nextTrack(){let n;do{n=TRACKS[Math.random()*TRACKS.length|0]}while(n===trk&&TRACKS.length>1);trk=n;left=14+(Math.random()*11|0);bar=0}
  function chordOf(i){const P=PR[trk[1]],c=P[i%P.length],r=43+((c[0]+trk[2]+5)%12+12)%12;return Q[c[1]].map(x=>r+x)}// root kept in G2..F#3
  function melody(t0,ch,beat,p,lead){if(Math.random()<p){const sc=ch.map(n=>n+24);let tt=t0+beat*pick([0,.5,1,2]);for(let k=0;k<pick([1,2,3]);k++){tone(tt,pick(sc),.06,beat*.8,lead);tt+=beat*pick([.5,1,1.5])}}}
- function musicBar(){try{musicBar1()}catch(e){console.warn('music',e);later(musicBar,2000)}}   // 한 마디에서 오류가 나도 음악이 끊기지 않게 다음 마디를 꼭 잇는다(2026-12-24)
- function musicBar1(){
-  if(ac.state!=='running'){later(musicBar,500);return}   // 화면이 꺼져 소리가 멈춘 동안에는 음을 쌓아 두지 않는다(다시 켜질 때 한꺼번에 터져 소리가 죽는 것 방지, 2026-12-24)
-  const t0=ac.currentTime+.08;
+ // 한 마디의 음을 t0부터 A에 적고 마디 길이(초)를 돌려줌
+ function barNotes(t0){
   if(opt.style==='ambient'){const ch=PROG[bar%PROG.length],dur=8;ch.slice(0,4).forEach((n,i)=>pad(t0,n+12,dur,.05));
    for(let k=0;k<2;k++)if(Math.random()<.7)ep(t0+rnd(1,6),pick(ch)+24,.07,1.5);
-   bar++;later(musicBar,dur*1000-80);return}
+   bar++;return dur}
   if(!trk||left<=0)nextTrack();left--;
   const ch=chordOf(bar),beat=60/trk[3],dur=beat*4,feel=trk[4],lead=trk[5],root=ch[0]-12;
   if(feel==='swing'){// chords on 1 and the "and" of 2, walking bass, brush on 2 and 4
@@ -102,7 +103,20 @@ function CasinoSound(ac,dest,opt){
    bass(t0,root,beat*.7);bass(t0+beat*1.5,root+12,beat*.4);bass(t0+beat*2,root+7,beat*.7);bass(t0+beat*3.5,root+pick([10,12]),beat*.4);melody(t0,ch,beat,.7,lead)}
   else{// pads: warm sustained chord, soft bass, slow melody
    ch.slice(1,5).forEach(n=>pad(t0,n+12,dur,.035));bass(t0,root,beat*3.5);if(bar%2)brush(t0+beat*2,.012);melody(t0,ch,beat,.85,lead)}
-  bar++;later(musicBar,dur*1000-80)}
+  bar++;return dur}
+ const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,SR=32000,TAIL=4;let nextT=0;
+ function musicBar(){try{musicBar1()}catch(e){A=ac;MG=musicG;console.warn('music',e);later(musicBar,2000)}}   // 한 마디에서 오류가 나도 음악이 끊기지 않게 다음 마디를 꼭 잇는다(2026-12-24)
+ function musicBar1(){
+  if(ac.state!=='running'){later(musicBar,500);return}   // 화면이 꺼져 소리가 멈춘 동안에는 음을 쌓아 두지 않는다
+  if(!OC||opt.live){const dur=barNotes(ac.currentTime+.08);later(musicBar,dur*1000-80);return}   // 미리 만들기를 못 쓰는 브라우저: 예전처럼 실시간
+  const beat=opt.style==='ambient'?2:60/((!trk||left<=0)?(nextTrack(),trk):trk)[3],oc=new OC(1,Math.ceil((beat*4+TAIL)*SR),SR);let dur;
+  A=oc;MG=oc.destination;try{dur=barNotes(.02)}finally{A=ac;MG=musicG}
+  if(nextT<ac.currentTime+.1)nextT=ac.currentTime+.35;const at=nextT;nextT+=dur;
+  const done=buf=>{if(!alive)return;const d=buf.getChannelData(0),n=d.length,F=Math.min(n,SR*.1|0);for(let i=0;i<n;i+=97)if(!isFinite(d[i]))return;   // 깨진 값이 리버브로 들어가면 소리가 영영 죽으므로 그 마디는 건너뜀
+   for(let i=0;i<F;i++)d[n-1-i]*=i/F;const s=ac.createBufferSource();s.buffer=buf;s.connect(musicG);let st=at;if(st<ac.currentTime+.03){st=ac.currentTime+.05;nextT+=st-at}   // 늦게 만들어졌으면 그만큼 뒤로 밀어 이음
+   s.start(st)};
+  if(oc.startRendering.length===0){const p=oc.startRendering();if(p&&p.then)p.then(done,e=>console.warn('music',e));else oc.oncomplete=e=>done(e.renderedBuffer)}else oc.startRendering(done);
+  later(musicBar,Math.max(30,(at-ac.currentTime)*1000))}   // 이 마디가 시작될 때 다음 마디를 만들기 시작(한 마디 앞서 만듦)
 
  // ---------- crowd murmur ----------
  // each voice: buzz + breath -> two formant filters that jump between vowels each syllable; talks in phrases, then pauses

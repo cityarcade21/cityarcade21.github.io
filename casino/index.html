@@ -376,7 +376,7 @@ body.fp #bHands{top:38%}
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
-<script src="sound.js?v=5"></script>
+<script src="sound.js?v=6"></script>
 <script>
 'use strict';
 // ---------- chips (saved in this browser) ----------
@@ -993,10 +993,7 @@ $('resume').onclick=()=>{paused=false;$('menu').style.display='none'};
 // ---------- sound: lounge music + quiet crowd murmur (casino/sound.js), starts on the first tap ----------
 let AC=null,SND=null,soundOn=localStorage.getItem('ca-casino-sound')!=='off';
 function soundUI(){$('sndBtn').textContent='SOUND: '+(soundOn?'ON':'OFF')}soundUI();
-function soundStart(){if(!soundOn||SND||!window.CasinoSound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();SND=CasinoSound(AC,AC.destination,{style:'lounge',music:.5,crowd:.12,voices:3,pause:[10,30],phrase:[.8,2.5],firstWait:15}/* chatter only now and then, quiet (2026-12-06 user request) */);SND.start();pinMusic()}catch(e){}}
-// 급한 대로 예전 음악 한 가지만(2026-12-24 사용자 선택 3): 휴대폰에서 20곡이 지지직거리다 꺼져서, 고쳐질 때까지 0번 곡(예전과 같은 스윙·전기 피아노)만 계속 튼다.
-// sound.js는 건드리지 않고 시험용 play(0)으로 고정(약 57분마다 풀리므로 20분마다 다시 고정). 20곡 문제는 페이블37이 고치는 중 — 고쳐지면 이 pinMusic 줄을 지운다
-let pinT=0;function pinMusic(){clearInterval(pinT);const f=()=>{if(SND&&SND.play&&SND.track()!=='Velvet Lounge')SND.play(0)};if(SND&&SND.play)SND.play(0);pinT=setInterval(f,1200000)}
+function soundStart(){if(!soundOn||SND||!window.CasinoSound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();SND=CasinoSound(AC,AC.destination,{style:'lounge',music:.5,crowd:.12,voices:3,pause:[10,30],phrase:[.8,2.5],firstWait:15}/* chatter only now and then, quiet (2026-12-06 user request) */);SND.start()}catch(e){}}
 function soundStop(){if(SND){SND.stop();SND=null}}
 addEventListener('animationstart',e=>{if(SND&&/^deal/.test(e.animationName)){const n=performance.now();if(n-(window._cardT||0)>70){window._cardT=n;SND.card()}}});// card slide sound on every dealt card (2026-12-09)
 addEventListener('pointerdown',soundStart);addEventListener('keydown',soundStart);
