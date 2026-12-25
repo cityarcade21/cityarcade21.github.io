@@ -411,7 +411,7 @@ body.fp #bHands{top:38%}
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
 <script src="sound.js?v=6"></script>
-<script src="slot_sound.js?v=1"></script>
+<script src="slot_sound.js?v=2"></script>
 <script>
 'use strict';
 // ---------- chips (saved in this browser) ----------
@@ -1773,7 +1773,7 @@ function slotSpin(){if(slBusy||!tableOpen||CUR.kind!=='slot')return;if(S.chips<s
  for(let i=0;i<3;i++){const n=14+i*7,cells=[slRoll(),r[i],slRoll()];for(let k=0;k<n;k++)cells.push(slRoll());cells.push(slRoll(),prev[i],slRoll());
   const st=slotStrip(i,cells),off=(cells.length-3)*84,d=900+i*450;st.style.transition='none';st.style.transform='translateY('+(-off-1)+'px)';st.offsetHeight;
   st.style.transition='transform '+d+'ms cubic-bezier(.18,.7,.3,1.04)';st.style.transform='translateY(-1px)';}
- if(window.SlotSound)SlotSound.stop();slSnd('lever');slSnd('spin');/* 릴 소리는 위 칸 수·시간·곡선에 맞춰 만들어 둠(slot_sound.js REELS) */
+ if(window.SlotSound)SlotSound.stop();slSnd('lever');slSnd('spin');/* 릴 소리는 위 멈추는 시간 d에 맞춰 만들어 둠(slot_sound.js REELS) */
  slTm.push(setTimeout(()=>{const x=slPayout(r),win=x*bet;slBusy=false;if(SLOT_SPOT.m){SLOT_SPOT.m.r=r.slice();slotDraw(SLOT_SPOT.m)}
   if(win){S.chips+=win;save();showChips();$('slot').classList.add('win');$('slMsg').style.color='#ffd24a';$('slMsg').textContent=(x>=50?'JACKPOT!  ':'')+'WIN '+fmt(win);slSnd(x)}
   else{$('slMsg').style.color='#8f84a8';$('slMsg').textContent='TRY AGAIN'}

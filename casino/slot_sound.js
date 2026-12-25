@@ -2,10 +2,8 @@
 // 소리마다 한 번만 버퍼로 만들어 두고 다시 틀기 때문에 휴대폰에서도 가벼움. SlotSound.make(이름,SR) -> Float32Array, SlotSound.play(ac,이름)
 (function(){
 const PI2=Math.PI*2,VOL=.5;
-// 릴: index slotSpin의 움직임과 같은 값(칸 수·걸리는 시간·cubic-bezier). 그쪽을 바꾸면 여기도 바꿀 것
-const REELS=[[17,900],[24,1350],[31,1800]],BZ=[.18,.7,.3,1.04];
-const bz=(a,b,t)=>3*a*t*(1-t)*(1-t)+3*b*t*t*(1-t)+t*t*t;
-function crossings(n,ms){const out=[];let k=1;for(let i=1;i<=2000&&k<=n;i++){const t=i/2000;while(k<=n&&bz(BZ[1],BZ[3],t)*n>=k-.5){out.push(bz(BZ[0],BZ[2],t)*ms/1000);k++}}return out}// 그림이 가운데 줄을 지나는 때(초)
+// 릴마다 멈추는 때(ms). index slotSpin의 d와 같은 값 — 그쪽을 바꾸면 여기도 바꿀 것
+const REELS=[900,1350,1800];
 function kit(sec,SR){const d=new Float32Array(Math.ceil(sec*SR));let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/1073741823.5-1};
  const add=(t,dur,f)=>{const a=Math.round(t*SR),n=Math.min(d.length-a,Math.round(dur*SR));for(let i=0;i<n;i++)d[a+i]+=f(i/SR)*Math.min(1,i/(SR*.0015))*Math.min(1,(n-i)/(SR*.004))};
  return{d,rnd,add,
@@ -20,17 +18,16 @@ const M={
  bet2:k=>{k.noise(0,.25,.004,.4);k.bell(0,1760,.28,.045);k.bell(.05,2217,.24,.05);k.bell(.1,2794,.24,.07)},
  leave:k=>{k.noise(0,.2,.005,.3);k.tone(0,620,.3,.04);k.tone(.07,415,.3,.06)},
  lever:k=>{k.noise(0,.5,.006,.25);k.drop(0,260,85,.75,.06);k.noise(.075,.35,.008,.3);k.drop(.075,420,180,.35,.035)},// SPIN: 묵직한 철컥
- spin:k=>{REELS.forEach(([n,ms],r)=>{const T=ms/1000,ph=[1,1.13,1.27][r];
-   crossings(n,ms).forEach(t=>{const slow=t/T;k.noise(t,.1+.12*slow,.004,.35);k.tone(t,(900+250*slow)*ph,.07+.09*slow,.009)});// 딸깍딸깍, 느려질수록 또렷
-   let p=0;k.add(0,T,x=>{const u=1-x/T;p+=PI2*(70+95*u)*ph/k.SR;return .05*u*(Math.sin(p)+.5*Math.sin(2*p)+.3*Math.sin(3*p))});// 모터 웅
-   k.drop(T-.03,300,95,.55,.05);k.noise(T-.03,.3,.007,.25);k.bell(T-.02,[784,988,1175][r],.1,.06)})},// 멈출 때 척
+ spin:k=>{const N=[523,659,784,1047,1319,1047,784,659];// 릴: 전자 슬롯(2026-12-26 사용자 선택 B) — 도는 동안 또르르 멜로디, 멈출 때마다 띵
+   for(let i=0;i<21;i++){const t=i*.083,f=N[i%8]*(i>=16?1.122:i>=8?1.06:1);k.bell(t,f,.15,.055);k.tone(t,f/2,.06,.04)}
+   REELS.forEach((ms,r)=>{const T=ms/1000;k.drop(T-.03,260,100,.4,.045);k.bell(T-.03,[1047,1319,1568][r],.3,.13)})},
  win2:k=>{[784,1047,1319].forEach((f,i)=>k.bell(i*.09,f,.26,.16));for(let i=0;i<4;i++)coin(k,.3+i*.08,.1)},
  win5:k=>{[659,784,1047,1319].forEach((f,i)=>k.bell(i*.09,f,.26,.18));for(let i=0;i<10;i++)coin(k,.4+i*.07,.1)},
  win10:k=>{[523,659,784,1047,1319,1568].forEach((f,i)=>k.bell(i*.085,f,.25,.2));[1047,1319,1568].forEach(f=>k.bell(.6,f,.17,.4));for(let i=0;i<18;i++)coin(k,.6+i*.07,.09)},
  win20:k=>{[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>{k.bell(i*.09,f,.24,.2);k.tone(i*.09,f/2,.1,.12)});[1047,1319,1568,2093].forEach(f=>k.bell(.8,f,.15,.5));for(let i=0;i<30;i++)coin(k,.75+i*.06,.085)},
  win50:k=>{for(let i=0;i<26;i++)k.bell(i*.075,i%2?1760:1397,.13,.09);// 777: 잭팟 벨 + 팡파르 + 쏟아지는 동전
   [[0,523],[.16,523],[.32,523],[.48,784],[.8,659],[.96,784],[1.12,1047],[1.6,1047],[1.6,1319],[1.6,1568],[1.6,523]].forEach(([t,f])=>{k.bell(t,f,.2,t>1.5?.6:.24);k.tone(t,f/2,.12,.2)});for(let i=0;i<52;i++)coin(k,.9+i*.055+(k.rnd()+1)*.01,.075)}};
-const LEN={bet0:.35,bet1:.4,bet2:.55,leave:.45,lever:.5,spin:2.15,win2:1.2,win5:1.6,win10:2.6,win20:3.4,win50:4.6};
+const LEN={bet0:.35,bet1:.4,bet2:.55,leave:.45,lever:.5,spin:2.4,win2:1.2,win5:1.6,win10:2.6,win20:3.4,win50:4.6};
 function make(name,SR){const k=kit(LEN[name],SR);k.SR=SR;M[name](k);const d=k.d;for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]*1.1)*Math.min(1,(d.length-i)/(SR*.05));return d}
 const buf={};let live=[],bus=null,busAC=null;
 function get(ac,n){if(!buf[n]){const d=make(n,32000),b=ac.createBuffer(1,d.length,32000);b.getChannelData(0).set(d);buf[n]=b}return buf[n]}
