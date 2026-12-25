@@ -20,3 +20,6 @@
   - A 지금: 다리 1, `{}` / C 다리 길게: 다리 1.18, `{}`
   - B 더 날씬하게: torso/measure-waist-circ-decr .4, torso/measure-hips-circ-decr .8, legs/measure-thigh-circ-decr 1, legs/measure-calf-circ-decr .8, arms/measure-upperarm-circ-decr .9, BR -.2 (흠: 위팔이 가늘어 팔꿈치가 튀어나와 보임)
   - D 볼륨 있게: BR .5, buttocks/buttocks-volume-incr .5, torso/measure-hips-circ-incr .6, legs/measure-thigh-circ-incr .3, torso/measure-waist-circ-decr .2 (흠: 서 있을 때 손이 치마에 묻힘)
+- **미진1 → 미진2 인수인계(2026-12-25 13:55)**: 브랜치 `claude/mijin-1`. 정해진 것: 유진 동생·20살·160cm·`mijin`·얼굴 40번(유진 바탕 방식)·머리 24번 잔머리 묶음. **사용자 답 기다림: 체형 A 지금 / B 더 날씬하게 / C 다리 길게 / D 볼륨 있게**(드레스 차림 3방향 사진은 보냄). 사용자가 체형 비교를 "맨몸으로" 보자고 했으나 미진1에서는 만들지 않았음. 그 뒤 순서: 체형 확정 → 케이와 팔 든 자세 비교 → 옷 후보 → 표정 → 게임 넣기(어느 게임인지 아직 안 물음) → docs/WORLD.md·CASTING.md
+  - 스크래치는 새 세션에 없음. 다시 만들기: 재료(mpfb·sys zip, 자료실 2667 머리) 받기 → 위 '같은 사진 만드는 법'으로 n/40.json → hair_on_face 복사본으로 2667 씌우기 → hair_fine.py → (pos를 [x,y,z] 묶음으로 저장한 뒤) make_body.sh. 키 맞추기 전 모델은 model/mijin_dress.json을 1/1.03244배 해도 됨
+  - 사진: 얼굴은 face_shot_game.js를 고친 것(그림 목록에 hair.png, 390×468 2배), 전신은 `face/full_shot.js`(ID=eugene FILE=eugene_game.json TEXDIR=<폴더>/<모델 이름>/hair.png, YAW 0·40·90·180, 서버 8811). 머리 그림은 model/hair.png
