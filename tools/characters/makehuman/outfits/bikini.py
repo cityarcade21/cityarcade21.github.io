@@ -132,6 +132,9 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
         return np.where(trunk & (y < -6.5), yt - y, -9), np.full(len(y), -9.0), np.full(len(y), -9.0)
     if TOP == 'tights':    # 스타킹: 다리 전체 + 골반(레오타드 아래) — 망사는 투명 그림(ALPHA=1)
         st = np.where(trunk & (y < E('TTOP', 1.6)) & (y > E('TANK', -6.3)), np.minimum(E('TTOP', 1.6) - y, y - E('TANK', -6.3)), -9)
+        if E('TCLEAN', 0) > 0:   # 2026-12-25 미진 요가팬츠: 선 바로 밖을 -9로 끊으면 자르는 자리가 몸 점으로 끌려가 허리선·밑단이 톱니가 됨 → 다리·몸통에서는 거리 그대로. TSIDE = 옆 밑단을 그만큼 올림(짧은 바지)
+            hemy = E('TANK', -6.3) + E('TSIDE', 0) * np.clip((ax - 0.5) / 1.2, 0, 1) ** 1.5
+            st = np.where(trunk, np.minimum(E('TTOP', 1.6) - y, y - hemy), -9)
         return st, np.full(len(y), -9.0), np.full(len(y), -9.0)
 
     # ---- 아래(팬티) ----
