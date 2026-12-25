@@ -426,7 +426,7 @@ function results(){phase='res';stopMusic();show('s4');const L=ORDER.map(best).fi
 // ---------- 그리기 ----------
 let last=performance.now(),tAll=0;
 function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;
-  if(phase==='select')for(const c of ORDER)if(girls[c]){girls[c].ph=ORDER.indexOf(c)*1.7;Dance.stand(girls[c],tAll)}
+  if(phase==='select')for(const c of ORDER)if(girls[c]){girls[c].ph=ORDER.indexOf(c)*1.7;Dance.stand(girls[c],tAll);if(c==='eugene')for(const [sd,u,fa] of [['l',[.161,-.986,.041],[-.347,-.751,.562]],['r',[-.157,-.986,.063],[.345,-.754,.559]]]){Dance.aim(girls[c],'upperarm_'+sd,'lowerarm_'+sd,u,1);Dance.aim(girls[c],'lowerarm_'+sd,'hand_'+sd,fa,1)}}   /* 유진: 고르기 화면에서 두 손 앞에 모으고 섬(2026-12-25 사용자 선택, chars/idle.js WHO.eugene pl·pr와 같은 자세) */
   if(cur&&(phase==='dance'||phase==='rate'||phase==='res')){tDance+=dt;if(phase==='dance')Face.tick(cur.K,dt);if(cur.P.move&&cur.P.move!=='hips'&&window.Moves)Moves.pose(cur.K,Math.min(tDance,LIM()),cur.P,cur.P.move,cur.P.form,LIM());else DanceHips.pose(cur.K,Math.min(tDance,LIM()),cur.P,LIM(),cur.f.id);danceJig(cur.K,dt);turnTick(dt);autoTick(dt);
     if(phase==='dance'){const s=Math.min(LIM(),tDance);const mm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');$('clock').textContent=rndMode?mm(s):mm(s)+' / '+mm(DUR);if(tDance>=LIM()){if(replayMode){replayMode=false;results()}else toRate()}}}
   for(const W of CW){W.B.neck_01.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),phase==='dance'||phase==='rate'?.07*Math.max(0,Math.sin(tDance*(cur?cur.P.speed:1.5)*Math.PI*2)):0);if(W.pix)W.root.position.y=W.y0+.12*(.5+.5*Math.sin(tAll*3))}
