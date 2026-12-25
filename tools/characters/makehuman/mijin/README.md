@@ -43,3 +43,7 @@
   - 지금 미진 몸 만드는 순서: 맨몸 빨리 만들기 → kmorph('미진2 체형' 조절값) → legs.py 1 160 → shoulder.py 20 0 1.6 12 .49 .08 → bust_dense.py
 - **미진2 가슴 면 정함(2026-12-25 15:40, 사용자 "1")**: 한 번 나눔 = `bust_dense.py <입력> <저장> 1.25 .75 1`. 몸(160cm·33-24-24-39·어깨 A·팔 그대로·가슴 면 한 번 나눔)은 여기까지 정해짐. 다음은 번호로 물음(옷 후보 / 표정 / 게임 넣기)
 - **미진2 게임 넣기(2026-12-25 15:50, 사용자 "일단 옷없이 / 댄스게임 로라와 교체 / 카지노에 손님으로 투입")**: 확정 몸을 `chars/mijin/mijin_game.json`으로(소수 4자리, EUGENE 키 뺌), 그림 skin·eyes_nfA·brows_nfA·lashes_nfA·teeth·tongue는 chars/eugene 복사, hair.png는 model/hair.png. 댄스·카지노 고친 자리는 docs/HANDOFF.md '미진2'. 배포는 아직 안 함
+- **미진3 옷 후보(2026-12-25 16:05, 답 기다림)**: 케이 옷 도구는 가슴 면 나눈 몸(`chars/mijin/mijin_game.json`)에 그대로 돌아감(cocktail·cardi·slip·blouse·shirt·hoodie·offknit·robe·pajama·bikini 10벌 모두, 필요한 것은 `pip install scipy`뿐, 재료 zip 필요 없음). 후보 A 슬립 원피스(검정 `tex_slip.py '#1f1f26' '#34343c'`) / B 블라우스+스커트(`tex_blouse.py '#f6f1ea' '#2b3350'`) / C 후드티(`tex_hoodie.py '#c9b8e0'`) / D 오프숄더 니트(`tex_knit.py '#efe6d6'`)를 정면·비스듬히·뒤로 한 장에 찍어 스크래치로 보냄
+  - 만들기: `python3 outfits/<옷>.py chars/mijin/mijin_game.json <옷.json>` → `THK=.3(원피스만) python3 -I tools/eugene_game.py chars/mijin/mijin_game.json <옷.json> <모델.json>`
+  - 찍기: face/full_shot.js에서 그림 목록(`['body.jpg',…]`)을 `fs.readdirSync(td)`로 바꾼 복사본(옷 그림까지 끼움), `<TEXDIR>/<모델 이름>/`에 hair.png(chars/mijin 것)와 `<옷>_01.jpg`, `ID=eugene FILE=eugene_game.json YAW=0|40|180`, 서버 8811
+  - 본 흠: A 어깨끈이 안 보임 · B 치마 뒤 밑단에 작은 조각 · C 밑단이 짧아 엉덩이 아래가 드러남
