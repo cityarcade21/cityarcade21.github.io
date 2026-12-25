@@ -4,6 +4,19 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 미진2 → 미진3 (2026-12-25 16:05, 대화가 길어져 넘김)
+- 브랜치 `claude/mijin-1`. 미진3이 할 일(사용자 선택 "2. 옷 후보 보기", "3. 미진 자기 대사·목소리 만들기"):
+  - **옷 후보**: 미진 맨몸(`chars/mijin/mijin_game.json`, 160cm·33-24-24-39)에 입힐 옷 후보 3~4개를 한 장에 나란히(HTML 목업이 아니라 3D로 입혀 찍은 사진, 유진4 때처럼 케이 옷 도구 `tools/characters/makehuman/outfits/*.py`를 미진 맨몸에 돌림). 몸 점 수가 가슴 면 나눔 때문에 15,498개라 점 14,517개 몸만 받는 도구(kmorph 등)는 나눔 전 몸으로 돌려야 함 — README '미진2 팔·가슴 면' 줄. 옷 입히기 전 확인(bone_check·body_density_check·케이 자세 비교)은 미진2가 마침
+  - **대사·목소리**: 스킬 world(docs/WORLD.md 먼저 — 미진은 아직 안 적혀 있음: 유진의 동생, 20살) → 카지노 SPECIAL의 MIJIN `L:{}`에 lobby·bar·bj·bac·hold 대사를 유진 것과 같은 틀로 채우고 `sv`에 목소리 폴더(casino/voice/mijin). 목소리 후보는 A~D를 한 파일에 짧은 대사 한 줄씩 이어 보내 고르게 함(CLAUDE.md), 만들기 전 스킬 voice-check·voice-fragment. 성격·말투는 사용자에게 번호로 물을 것
+- 배포: 미진2가 2026-12-25 16:03 배포 세션에 c2b2f30을 보냄("지금 배포"). 실제 주소 확인은 미진2가 함 — 결과는 아래 '미진2' 구역 끝 줄
+- 배포 요청·영상은 사용자가 하라고 할 때만
+
+## 미진2 (2026-12-25 15:50, 브랜치 `claude/mijin-1`, 배포 전)
+- 새 인물 미진(유진 동생, 20살, 160cm, `mijin`). 몸 정해짐: 33-24-24-39인치, 어깨 둥글게+올림, 가슴 쪽 면 한 번 나눔. 만드는 순서·조절값은 `tools/characters/makehuman/mijin/README.md`(아래쪽 '미진2' 줄들)
+- **게임에 넣음(배포 전, 사용자가 배포하라고 하면 그때)**: 게임 모델 `chars/mijin/mijin_game.json`(맨몸, 그림은 유진 것 복사 + 미진 hair.png). 댄스 = 로라 자리(dance/index.html `ORDER`·`GIRLS.mijin`·버튼, 로라 값은 남김). 카지노 = 손님으로만(casino/index.html `CAST_IDS`·`GUEST_ONLY`·`SPECIAL`의 MIJIN은 `L:{}`·`sv:null` → 보통 손님 대사·목소리, kay.js `ONE.mijin`)
+- 확인한 것: `node tools/dance_check.js` 문제 없음(mijin/bare 통과), 댄스 `?t=0.1&c=mijin` 화면, 카지노 손님 목록에 MIJIN·모델 뜸(오류 0). 실제 주소 확인은 배포 뒤
+- 아직 없는 것: 옷, 표정 목록, 자기 대사·목소리, Room1009, docs/WORLD.md·CASTING.md 기록. 유진 파일(chars/eugene, tools/…/eugene)은 리아❤️ 세션 것이라 고치지 않음
+
 ## 카지노17 → 카지노18 (2026-12-25 05:55, 사용자 "카지노18 세션 열고 이어서")
 - 브랜치 `claude/sweet-shannon-x2s4oj`. 카지노17이 한 일은 CHANGELOG "카지노17" 줄들
 - **배포·실제 주소 확인 끝(0.656)**: 딜러 카드 4장부터 겹침, 딜러 목소리에 맞춘 입 모양(kay.js `mouthPrep`·`mouthTick`·`g.say`, index `voiceTrack`·`dsay`, 공용 `tools/characters/mouth.js`), 세리나·미도리 딜러 표정 DCALM
