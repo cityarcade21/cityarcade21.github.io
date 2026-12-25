@@ -57,3 +57,7 @@
 - **미진3 옷 정함(2026-12-25 18:10, 사용자 "1 상의는 파란색반팔크롭티로")**: 긴 요가팬츠(검정) + 파란 반팔 크롭티. 크롭티 = `NAME=croptee CREW=1 NECK=6.1 FDROP=0.55 CW=2.0 CPOW=0.5 NK=crop TOPHEM=3.0 SLEND=0.5 SKINNY=1 POFF=0.03 LOOSE=0 WAIST=2.6 PUSH=0 knitwide.py`(케이 크롭티 값에 TOPHEM만 3.0) → 같이 나오는 바지를 떼고 윗옷만 남김(연결 조각 평균 높이 > 2.7만, hide도 몸 면 중심 y > 2.7만 — outfit_split.py의 반대) → `outfit_merge.py 크롭티 yp_long 합친것` → eugene_game.py. 그림은 단색(croptee_01.jpg·ypants_01.jpg)
   - 파란색 후보(답 기다림): A 하늘색 #8fc0f0 / B 파랑 #2f6fd0 / C 코발트 #1f49b0 / D 네이비 #1c2b55. 남은 흠: 바지 허리 앞 가운데 작은 패임
 - **미진3 목소리 후보 둘째 묶음(2026-12-25 18:11, 사용자 "5", 답 기다림)**: A af_heart+af_sky 1.08 / B af_sarah+af_bella 1.06 / C af_nova+af_aoede 1.05 / D af_kore+af_sky 1.1 (반반, en-us). 음성 인식에서 A의 'Kay'가 'Kate'로 받아 적힘
+- **미진3 색·목소리 정함(2026-12-25 19:20, 사용자 "2 좀더배를덥고 하의는아주짧은요가팬츠로변경 3")**: 크롭티 파랑 #2f6fd0, 목소리 둘째 묶음 C(af_nova+af_aoede 1.05). 카지노 대사(casino/index.html SPECIAL MIJIN)·목소리 62개(casino/voice/mijin, `casino_special.py … mijin`) 만들어 음성 인식 확인 끝
+- **미진3 짧은 요가팬츠 후보(2026-12-25 19:20, 답 기다림)**: 크롭티 길이 TOPHEM 2.7(배 조금 보임) / 2.45(거의 덮음), 바지 WAIST=2.2로 knitwide.py → `python3 mijin/top_only.py <옷.json> croptee <TOPHEM> <몸.json> <저장> outfits`(윗옷만 남김). 짧은 바지 = `NAME=ypants TOP=tights NOBOT=1 TCLEAN=1 TTOP=2.35 TANK=-0.4 TSIDE=0.35 bikini.py`(가장 짧게) / `TANK=-0.95 TSIDE=0.2`(조금 덜). A = 2.7+가장 짧게, B = 2.7+덜, C = 2.45+가장 짧게, D = 2.45+덜
+  - 허리·밑단 톱니는 bikini.py에 TCLEAN=1을 넣어 없앰(기본 꺼짐). 앞의 긴 바지·7부도 TCLEAN=1로 만들면 됨
+  - 고른 뒤 할 일: chars/mijin에 옷 모델·그림 넣기, 댄스(GIRLS.mijin fits)·카지노(kay.js ONE.mijin 파일) 연결, dance_check
