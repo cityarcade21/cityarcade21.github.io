@@ -1160,8 +1160,8 @@ const CLOSE={dl:["One point. One!","So close I could taste it.","You beat me by 
 const DLN_BAC={deal:["No more bets.","Cards, please."],p:["Player wins.","Player, this time."],b:["Banker wins.","Banker takes it."],t:["It's a tie!"]};
 const DLN_HOLD={deal:["Blinds, please.","New hand. Good luck."],FLOP:["The flop."],TURN:["The turn."],RIVER:["And the river."],SHOWDOWN:["Let's see them."]};
 let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;hVoice(v,t)}
-let dT;function dsay(kind,k,p,txt){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=txt||pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;const a=hVoice(DV[kind],t);{const d=(tables.find(x=>x.g.dealer&&x.g.dealer.kind===kind)||{g:{}}).g.dealer;if(a&&d&&d.say&&window.Mouth)voiceTrack(a.__u).then(tr=>{if(tr&&curV===a)d.say(a,tr)})}   // 딜러 입 모양
- const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);if(!a&&+getComputedStyle(b).opacity>.1)return 1;b.__cap=0;b.textContent=t;/* 2026-12-25 사용자 "딜러라고 쓸 필요 없고": 이름·따옴표 없이 대사만 */if(a)capRun(b,a,t);dealerBub(b,kind);b.style.opacity=1;clearTimeout(dT);
+let dT,dEnd=0;/* 목소리 없는 블랙잭 딜러 글씨가 떠 있는 때까지: 그동안 케이 say는 안 나옴. 목소리가 있으면 capWait가 뒤로 미룸 */function dsay(kind,k,p,txt){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=txt||pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;const a=hVoice(DV[kind],t);{const d=(tables.find(x=>x.g.dealer&&x.g.dealer.kind===kind)||{g:{}}).g.dealer;if(a&&d&&d.say&&window.Mouth)voiceTrack(a.__u).then(tr=>{if(tr&&curV===a)d.say(a,tr)})}   // 딜러 입 모양
+ const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);/* 케이 글씨가 떠 있어도 딜러 글씨로 바꿈(2026-12-25: 전에는 목소리만 나오고 글씨가 안 떴음) */if(kind==='bj')dEnd=a?0:performance.now()+2500;b.__cap=0;b.textContent=t;/* 2026-12-25 사용자 "딜러라고 쓸 필요 없고": 이름·따옴표 없이 대사만 */if(a)capRun(b,a,t);dealerBub(b,kind);b.style.opacity=1;clearTimeout(dT);
  if(!a)dT=setTimeout(()=>{if(b.textContent===t)b.style.opacity=0},2400);return 1}
 // 딜러 자막: 목소리에 맞춰 단어가 하나씩 나옴(2026-12-25 카지노18 사용자 "음성에 맞게 부분적으로 나오게"). 목소리 없는 대사는 한 번에. 안 나온 단어도 자리는 차지해서 글씨가 움직이지 않음
 const CAP_LEAD=.06,CAP_HOLD=600;
@@ -1223,7 +1223,7 @@ let dGT;function dealerBub(b,kind){const T=tables.find(t=>t.name==={bj:'BLACKJAC
  st.left=(x-r.left)+'px';st.top=(y-r.top)+'px';
  // 같은 자리의 안내 글씨는 말하는 동안 숨김
  const G=['rules','bRules','bHint'].map($);for(const g of G){const q=g.getBoundingClientRect();g.style.visibility=q.width&&q.top<y&&q.bottom>y-H?'hidden':''}clearTimeout(dGT);dGT=setTimeout(()=>G.forEach(g=>g.style.visibility=''),2500)}
-function say(t,p){if(p!==undefined&&Math.random()>p)return;if(capWait($('bubble'),()=>say(t)))return;if(vForce){lastV=-1e9;hVoice('af_bella',t)}else if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600)}
+function say(t,p){if(p!==undefined&&Math.random()>p)return;if(performance.now()<dEnd)return;if(capWait($('bubble'),()=>say(t)))return;if(vForce){lastV=-1e9;hVoice('af_bella',t)}else if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600)}
 const pick=a=>a[Math.random()*a.length|0];
 // 케이 대사(2026-12-19 사용자 승인): CK 세 게임 공통, LN·LNB·LNH 게임 전용. 원문 목록 docs/KAY_LINES.md 카지노. 목소리 tools/voice/casino_tables.py·casino_holdem.py
 const CK={
@@ -1286,7 +1286,7 @@ function thinkLine(){const t=total(P);if(t>=17&&t<=19)say(mix(LN['think'+t],LN.t
 $('hit').onclick=async()=>{if(queue('hit'))return;if(st!=='play'||busy)return;busy=true;P.push(draw());renderHands();$('dbl').disabled=true;await wait(280);busy=false;
  const t=total(P);if(t>21)dealerPlay();else if(t===21)dealerPlay();else thinkLine()};
 $('stand').onclick=()=>{if(queue('stand'))return;if(st==='play'&&!busy)dealerPlay()};
-$('dbl').onclick=async()=>{if(queue('dbl'))return;if(st!=='play'||busy||P.length!==2||S.chips<bet)return;busy=true;capCut($('bubble'));if(curV)curV.pause();vForce=1;say('Double.');vForce=0;/* 2026-12-25 사용자 "더블 고르면 더블이라고 케이 음성": 늘 목소리(말하던 사람은 끊음) */S.chips-=bet;stake+=bet;save();showChips();$('leave').textContent='BET '+fmt(stake);
+$('dbl').onclick=async()=>{if(queue('dbl'))return;if(st!=='play'||busy||P.length!==2||S.chips<bet)return;busy=true;capCut($('bubble'));dEnd=0;if(curV)curV.pause();vForce=1;say('Double.');vForce=0;/* 2026-12-25 사용자 "더블 고르면 더블이라고 케이 음성": 늘 목소리(말하던 사람은 끊음) */S.chips-=bet;stake+=bet;save();showChips();$('leave').textContent='BET '+fmt(stake);
  P.push(draw());renderHands();await wait(350);busy=false;dealerPlay()};
 async function dealerPlay(){setStage('dealer');busy=true;hole=false;renderHands();await wait(550);
  const anyLive=(total(P)<=21&&!isBJ(P))||live().some(g=>total(g.hand)<=21&&!isBJ(g.hand));
@@ -1304,7 +1304,7 @@ function settle(){
  const r=$('result');r.innerHTML=HEAD[k]+'<small>'+sub+'</small>';r.style.display='block';
  const close1=(k==='win'||k==='lose')&&Math.abs(total(P)-total(D))===1;   // 1점 차: 딜러가 한마디, 케이가 받아침(늘 나옴)
  if(close1){vForce=1;lastV=-1e9;const ds=dsay('bj','house',1,pick(k==='win'?CLOSE.dl:CLOSE.dw));vForce=0;setTimeout(()=>{vForce=1;if(curV&&!curV.paused&&!curV.ended)curT=-1e9;say(pick(k==='win'?CLOSE.kw:CLOSE.kl));vForce=0},ds?2700:0)}
- else{const ds=dsay('bj',{bj:'bj',dbust:'dbust',dbj:'dbj',push:'push',win:'win'}[k]||'house',.45);setTimeout(()=>say(pick(LINE[k]),.7),ds?1700:0)}
+ else{const ds=dsay('bj',{bj:'bj',dbust:'dbust',dbj:'dbj',push:'push',win:'win'}[k]||'house',.45);setTimeout(()=>say(pick(LINE[k]),.7),ds?2700:0)}/* 딜러 글씨가 사라진 뒤 케이(1700→2700, 2026-12-25) */
  let talked=false;
  seats.forEach((g,i)=>{if(!g)return;const [gk,gp]=outcome(g.hand,g.bet),gn=gp-g.bet;g.turn=false;
   if(gk==='bust'){setSt(g,'bust','BUST')}
