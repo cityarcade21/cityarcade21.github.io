@@ -1161,11 +1161,11 @@ const DLN_BAC={deal:["No more bets.","Cards, please."],p:["Player wins.","Player
 const DLN_HOLD={deal:["Blinds, please.","New hand. Good luck."],FLOP:["The flop."],TURN:["The turn."],RIVER:["And the river."],SHOWDOWN:["Let's see them."]};
 let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;hVoice(v,t)}
 let dT,dEnd=0;/* 목소리 없는 블랙잭 딜러 글씨가 떠 있는 때까지: 그동안 케이 say는 안 나옴. 목소리가 있으면 capWait가 뒤로 미룸 */function dsay(kind,k,p,txt){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=txt||pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;const a=hVoice(DV[kind],t);{const d=(tables.find(x=>x.g.dealer&&x.g.dealer.kind===kind)||{g:{}}).g.dealer;if(a&&d&&d.say&&window.Mouth)voiceTrack(a.__u).then(tr=>{if(tr&&curV===a)d.say(a,tr)})}   // 딜러 입 모양
- const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);/* 케이 글씨가 떠 있어도 딜러 글씨로 바꿈(2026-12-25: 전에는 목소리만 나오고 글씨가 안 떴음) */if(kind==='bj')dEnd=a?0:performance.now()+2500;b.__cap=0;b.textContent='Dealer: "'+t+'"';if(a)capRun(b,a,t);dealerBub(b,kind);b.style.opacity=1;clearTimeout(dT);
- if(!a)dT=setTimeout(()=>{if(b.textContent.startsWith('Dealer'))b.style.opacity=0},2400);return 1}
+ const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);/* 케이 글씨가 떠 있어도 딜러 글씨로 바꿈(2026-12-25: 전에는 목소리만 나오고 글씨가 안 떴음) */if(kind==='bj')dEnd=a?0:performance.now()+2500;b.__cap=0;b.textContent=t;/* 2026-12-25 사용자 "딜러라고 쓸 필요 없고": 이름·따옴표 없이 대사만 */if(a)capRun(b,a,t);dealerBub(b,kind);b.style.opacity=1;clearTimeout(dT);
+ if(!a)dT=setTimeout(()=>{if(b.textContent===t)b.style.opacity=0},2400);return 1}
 // 딜러 자막: 목소리에 맞춰 단어가 하나씩 나옴(2026-12-25 카지노18 사용자 "음성에 맞게 부분적으로 나오게"). 목소리 없는 대사는 한 번에. 안 나온 단어도 자리는 차지해서 글씨가 움직이지 않음
 const CAP_LEAD=.06,CAP_HOLD=600;
-function capRun(b,a,t){const W=t.split(/\s+/),el=W.map((w,i)=>{const e=document.createElement('span');e.textContent=(i?'':'Dealer: "')+w+(i===W.length-1?'"':'');e.style.visibility='hidden';return e});
+function capRun(b,a,t){const W=t.split(/\s+/),el=W.map((w,i)=>{const e=document.createElement('span');e.textContent=w;e.style.visibility='hidden';return e});
  b.textContent='';el.forEach((e,i)=>{if(i)b.append(' ');b.append(e)});
  let T=null,n=0;const t0=performance.now(),my=b.__cap={end:t0+2400+CAP_HOLD},upTo=k=>{while(n<k)el[n++].style.visibility=''},off=()=>{if(b.__cap===my){b.__cap=0;if(el[0].isConnected)b.style.opacity=0;for(const g of ['rules','bRules','bHint'])$(g).style.visibility=''}};
  voiceTrack(a.__u).then(tr=>{T=tr?capTimes(W,tr.F,60):0});
@@ -1212,9 +1212,10 @@ function kayBub(b){const st=b.style;st.padding=st.background=st.color=st.textSha
  const kp=kay.K&&kay.K.B&&kay.K.B.pelvis;if(kp)kp.getWorldPosition(V3);else{V3.set(0,.65,0);kay.localToWorld(V3)}V3.project(cam);/* 2026-12-24 사용자 "케이 엉덩이쯤": 등(1.18) → 골반 뼈 자리 */const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
  st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top+4)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='230px';st.transform='translate(-50%,-50%)';st.textAlign='center'}
 // 딜러 대사는 딜러 머리 위에(2026-12-23 사용자 요청)
+const DBUB_UP=+(new URLSearchParams(location.search).get('dbup')||.16);/* 딜러 자막 높이(머리 뼈 위, m). 2026-12-25 사용자 "아래로 좀 내려서": .24→.16(비교 사진 두 번째를 고름). 시험 ?dbup= */
 let dGT;function dealerBub(b,kind){const T=tables.find(t=>t.name==={bj:'BLACKJACK',bac:'BACCARAT',hold:"HOLD'EM"}[kind]),f=T&&T.g.dfig;if(!f)return;const st=b.style,tall=innerWidth<innerHeight;
  // 실제 머리(앉은 딜러) 바로 위, 상자 없이 흰 글씨만(2026-12-25 카지노17 사용자 "그냥 흰글씨만"). 전에는 선 키 1.76 고정이라 앉은 딜러와 안 맞았음
- const h=f.K&&f.K.B&&f.K.B.head;if(h){h.getWorldPosition(V3);V3.y+=.24*f.scale.y}else{V3.set(0,1.76,0);f.localToWorld(V3)}V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
+ const h=f.K&&f.K.B&&f.K.B.head;if(h){h.getWorldPosition(V3);V3.y+=DBUB_UP*f.scale.y}else{V3.set(0,1.76,0);f.localToWorld(V3)}V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
  st.right='auto';st.bottom='auto';st.left='0px';st.width='max-content';st.maxWidth=tall?'236px':'190px';st.padding='0 4px';st.background='none';st.color='#fff';st.textShadow='0 0 3px #000,0 0 3px #000,0 1px 6px #000,0 0 12px #000';st.transform='translate(-50%,-100%)';st.textAlign='center';
  let x=(V3.x+1)/2*innerWidth,y=(1-V3.y)/2*innerHeight-2;const H=b.offsetHeight,w=b.offsetWidth/2;
  if(tall){let lo=92;for(const e of document.querySelectorAll(kind==='bac'?'#road':kind==='hold'?'.htag':'.none')){const q=e.getBoundingClientRect();if(q.width&&q.bottom<y+20)lo=Math.max(lo,q.bottom+4)}y=Math.max(y,lo+H);// 위쪽 단추·기록판·이름표 아래로
