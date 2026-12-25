@@ -3,8 +3,9 @@
 // 피부 결·윤기 10%는 0 말고 모두. 쓰는 법: 게임 스크립트보다 먼저 넣으면 chars/midori/*.json을 받을 때 쉬는 자세 점을 고침(몸·옷·옷 밑 몸 모두 같은 식).
 // 재질은 게임 쪽에서 m.mskin인 메시에 MBody.skin(mat). 치수 확인: node tools/mbody_file.js <값> <저장.json> 뒤 python3 tools/body_size.py --file <저장.json>
 (function(G){
-const q=G.MBODY_Q!=null?+G.MBODY_Q:+((G.location&&location.search.match(/[?&]mbody=(\d+)/)||[])[1]||0);
-const MODE=q>=11&&q<=13?'curve':q>=31&&q<=33?'smooth':'',P=MODE?[.05,.1,.15][q%10-1]:0;
+// ?mbody=all: 카지노에서만, 일곱 명(0·11·12·13·31·32·33)을 음료 바와 블랙잭 사이에 한 줄로 세움(casino/index.html MBody.all, kay.js model의 mb)
+const ALL=!!(G.location&&/[?&]mbody=all\b/.test(location.search)),q=G.MBODY_Q!=null?+G.MBODY_Q:+((G.location&&location.search.match(/[?&]mbody=(\d+)/)||[])[1]||0);
+let MODE='',P=0;const set=v=>{v=+v||0;MODE=v>=11&&v<=13?'curve':v>=31&&v<=33?'smooth':'';P=MODE?[.05,.1,.15][v%10-1]:0};set(q);const MODE0=MODE,P0=P;
 // 굴곡: 허리·골반 높이(쉬는 자세, 1단위=10cm. 값은 python3 tools/body_size.py midori --json 의 y)와 둘레 차이를 P만큼 벌림
 const YW=2.79,SW_=.55,YH=.24,SH=.95,KW=.347,KH=.3,KHZ=.5;
 // 매끄럽게: 잔 굴곡을 걸러낸 면(S) 쪽으로 P만큼. 걸러내는 폭 = IT번
@@ -35,19 +36,19 @@ function mesh(m){if(!m||!m.pos||!m.pos.length||!m.idx)return;const {A,n,t}=flat(
  if(MODE==='curve')curve(m,A,n);else smooth(m,A,n,W,c);
  if(m.n){const N1=normals(A,m.idx,W,c);for(let i=0;i<n;i++){const w=W[i]*3;let x=m.n[i*3]+N1[w]-N0[w],y=m.n[i*3+1]+N1[w+1]-N0[w+1],z=m.n[i*3+2]+N1[w+2]-N0[w+2];const l=Math.hypot(x,y,z)||1;m.n[i*3]=Math.round(x/l*1e4)/1e4;m.n[i*3+1]=Math.round(y/l*1e4)/1e4;m.n[i*3+2]=Math.round(z/l*1e4)/1e4}}
  put(m,A,n,t)}
-function apply(d){if(!MODE||!d||d.mbody)return d;const L=Array.isArray(d.meshes)?d.meshes:null;if(!L)return d;d.mbody=q;if(G.MBody)G.MBody.n=(G.MBody.n||0)+1;
+function apply(d,v){set(v!=null?v:q);if(!MODE||!d||d.mbody)return d;const L=Array.isArray(d.meshes)?d.meshes:null;if(!L)return d;d.mbody=v!=null?v:q;if(G.MBody)G.MBody.n=(G.MBody.n||0)+1;
  if(Array.isArray(d.bones)&&d.bones.length)NAMES=d.bones.map(b=>b.name);
  for(const m of L){mesh(m);if(m.name==='body'&&/^body/.test(m.tex||''))m.mskin=1}return d}
 // 피부 결·윤기 10%: 윤기 = 거칠기 10% 낮춤(반짝임이 없는 재질은 옅은 반짝임을 넣음), 결 = 피부 그림의 잔무늬를 10% 더 또렷하게
-function skin(mat){if(!MODE||!mat||mat.mbody)return mat;mat.mbody=1;
+function skin(mat){if(!mat||mat.mbody)return mat;mat.mbody=1;
  if('roughness'in mat)mat.roughness*=.9;else if(mat.specular){mat.specular.setScalar(.1);mat.shininess=28}
  let tries=0;const go=()=>{const t=mat.map,im=t&&t.image;if(!im||!im.width){if(tries++<150)setTimeout(go,200);return}if(im.getContext)return;
   try{const w=im.width,h=im.height,c=document.createElement('canvas'),s=document.createElement('canvas');c.width=w;c.height=h;s.width=w>>2;s.height=h>>2;
    const x=c.getContext('2d'),sx=s.getContext('2d');sx.drawImage(im,0,0,s.width,s.height);x.imageSmoothingQuality='high';x.drawImage(s,0,0,w,h);const B=x.getImageData(0,0,w,h).data;x.drawImage(im,0,0);const I=x.getImageData(0,0,w,h),a=I.data;
    for(let i=0;i<a.length;i++)if((i&3)!==3)a[i]+=.1*(a[i]-B[i]);   // Uint8Clamped라 넘치면 알아서 잘림
    x.putImageData(I,0,0);t.image=c;t.needsUpdate=true}catch(e){console.warn('mbody skin',e)}};go();return mat}
-G.MBody={q,mode:MODE,p:P,apply,skin};
-if(MODE&&G.fetch&&G.location){const F=G.fetch;G.fetch=function(u){const pr=F.apply(this,arguments),s=typeof u==='string'?u:(u&&u.url)||'';
+G.MBody={q,all:ALL,mode:MODE0,p:P0,apply,skin};
+if(MODE0&&!ALL&&G.fetch&&G.location){const F=G.fetch;G.fetch=function(u){const pr=F.apply(this,arguments),s=typeof u==='string'?u:(u&&u.url)||'';
  if(!/chars\/midori\/[^?#]*\.json/.test(s))return pr;
  return pr.then(r=>{if(r&&r.ok){const j=r.json.bind(r);r.json=()=>j().then(d=>{try{apply(d)}catch(e){console.warn('mbody',e)}return d})}return r})}}
 if(typeof module!=='undefined')module.exports=G.MBody;

@@ -406,8 +406,8 @@ body.fp #bHands{top:38%}
 <script src="../chars/face_expr.js?v=1"></script>
 <script src="../dance/dance.js"></script><script src="../dance/hips.js"></script><script src="../dance/moves.js"></script>
 <script src="../tools/characters/mouth.js?v=4"></script>
-<script src="../chars/midori/mbody.js?v=1"></script>
-<script src="kay.js?v=32"></script>
+<script src="../chars/midori/mbody.js?v=2"></script>
+<script src="kay.js?v=33"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -513,6 +513,8 @@ function person(body,skin,hair,legs){const g=new THREE.Group();
  g.legs=lg;scene.add(g);return g}
 // Kay: the same MakeHuman Kay as the main game (kay.js)
 const kay=makeKay(scene);FIGS.push(kay);kay.position.set(0,0,1.5);kay.rotation.y=Math.PI;
+// 미도리 몸 다듬기 시험판 비교(?mbody=all, chars/midori/mbody.js): 일곱 명을 음료 바와 블랙잭 사이 바닥에 한 줄로, 머리 위에 값 글씨. 사용자가 고르면 지움
+if(window.MBody&&MBody.all)[0,11,12,13,31,32,33].forEach((v,i)=>{const f=makeKay(scene,{ch:'midori',mb:v}),x=(i-3)*.85,z=-12;FIGS.push(f);f.position.set(x,0,z);f.rotation.y=0;f.play('idle',1);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(String(v),'#ffd24a','56px Bungee',200,100,10),transparent:true,depthTest:false}));sp.scale.set(.7,.35,1);sp.position.set(x,2.1,z);scene.add(sp)});
 // tables
 let tableOpen=false;// Kay is seated at a table
 const tables=[];
