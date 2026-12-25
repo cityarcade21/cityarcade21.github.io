@@ -54,3 +54,6 @@
 - **미진3 요가팬츠 후보(2026-12-25 18:05, 사용자 "요가팬츠", 답 기다림)**: 바지 = `NAME=ypants TOP=tights NOBOT=1 TTOP=2.35 TANK=-6.4 bikini.py`(7부는 TANK=-3.7), 윗옷 = `NAME=ytop TOP=sport NOBOT=1 SBOT=3.05`(브라톱) · `TOP=bandeau BBOT=3.1`(튜브톱) · `OFF=0.05 HANG=0 SL0=0.06 HEM=1.3 offknit.py`(짧은 오프숄더 니트) → `outfit_merge.py 윗옷 바지 합친것` → eugene_game.py. 그림은 단색 jpg(`<이름>_01.jpg`). A 브라톱+긴(검정) / B 브라톱(연보라)+7부(회색) / C 튜브톱(흰)+긴(남색) / D 오프숄더 니트(크림)+긴(검정)
   - 기본값(SBOT 3.5·BBOT 3.56)은 미진 가슴 아래를 못 덮음 → 위 값으로 내림. TTOP 2.7은 허리선이 톱니 → 2.35
   - 남은 흠: 바지 허리 앞 가운데 작은 패임, 7부 밑단 톱니, 브라톱·튜브톱 아랫선 물결, 얇은 윗옷에 꼭지 모양이 비침
+- **미진3 옷 정함(2026-12-25 18:10, 사용자 "1 상의는 파란색반팔크롭티로")**: 긴 요가팬츠(검정) + 파란 반팔 크롭티. 크롭티 = `NAME=croptee CREW=1 NECK=6.1 FDROP=0.55 CW=2.0 CPOW=0.5 NK=crop TOPHEM=3.0 SLEND=0.5 SKINNY=1 POFF=0.03 LOOSE=0 WAIST=2.6 PUSH=0 knitwide.py`(케이 크롭티 값에 TOPHEM만 3.0) → 같이 나오는 바지를 떼고 윗옷만 남김(연결 조각 평균 높이 > 2.7만, hide도 몸 면 중심 y > 2.7만 — outfit_split.py의 반대) → `outfit_merge.py 크롭티 yp_long 합친것` → eugene_game.py. 그림은 단색(croptee_01.jpg·ypants_01.jpg)
+  - 파란색 후보(답 기다림): A 하늘색 #8fc0f0 / B 파랑 #2f6fd0 / C 코발트 #1f49b0 / D 네이비 #1c2b55. 남은 흠: 바지 허리 앞 가운데 작은 패임
+- **미진3 목소리 후보 둘째 묶음(2026-12-25 18:11, 사용자 "5", 답 기다림)**: A af_heart+af_sky 1.08 / B af_sarah+af_bella 1.06 / C af_nova+af_aoede 1.05 / D af_kore+af_sky 1.1 (반반, en-us). 음성 인식에서 A의 'Kay'가 'Kate'로 받아 적힘
