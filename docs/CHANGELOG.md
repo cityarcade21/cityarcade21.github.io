@@ -2050,3 +2050,4 @@
 - 2026-12-25 리아: 유진 서 있는 자세를 두 손 앞에 모음으로(기본 서 있기 chars/idle.js, Room1009, 카지노 kay.js v35, 댄스 고르기 화면). 값·경위는 tools/characters/makehuman/eugene/README.md. 배포 안 함
 - 2026-12-25 리아: 유진 손 모으기에서 손가락이 서로 파고들던 것 고침(두 손 간격 넓혀 손끝만 닿게, kay.js v36). 배포 안 함
 - 배포 0.665: jolly-tesla-vtiz6i 64e5cdd (유진 새 얼굴·짙은 갈색 눈·일자 단발·둥근 어깨·드레스 뒤 틈 막음, 서 있을 때 두 손 앞에 모음 — Room1009·카지노 kay.js?v=37·댄스 고르기 화면·chars/idle.js, 미도리 몸 시험판 ?mbody= 지움)
+- 2026-12-25 배포 세션을 시티배포2에서 시티배포3(session_01CejgdApot9APGz7SZoSigN)으로 바꿈(CLAUDE.md·decisions.md·room1009.md·HANDOFF.md)
