@@ -522,7 +522,7 @@ const _dv=new THREE.Vector3(),DGAZE=+(new URLSearchParams(location.search).get('
 // 세리나(ember) 딜러는 원래 얼굴이 찌푸려 보여 카지노 안에서만 눈썹 안쪽을 올린 무표정으로(2026-12-25 카지노16 사용자 시안 B). 다른 게임 얼굴은 그대로
 const _dc=(i,e,m)=>({c:'dcalm',nn:1,w:{'eyebrows-left-inner-up':i,'eyebrows-right-inner-up':i,'eyebrows-left-extern-up':e,'eyebrows-right-extern-up':e,'mouth-corner-puller':m||0}});
 const DCALM={ember:_dc(.9,.15),midori:_dc(.7,.1,.12)};// 미도리도 조금 덜 화난 얼굴로(2026-12-25 사용자 "표정도 조금만 덜 화난 표정이면"): 눈썹 안쪽 올림 + 입꼬리 아주 조금
-const DRISE=.45,DDROP=+(new URLSearchParams(location.search).get('ddrop')||.15);// DDROP: 딜러 춤 무릎 굽힘을 이만큼만(다 굽히면 골반이 앉은 높이보다 낮아져 앉아서 추는 것처럼 보임, 2026-12-25 사용자 "춤출때 일어서서"). 시험 ?ddrop=
+const DRISE=.45,DDROP=+(new URLSearchParams(location.search).get('ddrop')||.35);// DDROP: 딜러 춤 무릎 굽힘을 이만큼만(다 굽히면 골반이 앉은 높이보다 낮아져 앉아서 추는 것처럼 보임, 2026-12-25 사용자 "춤출때 일어서서"). 시험 ?ddrop=
 const _DR=0;// 앉았다 일어서는 데 걸리는 초
 function dealerSit(dt){for(const t of tables){const d=t.g.dealer;if(!d||!d.kind)continue;
  {const F=d.K&&d.K.fx,C=DCALM[d.ch];if(C&&F&&!F.E&&!F.nx){F.E=C;F.hold=1e9}}
