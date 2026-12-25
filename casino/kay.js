@@ -64,7 +64,7 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=!!ON
    if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
    pend++;const t=L.load(dir+m.tex,()=>{if(--pend===0)res(M)},undefined,rej);M.heel=F&&F.O.heel||M.heel||null;t.encoding=T.sRGBEncoding;t.anisotropy=4;
-   const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});if(m.name==='heels'){mat.polygonOffset=true;mat.polygonOffsetFactor=-4;mat.polygonOffsetUnits=-40}/* 하이힐: 몸 진짜 발(bodyFeet)이 구두 입구에서 살과 겹치므로 구두를 조금 앞으로 당겨 그림(tools/heel_feet.py) */
+   const hair=m.name==='hair',mat=new T[m.mskin?'MeshPhongMaterial':'MeshLambertMaterial']({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});if(m.mskin)MBody.skin(mat);   /* mskin: 미도리 몸 다듬기 시험판 ?mbody= (chars/midori/mbody.js) */if(m.name==='heels'){mat.polygonOffset=true;mat.polygonOffsetFactor=-4;mat.polygonOffsetUnits=-40}/* 하이힐: 몸 진짜 발(bodyFeet)이 구두 입구에서 살과 겹치므로 구두를 조금 앞으로 당겨 그림(tools/heel_feet.py) */
    mat.color.setScalar(KC.bright);
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
    M.G.push({g,mat,name:m.name,order:m.order||0,cross:m.cross,mo:m.morph||null})}})))}
