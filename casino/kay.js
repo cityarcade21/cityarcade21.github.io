@@ -139,7 +139,7 @@ function walk(K,dt,sp){
   B['thigh_'+s].quaternion.setFromAxisAngle(_kX,a).multiply(q.setFromAxisAngle(_kZ,-sg*(6-4*mv+KW.add*wk)*DEG)).multiply(q.setFromAxisAngle(_kY,sg*4*DEG));
   B['calf_'+s].quaternion.setFromAxisAngle(_kX,k);
   B['foot_'+s].quaternion.setFromAxisAngle(_kX,ft).multiply(q.setFromAxisAngle(_kZ,sg*6*DEG*(1-mv))).multiply(q.setFromAxisAngle(_kY,sg*6*DEG));
-  const R=K.arm[s],S=s==='l'?{r:-29,f:6,e:14,t:25}:{r:-30,f:5,e:12,t:22},ck=K.ch==='eugene'?(1-mv)*(1-rn):0;if(ck){const G=s==='l'?{r:-33.5,f:1.5,e:44,t:22.5}:{r:-33.5,f:4.5,e:42.5,t:19.5};for(const k in G)S[k]+=(G[k]-S[k])*ck}   /* 유진: 서 있을 때 두 손 앞에 모음(2026-12-25 사용자 선택, chars/idle.js WHO.eugene pl·pr와 같은 값), 걸으면 보통 팔 */
+  const R=K.arm[s],S=s==='l'?{r:-29,f:6,e:14,t:25}:{r:-30,f:5,e:12,t:22},ck=K.ch==='eugene'?(1-mv)*(1-rn):0;if(ck){const G=s==='l'?{r:-33.5,f:3,e:41,t:18}:{r:-33.5,f:7.5,e:39.5,t:13.5};for(const k in G)S[k]+=(G[k]-S[k])*ck}   /* 유진: 서 있을 때 두 손 앞에 모음(2026-12-25 사용자 선택, chars/idle.js WHO.eugene pl·pr와 같은 값), 걸으면 보통 팔 */
   const sw=sn*.34*mv*(1+1.1*rn),el=S.e+10*mv+Math.max(0,-sn)*14*mv+55*rn,tw=S.t;
   B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
   B['lowerarm_'+s].quaternion.setFromAxisAngle(R.E,(el-39)*DEG);if(ck)B['lowerarm_'+s].quaternion.premultiply(q.setFromAxisAngle(_kZ,sg*-18*ck*DEG))}
