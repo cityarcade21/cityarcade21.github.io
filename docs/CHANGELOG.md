@@ -2053,3 +2053,4 @@
 - 2026-12-25 배포 세션을 시티배포2에서 시티배포3(session_01CejgdApot9APGz7SZoSigN)으로 바꿈(CLAUDE.md·decisions.md·room1009.md·HANDOFF.md)
 - 2026-12-25 미진3: 미진 옷(파란 반팔 크롭티+짧은 검정 요가팬츠, 댄스·카지노), 카지노 자기 대사·목소리 62개(casino/voice/mijin), kay.js?v=38. 만드는 법은 tools/characters/makehuman/mijin/README.md 맨 아래
 - 배포 0.666: claude/mijin-1 531eb67 (미진 파란 크롭티+짧은 검정 요가팬츠 — 댄스·카지노, 카지노 자기 대사·목소리, kay.js?v=38)
+- 2026-12-25 배포 세션을 시티배포3에서 시티배포4(session_01CejgdBh4LgEJNptZorG3B8)로 바꿈(CLAUDE.md·decisions.md·room1009.md·HANDOFF.md)
