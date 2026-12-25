@@ -48,3 +48,5 @@
   - 찍기: face/full_shot.js에서 그림 목록(`['body.jpg',…]`)을 `fs.readdirSync(td)`로 바꾼 복사본(옷 그림까지 끼움), `<TEXDIR>/<모델 이름>/`에 hair.png(chars/mijin 것)와 `<옷>_01.jpg`, `ID=eugene FILE=eugene_game.json YAW=0|40|180`, 서버 8811
   - 본 흠: A 어깨끈이 안 보임 · B 치마 뒤 밑단에 작은 조각 · C 밑단이 짧아 엉덩이 아래가 드러남
 - **미진3 옷 후보 둘째 장(2026-12-25 17:42, 사용자 "새로운옷", 답 기다림)**: A 셔츠 원피스(`tex_shirt.py '#dfe9f5' '#9db6d6'`) / B 실크 가운(`tex_silk.py '#e9b7c2'`) / C 잠옷 세트(`tex_pajama.py '#f3d9de' '#ffffff'`) / D 비키니(단색 #f4f2ee 그림). 본 흠: A 깃이 목 위로 섬 · B 뒤 밑단 아래 작은 조각 · D 컵이 가슴보다 작아 아래쪽이 드러남
+- **미진3 붙는 옷 후보(2026-12-25 17:45, 사용자 "볼륨있으면 붙는옷을 입어야 덜살쪄보임", 답 기다림)**: A 타이트 슬립 `NAME=tslip TIGHT=1 FLARE=0 HEMEASE=0 STRAPS=1 HEM=-1.0 slip.py`(검정) / B 붙는 오프숄더 니트 `OFF=0.05 HANG=0 SL0=0.06 offknit.py`(크림) / C 붙는 니트+스키니 `SKINNY=1 LOOSE=0 WIDE=0 knitwide.py`(`tex_knitwide.py '#f1ece4' '#2c3a57'`) / D 보디슈트 `NAME=leo TOP=leotard bikini.py`(단색 #1c1b20, NAME을 body로 하면 몸 메시와 이름이 겹침). 본 흠: A 어깨끈이 앞에서 엇갈림 · B 소매는 아직 넉넉 · C 니트 깃이 서고 바지 엉덩이 옆이 불룩
+- **미진3 성격(2026-12-25 17:43, 사용자 선택)**: 밝고 장난기 많은 막내 — 대사·목소리는 이 성격으로
