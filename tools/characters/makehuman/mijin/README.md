@@ -16,3 +16,7 @@
 - **머리 정함(2026-12-25, 사용자 "3")**: 24번 잔머리 묶음(자료실 2667, CC0). 다듬기 = `python3 hair_fine.py <n/L2667.json> <저장.json>`(가닥 끝 뾰족·면 잘게·잔머리 가늘게)
 - **몸 160cm(2026-12-25)**: 유진 게임 모델(뼈·몸 그대로)에 위 얼굴·머리를 얹고 `../scale.py`로 키 160cm까지 키움(배율 = 160 ÷ 지금 키). bone_check 문제 없음, body_density_check 충분. 결과 = `model/mijin_dress.json`·`model/hair.png`(옷은 임시로 유진 칵테일 드레스, 나머지 그림은 chars/eugene 것). 맨몸 모델이 필요하면 같은 순서를 chars/eugene/eugene_game.json으로
   - 유진과 나란히 전신 4방향 사진을 보냄. 다음: 체형 조정 여부·옷 고르기 답 기다림. make_mijin.py·body.json·looks.json·tex/face_nfA.json(옛 방식)은 쓰지 않음
+- **체형 후보 4가지(2026-12-25, 답 기다림)**: `mijin/make_body.sh`(머리말)로 만듦. 넷째 인자 = 얼굴·머리를 얹은 유진 키 모델(hair_fine.py 결과). BR = breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness
+  - A 지금: 다리 1, `{}` / C 다리 길게: 다리 1.18, `{}`
+  - B 더 날씬하게: torso/measure-waist-circ-decr .4, torso/measure-hips-circ-decr .8, legs/measure-thigh-circ-decr 1, legs/measure-calf-circ-decr .8, arms/measure-upperarm-circ-decr .9, BR -.2 (흠: 위팔이 가늘어 팔꿈치가 튀어나와 보임)
+  - D 볼륨 있게: BR .5, buttocks/buttocks-volume-incr .5, torso/measure-hips-circ-incr .6, legs/measure-thigh-circ-incr .3, torso/measure-waist-circ-decr .2 (흠: 서 있을 때 손이 치마에 묻힘)
