@@ -1,5 +1,6 @@
 # 어깨 끝 각진 곳 다듬기: python3 shoulder.py <입력.json> <저장.json> <살 무게 고르기 횟수> <모양 고르기 횟수> [반경 1.5]
 # 여섯째 값 = 팔 내린 자세에서 고르기 횟수(0이면 안 함): 팔을 내린 모습으로 옮겨 어깨 끝을 둥글게 고른 뒤 쉬는 자세로 되돌림
+# 일곱째 값 = 되밀기, 여덟째 값 = 어깨 윗면 올리기(아래 줄 설명)
 # 팔을 내리면 어깨 끝이 뾰족한 모서리가 됨(쇄골 뼈↔위팔 뼈 살 무게가 한 줄에서 갑자기 바뀜) → 어깨 관절 둘레 반경 안에서만
 # ① 살 무게를 이웃 점과 평균(관절에서 멀수록 약하게) ② 쉬는 자세 점을 이웃 평균 쪽으로(부피가 줄지 않게 되밀기). 몸 메시만 고침, 뼈·치수는 그대로
 import sys,json,numpy as np
@@ -36,7 +37,11 @@ if ps:
             n=b['name']
             if n.endswith('_'+sd) and not n.startswith('clavicle') and any(x in n for x in('arm','hand','thumb','index','middle','ring','pinky','finger')):M[i]=T
     Mv=np.einsum('ub,bij->uij',W,M);Qh=np.concatenate([Q,np.ones((U,1))],1);X=np.einsum('uij,uj->ui',Mv,Qh)[:,:3]
-    for _ in range(ps):X=X+k*.5*(avg(X)-X);X=X-k*.35*(avg(X)-X)   # 조금 줄어들게(모서리가 깎임)
+    bk=float(sys.argv[7]) if len(sys.argv)>7 else .35;lift=float(sys.argv[8]) if len(sys.argv)>8 else 0   # 일곱째 = 되밀기(.35면 조금 줄어 어깨가 내려감, .5에 가까우면 높이 지킴), 여덟째 = 어깨 윗면 올리기
+    X0=X.copy()
+    for _ in range(ps):X=X+k*.5*(avg(X)-X);X=X-k*bk*(avg(X)-X)
+    if lift:
+        up=np.clip((X0[:,1]-(min(j[1] for j in J)-.25))/.5,0,1)[:,None];X[:,1:2]+=lift*k*up
     Q=np.einsum('uij,uj->ui',np.linalg.inv(Mv),np.concatenate([X,np.ones((U,1))],1))[:,:3]
 K=SI.shape[1];top=np.argsort(-W,axis=1)[:,:K];tw=np.take_along_axis(W,top,1);tw/=tw.sum(1,keepdims=True)
 m['skinIndex']=top[inv].ravel().tolist();m['skinWeight']=np.round(tw[inv],4).ravel().tolist();m['pos']=np.round(Q[inv],5).tolist() if isinstance(m['pos'][0],list) else np.round(Q[inv],5).ravel().tolist()
