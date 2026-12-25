@@ -1212,7 +1212,7 @@ function kayBub(b){const st=b.style;st.padding=st.background=st.color=st.textSha
  const kp=kay.K&&kay.K.B&&kay.K.B.pelvis;if(kp)kp.getWorldPosition(V3);else{V3.set(0,.65,0);kay.localToWorld(V3)}V3.project(cam);/* 2026-12-24 사용자 "케이 엉덩이쯤": 등(1.18) → 골반 뼈 자리 */const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
  st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top+4)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='230px';st.transform='translate(-50%,-50%)';st.textAlign='center'}
 // 딜러 대사는 딜러 머리 위에(2026-12-23 사용자 요청)
-const DBUB_UP=+(new URLSearchParams(location.search).get('dbup')||.1);/* 딜러 자막 높이(머리 뼈 위, m). 2026-12-25 사용자 "아래로 좀 내려서": .24→.1. 시험 ?dbup= */
+const DBUB_UP=+(new URLSearchParams(location.search).get('dbup')||.16);/* 딜러 자막 높이(머리 뼈 위, m). 2026-12-25 사용자 "아래로 좀 내려서": .24→.16(비교 사진 두 번째를 고름). 시험 ?dbup= */
 let dGT;function dealerBub(b,kind){const T=tables.find(t=>t.name==={bj:'BLACKJACK',bac:'BACCARAT',hold:"HOLD'EM"}[kind]),f=T&&T.g.dfig;if(!f)return;const st=b.style,tall=innerWidth<innerHeight;
  // 실제 머리(앉은 딜러) 바로 위, 상자 없이 흰 글씨만(2026-12-25 카지노17 사용자 "그냥 흰글씨만"). 전에는 선 키 1.76 고정이라 앉은 딜러와 안 맞았음
  const h=f.K&&f.K.B&&f.K.B.head;if(h){h.getWorldPosition(V3);V3.y+=DBUB_UP*f.scale.y}else{V3.set(0,1.76,0);f.localToWorld(V3)}V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
