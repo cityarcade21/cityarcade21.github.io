@@ -18,7 +18,7 @@ const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getC
    팔 값을 손으로 적으면 팔이 꺾여 보인다(2026-12-12 사용자 지적). 목표 이름: up 만세 / wave 손 흔들기 / hip 손 허리 / face 얼굴 옆 / fwd 손바닥 앞으로 / down 내리기, 또는 {w:[x,y,z],p:[x,y,z]}(모델 좌표) */
 function target(K,s,g){if(typeof g==='string'&&g.includes('@')){const [n,d]=g.split('@'),G=target(K,s,n);if(G&&G.e){const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),+d*Math.PI/180);for(const k of ['w','p'])G[k]=G[k].clone().sub(G.e).applyQuaternion(q).add(G.e);if(G.side)G.side=G.side.clone().applyQuaternion(q)}return G}   // 'wave@20': 팔꿈치를 축으로 아래팔을 앞에서 보아 20도 기울인 목표(영상의 손 흔들기)
   const G=target0(K,s,typeof g==='object'&&g.n?g.n:g);if(!G)return G;const an=typeof g==='object'?(g.n?ANC[g.n]:g.a):ANC[g];if(an)anchor(K,G,an);
-  if(typeof g==='object'&&g.d){const d=new T.Vector3(...g.d);for(const k of ['w','p','e'])if(G[k])G[k].add(d)}return G}   // {n:'mouth',d:[x,y,z]}: 목표를 조금 옮김
+  if(typeof g==='object'&&g.d){const d=new T.Vector3(...g.d);for(const k of ['w','p','e'])if(G[k])G[k].add(d)}if(typeof g==='object'&&g.el)G.e=new T.Vector3().fromArray(K.BD['upperarm_'+s].head).add(new T.Vector3((s==='l'?1:-1)*g.el[0],g.el[1],g.el[2]));return G}   // {n:'mouth',d:[x,y,z]}: 목표를 조금 옮김. el:[옆,위,앞]: 팔꿈치 자리를 어깨에서 잰 값으로 정함(뒤로 빼려면 앞을 -로)
 /* 목표를 지금 몸에 붙인다(2026-12-12 단체4): 목표는 서 있는 기본 몸 좌표로 적혀 있어, 몸을 숙이거나 돌리면 손이 입·얼굴을 빗나갔다.
    기준 뼈(머리·가슴·골반)가 기본 자세에서 지금 자세로 옮겨 간 만큼 목표도 같이 옮긴다 */
 const ANC={face:'head',chin:'head',head:'head',salute:'head',heart:'head',mouth:'head',guard:'head',peace:'head',ear:'head',shade:'head',cover:'head',ankle:null,toes:null,kiss:'head',think:'head',phone:'head',

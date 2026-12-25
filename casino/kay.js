@@ -64,7 +64,7 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=!!ON
    if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
    pend++;const t=L.load(dir+m.tex,()=>{if(--pend===0)res(M)},undefined,rej);M.heel=F&&F.O.heel||M.heel||null;t.encoding=T.sRGBEncoding;t.anisotropy=4;
-   const hair=m.name==='hair',mat=new T[m.mskin?'MeshPhongMaterial':'MeshLambertMaterial']({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});if(m.mskin)MBody.skin(mat);   /* mskin: 미도리 몸 다듬기 시험판 ?mbody= (chars/midori/mbody.js) */if(m.name==='heels'){mat.polygonOffset=true;mat.polygonOffsetFactor=-4;mat.polygonOffsetUnits=-40}/* 하이힐: 몸 진짜 발(bodyFeet)이 구두 입구에서 살과 겹치므로 구두를 조금 앞으로 당겨 그림(tools/heel_feet.py) */
+   const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});if(m.name==='heels'){mat.polygonOffset=true;mat.polygonOffsetFactor=-4;mat.polygonOffsetUnits=-40}/* 하이힐: 몸 진짜 발(bodyFeet)이 구두 입구에서 살과 겹치므로 구두를 조금 앞으로 당겨 그림(tools/heel_feet.py) */
    mat.color.setScalar(KC.bright);
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
    M.G.push({g,mat,name:m.name,order:m.order||0,cross:m.cross,mo:m.morph||null})}})))}
@@ -139,9 +139,10 @@ function walk(K,dt,sp){
   B['thigh_'+s].quaternion.setFromAxisAngle(_kX,a).multiply(q.setFromAxisAngle(_kZ,-sg*(6-4*mv+KW.add*wk)*DEG)).multiply(q.setFromAxisAngle(_kY,sg*4*DEG));
   B['calf_'+s].quaternion.setFromAxisAngle(_kX,k);
   B['foot_'+s].quaternion.setFromAxisAngle(_kX,ft).multiply(q.setFromAxisAngle(_kZ,sg*6*DEG*(1-mv))).multiply(q.setFromAxisAngle(_kY,sg*6*DEG));
-  const R=K.arm[s],S=s==='l'?{r:-29,f:6,e:14,t:25}:{r:-30,f:5,e:12,t:22},sw=sn*.34*mv*(1+1.1*rn),el=S.e+10*mv+Math.max(0,-sn)*14*mv+55*rn,tw=S.t;
+  const R=K.arm[s],S=s==='l'?{r:-29,f:6,e:14,t:25}:{r:-30,f:5,e:12,t:22},ck=K.ch==='eugene'?(1-mv)*(1-rn):0;if(ck){const G=s==='l'?{r:-33.5,f:3,e:41,t:18}:{r:-33.5,f:7.5,e:39.5,t:13.5};for(const k in G)S[k]+=(G[k]-S[k])*ck}   /* 유진: 서 있을 때 두 손 앞에 모음(2026-12-25 사용자 선택, chars/idle.js WHO.eugene pl·pr와 같은 값), 걸으면 보통 팔 */
+  const sw=sn*.34*mv*(1+1.1*rn),el=S.e+10*mv+Math.max(0,-sn)*14*mv+55*rn,tw=S.t;
   B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
-  B['lowerarm_'+s].quaternion.setFromAxisAngle(R.E,(el-39)*DEG)}
+  B['lowerarm_'+s].quaternion.setFromAxisAngle(R.E,(el-39)*DEG);if(ck)B['lowerarm_'+s].quaternion.premultiply(q.setFromAxisAngle(_kZ,sg*-18*ck*DEG))}
  heelFeet(K);
  const tw=Math.sin(p)*mv;
  B.pelvis.position.y=K.py-drop-sh;B.pelvis.position.z=K.pz;
