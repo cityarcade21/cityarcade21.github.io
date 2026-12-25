@@ -61,3 +61,4 @@
 - **미진3 짧은 요가팬츠 후보(2026-12-25 19:20, 답 기다림)**: 크롭티 길이 TOPHEM 2.7(배 조금 보임) / 2.45(거의 덮음), 바지 WAIST=2.2로 knitwide.py → `python3 mijin/top_only.py <옷.json> croptee <TOPHEM> <몸.json> <저장> outfits`(윗옷만 남김). 짧은 바지 = `NAME=ypants TOP=tights NOBOT=1 TCLEAN=1 TTOP=2.35 TANK=-0.4 TSIDE=0.35 bikini.py`(가장 짧게) / `TANK=-0.95 TSIDE=0.2`(조금 덜). A = 2.7+가장 짧게, B = 2.7+덜, C = 2.45+가장 짧게, D = 2.45+덜
   - 허리·밑단 톱니는 bikini.py에 TCLEAN=1을 넣어 없앰(기본 꺼짐). 앞의 긴 바지·7부도 TCLEAN=1로 만들면 됨
   - 고른 뒤 할 일: chars/mijin에 옷 모델·그림 넣기, 댄스(GIRLS.mijin fits)·카지노(kay.js ONE.mijin 파일) 연결, dance_check
+- **미진3 옷 정함·게임 넣기(2026-12-25 19:30, 사용자 "2")**: B = 크롭티 TOPHEM 2.7 + 짧은 바지 TANK=-0.95 TSIDE=0.2. `chars/mijin/tee_game.json`(소수 4자리)·croptee_01.jpg(#2f6fd0)·ypants_01.jpg(#1c1b20). 댄스 = GIRLS.mijin fits 'tee'(BODY 버튼 때만 mijin_game.json), 카지노 = kay.js model()이 mijin은 tee_game.json을 받음. 댄스 점검 문제 없음, 카지노 `?cast=guest:mijin`에서 옷·목소리 파일 받음 확인. 다음 할 일: 배포 요청(사용자가 하라고 할 때만)
