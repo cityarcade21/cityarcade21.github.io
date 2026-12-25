@@ -13,16 +13,20 @@
 - 옷 입지 않은 미진(c2b2f309)은 시티배포2가 올리지 않음. 0.664로 미진2 세션이 main에 바로 올림. 미진3이 옷을 만드는 중
 - 카지노 대사 시험: 딜러 글씨는 `dsay(kind,'deal',1)`을 직접 부름, 목소리까지 보려면 `vForce=1`·`curV=null` 먼저. Room1009는 `#visit` 누른 뒤 `#doorL`을 세 번 눌러야 인물이 나옴
 
+## 미진3 (2026-12-25 19:30, 브랜치 `claude/mijin-1`)
+- 아래 두 할 일(옷·대사와 목소리) 끝: 파란 크롭티+짧은 요가팬츠를 댄스·카지노에, 카지노 자기 대사·목소리. 자세한 값은 mijin/README.md 맨 아래. 배포 여부는 CHANGELOG·실제 주소 VERSION으로 확인
+- 아직 없는 것: 표정 목록, Room1009, 직업·사는 곳 같은 세계관 보류 항목
+
 ## 미진2 → 미진3 (2026-12-25 16:05, 대화가 길어져 넘김)
 - 브랜치 `claude/mijin-1`. 미진3이 할 일(사용자 선택 "2. 옷 후보 보기", "3. 미진 자기 대사·목소리 만들기"):
   - **옷 후보**: 미진 맨몸(`chars/mijin/mijin_game.json`, 160cm·33-24-24-39)에 입힐 옷 후보 3~4개를 한 장에 나란히(HTML 목업이 아니라 3D로 입혀 찍은 사진, 유진4 때처럼 케이 옷 도구 `tools/characters/makehuman/outfits/*.py`를 미진 맨몸에 돌림). 몸 점 수가 가슴 면 나눔 때문에 15,498개라 점 14,517개 몸만 받는 도구(kmorph 등)는 나눔 전 몸으로 돌려야 함 — README '미진2 팔·가슴 면' 줄. 옷 입히기 전 확인(bone_check·body_density_check·케이 자세 비교)은 미진2가 마침
   - **대사·목소리**: 스킬 world(docs/WORLD.md 먼저 — 미진은 아직 안 적혀 있음: 유진의 동생, 20살) → 카지노 SPECIAL의 MIJIN `L:{}`에 lobby·bar·bj·bac·hold 대사를 유진 것과 같은 틀로 채우고 `sv`에 목소리 폴더(casino/voice/mijin). 목소리 후보는 A~D를 한 파일에 짧은 대사 한 줄씩 이어 보내 고르게 함(CLAUDE.md), 만들기 전 스킬 voice-check·voice-fragment. 성격·말투는 사용자에게 번호로 물을 것
-- 배포: 미진2가 2026-12-25 16:03 배포 세션에 c2b2f30을 보냄("지금 배포"). 실제 주소 확인은 미진2가 함 — 결과는 아래 '미진2' 구역 끝 줄
+- **배포·실제 주소 확인 끝(0.664, 2026-12-25 16:30)**: 배포 세션이 사용자 답을 기다리며 멈춰 있어 사용자 "직접배포"로 미진2가 main에 바로 올림(45607ca). 실제 주소에서 댄스 `?t=0.1&c=mijin`(MIJIN·BODY로 춤, 오류 0)과 카지노 손님 MIJIN(모델 뜸, 오류 0)을 직접 열어 봄. 이 일감에서 사용자가 배포하라고 하면 같은 방식
 - 배포 요청·영상은 사용자가 하라고 할 때만
 
-## 미진2 (2026-12-25 15:50, 브랜치 `claude/mijin-1`, 배포 전)
+## 미진2 (2026-12-25 15:50, 브랜치 `claude/mijin-1`, 배포 0.664)
 - 새 인물 미진(유진 동생, 20살, 160cm, `mijin`). 몸 정해짐: 33-24-24-39인치, 어깨 둥글게+올림, 가슴 쪽 면 한 번 나눔. 만드는 순서·조절값은 `tools/characters/makehuman/mijin/README.md`(아래쪽 '미진2' 줄들)
-- **게임에 넣음(배포 전, 사용자가 배포하라고 하면 그때)**: 게임 모델 `chars/mijin/mijin_game.json`(맨몸, 그림은 유진 것 복사 + 미진 hair.png). 댄스 = 로라 자리(dance/index.html `ORDER`·`GIRLS.mijin`·버튼, 로라 값은 남김). 카지노 = 손님으로만(casino/index.html `CAST_IDS`·`GUEST_ONLY`·`SPECIAL`의 MIJIN은 `L:{}`·`sv:null` → 보통 손님 대사·목소리, kay.js `ONE.mijin`)
+- **게임에 넣음(배포 0.664)**: 게임 모델 `chars/mijin/mijin_game.json`(맨몸, 그림은 유진 것 복사 + 미진 hair.png). 댄스 = 로라 자리(dance/index.html `ORDER`·`GIRLS.mijin`·버튼, 로라 값은 남김). 카지노 = 손님으로만(casino/index.html `CAST_IDS`·`GUEST_ONLY`·`SPECIAL`의 MIJIN은 `L:{}`·`sv:null` → 보통 손님 대사·목소리, kay.js `ONE.mijin`)
 - 확인한 것: `node tools/dance_check.js` 문제 없음(mijin/bare 통과), 댄스 `?t=0.1&c=mijin` 화면, 카지노 손님 목록에 MIJIN·모델 뜸(오류 0). 실제 주소 확인은 배포 뒤
 - 아직 없는 것: 옷, 표정 목록, 자기 대사·목소리, Room1009, docs/WORLD.md·CASTING.md 기록. 유진 파일(chars/eugene, tools/…/eugene)은 리아❤️ 세션 것이라 고치지 않음
 

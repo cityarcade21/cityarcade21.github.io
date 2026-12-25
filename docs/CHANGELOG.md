@@ -2051,3 +2051,5 @@
 - 2026-12-25 리아: 유진 손 모으기에서 손가락이 서로 파고들던 것 고침(두 손 간격 넓혀 손끝만 닿게, kay.js v36). 배포 안 함
 - 배포 0.665: jolly-tesla-vtiz6i 64e5cdd (유진 새 얼굴·짙은 갈색 눈·일자 단발·둥근 어깨·드레스 뒤 틈 막음, 서 있을 때 두 손 앞에 모음 — Room1009·카지노 kay.js?v=37·댄스 고르기 화면·chars/idle.js, 미도리 몸 시험판 ?mbody= 지움)
 - 2026-12-25 배포 세션을 시티배포2에서 시티배포3(session_01CejgdApot9APGz7SZoSigN)으로 바꿈(CLAUDE.md·decisions.md·room1009.md·HANDOFF.md)
+- 2026-12-25 미진3: 미진 옷(파란 반팔 크롭티+짧은 검정 요가팬츠, 댄스·카지노), 카지노 자기 대사·목소리 62개(casino/voice/mijin), kay.js?v=38. 만드는 법은 tools/characters/makehuman/mijin/README.md 맨 아래
+- 배포 0.666: claude/mijin-1 531eb67 (미진 파란 크롭티+짧은 검정 요가팬츠 — 댄스·카지노, 카지노 자기 대사·목소리, kay.js?v=38)
