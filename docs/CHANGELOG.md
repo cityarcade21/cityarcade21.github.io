@@ -2058,3 +2058,4 @@
 - 배포 0.667: claude/mijin-1 (카지노의 미진은 당분간 옷 없이 — kay.js가 mijin_game.json 맨몸을 받음, kay.js?v=39. 댄스의 미진 옷은 그대로. 사용자 "당분간 카지노에서 미진은 옷없이 나옵니다 / 직접배포", 미진2 세션이 main에 바로 올림)
 - 배포 0.668: claude/sweet-shannon-x2s4oj (카지노 로비 손님이 걷다가 사라지던 순간이동 고침, crime.js?v=4). 시티배포4가 시험 중 멈춰 사용자 선택으로 카지노18 세션이 main에 바로 올림
 - 2026-12-26 배포 세션을 시티배포4에서 시티배포5(session_01CejgdEHogYsoD6TWgKfXHQ)로 바꿈(CLAUDE.md·decisions.md·room1009.md·HANDOFF.md)
+- 2026-12-26 문서: docs/HANDOFF.md를 364KB에서 12KB로 줄임. 원문 전체는 docs/HANDOFF_ARCHIVE.md로 옮김(찾는 법은 HANDOFF.md "이 문서 쓰는 법"). 게임 변경 없음
