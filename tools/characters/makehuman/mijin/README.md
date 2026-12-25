@@ -47,3 +47,4 @@
   - 만들기: `python3 outfits/<옷>.py chars/mijin/mijin_game.json <옷.json>` → `THK=.3(원피스만) python3 -I tools/eugene_game.py chars/mijin/mijin_game.json <옷.json> <모델.json>`
   - 찍기: face/full_shot.js에서 그림 목록(`['body.jpg',…]`)을 `fs.readdirSync(td)`로 바꾼 복사본(옷 그림까지 끼움), `<TEXDIR>/<모델 이름>/`에 hair.png(chars/mijin 것)와 `<옷>_01.jpg`, `ID=eugene FILE=eugene_game.json YAW=0|40|180`, 서버 8811
   - 본 흠: A 어깨끈이 안 보임 · B 치마 뒤 밑단에 작은 조각 · C 밑단이 짧아 엉덩이 아래가 드러남
+- **미진3 옷 후보 둘째 장(2026-12-25 17:42, 사용자 "새로운옷", 답 기다림)**: A 셔츠 원피스(`tex_shirt.py '#dfe9f5' '#9db6d6'`) / B 실크 가운(`tex_silk.py '#e9b7c2'`) / C 잠옷 세트(`tex_pajama.py '#f3d9de' '#ffffff'`) / D 비키니(단색 #f4f2ee 그림). 본 흠: A 깃이 목 위로 섬 · B 뒤 밑단 아래 작은 조각 · D 컵이 가슴보다 작아 아래쪽이 드러남
