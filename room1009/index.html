@@ -481,7 +481,7 @@ async function loadKay(){
   const hd=P.head||[0,0,0];BB.neck_01.quaternion.copy(qa(Y,hd[1]*0.4)).multiply(qa(Z,hd[2]*0.4)).multiply(qa(X,hd[0]*0.4));BB.head.quaternion.copy(qa(Y,hd[1]*0.6)).multiply(qa(Z,hd[2]*0.6)).multiply(qa(X,hd[0]*0.6));
   for(const s of ['l','r']){const a=(P.arms||{})[s]||{};const sg=s=='l'?1:-1;
    BB['upperarm_'+s].quaternion.copy(qa(Y,-sg*(a.fwd||0))).multiply(qa(Z,sg*(a.raise||0))).multiply(qa(U[s],sg*(a.twist||0)));
-   BB['lowerarm_'+s].quaternion.copy(qa(ELB[s],(a.elbow||39)-39)).multiply(qa(FA[s],sg*(a.fore||0)));BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
+   BB['lowerarm_'+s].quaternion.copy(qa(Z,sg*(a.fz||0))).multiply(qa(ELB[s],(a.elbow||39)-39)).multiply(qa(FA[s],sg*(a.fore||0)));   /* fz: 아래팔을 안쪽으로 접음(chars/idle.js fz와 같은 값, 유진 손 모으기) */BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
   const RX={f:[4,10,18,28],t:50};hand('l',P.handL||RX);hand('r',P.handR||RX)};
  g2.rotation.y=-12*D2R;K.g=g2;K.cam={d:2.6,y:1.42,ly:1.22};   // 3D 문은 이 기준 카메라(화면 2.77배)로 만든 뒤, 줌은 setDolly가 같은 시선 위에서 맞춘다
  /* ---- 3D 문(2026-12-05): 여는 순간부터 닫힐 때까지는 CSS 문 대신 이 문을 그린다. 닫힌 모습이 CSS 문과 화면에서 겹치도록,
@@ -554,6 +554,7 @@ async function loadKay(){
   const P={legsIn:11,kneeR:6+sw*2,hipRoll:-2.5+sw*1.5,dx:-0.025,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,1.5],   // 덜 삐딱·팔꿈치 펴기(2026-12-06 사용자, 어려운 일 3 교정값)
    head:[4+tk+Math.sin(t*0.7)*1.5,8+Math.sin(t*0.37)*2+(K.hy||0),3+Math.sin(t*0.29)*2],
    arms:{l:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20},r:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20}}};
+  if(YUJ)P.arms={l:{raise:-33.5+br*0.5,fwd:1.5,elbow:44,twist:22.5,fz:-18},r:{raise:-33.5+br*0.5,fwd:4.5,elbow:42.5,twist:19.5,fz:-18}};   // 유진: 두 손 앞에 모으고 섬(2026-12-25 사용자 선택, chars/idle.js WHO.eugene pl·pr와 같은 값, raise는 쇄골 -7을 더한 값)
   if(K.towel){P.arms.l={raise:-9,fwd:13,elbow:124,twist:20,fore:-5,wrist:-35};P.handL={f:[40,50,58,65],t:30}}   // 수건: 왼손으로 가슴 앞 끝자락을 감싸쥠(2026-12-06 사용자, 하드1 값)
   if(K.pose)K.pose(P,now,t);if(K.towel){P.arms=Object.assign({},P.arms,{l:{raise:-9,fwd:13,elbow:124,twist:20,fore:-5,wrist:-35}});P.handL={f:[40,50,58,65],t:30}}/*수건: 어떤 동작에서도 왼손은 수건을 쥠(2026-12-06 사용자 1번)*/setPose(P);g2.position.x=0.55+(K.ox||0)+(K.gx||0);g2.position.z=(K.oz||0)+(K.gz||0);if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);if(K.post)K.post(now,t);g2.updateWorldMatrix(true,true);if(BB.breast_l){const J=K.jig||(K.jig={t:null,s:{}}),KS=170,C=9,MX=.9*.1*.35;for(const sd of ['l','r']){const bn=BB['breast_'+sd],S=J.s[sd]||(J.s[sd]={rest:bn.position.clone(),p:null,v:V(0,0,0)});bn.position.copy(S.rest)}g2.updateWorldMatrix(true,true);const dT=J.t==null?0:Math.min(.1,t-J.t);J.t=t;for(const sd of ['l','r']){const bn=BB['breast_'+sd],S=J.s[sd],a=bn.getWorldPosition(V(0,0,0));if(!S.p)S.p=a.clone();const n=Math.max(1,Math.round(dT*240));for(let i=0;i<n&&dT>0;i++){const h=dT/n,acc=a.clone().sub(S.p).multiplyScalar(KS).addScaledVector(S.v,-C);S.v.addScaledVector(acc,h);S.p.addScaledVector(S.v,h)}const off=S.p.clone().sub(a);if(off.length()>MX){off.setLength(MX);S.p.copy(a).add(off)}bn.position.copy(bn.parent.worldToLocal(a.add(off)))}g2.updateWorldMatrix(true,true)}   // 가슴 출렁임(2026-12-06 사용자 승인 K=170 C=9, 최대 약 3cm)
  if(K.mo&&K.mt){const i=Math.floor((ac().currentTime-K.mt0)*60);if(i>=K.mt.open.length){K.mo.set(0,0);K.mt=null}else if(i>=0)K.mo.set(K.mt.open[i],K.mt.round[i])}
