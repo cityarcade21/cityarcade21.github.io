@@ -1160,9 +1160,31 @@ const CLOSE={dl:["One point. One!","So close I could taste it.","You beat me by 
 const DLN_BAC={deal:["No more bets.","Cards, please."],p:["Player wins.","Player, this time."],b:["Banker wins.","Banker takes it."],t:["It's a tie!"]};
 const DLN_HOLD={deal:["Blinds, please.","New hand. Good luck."],FLOP:["The flop."],TURN:["The turn."],RIVER:["And the river."],SHOWDOWN:["Let's see them."]};
 let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;hVoice(v,t)}
-let dT;function dsay(kind,k,p,txt){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=txt||pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;{const a=hVoice(DV[kind],t),d=(tables.find(x=>x.g.dealer&&x.g.dealer.kind===kind)||{g:{}}).g.dealer;if(a&&d&&d.say&&window.Mouth)voiceTrack(a.__u).then(tr=>{if(tr&&curV===a)d.say(a,tr)})}   // 딜러 입 모양
- const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);if(+getComputedStyle(b).opacity>.1)return 1;b.textContent='Dealer: "'+t+'"';dealerBub(b,kind);b.style.opacity=1;clearTimeout(dT);
- dT=setTimeout(()=>{if(b.textContent.startsWith('Dealer'))b.style.opacity=0},2400);return 1}
+let dT;function dsay(kind,k,p,txt){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=txt||pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;const a=hVoice(DV[kind],t);{const d=(tables.find(x=>x.g.dealer&&x.g.dealer.kind===kind)||{g:{}}).g.dealer;if(a&&d&&d.say&&window.Mouth)voiceTrack(a.__u).then(tr=>{if(tr&&curV===a)d.say(a,tr)})}   // 딜러 입 모양
+ const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);if(!a&&+getComputedStyle(b).opacity>.1)return 1;b.__cap=0;b.textContent='Dealer: "'+t+'"';if(a)capRun(b,a,t);dealerBub(b,kind);b.style.opacity=1;clearTimeout(dT);
+ if(!a)dT=setTimeout(()=>{if(b.textContent.startsWith('Dealer'))b.style.opacity=0},2400);return 1}
+// 딜러 자막: 목소리에 맞춰 단어가 하나씩 나옴(2026-12-25 카지노18 사용자 "음성에 맞게 부분적으로 나오게"). 목소리 없는 대사는 한 번에. 안 나온 단어도 자리는 차지해서 글씨가 움직이지 않음
+const CAP_LEAD=.06,CAP_HOLD=600;
+function capRun(b,a,t){const W=t.split(/\s+/),el=W.map((w,i)=>{const e=document.createElement('span');e.textContent=(i?'':'Dealer: "')+w+(i===W.length-1?'"':'');e.style.visibility='hidden';return e});
+ b.textContent='';el.forEach((e,i)=>{if(i)b.append(' ');b.append(e)});
+ let T=null,n=0;const t0=performance.now(),my=b.__cap={end:t0+2400+CAP_HOLD},upTo=k=>{while(n<k)el[n++].style.visibility=''},off=()=>{if(b.__cap===my){b.__cap=0;if(el[0].isConnected)b.style.opacity=0;for(const g of ['rules','bRules','bHint'])$(g).style.visibility=''}};
+ voiceTrack(a.__u).then(tr=>{T=tr?capTimes(W,tr.F,60):0});
+ (function tick(){if(b.__cap!==my)return;if(!el[0].isConnected)return off();const now=performance.now(),c=a.currentTime,mine=curV===a&&!a.error;
+  if(T===0||!mine||a.ended||(a.paused&&now-t0>1500))upTo(W.length);   // 소리를 못 읽거나 막히면 한 번에
+  else if(T)while(n<W.length&&c+CAP_LEAD>=T[n]&&c>0)upTo(n+1);
+  if(n<W.length)my.end=now+Math.max(0,(a.duration||2.4)-c)*1000+CAP_HOLD;else if(mine&&!a.ended&&!a.paused&&a.duration)my.end=now+(a.duration-c)*1000+CAP_HOLD;
+  clearTimeout(dGT);if(now>=my.end||now-t0>12000)return off();requestAnimationFrame(tick)})()}
+// 단어마다 말하기 시작하는 시각(초). F: Mouth.feats 결과. 문장부호는 소리가 잠깐 끊기는 틈에 맞추고, 그 사이는 단어 길이대로 소리 나는 시간만 나눔
+function capTimes(W,F,fps){const E=F.map(f=>f[0]+f[1]+f[2]+f[3]+f[4]),mx=E.slice().sort((x,y)=>x-y)[Math.floor(E.length*.95)]||1e-9,on=E.map(e=>10*Math.log10(e/mx+1e-12)>-30?1:0),a=on.indexOf(1),z=on.lastIndexOf(1)+1;if(a<0)return W.map(()=>0);
+ const wt=W.map(w=>{const s=w.toLowerCase().replace(/[^a-z]/g,'');return (s.replace(/e$/,'').match(/[aeiouy]+/g)||[1]).length+.5*s.length}),sum=(x,y)=>wt.slice(x,y).reduce((p,c)=>p+c,0),cnt=(x,y)=>{let c=0;for(let i=x;i<y;i++)c+=on[i];return c},gaps=[];
+ for(let i=a;i<z;i++)if(!on[i]){let j=i;while(!on[j])j++;if(j-i>=fps*.07)gaps.push([i,j]);i=j}
+ const parts=[];let k0=0,f0=a;for(let k=1;k<W.length;k++){if(!/[.,!?;:]["']?$/.test(W[k-1]))continue;const tot=cnt(f0,z),fr=sum(k0,k)/sum(k0,W.length);let best=null,bs=-1e9;
+  for(const g of gaps){if(g[0]<=f0)continue;const d=Math.abs(cnt(f0,g[0])/tot-fr),v=(g[1]-g[0])/fps-d;if(d<.15&&v>bs){bs=v;best=g}}
+  if(best){parts.push([k0,k,f0,best[0]]);k0=k;f0=best[1]}}parts.push([k0,W.length,f0,z]);
+ const T=[];for(const [x,y,p,q] of parts){const tot=cnt(p,q),s=sum(x,y);let need=0,c=0,i=p;for(let k=x;k<y;k++){while(i<q&&c<need/s*tot-1e-6)c+=on[i++];T.push(i/fps);need+=wt[k]}}return T}
+// 딜러 자막이 나오는 중이면 케이 대사는 끝난 뒤에(같은 글씨 칸을 써서 자막이 중간에 끊기지 않게)
+function capCut(b){if(!b.__cap)return;b.__cap=0;for(const g of ['rules','bRules','bHint'])$(g).style.visibility=''}   // 딜러 자막 바로 끊기
+function capWait(b,fn){const c=b.__cap;if(!c)return 0;const v=vForce;setTimeout(()=>{const o=vForce;vForce=v;fn();vForce=o},Math.max(60,c.end-performance.now()+40));return 1}
 function gsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(seats[i],GL,t,'bj');if(Math.random()<.5)vSay(seats[i]&&seats[i].v,t);const b=$(i?'gbubR':'gbubL');b.textContent=t;b.style.opacity=1;clearTimeout(gbT[i]);gbT[i]=setTimeout(()=>b.style.opacity=0,2200)}
 function guestWantsHit(g){const t=total(g.hand),up=cv(D[0]);if(g.style==='bold')return t<17||(t===17&&isSoft(g.hand));return t<12||(t<17&&up>=7)}
 
@@ -1200,7 +1222,7 @@ let dGT;function dealerBub(b,kind){const T=tables.find(t=>t.name==={bj:'BLACKJAC
  st.left=(x-r.left)+'px';st.top=(y-r.top)+'px';
  // 같은 자리의 안내 글씨는 말하는 동안 숨김
  const G=['rules','bRules','bHint'].map($);for(const g of G){const q=g.getBoundingClientRect();g.style.visibility=q.width&&q.top<y&&q.bottom>y-H?'hidden':''}clearTimeout(dGT);dGT=setTimeout(()=>G.forEach(g=>g.style.visibility=''),2500)}
-function say(t,p){if(p!==undefined&&Math.random()>p)return;if(vForce){lastV=-1e9;hVoice('af_bella',t)}else if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600)}
+function say(t,p){if(p!==undefined&&Math.random()>p)return;if(capWait($('bubble'),()=>say(t)))return;if(vForce){lastV=-1e9;hVoice('af_bella',t)}else if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600)}
 const pick=a=>a[Math.random()*a.length|0];
 // 케이 대사(2026-12-19 사용자 승인): CK 세 게임 공통, LN·LNB·LNH 게임 전용. 원문 목록 docs/KAY_LINES.md 카지노. 목소리 tools/voice/casino_tables.py·casino_holdem.py
 const CK={
@@ -1263,7 +1285,7 @@ function thinkLine(){const t=total(P);if(t>=17&&t<=19)say(mix(LN['think'+t],LN.t
 $('hit').onclick=async()=>{if(queue('hit'))return;if(st!=='play'||busy)return;busy=true;P.push(draw());renderHands();$('dbl').disabled=true;await wait(280);busy=false;
  const t=total(P);if(t>21)dealerPlay();else if(t===21)dealerPlay();else thinkLine()};
 $('stand').onclick=()=>{if(queue('stand'))return;if(st==='play'&&!busy)dealerPlay()};
-$('dbl').onclick=async()=>{if(queue('dbl'))return;if(st!=='play'||busy||P.length!==2||S.chips<bet)return;busy=true;S.chips-=bet;stake+=bet;save();showChips();$('leave').textContent='BET '+fmt(stake);
+$('dbl').onclick=async()=>{if(queue('dbl'))return;if(st!=='play'||busy||P.length!==2||S.chips<bet)return;busy=true;capCut($('bubble'));if(curV)curV.pause();vForce=1;say('Double.');vForce=0;/* 2026-12-25 사용자 "더블 고르면 더블이라고 케이 음성": 늘 목소리(말하던 사람은 끊음) */S.chips-=bet;stake+=bet;save();showChips();$('leave').textContent='BET '+fmt(stake);
  P.push(draw());renderHands();await wait(350);busy=false;dealerPlay()};
 async function dealerPlay(){setStage('dealer');busy=true;hole=false;renderHands();await wait(550);
  const anyLive=(total(P)<=21&&!isBJ(P))||live().some(g=>total(g.hand)<=21&&!isBJ(g.hand));
@@ -1345,7 +1367,7 @@ const GLB={bet:["Banker. Always banker.","Player's due.","Feeling a tie tonight.
  join:["Mind if I sit?","Room for one more?"],leave:["Good luck, Kay.","I'm out. Have fun."]};
 const bgT=[0,0];
 function bgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(bseats[i],GLB,t,'bac');if(Math.random()<.5)vSay(bseats[i]&&bseats[i].v,t);const b=$(i?'bgbubR':'bgbubL');b.textContent=t;b.style.opacity=1;clearTimeout(bgT[i]);bgT[i]=setTimeout(()=>b.style.opacity=0,2200)}
-let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bBubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600)}
+let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;if(capWait($('bBubble'),()=>bsay(t)))return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bBubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600)}
 function renderBSeat(i){const el=$('bseat'+i),g=bseats[i];
  if(!g){el.innerHTML='';return}const c=STC[g.stK||'ready'];
  el.innerHTML='<div class="nm">'+g.name+'</div><div class="st" style="background:'+c[0]+';color:'+c[1]+'">'+(g.stT||'READY')+'</div>'}
@@ -1481,12 +1503,12 @@ const VOICE_P=.5;let vForce=0;/* vForce: 1점 차 대사는 늘 목소리(2026-1
  const u='voice/'+v+'/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.mp3';
  lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));curV=a;curT=performance.now();a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{});a.__u=u;return a}catch(e){}}
 // 목소리 파일 → 입 모양 값(Mouth.track), 파일마다 한 번만 계산(2026-12-25 카지노17)
-const hVT={};function voiceTrack(u){return hVT[u]||(hVT[u]=fetch(u).then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100).decodeAudioData(b,y,n))).then(b=>Mouth.track(Mouth.feats(b.getChannelData(0),b.sampleRate,60),60,.8)).catch(()=>{delete hVT[u];return null}))}
+const hVT={};function voiceTrack(u){return hVT[u]||(hVT[u]=fetch(u).then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100).decodeAudioData(b,y,n))).then(b=>{const F=Mouth.feats(b.getChannelData(0),b.sampleRate,60),tr=Mouth.track(F,60,.8);tr.F=F;return tr}).catch(()=>{delete hVT[u];return null}))}
 window.__curV=()=>curV;
 let hst='done',HP=[],hBoard=[],hPot=0,hCurBet=0,hMinR=BB,hBtn=-1,hTurn=-1,hSize='half',hKayRes=null,hDeck=[],hStreet='',hShow=false,hKayLast='';
 const hbT={};
 function hgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(hseats[i],GLH,t,'hold');const b=document.querySelector('#htag'+i+' .hbub');if(!b)return;hVoice(hseats[i]&&hseats[i].v,t);b.textContent=t;b.style.opacity=1;clearTimeout(hbT[i]);hbT[i]=setTimeout(()=>{const x=document.querySelector('#htag'+i+' .hbub');if(x)x.style.opacity=0},2000);return 1}
-let hkT;function hsay(t,p){if(p!==undefined&&Math.random()>p)return;hVoice('af_bella',t);const b=$('hBubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(hkT);hkT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600);return 1}
+let hkT;function hsay(t,p){if(p!==undefined&&Math.random()>p)return;if(capWait($('hBubble'),()=>hsay(t)))return 1;hVoice('af_bella',t);const b=$('hBubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(hkT);hkT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600);return 1}
 const kayP=()=>HP.find(p=>p.kay);
 const tmEl=(c,back)=>'<div class="tm'+(back?' b':red(c)?' r':'')+'">'+(back?'':c.r+'<small>'+c.s+'</small>')+'</div>';
 function hRenderTags(){[0,1,3].forEach(i=>{const el=$('htag'+i),g=hseats[i],p=HP.find(q=>q.i===i);
