@@ -15,7 +15,7 @@ const WHO={jack:{sig:['wave', 'watch', 'fist'],tw:22,tuck:0,tf:0,file:'jack_game
            ember:{fx:1,sig:['flame', 'snap', 'flame2'],tw:20,tuck:0,tf:0,file:'ember_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
            mayparker:{sig:[],tw:20,tuck:0,tf:0,file:'may_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,acl:[10,.3,36],hang:0,fz:-18,fin:34,asp:309/583,cut:.50}};   // 메이파커(2026-12-17 메이3, 댄스 카드 사진용·본게임 미연결)   // 세리나(2026-12-11, 파일 이름 ember): 시안 촬영과 같은 서 있기(잭 값)   // 딥다크(2026-12-11 마녀5): 케이 값 복사
 WHO.midori=Object.assign({},WHO.ember,{fx:0,sig:['wave','reach','vsign'],file:'turtleneck_game.json'});   // 미도리(2026-12-16 어려운 일 25): 세리나 서 있기 값, 케이 손짓. 기본 옷 한 벌 모델
-WHO.eugene=Object.assign({},WHO.ember,{fx:0,sig:['wave','reach','vsign'],file:'eugene_game.json'});   // 유진(2026-12-18 유진4, 게임 모델은 아직 만드는 중): 미도리처럼 세리나 서 있기 값·케이 손짓
+WHO.eugene=Object.assign({},WHO.ember,{fx:0,arm:-13,sig:['wave','reach','vsign'],file:'eugene_game.json'});   // 유진(2026-12-18 유진4, 게임 모델은 아직 만드는 중): 미도리처럼 세리나 서 있기 값·케이 손짓
 WHO.oak=Object.assign({},WHO.jack,{file:'oak_game.json'});   // 오크(2026-12-12): 잭 값 복사
 WHO.bess=Object.assign({},WHO.kay,{file:'hero_game.json',sig:['curtsy','royal','haughty']});
 WHO.oldking=Object.assign({},WHO.jack,{file:'oldking_game.json',sig:['otap','obeard','ofar','ohail'],staff:1,sx:.7,tp:2.6,cut:1.2,pr:{r:-14,f:40,e:62,t:-50}});   // sx: 지팡이가 카드 틀 안에 들게 몸을 오른쪽으로 옮김   // 올드킹(2026-12-13 킹2): 잭 값 + 오른손 지팡이(게임 kayInst와 같은 모양)
