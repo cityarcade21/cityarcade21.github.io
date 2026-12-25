@@ -2059,3 +2059,4 @@
 - 배포 0.668: claude/sweet-shannon-x2s4oj (카지노 로비 손님이 걷다가 사라지던 순간이동 고침, crime.js?v=4). 시티배포4가 시험 중 멈춰 사용자 선택으로 카지노18 세션이 main에 바로 올림
 - 2026-12-26 배포 세션을 시티배포4에서 시티배포5(session_01CejgdEHogYsoD6TWgKfXHQ)로 바꿈(CLAUDE.md·decisions.md·room1009.md·HANDOFF.md)
 - 2026-12-26 문서: docs/HANDOFF.md를 364KB에서 12KB로 줄임. 원문 전체는 docs/HANDOFF_ARCHIVE.md로 옮김(찾는 법은 HANDOFF.md "이 문서 쓰는 법"). 게임 변경 없음
+- 2026-12-26 카지노 슬롯(LUCKY 7) 소리(사용자 "각 버튼소리 돌아가는소리 당첨된소리"): 새 파일 casino/slot_sound.js — 베팅 3개·SPIN·LEAVE 버튼, 릴 딸깍(실제 릴 움직임에 맞춤)과 멈춤, 당첨은 배수(2·5·10·20·50)마다 다름. 예전 삑 소리(slBeep) 뺌. 릴 칸 수·시간을 바꾸면 slot_sound.js REELS도 바꿀 것
