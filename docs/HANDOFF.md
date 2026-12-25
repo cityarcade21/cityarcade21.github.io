@@ -4,6 +4,26 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 미진2 → 미진3 (2026-12-25 16:05, 대화가 길어져 넘김)
+- 브랜치 `claude/mijin-1`. 미진3이 할 일(사용자 선택 "2. 옷 후보 보기", "3. 미진 자기 대사·목소리 만들기"):
+  - **옷 후보**: 미진 맨몸(`chars/mijin/mijin_game.json`, 160cm·33-24-24-39)에 입힐 옷 후보 3~4개를 한 장에 나란히(HTML 목업이 아니라 3D로 입혀 찍은 사진, 유진4 때처럼 케이 옷 도구 `tools/characters/makehuman/outfits/*.py`를 미진 맨몸에 돌림). 몸 점 수가 가슴 면 나눔 때문에 15,498개라 점 14,517개 몸만 받는 도구(kmorph 등)는 나눔 전 몸으로 돌려야 함 — README '미진2 팔·가슴 면' 줄. 옷 입히기 전 확인(bone_check·body_density_check·케이 자세 비교)은 미진2가 마침
+  - **대사·목소리**: 스킬 world(docs/WORLD.md 먼저 — 미진은 아직 안 적혀 있음: 유진의 동생, 20살) → 카지노 SPECIAL의 MIJIN `L:{}`에 lobby·bar·bj·bac·hold 대사를 유진 것과 같은 틀로 채우고 `sv`에 목소리 폴더(casino/voice/mijin). 목소리 후보는 A~D를 한 파일에 짧은 대사 한 줄씩 이어 보내 고르게 함(CLAUDE.md), 만들기 전 스킬 voice-check·voice-fragment. 성격·말투는 사용자에게 번호로 물을 것
+- 배포: 미진2가 2026-12-25 16:03 배포 세션에 c2b2f30을 보냄("지금 배포"). 실제 주소 확인은 미진2가 함 — 결과는 아래 '미진2' 구역 끝 줄
+- 배포 요청·영상은 사용자가 하라고 할 때만
+
+## 미진2 (2026-12-25 15:50, 브랜치 `claude/mijin-1`, 배포 전)
+- 새 인물 미진(유진 동생, 20살, 160cm, `mijin`). 몸 정해짐: 33-24-24-39인치, 어깨 둥글게+올림, 가슴 쪽 면 한 번 나눔. 만드는 순서·조절값은 `tools/characters/makehuman/mijin/README.md`(아래쪽 '미진2' 줄들)
+- **게임에 넣음(배포 전, 사용자가 배포하라고 하면 그때)**: 게임 모델 `chars/mijin/mijin_game.json`(맨몸, 그림은 유진 것 복사 + 미진 hair.png). 댄스 = 로라 자리(dance/index.html `ORDER`·`GIRLS.mijin`·버튼, 로라 값은 남김). 카지노 = 손님으로만(casino/index.html `CAST_IDS`·`GUEST_ONLY`·`SPECIAL`의 MIJIN은 `L:{}`·`sv:null` → 보통 손님 대사·목소리, kay.js `ONE.mijin`)
+- 확인한 것: `node tools/dance_check.js` 문제 없음(mijin/bare 통과), 댄스 `?t=0.1&c=mijin` 화면, 카지노 손님 목록에 MIJIN·모델 뜸(오류 0). 실제 주소 확인은 배포 뒤
+- 아직 없는 것: 옷, 표정 목록, 자기 대사·목소리, Room1009, docs/WORLD.md·CASTING.md 기록. 유진 파일(chars/eugene, tools/…/eugene)은 리아❤️ 세션 것이라 고치지 않음
+
+## 카지노17 → 카지노18 (2026-12-25 05:55, 사용자 "카지노18 세션 열고 이어서")
+- 브랜치 `claude/sweet-shannon-x2s4oj`. 카지노17이 한 일은 CHANGELOG "카지노17" 줄들
+- **배포·실제 주소 확인 끝(0.656)**: 딜러 카드 4장부터 겹침, 딜러 목소리에 맞춘 입 모양(kay.js `mouthPrep`·`mouthTick`·`g.say`, index `voiceTrack`·`dsay`, 공용 `tools/characters/mouth.js`), 세리나·미도리 딜러 표정 DCALM
+- **배포됨(0.657), 소스만 확인**: 516fc375(딜러 대사를 앉은 딜러 머리 바로 위, 상자 없이 흰 글씨 — index `dealerBub`, 사용자 "그냥 흰글씨만"·"잘나온거같음"). 2026-12-25 06:03 실제 주소 소스에 "그냥 흰글씨만" 있음. 브라우저로 열어 보는 확인(휴대폰 크기 1인칭, 대사가 위쪽 단추와 안 겹치는지)은 안 함 → 카지노18이 직접
+- **다른 세션이 올린 것**: main의 0.658(609391c9, 대기 중 딜러 춤 반반)은 카지노17이 만든 것이 아님. 내용은 CHANGELOG 0.658 줄. 이 브랜치에는 main을 합쳐 둠
+- 묻고 답 못 받은 것: 손님·바텐더·케이도 말할 때 입 움직이게 할지, 케이 대사도 흰 글씨로 할지
+- 시험 방법(스크래치, 다시 만들어야 함): `python3 -m http.server 8811 --bind 127.0.0.1` 뒤 playwright로 `#ttlGo` 클릭 → 9초 → `openTable()`/`openBac()`/`openHold()`, 딜러 대사는 `lastV=-1e9;dsay('bj','deal',1)`. 딜러 고르기 `?cast=bj:midori`, 1인칭은 localStorage `ca-casino-view`=`fp`
 ## 카지노딜러춤 → 미도리몸다듬기 (2026-12-25 10:10, 대화가 길어져 넘김)
 - 브랜치 `claude/jolly-tesla-vtiz6i`(main과 같음). **배포·실제 주소 확인 끝**: 0.658~0.660 — 사용자 "직접배포"로 배포 세션을 거치지 않고 main에 바로 올림(이 일감에서는 사용자가 배포하라고 하면 같은 방식)
 - **딜러 춤(사용자 결정, 바꾸지 않기)**: 대기 중 춤은 어깨 털기 반·뒤돌아서 골반춤 반(index `dealerDance`의 `d.iH`, 돌기는 `bjTurn`이 모든 테이블), 딜러는 1인칭에서만 앉고 3인칭에서는 서 있음(`dealerSit`의 `!FP`), 일어서 있는 동안 의자 숨김(`d.rise<.5`), 딜러 춤 무릎 굽힘은 `DDROP`배(사용자가 "알아서 잘 골라줬네" — 값은 코드에서 확인, 시험 `?ddrop=`), 춤 시작 때 팔은 천천히 넘어감(kay.js `ARMB`·`ARM_IN`). 6가지 값은 kay.js `g.dance`가 춤마다 무작위
