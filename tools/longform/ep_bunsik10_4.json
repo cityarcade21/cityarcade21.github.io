@@ -1562,7 +1562,8 @@
 "en": "Hands on your mouths. Everyone.",
 "ko": "다들 손으로 입 막아.",
 "cam": "w",
-"cap": "입 막기"
+"cap": "입 막기",
+"mouth": 1
 },
 {
 "n": 194,
@@ -1572,7 +1573,8 @@
 "cam": "ms:k",
 "act": "count",
 "cap": "또 잠시 뒤",
-"gap": 0.9
+"gap": 0.9,
+"mouth": 1
 },
 {
 "n": 195,

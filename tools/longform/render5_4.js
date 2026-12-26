@@ -92,9 +92,9 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
   const cb=[-1,1].map(s=>{const g=Gp(11.5+s*1.3,10.25,7.6);into(g,()=>B(2.6,.4,3.6,0xc99a5a,0,0,0));return g});   // 도마 두 쪽
   const done=Gp(0,10.05,9.6);   // 다 만 김밥(완성 수만큼 보임)
   let doneM;into(done,()=>{doneM=rolls([...Array(12)].map((_,i)=>[-2.2+(i%6)*.66+(i>5?.33:0),.3+(i>5?.54:0),0]))});
-  const oni=Gp(11.5,10.45,7.9);into(oni,()=>{const m=new T.Mesh(new T.CylinderGeometry(1.7,1.7,1.1,3),M(0xfbfbf5));m.rotation.x=Math.PI/2;m.rotation.z=Math.PI;m.position.y=1.3;add(m);B(1.5,1.3,1.2,0x16201a,0,.7,0)});oni.visible=false;
-  const boxes=Gp(13.2,10.0,8.4);into(boxes,()=>{for(let i=0;i<3;i++)B(4.2,1.4,4.2,i&1?0xf4ead0:0xfaf2dc,rnd()*.4,.7+i*1.45,rnd()*.4)});
-  const ribbon=Gp(13.4,14.35,8.5);into(ribbon,()=>{B(4.4,.3,.6,0xff6aa8,0,0,0);B(.6,.3,4.4,0xff6aa8,0,0,0);Sp(.55,0xff6aa8,-.5,.5,0);Sp(.55,0xff6aa8,.5,.5,0)});ribbon.visible=false;
+  const oni=Gp(11.5,10.45,7.9);into(oni,()=>{const m=new T.Mesh(new T.CylinderGeometry(1.7,1.7,1.1,3),M(0xfbfbf5));m.rotation.x=-Math.PI/2;m.position.y=.95;add(m);B(1.3,.9,1.2,0x16201a,0,.5,0)});oni.visible=false;
+  const boxes=Gp(14.6,10.0,8.2);into(boxes,()=>{for(let i=0;i<3;i++)B(3.6,1.4,4.2,i&1?0xc98f55:0xb87d45,rnd()*.4,.7+i*1.45,rnd()*.4)});
+  const ribbon=Gp(14.8,14.35,8.3);into(ribbon,()=>{B(3.8,.3,.6,0xff6aa8,0,0,0);B(.6,.3,4.4,0xff6aa8,0,0,0);Sp(.55,0xff6aa8,-.5,.5,0);Sp(.55,0xff6aa8,.5,.5,0)});ribbon.visible=false;
   const crate=B(5,2.5,5,0xc99a5a,0,1.25,0);
   // 밥솥과 불어나는 밥
   B(8,6.5,8,0xb9c2c8,-29,3.25,3);Cy(3,3,4,0xf4f4f0,-29,8.5,3,22);Cy(3.1,3.1,.5,0xd94a4a,-29,10.7,3,22);
@@ -134,21 +134,21 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     a1:{d:[-1.95,1.6,56,'cross'],k:[-.2,0,6,'table'],b:[2.45,1.3,-64]},
     a2:{b:[2.62,.62,-80,'L.phone'],k:[.75,-.02,42,'L.hip'],d:[1.6,-.8,34,'cross']},
     a2b:{b:[2.62,.62,-80],k:[.75,-.02,42,'L.hip'],d:[1.6,-.8,34,'cross']},
-    a3:{k:[0,-.05,0,'table'],d:[-1.2,-.9,20,'cross'],r:[1.3,-.85,-24,'L.hip'],s:[-2.45,.7,58,'cross'],b:[2.5,.55,-74],p:[-1.45,1.4,36]},
+    a3:{k:[0,-.05,0,'table'],d:[-1.2,-.9,20,'cross'],r:[1.3,-.85,-24,'L.hip'],s:[-2.35,1.45,60,'cross'],b:[2.5,.55,-74],p:[-1.6,.95,36]},
     a5:{b:[2.62,.62,-80,'L.phone'],k:[1.6,-.05,46,'L.hip'],d:[.75,-.8,36,'cross'],r:[.02,-.15,40,'L.hip'],p:[-.72,-.6,44],s:[-1.45,0,52,'cross']},
     a5b:{b:[2.62,.62,-80],k:[1.6,-.05,46,'L.hip'],d:[.75,-.8,36,'cross'],r:[.02,-.15,40,'L.hip'],p:[-.72,-.6,44],s:[-1.45,0,52,'cross']},
     c1:{r:[-1.1,-.55,40],k:[.9,.55,-58,'L.hip'],d:[1.95,-.35,-48,'cross'],b:[1.8,1.5,-76]},
     c2:{r:[-2.0,.25,56,'L.hip'],s:[-.95,-.7,36,'cross'],k:[.9,.55,-58,'L.hip'],d:[1.95,-.35,-48,'cross'],b:[1.8,1.5,-76]},
     c3:{r:[-2.0,.25,56,'L.hip'],s:[-.95,-.7,36,'cross'],p:[-.5,.6,46],k:[.9,.55,-58,'L.hip'],d:[1.95,-.35,-48,'cross'],b:[1.8,1.5,-76]},
-    c3h:{r:[-1.9,.3,56,'L.hip'],s:[-.95,-.7,36,'cross'],p:[-2.5,-.3,64],k:[.9,.55,-58,'L.hip'],d:[1.95,-.35,-48,'cross'],b:[1.8,1.5,-76]},
-    c4:{k:[.3,1.3,0,'L.hip'],r:[-1.2,-.55,34],p:[-.6,1.75,28],s:[1.0,-.6,-24,'cross'],b:[1.85,.55,-56],d:[-1.95,.45,60,'cross']},
+    c3h:{r:[-1.9,.3,56,'L.hip'],s:[-.95,-.7,36,'cross'],p:[-2.5,-.3,64],k:[.65,-.3,-50,'L.hip'],d:[1.65,.35,-62,'cross'],b:[1.8,1.5,-76]},
+    c4:{k:[.3,1.3,0,'L.hip'],r:[-1.4,-.55,34],p:[-.48,1.6,24],s:[1.2,-.6,-24,'cross'],b:[1.85,.55,-56],d:[-1.95,.45,60,'cross']},
     b0:{d:[-2.6,-.45,52,'cross'],k:[-.2,-1.0,-8,'R.board'],r:[.75,-.25,-24,'L.hip'],s:[1.75,-.7,-36,'cross'],p:[2.5,-.2,-44],b:[2.75,.9,-76]},
     b1:{s:[-1.9,.6,58,'cross'],p:[-1.1,-.2,6,'table',.25],k:[0,-.18,0,'table'],r:[1.15,-.3,-14,'table'],b:[2.2,.75,-64],d:[.58,-1.1,-4,'cross']},
-    b2:{r:[.35,-.2,0,'table'],k:[-.95,-.25,14,'table'],s:[-2.1,.5,56,'cross'],p:[1.5,-.25,-18,'table',.25],b:[2.45,.85,-68],d:[-.3,-1.1,6,'cross']}};
+    b2:{r:[.35,-.2,0,'table'],k:[-.95,-.25,14,'table'],s:[-2.1,.5,56,'cross'],p:[1.0,-.3,-14,'table',.25],b:[2.45,.85,-68],d:[-.3,-1.1,6,'cross']}};
   const TABH={a:.86,b:1.0,c:.87};
   // 소품 구도(구역 안 좌표): [카메라, 보는 곳, 화각]
   const FIX={a:{phone:[[1.05,1.3,2.2],[1.82,.96,.6],30],board:[[-1.5,1.4,2.9],[-1.85,1.22,.66],30],pile:[[0,1.55,3.3],[0,1.02,.6],36],sign:[[3.0,1.7,.25],[2.42,1.52,-1.6],36]},
-    b:{roles:[[-.9,1.75,1.9],[-1.3,1.85,-1.6],36],rice:[[-.5,1.3,3.9],[-2.2,.8,.6],42],oni:[[1.3,1.5,2.5],[1.15,1.12,.79],24],table:[[.5,1.75,4.4],[.5,1.1,.6],40],clock:[[-.1,2.05,1.5],[-.1,3.1,-1.56],30],giant:[[.9,1.6,4.6],[.5,1.1,.9],42]},c:{}};
+    b:{'two:pd':[[.3,1.6,3.5],[.45,1.4,-.4],40],roles:[[-.9,1.75,1.9],[-1.3,1.85,-1.6],36],rice:[[-.5,1.3,3.9],[-2.2,.8,.6],42],oni:[[.95,1.5,2.5],[1.12,1.14,.79],24],table:[[.5,1.75,4.4],[.5,1.1,.6],40],clock:[[-.1,2.05,1.5],[-.1,3.1,-1.56],30],giant:[[.9,1.6,4.6],[.5,1.1,.9],42]},c:{}};
   const C={};const wposv=(o)=>{const v=new T.Vector3();o.getWorldPosition(v);return v};
   for(const w of WS){QS.set('char',CH[w]);if(FIT[w])QS.set('fit',FIT[w]);else QS.delete('fit');reset();const _r=Math.random;Math.random=()=>0;const Mo=await kayModel();Math.random=_r;
     const {root,K}=kayInst(Mo);root.position.set(0,.03,0);sc.add(root);kayWalk(K,0,0);
@@ -196,6 +196,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     phone:c=>[[.15,c.hh-.08,.08],[.3,-1,.3]],
     board:c=>[[.62,c.shY+.12,-.3],[0,-1,-.2]],
     up:(c,t)=>[[.3,c.shY+.26+.03*Math.sin(t*9),.24],[.8,-.8,-.1]],
+    mouth:c=>[[.05,c.hh-.17,.19],[.8,-1,.1]],
     count:(c,t,h,u)=>[[.3-.6*((u*.55)%1),h+.34+.03*Math.abs(Math.sin(u*7)),.5],[.5,-1,-.2]]};
   const arms=(c,t,h,u,extra)=>{const done={};const one=(side,nm)=>{const fn=PRE[nm];if(!fn)return;const q=fn(c,t,h,u);const sg=side==='l'?1:-1;const bs=c.lsg>0?side:(side==='l'?'r':'l');ik(c,bs,loc(c,q[0][0]*sg,q[0][1],q[0][2]),loc(c,q[1][0]*sg,q[1][1],q[1][2]).sub(loc(c,0,0,0)));done[side]=1};
     for(const sp of [c.arm,extra].filter(Boolean).join(',').split(',')){if(!sp)continue;if(sp[1]==='.')one(sp[0].toLowerCase(),sp.slice(2));else{const q=PRE[sp](c,t,h,u);for(const side of ['l','r']){const bs=c.lsg>0?side:(side==='l'?'r':'l');ik(c,bs,loc(c,...q[side][0]),loc(c,...q[side][1]).sub(loc(c,0,0,0)));done[side]=1}}}return done};
@@ -259,7 +260,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
       c.rot('spine_03',[0,1,0],c.hy*.15,1);c.rot('neck_01',[0,1,0],c.hy*.35,1);c.rot('head',[0,1,0],c.hy*.5,1);c.rot('head',[1,0,0],c.hx+nod,1);
       c.root.updateMatrixWorld(true);
       // 팔
-      let ex='';if(cur.act==='count'&&cur.who.includes(w))ex='R.count';if(cur.act==='jump'&&cur.who.includes(w)&&lu<1.3)ex='R.up';
+      let ex='';if(cur.act==='count'&&cur.who.includes(w))ex='R.count';if(cur.act==='jump'&&cur.who.includes(w)&&lu<1.3)ex='R.up';if(cur.mouth&&w!=='k')ex='R.mouth';
       const dn=arms(c,t,th-(c.y0-.03),lu,ex);const gs=c.g*(14+10*Math.sin(t*3.3+ph));
       if(w==='k'&&!dn.l)c.rot('lowerarm_l',[1,0,0],-gs,1);
       if(w==='s'&&!dn.r){c.rot('lowerarm_r',[1,0,0],-gs,1);c.rot('lowerarm_l',[1,0,0],-gs*.4,1)}
@@ -314,7 +315,7 @@ if(process.env.CHECK){   // 영상 전 자동 점검: 줄마다 한 장(가운�
     if(pr.length)bad.push(e.n+' '+e.t.toFixed(1)+'초 ['+I.lay+' '+I.cam+'] '+[...new Set(pr)].join(' / '))}
   console.log('점검 줄',Ls.length,'자막',nS,'분홍 자막',nC,'문제 줄',bad.length);console.log(bad.join('\n'));await b.close();process.exit(0)}
 if(process.env.STILLS){for(const t of process.env.STILLS.split(',').map(Number)){let d;for(let u=t-.5;u<=t+1e-6;u+=.1)d=await p.evaluate(t=>window.__frame(t),u);fs.writeFileSync(OUT+'_'+t.toFixed(1)+'.jpg',Buffer.from(d.split(',')[1],'base64'))}console.log(errs.slice(0,3));await b.close();process.exit(0)}
-const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',OUT]);
+const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p',OUT]);
 const N=Math.round((t1-t0)*fps),st=Date.now();
 for(let u=Math.max(0,t0-1.5);u<t0;u+=1/fps)await p.evaluate(t=>window.__frame(t),u);   // 조각 이음매에서 고개·입이 튀지 않게 미리 돌림
 for(let i=0;i<N;i++){const t=t0+i/fps;const d=await p.evaluate(t=>window.__frame(t),t);if(!ff.stdin.write(Buffer.from(d.split(',')[1],'base64')))await new Promise(r=>ff.stdin.once('drain',r));
