@@ -2069,3 +2069,4 @@
 - 2026-12-26 카지노 배역 고정(사용자): 블랙잭 딜러 미도리 · 바카라 딜러 오크 · VIP 블랙잭 딜러 유진(`FIXED`), 세리나·베스는 손님으로만(`GUEST_ONLY`). casino/index.html, docs/CASTING.md
 - 배포 0.672: claude/sweet-shannon-x2s4oj fcb238d (카지노 배역 고정). 시험 서버에서 4번 열어 배역 일치, 오류 0
 - 2026-12-26 유진8: 유진 초록 CHICAGO 맨투맨 만드는 도구(outfits/sweat.py·tex_sweat.py, 허리 밴딩 WB) — 시안만, 게임에는 안 넣음. 유진9로 넘김
+- 2026-12-26 유진9: 카지노 유진에 초록 CHICAGO 맨투맨(chars/eugene/sweat_game.json·sweat_01.jpg, casino/kay.js 파일 이름 eugene→sweat, kay.js?v=40). 카지노에만, 시험 서버에서 오류 0·옷 보임 확인. 배포 요청은 아직
