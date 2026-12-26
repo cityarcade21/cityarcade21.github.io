@@ -1,0 +1,157 @@
+[
+{
+"sec": 1,
+"title": "공주님의 분식집"
+},
+{
+"n": 1,
+"who": "b",
+"en": "Welcome! I have never eaten this food.",
+"ko": "어서 오세요! 전 이런 음식 먹어 본 적 없어요.",
+"act": "",
+"cam": "open",
+"cap": "평생 처음?"
+},
+{
+"n": 2,
+"who": "n",
+"en": "Boss. You had nine skewers this morning.",
+"ko": "사장님. 오늘 아침에 꼬치 아홉 개 드셨다.",
+"act": "",
+"cam": "staff",
+"cap": "꼬치 9개",
+"to": "b"
+},
+{
+"n": 3,
+"who": "b",
+"en": "That was... quality control.",
+"ko": "그건… 품질 검사였어요.",
+"act": "",
+"cam": "staff",
+"cap": "품질 검사",
+"to": "n"
+},
+{
+"n": 4,
+"act": "손님이 문에서 걸어 들어옴",
+"dur": 2.4,
+"cam": "enter"
+},
+{
+"n": 5,
+"who": "p",
+"en": "Customers! Hi, Kay! And... the loud one.",
+"ko": "손님이다! 안녕, 케이! 그리고… 시끄러운 분.",
+"act": "",
+"cam": "enter",
+"cap": "시끄러운 분",
+"to": "k"
+},
+{
+"n": 6,
+"who": "r",
+"en": "Hey, Navis. What's good here?",
+"ko": "안녕, 네이비스. 여기 뭐가 좋아?",
+"act": "",
+"cam": "guest",
+"to": "n"
+},
+{
+"n": 7,
+"who": "n",
+"en": "The fire exit.",
+"ko": "비상구.",
+"act": "",
+"cam": "guest",
+"cap": "비상구",
+"to": "r"
+},
+{
+"n": 8,
+"who": "k",
+"en": "How much is the kimbap?",
+"ko": "김밥 얼마야?",
+"act": "",
+"cam": "guest",
+"to": "b"
+},
+{
+"n": 9,
+"who": "b",
+"en": "Five dollars.",
+"ko": "5달러예요.",
+"act": "",
+"cam": "main",
+"cap": "5달러",
+"to": "k"
+},
+{
+"n": 10,
+"who": "r",
+"en": "And for me?",
+"ko": "그럼 나는?",
+"act": "",
+"cam": "main",
+"to": "n"
+},
+{
+"n": 11,
+"who": "n",
+"en": "Free.",
+"ko": "공짜.",
+"act": "",
+"cam": "main",
+"cap": "블랙레이 할인",
+"to": "r"
+},
+{
+"n": 12,
+"who": "b",
+"en": "Navis!",
+"ko": "네이비스!",
+"act": "",
+"cam": "main",
+"to": "n"
+},
+{
+"n": 13,
+"who": "n",
+"en": "It is a system error.",
+"ko": "시스템 오류다.",
+"act": "",
+"cam": "main",
+"cap": "시스템 오류",
+"to": "b"
+},
+{
+"n": 14,
+"who": "p",
+"en": "Good news! We made five dollars today!",
+"ko": "좋은 소식! 오늘 5달러 벌었어!",
+"act": "",
+"cam": "staff",
+"cap": "+5달러",
+"to": "b"
+},
+{
+"n": 15,
+"who": "n",
+"en": "Bad news. The boss ate fifty dollars.",
+"ko": "나쁜 소식. 사장님이 50달러어치 먹었다.",
+"act": "",
+"cam": "staff",
+"cap": "-45달러",
+"to": "b"
+},
+{
+"n": 16,
+"who": "b",
+"en": "Quality control!",
+"ko": "품질 검사라니까요!",
+"act": "",
+"cam": "main",
+"cap": "영업 종료",
+"to": "n"
+}
+]
