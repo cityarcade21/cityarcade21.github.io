@@ -161,7 +161,10 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const T=THREE,sc=window.__sc
     if(bg){try{C[w].mo=Mouth.setup(Mo,bg,K.B.head,{id:CH[w]})}catch(e){(window.__merr=window.__merr||[]).push(w+':'+e.message)}}
     stickOf[w]=mkStick(TEAM[w]==='p'?0xff5fa8:0x16161c);hatOf[w]=mkHat(w==='r');
   }
-  window.requestAnimationFrame=()=>0;window.__lt=LT.map(([o,v])=>[o.type,+v.toFixed(3),+o.intensity.toFixed(3)]);
+  window.requestAnimationFrame=()=>0;
+  // 조명은 여름 낮 15시 값으로 고정(동시에 여럿 돌리면 게임이 늦게 켜져 밤 조명으로 찍힌 적이 있음). 값은 게임에서 읽은 것 × LUM .8
+  {const h=LT.find(([o])=>o.isHemisphereLight)[0],d=LT.find(([o])=>o.isDirectionalLight&&o!==dl)[0];h.intensity=1.6625*LUM;h.color.setRGB(232/255,227/255,243/255);h.groundColor.setRGB(97/255,88/255,98/255);h.position.set(0,1,0);d.intensity=1.1*LUM;d.color.setRGB(1,243/255,219/255);d.position.set(-220,157,-60);d.target.position.set(0,0,0);d.target.updateMatrixWorld()}
+  window.__lt=LT.map(([o])=>[o.type,o.intensity,o.color.toArray(),o.groundColor?o.groundColor.toArray():0,o.position.toArray(),o.target?o.target.position.toArray():0]);
   const r=window.__R;r.setSize(W,H,false);const cam=new T.PerspectiveCamera(36,W/H,.05,300);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   // 대본과 시간표를 합치고, 줄마다 이어지는 상태(구도·보이는 사람·자리·무대 효과)를 미리 풂
