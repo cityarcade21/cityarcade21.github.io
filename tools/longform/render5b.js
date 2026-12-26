@@ -74,7 +74,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
   const CAMS={front:[[0,1.62,4.9],[0,1.25,.4],44],trio:[[0,1.62,3.4],[0,1.34,-.2],38],close_b:[[.15,1.6,1.95],[.05,1.5,.1],32],close_p:[[-1.1,1.5,2.0],[-1.2,1.36,.2],32],close_n:[[1.0,1.62,1.1],[1.15,1.54,-.8],32],
     side:[[2.9,1.65,3.0],[-1.7,1.3,.8],36],side2:[[-2.9,1.65,3.0],[1.6,1.3,.8],36],rear:[[-.6,1.95,-1.3],[1.7,1.2,1.1],50]};
   if(V)Object.assign(CAMS,{front:[[0,1.6,6.0],[0,1.08,.5],58],trio:[[0,1.6,4.5],[0,1.12,0],50],close_b:[[.1,1.6,2.3],[0,1.47,.05],46],close_p:[[-.72,1.45,2.3],[-.8,1.24,.2],46],close_n:[[.7,1.62,1.95],[.82,1.45,-.35],46],
-    side:[[1.5,1.6,4.6],[-.75,1.12,.6],56],side2:[[-1.5,1.6,4.6],[.75,1.12,.6],56],rear:[[-.9,1.9,-1.35],[.7,1.1,1.2],62]});
+    side:[[1.5,1.6,4.6],[-.75,1.12,.6],56],side2:[[-1.5,1.6,4.6],[.75,1.12,.6],56],rear:[[.3,1.95,-1.35],[.62,1.15,1.4],62]});
   const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
   const wp=(w,bn)=>{const v=new T.Vector3();C[w].K.B[bn].getWorldPosition(v);return v};
   for(const w of WS){C[w].root.updateMatrixWorld(true);C[w].hp0=wp(w,'head')}
@@ -88,7 +88,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
     const [cp0,lp,fv]=CAMS[cur.cam]||CAMS.front,u=Math.min(1,(t-cur.t)/5),push=1-.04*u;
     cam.fov=fv;cam.updateProjectionMatrix();cam.position.set(lp[0]+(cp0[0]-lp[0])*push,cp0[1],lp[2]+(cp0[2]-lp[2])*push);cam.lookAt(...lp);cam.updateMatrixWorld();
     const spk=cur.who;
-    WS.forEach((w,i)=>{const c=C[w];c.root.visible=vis.includes(w);if(!c.root.visible)return;for(const n in c.base)c.K.B[n].quaternion.copy(c.base[n]);
+    WS.forEach((w,i)=>{const c=C[w];c.root.visible=vis.includes(w)&&!(V&&cur.cam.startsWith('close')&&!'bpn'.includes(w));if(!c.root.visible)return;for(const n in c.base)c.K.B[n].quaternion.copy(c.base[n]);
       const ph=i*1.37,sp=speaking(w);for(const [bn,dg] of (V||cur.cam==='close_p'?[]:ARM[w]||[]))c.rot(bn,[1,0,0],dg,1);
       c.rot('spine_02',[1,0,0],1.2*Math.sin(t*1.75+ph),1);c.rot('pelvis',[0,0,1],.8*Math.sin(t*.45+ph),0);
       // 고개: 말하는 사람은 카메라 쪽, 듣는 사람은 말하는 사람 쪽(사람마다 반응이 조금씩 늦음)
@@ -116,18 +116,18 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
     // 릴스 자막(2026-12-27 사용자): 한국어 위(크게 흰색), 영어 아래(작게 노랑). 길면 두 줄로 나눔
     const wrap=(txt,sz,mw)=>{g.font=`900 ${sz}px KR`;if(g.measureText(txt).width<=mw)return [txt];const w=txt.split(' ');let b=null,bd=1e9;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),c=w.slice(i).join(' '),d=Math.max(g.measureText(a).width,g.measureText(c).width);if(d<bd){bd=d;b=[a,c]}}return b||[txt]};
     const lines2=la=>{let y=H-458;for(const l of wrap(la.ko,60,W-240)){stroke(l,W/2,y,60,'#ffffff',11);y+=70}y-=8;for(const l of wrap(la.en,42,W-240)){stroke(l,W/2,y,42,'#fff200',8);y+=50}};
-    if(t<3){const a=sm(0,.4,t)*(1-sm(2.4,3,t));g.globalAlpha=a;stroke('공주님의 분식집',W/2,105,96,'#fff',14);stroke('베스 · 픽시 · 네이비스의 분식집 도전',W/2,162,38,'#ffd34a',9);g.globalAlpha=1}
+    if(t<3){const a=sm(0,.4,t)*(1-sm(2.4,3,t));g.globalAlpha=a;stroke('공주님의 분식집',W/2,V?360:105,96,'#fff',14);stroke('베스 · 픽시 · 네이비스의 분식집 도전',W/2,V?428:162,V?46:38,'#ffd34a',9);g.globalAlpha=1}
     if(t>=3){g.font='700 30px KR';g.textAlign='left';g.fillStyle='rgba(0,0,0,.45)';const lab='공주님의 분식집';const wd=g.measureText(lab).width;const ly=V?230:0;g.fillRect(40,40+ly,wd+36,52);g.fillStyle='#fff';g.fillText(lab,58,77+ly)}
     const subs=L.filter(e=>t>=e.t-.05&&t<=e.t+e.d+.35);if(subs.length){const la=subs[subs.length-1];const [nm,col]=NAME[la.who];g.font='900 34px KR';const nw=g.measureText(nm).width;g.fillStyle=col;const sy=V?-300:0;g.fillRect(W/2-nw/2-18,H-262+sy,nw+36,48);g.fillStyle='#111';g.textAlign='center';g.fillText(nm,W/2,H-226+sy);
       if(V)lines2(la);else{stroke(la.ko,W/2,H-128,58,'#ffffff',10);stroke(la.en,W/2,H-66,34,'#fff200',7)}}   // 2026-12-26 사용자: 한글이 기준(크게 위), 영어는 보조(작게 아래)
     // 예능 자막(몸을 피해 놓음)
-    for(const e of L){const cap=e.cap;if(!cap||t<3)continue;const u2=t-e.t-.15;if(u2<0||u2>2.2)continue;const s=u2<.18?.6+.4*u2/.18*1.15:u2<.3?1.15-(u2-.18)/.12*.15:1;
+    for(const e of L){const cap=e.cap;if(!cap||t<3)continue;const u2=t-e.t-.15;if(u2<0||u2>2.2)continue;if(V&&L.some(q=>q.cap&&q.t>e.t&&t>=q.t+.15))continue;const s=u2<.18?.6+.4*u2/.18*1.15:u2<.3?1.15-(u2-.18)/.12*.15:1;
       const bodies=WS.filter(w=>C[w].root.visible).map(w=>{const a=wp(w,'head');a.y+=.16;a.project(cam);const b2=C[w].K.B.pelvis?wp(w,'pelvis'):C[w].root.position.clone().setY(C[w].hh*.55);b2.project(cam);if(a.z>1)return null;const ax=(a.x+1)/2*W,ay=(1-a.y)/2*H,bx=(b2.x+1)/2*W,by=(1-b2.y)/2*H;const hw=Math.max(60,Math.abs(by-ay)*.42);return [Math.min(ax,bx)-hw,Math.max(ax,bx)+hw,ay-20,by+40]}).filter(Boolean);
       {const q=[[-1.75,2.1],[1.75,2.1],[-1.75,2.72],[1.75,2.72]].map(([x,y])=>new T.Vector3(x,y,-1.45).project(cam));if(q.every(v=>v.z<1)){const xs=q.map(v=>(v.x+1)/2*W),ys=q.map(v=>(1-v.y)/2*H);bodies.push([Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)])}}
-      g.font='900 84px KR';const cw=Math.min(g.measureText(cap).width,W-140)*1.15/2+20,ch=62;
-      const cand=V?[[W/2,cur.cam.startsWith('close')?390:400]]:[[W/2,150],[W*.25,150],[W*.75,150],[W*.15,300],[W*.85,300],[W/2,300],[W*.15,470],[W*.85,470],[W/2,560]];let best=cand[0],bd=-1e9;
+      g.font='900 84px KR';const cw=V&&cur.cam.startsWith('close')?0:Math.min(g.measureText(cap).width,W-140)*1.15/2+20,ch=62;
+      const cand=V?[cur.cam.startsWith('close')?[235,640]:cur.cam==='trio'?[620,272]:[W/2,400]]:[[W/2,150],[W*.25,150],[W*.75,150],[W*.15,300],[W*.85,300],[W/2,300],[W*.15,470],[W*.85,470],[W/2,560]];let best=cand[0],bd=-1e9;
       for(const [c0x,cy] of cand){const cx=Math.min(Math.max(c0x,cw+30),W-cw-30);let d=1e9;for(const [x0,x1,y0,y1] of bodies){const ex=Math.max(x0-(cx+cw),(cx-cw)-x1),ey=Math.max(y0-(cy+ch),(cy-ch)-y1);d=Math.min(d,ex>0&&ey>0?Math.hypot(ex,ey):Math.max(ex,ey))}if(d>bd+1&&!(bd>=40&&d>=40)){bd=d;best=[cx,cy]}}
-      g.save();g.translate(best[0],best[1]);g.rotate(-.04);g.scale(s,s);g.globalAlpha=1-sm(1.9,2.2,u2);stroke(cap,0,0,84,'#ff5fa8',14);g.restore()}
+      g.save();g.translate(best[0],best[1]);g.rotate(-.04);g.scale(s,s);g.globalAlpha=1-sm(1.9,2.2,u2);if(V&&cur.cam.startsWith('close')){const q=cap.split(' '),m=q.length>1?[q.slice(0,Math.ceil(q.length/2)).join(' '),q.slice(Math.ceil(q.length/2)).join(' ')]:q;m.forEach((l,i)=>stroke(l,0,i*92,84,'#ff5fa8',14))}else stroke(cap,0,0,84,'#ff5fa8',14);g.restore()}
     if(t>tl.end-1.2){g.fillStyle=`rgba(0,0,0,${sm(tl.end-1.2,tl.end,t)})`;g.fillRect(0,0,W,H)}
     return cv.toDataURL('image/jpeg',.9)};
   window.__dbg={merr:window.__merr,mo:Object.fromEntries(WS.map(w=>[w,!!C[w].mo]))};
