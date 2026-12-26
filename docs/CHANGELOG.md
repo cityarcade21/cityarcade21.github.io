@@ -2094,3 +2094,4 @@
 - 2026-12-25 미진4: 세계관(docs/WORLD.md) 미진 — 사는 곳(뉴포트 유진 집), 결핍 없음, 유진과의 자매 관계 적음. 직업 없음
 - 2026-12-26 미진4: 미진이 말하거나 표정 지을 때 입이 안 열리고 아랫입술만 늘어나던 것 고침(mouth.js, 댄스·카지노 ?v=5). 표정 10개 정해 댄스에 넣음(chars/mijin/faces.json)
 - 배포 0.677 (미진4 직접 배포, 사용자 "직접배포"): 미진 입 벌림 고침(mouth.js, 댄스·카지노), 댄스 미진 표정 10개, 세계관 미진 항목
+- 2026-12-27 미진6: 미진 몸을 172cm 슬렌더로 바꿈(31.2-22.1-21.1-34.1인치, `chars/mijin/mijin_game.json`). 크롭티·요가팬츠(`tee_game.json`)·레이스 속옷(`outfits/lace.json`)을 새 몸으로 옮김. 만드는 법 `tools/characters/makehuman/mijin/slim.py`·`tools/mijin_refit.py`. 댄스 점검 문제 없음. 배포 요청 안 함
