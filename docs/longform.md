@@ -45,3 +45,16 @@
 - 시험: `STILLS=초,초`, `MT=1`(입 열고 닫은 얼굴), `DBG=1`
 - **인수인계 롱폼d팀1 → 롱폼d2(2026-12-13)**: 브랜치 `claude/longform-ep4-nine`. 3판 영상 완성·전송함(3분 54초). 다시 만들 때 준비: ① 스크래치에 venv(`python3 -m venv venv && venv/bin/pip install kokoro-onnx soundfile numpy`), kokoro 모델(github.com/thewh1teagle/kokoro-onnx 릴리스 model-files-v1.0의 kokoro-v1.0.onnx·voices-v1.0.bin), 글꼴(raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf) ② `python3 tools/longform/ep4_build.py` → `venv/bin/python tools/longform/voices.py tools/longform/ep4.json <모델> <wav>` → `venv/bin/python tools/longform/timeline_c.py tools/longform/ep4.json <wav> <폴더>` ③ render4.js 네 조각 동시(약 15분, 0~58.55~117.1~175.65~234.2) → concat + voice.wav loudnorm, 보낼 판은 crf 26
 - 사용자에게 물은 것(아직 안 고름 = 안 함): 1 예능 자막(분홍)이 몸 위에 얹히는 자리 고치기, 2 대본 고치기, 3 섬네일, 4 전부
+
+## 예능 꽁트 '하루 분식집' (2026-12-26, 사용자: "런닝맨·무한도전 같은 예능, 무한도전 꽁트처럼")
+
+- 사용자가 정한 것(모든 판 공통):
+  - 한국 분식집(떡볶이·김밥)을 차려 하루 장사하는 꽁트. **재미가 없으면 만들 필요가 없음**. 4화의 분홍 예능 자막 같은 재미를 살림. 실패·놀림만 하는 부정적인 웃음도, 너무 착하기만 한 것도 아님(정신없지만 굴러가는 가게)
+  - 나오는 인물은 **여섯 명**: 케이·블랙레이·세리나·베스·픽시·딥다크. 오크·잭·네이비스는 뺌
+  - 배경은 **전부 3D**(간판 글자까지. 2D 그림·사진 배경 금지). 인물은 최신 게임 모델(실제 사이트에서 불러옴)
+  - 한 화면에 다 세우지 않고 몇 명씩 나왔다 바뀜. 직원이 **일렬로 서 있으면 안 됨**(앞뒤 깊이·몸 방향·일하는 자세를 다르게). 사람들을 멀리 흩지 말고 모아서 풀샷이 커지지 않게
+  - 카메라: 정면·옆·가까이(한 명)·둘·뒤에서 등 여러 대. 너무 자주 바뀌면 정신없으니 5~7초마다, 웃음 줄에서만 짧게
+  - 글자는 **한글이 기준**: 자막은 한국어 크게 위(흰 58)·영어 작게 아래(노랑 34), 제목·장 이름·이름표·분홍 자막·무대 간판도 한글. 목소리는 게임과 같은 영어 목소리(voices.py)
+- 도구: 대본 `tools/longform/ep_bunsik.json`(n·who·en·ko·cam·on·cap. cam은 render5.js의 CAMS 이름, on은 그 줄부터 보이는 사람, cap은 분홍 자막), 렌더 `tools/longform/render5.js`(4화 render4.js와 같은 방식: 실제 사이트를 열어 인물을 불러온 뒤 도시를 숨기고 원점에 3D 분식집을 세움. 무대는 0.1m 단위 상자·원기둥, 글자는 vt()가 작은 상자로 쌓음. POS 자리, ARM 일하는 팔 자세, CAMS 구도)
+- 순서: voices.py → timeline_c.py → `STILLS=초,초 node render5.js <timeline.json> <글꼴> <저장>`로 몇 장 확인 → 네 조각 동시 렌더(40초에 약 8분) → ffmpeg concat + voice.wav(loudnorm -16)
+- 1분 시험판 A(케이·잭·블랙레이 직원, 52초)를 보냄 → 사용자 지적으로 위 규칙이 생김. 그 뒤 10분짜리를 세션 다섯 개(Fable 높음)에 나눠 맡김
