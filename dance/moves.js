@@ -120,6 +120,6 @@ function flip(K,t,P,v,e){const c=FLIP[v]||FLIP.A,beat=1/(1.1*(P.speed||1.55)),u=
     const U=mix(mix(u0,u1,up),u2,sw),L=mix(mix(l0,l1,up),l2,sw);A(K,s,mix(U,u0,dn),mix(L,l0,dn),e);curl(K,s,15*arm)};
   const sd=side>0?'r':'l';for(const s of ['l','r'])if(c.both||s===sd)hand(s);else{const g=s==='l'?1:-1;A(K,s,[.25*g,-1,.02],[.1*g,-1,.2],e)}}
 const F={wave,circle,shimmy,step,flip};
-function pose(K,t,P,kind,v,dur){reset(K);Dance.stand(K,0);const e=sm(Math.min(1,t/.8))*(dur?sm(Math.min(1,(dur-t)/.6)):1);(F[kind]||wave)(K,t,P,v||'A',e);K.root.position.y=(K.y0||0)+(K.heel?K.heel.lift/.11:0);K.root.updateMatrixWorld(true)}
+function pose(K,t,P,kind,v,dur){reset(K);Dance.stand(K,0);const e=sm(Math.min(1,t/.8))*(dur?sm(Math.min(1,(dur-t)/.6)):1);(F[kind]||wave)(K,t,P,v||'A',e);K.root.position.y=(K.y0||0)+(K.heel?K.heel.lift/.11:0);K.root.updateMatrixWorld(true);if(Dance.tube)Dance.tube(K)}
 window.Moves={pose,KINDS:Object.keys(F),V:{wave:WAVE,circle:CIRC,shimmy:SHIM,step:STEP,flip:FLIP}};
 })();

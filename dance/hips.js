@@ -97,6 +97,6 @@ function pose(K,t,P,dur,fit){prep(K);K.root.traverse(o=>{if(o.isBone)o.quaternio
   const lp=(a,b,x)=>a+(b-a)*x;if(P.sway!=null)c.sw=base.sw*lp(.5,1.2,P.sway);if(P.drop!=null)c.sq=lp(15,50,P.drop);if(P.twist!=null)c.tw=lp(0,16,P.twist);
   if(P.flow!=null){c.els=P.flow<.5?3:2;if(c.els===2){c.dmp=lp(8,5,(P.flow-.5)*2);c.osc=3}}   /* 2026-12-15 댄스게임6 사용자 선택: 동작 과함 → sway 최대 1.6→1.2배, flow 튕김 넘침 최대 47%→약 19%(dmp 7~3→8~5, osc 4→3) */if(P.hands)c.hand=P.hands;
   window.__hf=null;const keep=HIPS.c,keepD=HIPS.cd;HIPS.c=c;HIPS.cd=c;try{kayShake(K,w,1/60)}finally{HIPS.c=keep;HIPS.cd=keepD}
-  K.root.position.y=(K.y0||0)+(K.heel?K.heel.lift/.11:0)}
+  K.root.position.y=(K.y0||0)+(K.heel?K.heel.lift/.11:0);if(window.Dance&&Dance.tube)Dance.tube(K)}
 window.DanceHips={pose,HIPS,prep};
 })();

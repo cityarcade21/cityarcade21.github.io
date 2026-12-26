@@ -5,13 +5,26 @@
 window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|breast_[lr])$/,sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
  function prep(mesh,names,O){const g=mesh.geometry,pos=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,n=pos.count,base=Float32Array.from(pos.array),wt=new Float32Array(n),side=new Int8Array(n);
   for(let i=0;i<n;i++){let best=-1,bw=-1;for(let k=0;k<4;k++){const w=sw.array[i*4+k];if(w>bw){bw=w;best=si.array[i*4+k]}}
-   const x=base[i*3],y=base[i*3+1],z=base[i*3+2];if(!TORSO.test(names[best]||''))continue;
+   const x=base[i*3],y=base[i*3+1],z=base[i*3+2];if(O.FOLD){side[i]=x>=0?1:-1;if(Math.abs(x)<O.XE&&z>0)wt[i]=sm(O.Y0,O.Y1,y)*(1-sm(O.Y2,O.Y3,y));continue}if(!TORSO.test(names[best]||''))continue;
    const wy=sm(O.Y0,O.Y1,y)*(1-sm(O.Y2,O.Y3,y)),wz=sm(O.Z0??-.3,O.Z1??.5,z),wx=1-sm(O.W0??(O.HX-.2),O.W1??(O.HX+.4),Math.abs(x));wt[i]=wy*wz*wx;side[i]=x>=0?1:-1}
   const ix=g.index,idx0=Uint32Array.from(ix.array),cut=Uint32Array.from(idx0);   // 가운데를 가로지르는 삼각형은 벌릴 때 지움(CUT)
   for(let t=0;t<cut.length;t+=3){const a=cut[t],b=cut[t+1],c=cut[t+2];if(Math.max(wt[a],wt[b],wt[c])>.02&&!(side[a]===side[b]&&side[b]===side[c]))cut[t]=cut[t+1]=cut[t+2]=a}
   const m0=mesh.material;mesh.material=Array.isArray(m0)?m0.map(m=>{m=m.clone();m.side=2;return m}):Object.assign(m0.clone(),{side:2});   // 양면: 벌린 자락 안쪽이 뚫려 보이지 않게
-  return {mesh,g,pos,base,wt,side,ix,idx0,cut,O,o:0}}
+  let fold=null;if(O.FOLD){   // FOLD(2026-12-23 페이블36, 사용자 "케이잠옷벌리기도 다깨짐"): 자락을 살 속에 묻지 않고, 옆구리 선(|x|=XE)을 돌쩌귀 삼아 바깥 앞(FA도)으로 접어 세움(길이는 FC배로 줄임).
+   //  가는 길에는 늘 몸 앞면(BODY 점들로 만든 높이판)보다 BM만큼 앞에 있게 해 살을 뚫지 않음. 뼈 이름으로 고르지 않고 자리(|x|<XE, 높이, 앞쪽)로 골라 겨드랑이 점이 빠져 찢어지지 않게.
+   const XE=O.XE,Q=1/.08,W=Math.ceil(6*Q),Hn=Math.ceil(8*Q),G=new Float32Array(W*Hn).fill(-9),bp=O.BODY||[],gi=(x,y)=>Math.min(W-1,Math.max(0,Math.round((x+3)*Q)))+W*Math.min(Hn-1,Math.max(0,Math.round(y*Q)));
+   for(let i=0;i<bp.length;i+=3){if(bp[i+2]<0||Math.abs(bp[i])>3)continue;const k=gi(bp[i],bp[i+1]);if(bp[i+2]>G[k])G[k]=bp[i+2]}
+   const G2=new Float32Array(G.length);for(let y=0;y<Hn;y++)for(let x=0;x<W;x++){let m=-9;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&X<W&&Y>=0&&Y<Hn&&G[X+W*Y]>m)m=G[X+W*Y]}G2[x+W*y]=m}   // 칸 둘레 9칸 중 가장 앞(성긴 자리·모서리에서 모자라지 않게)
+   const bf=(x,y)=>{const fx=Math.min(W-1.001,Math.max(0,(x+3)*Q)),fy=Math.min(Hn-1.001,Math.max(0,y*Q)),x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,a=G2[x0+W*y0],b=G2[x0+1+W*y0],c=G2[x0+W*(y0+1)],d=G2[x0+1+W*(y0+1)];return (a*(1-tx)+b*tx)*(1-ty)+(c*(1-tx)+d*tx)*ty};
+   const zs=new Map(),zn=new Map();let u0=9;for(let i=0;i<n;i++){const u=Math.abs(base[i*3]),y=base[i*3+1],z=base[i*3+2];if(z>0&&Math.abs(u-XE)<.15){const k=Math.round(y/.15);zs.set(k,(zs.get(k)||0)+z);zn.set(k,(zn.get(k)||0)+1)}if(wt[i]>.9&&u<u0)u0=u}
+   const zk=k=>{for(let d=0;d<40;d++){for(const q of [k+d,k-d])if(zn.get(q))return zs.get(q)/zn.get(q)}return 0},zH=y=>{const f=y/.15,k=Math.floor(f),t=f-k;return zk(k)*(1-t)+zk(k+1)*t};
+   const wy=y=>sm(O.Y0,O.Y1,y)*(1-sm(O.Y2,O.Y3,y)),fa=(O.FA??55)*Math.PI/180,fc=O.FC??.55,cx=Math.cos(fa)*fc,cz=Math.sin(fa)*fc;
+   fold={bf,zH,cx,cz,u0,xe:(y,o)=>{const t=o*wy(y);return t<.03?0:Math.min(XE,u0+(XE+(XE-u0)*cx-u0)*t+(O.RV??.3))}}}   // xe: 그 높이에서 지금 자락 끝 자리(+.15) = 그 안쪽 몸을 보이게 할 너비
+  return {mesh,g,pos,base,wt,side,ix,idx0,cut,O,o:0,fold}}
  function set(C,o){const {pos,base,wt,side,O}=C,a=pos.array;
+  if(C.fold){const F=C.fold,XE=O.XE,BM=O.BM??.05;for(let i=0;i<wt.length;i++){const i3=i*3,x=base[i3],y=base[i3+1],z=base[i3+2],t=o*wt[i];if(!(t>0)){a[i3]=x;a[i3+1]=y;a[i3+2]=z;continue}
+    const s=side[i],r=XE-Math.abs(x),k=sm(0,.2,r)*t,xx=x+(s*(XE+r*F.cx)-x)*k;let zz=z+(F.zH(y)+r*F.cz-z)*k;const b=F.bf(xx,y);if(b>-8)zz=Math.max(zz,z+(b+BM-z)*sm(0,.25,r)*Math.min(1,t*6));a[i3]=xx;a[i3+1]=y;a[i3+2]=zz}
+   const want=o>0&&O.CUT?C.cut:C.idx0;if(C.ix.array.length===want.length)C.ix.array.set(want);C.ix.needsUpdate=true;pos.needsUpdate=true;C.g.computeVertexNormals();C.o=o;return}
   for(let i=0;i<wt.length;i++){const i3=i*3;if(!wt[i]){a[i3]=base[i3];a[i3+1]=base[i3+1];a[i3+2]=base[i3+2];continue}
    const s=side[i],f=s*o*wt[i]*O.MAX*Math.PI/180,hx=s*(O.HH??O.HX),dx=base[i3]-hx,dz=base[i3+2]-O.HZ,c=Math.cos(f),sn=Math.sin(f);
    a[i3]=hx+dx*c+dz*sn+s*O.SLIDE*o*wt[i];a[i3+1]=base[i3+1];a[i3+2]=O.HZ-dx*sn+dz*c;if(O.KZ)a[i3+2]=Math.max(a[i3+2],base[i3+2]-O.KZ*0)}   // KZ: 자락이 원래보다 몸 쪽으로 들어가지 않게(가운 목선 귀퉁이에 몸이 뚫고 나오던 것)
@@ -32,7 +45,7 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
  function liftPrep(mesh,O){const g=mesh.geometry,pos=g.attributes.position,uv=g.attributes.uv,n=pos.count,base=Float32Array.from(pos.array),wf=new Float32Array(n);let ymin=1e9;
   const Q=1/(O.CELL??.1),G=new Map(),GB=new Map(),XW=new Map(),key=(x,y)=>Math.round(x*Q)+','+Math.round(y*Q),
   LT=O.LIGHT?(()=>{try{const sm=Array.isArray(mesh.material)?mesh.material[0]:mesh.material,im=sm.map.image,cv=document.createElement('canvas'),W=cv.width=Math.min(512,im.width),Hh=cv.height=Math.min(512,im.height),cx=cv.getContext('2d');cx.drawImage(im,0,0,W,Hh);const D=cx.getImageData(0,0,W,Hh).data,r=new Uint8Array(n);for(let i=0;i<n;i++){const u=uv.getX(i),v=uv.getY(i),fv=sm.map.flipY===false?v:1-v,px=Math.min(W-1,Math.max(0,(u-Math.floor(u))*W|0)),py=Math.min(Hh-1,Math.max(0,(fv-Math.floor(fv))*Hh|0)),o=(py*W+px)*4;r[i]=D[o]+D[o+1]+D[o+2]>=O.LIGHT}return r}catch(e){return null}})():null,   /* LIGHT: 그림 밝기(0~765)가 이 값 이상인 점만(한 조각인 스웨터+검은 바지에서 스웨터만) */
-  AR=O.NOARM&&mesh.skeleton?(()=>{const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bn=mesh.skeleton.bones.map(b=>b.name),r=new Uint8Array(n);for(let i=0;i<n;i++){let a=0;for(let k=0;k<4;k++)if(/arm|hand|clavicle/.test(bn[si.array[i*4+k]]||''))a+=sw.array[i*4+k];r[i]=a>.3}return r})():null,sel=i=>(!(AR&&AR[i]))&&(!LT||LT[i])&&(O.YB==null||base[i*3+1]>=O.YB)&&(O.YT==null||base[i*3+1]<=O.YT)&&(!O.XS||Math.abs(base[i*3])<O.XS||base[i*3+1]<(O.XSY??-9))&&(O.V1==null||(uv.getY(i)>=(O.V0??0)&&uv.getY(i)<=O.V1)||(O.V2&&uv.getY(i)>=O.V2[0]&&uv.getY(i)<=O.V2[1]&&Math.abs(base[i*3])<O.V2[2]));let ymax=-1e9;
+  AR=O.NOARM&&mesh.skeleton?(()=>{const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bn=mesh.skeleton.bones.map(b=>b.name),r=new Uint8Array(n);for(let i=0;i<n;i++){let a=0;for(let k=0;k<4;k++)if(/arm|hand|clavicle/.test(bn[si.array[i*4+k]]||''))a+=sw.array[i*4+k];r[i]=a>(O.ART??.3)}return r})():null,sel=i=>(!(AR&&AR[i]))&&(!LT||LT[i])&&(O.YB==null||base[i*3+1]>=O.YB)&&(O.YT==null||base[i*3+1]<=O.YT)&&(!O.XS||Math.abs(base[i*3])<O.XS||base[i*3+1]<(O.XSY??-9))&&(O.V1==null||(uv.getY(i)>=(O.V0??0)&&uv.getY(i)<=O.V1)||(O.V2&&uv.getY(i)>=O.V2[0]&&uv.getY(i)<=O.V2[1]&&Math.abs(base[i*3])<O.V2[2]));let ymax=-1e9;
   for(let i=0;i<n;i++){if(!sel(i))continue;const x=base[i*3],y=base[i*3+1],z=base[i*3+2];ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);wf[i]=O.ANG?sm(O.ANG[0],O.ANG[1],Math.atan2(z-(O.ZC||0),Math.abs(x))*57.3):sm(O.Z0??-.4,O.Z1??.5,z);const k=key(x,y),ky=Math.round(y*Q);if(z>0){if(!(G.get(k)>z))G.set(k,z)}else if(!(GB.get(k)<z))GB.set(k,z);if(!(XW.get(ky)>Math.abs(x)))XW.set(ky,Math.abs(x))}
   const near=(M,sg)=>(x,y)=>{let m=-1e9;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const v=M.get((Math.round(x*Q)+dx)+','+(Math.round(y*Q)+dy));if(v!=null&&sg*v>m)m=sg*v}return m},R=O.REF,front=R?R.front:near(G,1),back=R?R.back:near(GB,-1),xw=y=>{const k=Math.round(y*Q);return Math.max(XW.get(k)??0,XW.get(k-1)??0,XW.get(k+1)??0)};if(R)ymin=R.ymin;
   const m0=mesh.material;mesh.material=Array.isArray(m0)?m0.map(m=>{m=m.clone();m.side=2;return m}):Object.assign(m0.clone(),{side:2});
@@ -44,7 +57,7 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
   for(let i=0;i<wf.length;i++){const i3=i*3,x=base[i3],y=base[i3+1],z=base[i3+2],w=wf[i]*o;if(w<=0||(DN?y<=H2:y>=H2)){a[i3]=x;a[i3+1]=y;a[i3+2]=z;continue}
    if(O.NOY){const f=C.front(x,y),k=sm(H-.3,H-.05,y);a[i3]=x;a[i3+1]=y;a[i3+2]=f>-1e8?z+Math.max(0,f+(O.BZ??.05)*w-z)*k:z;continue}   // NOY: 목걸이는 올리지 않고 늘어진 채, 말린 단 높이부터 위로만 천 앞으로 내밈
    const y1=H+(y-ymin)/(H2-ymin)*(H2-H),yy=y+(y1-y)*w,bz=(BZ+RL*Math.sin(Math.PI*Math.min(1,Math.max(0,(H2-y)/(H2-ymin)))))*w;let zz=z;
-   if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=DN?z+(Math.max(f+bz,z-.6)-z)*w:Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=DN?z+(Math.min(-f-bz,z+.6)-z)*w:Math.min(z,-f-bz)}
+   if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=DN?z+(Math.max(f+bz,z-.6)-z)*w:O.ZW?z+(Math.max(z,f+bz)-z)*Math.min(1,w*O.ZW):Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=DN?z+(Math.min(-f-bz,z+.6)-z)*w:Math.min(z,-f-bz)}
    let xx=x;if(O.BACK){const m=C.xw(yy)+bz;if(Math.abs(x)>m)xx=x+(Math.sign(x)*m-x)*w}if(O.XM&&Math.abs(xx)>O.XM)xx+=(Math.sign(x)*O.XM-xx)*w;
    a[i3]=xx;a[i3+1]=yy;a[i3+2]=zz}
   if(C.cut){const want=o>0?C.cut:C.idx0;C.g.index.array.set(want);C.g.index.needsUpdate=true}

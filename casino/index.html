@@ -4,7 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d0a14">
 <title>City Arcade Casino</title>
-<link rel="icon" href="icon/favicon.svg?v=1" type="image/svg+xml"><link rel="icon" href="icon/favicon-32.png?v=1" sizes="32x32" type="image/png"><link rel="icon" href="icon/favicon-16.png?v=1" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="icon/apple-touch-icon.png?v=1">
+<link rel="icon" href="icon/favicon.svg?v=1" type="image/svg+xml"><link rel="icon" href="icon/favicon-32.png?v=1" sizes="32x32" type="image/png"><link rel="icon" href="icon/favicon-16.png?v=1" sizes="16x16" type="image/png"><link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon/apple-touch-icon.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Inter:wght@500;700;800&display=swap">
 <style>
@@ -16,7 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 .chips{background:rgba(0,0,0,.55);border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;font:16px Bungee;color:#ffd24a}
 .tr{display:flex;gap:8px;align-items:center}
 .btn{background:rgba(0,0,0,.55);border:2px solid #fff4;border-radius:12px;padding:8px 12px;font:700 13px Inter;color:#fff;cursor:pointer}
-#joyZone{position:fixed;left:0;bottom:0;width:60%;height:45%;z-index:3}
+#joyZone{position:fixed;left:0;bottom:0;width:45%;height:35%;z-index:3}/* 2026-12-24 사용자 선택 3: 누르는 구역 좁힘(전 60%×45%) */
 #joy{position:fixed;left:34px;bottom:calc(60px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:3px solid #fff5;background:#0005;z-index:4;pointer-events:none}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff8}
 #sit{position:fixed;right:30px;bottom:calc(80px + env(safe-area-inset-bottom));width:110px;height:110px;border-radius:50%;background:#ff3d8b;font:18px Bungee;display:none;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 24px #ff3d8b;line-height:1.1;z-index:5;cursor:pointer;border:0;color:#fff}
@@ -54,8 +55,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 @media (max-aspect-ratio:1/1){/* 휴대폰 세로: 딜러를 가리지 않게 딜러 카드를 오른쪽 위로 비켜 작게 겹침(2026-12-19 카지노10 사용자 시안 C) */
  #dLbl{top:15%!important;left:auto;right:14px;text-align:right}#dHand{top:calc(15% + 24px)!important;left:auto;right:14px;height:66px;justify-content:flex-end}
  #dHand .card{width:44px;height:62px;font-size:17px;padding:3px 5px;margin:0 0 0 4px}#dHand .card:first-child{margin-left:0}#dHand .card small{font-size:19px;right:4px;bottom:3px}#dHand.many .card{margin-left:-22px}#dHand.many .card:first-child{margin-left:0}}
-@media (max-aspect-ratio:1/1){#table #pLbl{top:71%!important}#table #pHand{top:calc(71% + 28px)!important}#table #wait{top:calc(71% + 122px)}}/* 휴대폰 블랙잭: 케이 카드는 케이 아래 빈 자리(카메라 BJC와 함께, 2026-12-19) */
-@media (min-aspect-ratio:1/1){#table{left:calc(50% - 330px);right:calc(50% - 330px);overflow:visible;background:none}}/* PC: wide 3D view, controls centered (option A, 2026-12-17) */
+
+@media (min-aspect-ratio:1/1){#table{left:calc(50% - 330px);right:calc(50% - 330px);overflow:visible;background:none}}
+@media (min-aspect-ratio:1/1){/* PC 블랙잭: 카드가 딜러 얼굴·케이 머리를 가리지 않게(2026-12-24 카지노14 사용자 시안 B) — 딜러 카드는 딜러 머리 오른쪽, 케이 카드는 케이 등 위 */
+ #table #dLbl{left:calc(50% + 70px)!important;right:auto;text-align:left}#table #dHand{left:calc(50% + 70px)!important;right:auto;justify-content:flex-start}#table #pLbl{top:min(73%,100% - 244px)!important}#table #pHand{top:min(73% + 26px,100% - 218px)!important}}
+@media (min-aspect-ratio:1/1){/* PC 1인칭 블랙잭(2026-12-24 사용자 선택: 딜러·케이는 시안 B, 다른 플레이어는 시안 A): 딜러 카드는 딜러 머리 오른쪽 위, 손님 카드는 양옆 테이블 위 */
+ body.fp #table #dLbl{left:calc(50% + 120px)!important;top:9%!important}body.fp #table #dHand{left:calc(50% + 120px)!important;top:calc(9% + 24px)!important}
+ body.fp #table #seat0{left:-190px!important;right:auto!important;top:58%!important}body.fp #table #seat1{left:738px!important;right:auto!important;top:58%!important}
+ body.fp #table #gbubL{left:-190px!important;top:calc(58% - 40px)!important}body.fp #table #gbubR{right:-190px!important;top:calc(58% - 40px)!important}}/* PC: wide 3D view, controls centered (option A, 2026-12-17) */
 .lbl{position:absolute;left:0;right:0;text-align:center;font:800 13px Inter;letter-spacing:.05em}
 .tot{display:inline-block;background:#000a;border-radius:10px;padding:2px 9px;margin-left:5px;color:#ffd24a;min-width:30px;text-align:center}
 .hand{position:absolute;left:0;right:0;height:96px;display:flex;justify-content:center}
@@ -73,6 +80,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 .mini{width:34px;height:48px;background:#fff;border-radius:5px;color:#111;font:800 14px Inter;padding:2px 4px;box-shadow:0 2px 5px #0008;margin-right:-12px;line-height:1.1;text-align:left;flex:none}
 .mini:nth-child(2){margin-top:4px}.mini:nth-child(3){margin-top:8px}.mini:nth-child(4){margin-top:12px}.mini:nth-child(5){margin-top:16px}
 .mini.r{color:#d0102a}
+/* 블랙잭 다른 플레이어 카드 1.35배(2026-12-24 사용자 "다른 플레이어 카드 좀 더 크게 1·3인칭") */
+body.fp #table #bubble{bottom:max(29% + 6px,252px)}/* 1인칭: 케이 대사가 결과 글씨와 겹치지 않게 케이 카드 위로 */
+@media (max-aspect-ratio:1/1){#table .seat.L .minis{justify-content:flex-start}#table .seat.R .minis{justify-content:flex-end}#table .seat.R .mini:last-child{margin-right:0}}/* 휴대폰: 카드가 많아도 화면 밖으로 안 나가게 */
+#table .minis{height:76px}#table .mini{width:46px;height:64px;font-size:18px;padding:3px 5px;border-radius:6px;margin-right:-16px}
 .av{width:34px;height:34px;border-radius:50%;margin:0 auto 3px;border:2px solid #fff8;display:flex;align-items:center;justify-content:center;font:800 14px Inter;transition:box-shadow .2s}
 .av.turn{box-shadow:0 0 0 3px #29d6ff,0 0 16px #29d6ff}
 .nm{font:800 11px Inter;letter-spacing:.04em}
@@ -92,12 +103,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 .acts{position:absolute;left:14px;right:14px;bottom:calc(28px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .acts button{border-radius:14px;padding:16px 0;text-align:center;font:16px Bungee;border:0;cursor:pointer;color:#fff}
 .acts button:disabled{opacity:.35}
+/* 거는 화면: DEAL 가로 100%, CLEAR는 상자 없는 노란 글씨 — 블랙잭은 베팅 원 안 아래, 바카라는 베팅 상자 오른쪽 위(2026-12-23 카지노14 사용자 선택 위치 D·모양 C·바카라도) */
+#clear,#bBetActs #bClear{background:none;border:0;padding:4px 2px;font:11px Bungee;color:#ffd24a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#clear:after,#bClear:after{content:" ✕"}#clear:disabled,#bClear:disabled{opacity:.35}
+#clear{margin-top:4px}#bBetActs #bClear{position:absolute;right:0;bottom:264px}
 #playActs button{position:relative}#playActs button.pre{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 18px #fff;animation:prePulse 1s ease-in-out infinite}
 #playActs button.pre::after{content:'NEXT';position:absolute;left:50%;top:-11px;transform:translateX(-50%);font:10px Bungee;background:#fff;color:#222;border-radius:6px;padding:2px 6px}
 @keyframes prePulse{50%{box-shadow:0 0 4px #fff}}
 #wait{position:absolute;left:0;right:0;top:calc(60% + 132px);text-align:center;display:none}
 #bubble,.bbl{position:absolute;left:20px;right:20px;bottom:calc(92px + env(safe-area-inset-bottom));background:#0008;border-radius:14px;padding:10px 14px;font:700 14px Inter;opacity:0;transition:opacity .3s}
-#result{position:absolute;left:0;right:0;top:calc(60% + 118px);text-align:center;font:30px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
+@media (max-aspect-ratio:1/1){#table #pLbl{top:min(71%,100% - 246px - env(safe-area-inset-bottom))!important}#table #pHand{top:min(71% + 28px,100% - 218px - env(safe-area-inset-bottom))!important}}/* 카드와 버튼 사이에 결과 글씨 한 줄 자리(2026-12-24 사용자 "겹치니까 카드랑 버튼 사이 공간으로") */
+#table #wait{top:auto!important;bottom:calc(90px + env(safe-area-inset-bottom))}
+#result{position:absolute;left:0;right:0;bottom:calc(86px + env(safe-area-inset-bottom));text-align:center;font:24px Bungee;white-space:nowrap;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
 #bac{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0006,#0002 40%,#0008 75%,#000d);overflow:hidden}
 @media (min-aspect-ratio:1/1){#bac{left:calc(50% - 330px);right:calc(50% - 330px);overflow:visible;background:none}}
 #road{position:absolute;left:14px;right:14px;top:calc(62px + env(safe-area-inset-top));height:42px;background:#0006;border-radius:10px;padding:5px 8px;display:grid;grid-template-rows:repeat(2,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:4px;overflow:hidden}
@@ -131,10 +147,31 @@ body.fp #bHands{top:38%}
 #bMine{position:absolute;left:0;right:0;top:calc(66% + 6px);text-align:center;display:none}
 #bResult{position:absolute;left:0;right:0;top:calc(66% + 40px);text-align:center;font:30px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
 #bResult small{display:block;font:800 15px Inter;color:#fff;margin-top:4px}
-#result small{display:block;font:800 16px Inter;color:#fff;margin-top:4px}
+#result small{display:inline;font:800 17px Inter;color:#fff;margin-left:10px}
+/* slot machine (2026-12-24 사용자 선택 1111: A 클래식 3릴·$5/$25/$100·약 95%·SIT→SPIN, 시안 docs/mockups/casino_slot_screens.html) */
+#slot{position:fixed;inset:0;z-index:10;display:none;background:radial-gradient(120% 70% at 50% 0%,#3a1d57 0%,#150c22 60%,#0d0a14 100%);overflow:hidden}
+#slotS{position:absolute;left:50%;top:0;width:390px;height:844px;margin-left:-195px;transform-origin:50% 0}
+#slotS .top{position:absolute;top:18px}
+#slName{position:absolute;left:0;right:0;top:74px;text-align:center;font:30px Bungee;letter-spacing:1px;color:#ffd24a;text-shadow:0 0 14px #ff9d00}
+#slCab{position:absolute;left:22px;right:22px;top:130px;border-radius:22px;padding:14px;background:linear-gradient(#d9a938,#8a5a12);box-shadow:0 0 0 4px #5a3a08,0 14px 30px rgba(0,0,0,.6)}
+#slWin{background:#1a0f08;border-radius:14px;padding:12px;position:relative}
+#slReels{display:flex;gap:8px;height:250px}
+.slReel{flex:1;background:linear-gradient(#d9d2c3,#fff 30%,#fff 70%,#d9d2c3);border-radius:10px;overflow:hidden;position:relative}
+.slStrip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.slStrip div{height:84px;display:flex;align-items:center;justify-content:center}.slStrip svg{width:74px;height:74px;display:block}
+#slLine{position:absolute;left:4px;right:4px;top:50%;height:4px;margin-top:-2px;background:#ff3d8b;box-shadow:0 0 10px #ff3d8b;border-radius:2px;opacity:.55}
+#slot.win #slLine{opacity:1;animation:slBlink .25s 8 alternate}@keyframes slBlink{to{background:#ffd24a;box-shadow:0 0 16px #ffd24a}}
+#slMsg{position:absolute;left:0;right:0;top:440px;text-align:center;font:24px Bungee;color:#ffd24a;white-space:nowrap}
+#slPay{position:absolute;left:22px;right:22px;top:486px;background:rgba(0,0,0,.45);border-radius:14px;padding:10px 12px;font:500 13px Inter;color:#e6dff5}
+#slPay div{display:flex;justify-content:space-between;align-items:center;padding:2px 0}#slPay b{color:#ffd24a;font:14px Bungee}#slPay span{display:flex;align-items:center;gap:3px}#slPay svg{width:22px;height:22px}
+#slBets{position:absolute;left:22px;right:22px;top:640px;display:flex;gap:8px}
+#slBets button{flex:1;border-radius:12px;padding:9px 0;font:15px Bungee;background:#241a36;border:2px solid #4b3a6b;color:#cbbfe6;cursor:pointer}
+#slBets button.on{background:#ffd24a;border-color:#fff3b0;color:#2a1400}#slBets button:disabled{opacity:.35}
+#slSpin{position:absolute;left:50%;top:696px;margin-left:-61px;width:122px;height:122px;border-radius:50%;border:0;font:30px Bungee;color:#fff;background:radial-gradient(circle at 35% 30%,#ff86b6,#ff3d8b 55%,#b81859);box-shadow:0 8px 0 #7c0f3c,0 0 30px rgba(255,61,139,.6);cursor:pointer}
+#slSpin:active,#slSpin.dn{transform:translateY(5px);box-shadow:0 3px 0 #7c0f3c,0 0 30px rgba(255,61,139,.6)}#slSpin:disabled{filter:grayscale(.6) brightness(.7)}
 /* drink bar (2026-12-06 user choice: back wall under the neon sign, talk first like mockup C, docs/mockups/casino_bar.png) */
 #bar{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0006,#0000 22%,#0000 48%,#000a 66%,#000e);overflow:hidden}
-@media (min-aspect-ratio:1/1){#bar{left:calc(50% - 260px);right:calc(50% - 260px);box-shadow:0 0 0 100vmax #0006;overflow:visible}}
+@media (min-aspect-ratio:1/1){#bar{left:calc(50% - 260px);right:calc(50% - 260px);background:none;overflow:visible}}/* PC: 다른 테이블처럼 넓은 3D 화면 그대로, 가운데에 조작만(2026-12-24 사용자 "PC 음료바에 앉으면 모바일 버전으로 나옴" — 양옆을 어둡게 덮던 것과 세로 띠 배경을 뺌) */
 #barSay{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);width:min(300px,80%);background:#fff;color:#222;border-radius:14px;padding:8px 12px;font:700 14px Inter;line-height:1.3;transition:opacity .3s}
 #barSay b{display:block;font:800 10px Inter;letter-spacing:1px;color:#c79a3a;margin-bottom:2px}
 #barSay:after{content:'';position:absolute;bottom:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
@@ -181,7 +218,8 @@ body.fp #bHands{top:38%}
 #hBoard .card.dim{background:#fff1;border:2px dashed #fff3;box-shadow:none}
 #hBoard .card.hl,#hMine .card.hl{box-shadow:0 0 0 3px #7cff8a,0 0 14px #7cff8a}
 #hPot{position:absolute;left:0;right:0;top:calc(44% + 92px);text-align:center;font:16px Bungee;color:#ffd24a;text-shadow:0 2px 4px #000}
-@media (max-aspect-ratio:1/1){#hBoard{top:250px}#hStage{top:234px}#hPot{top:auto;bottom:calc(310px + env(safe-area-inset-bottom))}}/* phone: board above the dealer's head, pot above my cards (option A, 2026-12-19) */
+@media (max-aspect-ratio:1/1){#hBoard{top:250px}#hStage{top:234px}#hPot{top:auto;bottom:calc(310px + env(safe-area-inset-bottom))}}
+@media (max-aspect-ratio:1/1) and (min-height:701px){#hBoard{top:calc(47% + 4px);gap:4px}#hStage{top:calc(47% - 12px)}#hBoard .card{width:32px;height:46px;font-size:12px;padding:2px 4px;border-radius:5px}#hBoard .card small{font-size:14px;right:3px;bottom:2px}}/* 2026-12-23 카지노14 사용자 시안 B: 공용 카드가 딜러 얼굴을 가리지 않게 허벅지 높이·70% 크기(전에는 top 250px, 46×66) *//* phone: board above the dealer's head, pot above my cards (option A, 2026-12-19) */
 #hPot span{display:block;font:700 11px Inter;color:#fffb;min-height:14px}
 #hMine{position:absolute;left:0;right:0;bottom:calc(188px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px}
 #hName{position:absolute;left:0;right:0;bottom:calc(160px + env(safe-area-inset-bottom));text-align:center;font:800 13px Inter;color:#3ddc84;text-shadow:0 1px 3px #000}
@@ -288,7 +326,7 @@ body.fp #bHands{top:38%}
  <div class="lbl" id="pLbl" style="top:60%;display:none">KAY <span class="tot" id="pTot">–</span></div>
  <div class="hand" id="pHand" style="top:calc(60% + 28px)"></div>
  <div id="wait"><span class="st" id="waitTxt"></span></div>
- <div id="betBox"><div id="betRing"><div id="betAmt">$0</div><span>YOUR BET</span></div></div>
+ <div id="betBox"><div id="betRing"><div id="betAmt">$0</div><span>YOUR BET</span><button id="clear">CLEAR</button></div></div>
  <div id="result"></div>
  <div id="bubble"></div>
  <div class="chipRow" id="chipRow">
@@ -297,7 +335,7 @@ body.fp #bHands{top:38%}
   <div class="chip" data-v="50" style="background:#1b6fd8">50</div>
   <div class="chip" data-v="100" style="background:#111;border-color:#ffd24a;color:#ffd24a">100</div>
  </div>
- <div class="acts" id="betActs" style="grid-template-columns:1fr 2fr"><button class="dark" id="clear">CLEAR</button><button class="pink" id="deal">DEAL ▶</button></div>
+ <div class="acts" id="betActs" style="grid-template-columns:1fr"><button class="pink" id="deal">DEAL ▶</button></div>
  <div class="acts" id="playActs" style="display:none"><button id="hit" style="background:#29d6ff;color:#062">HIT</button><button id="stand" style="background:#ffd24a;color:#3a2200">STAND</button><button id="dbl" class="dark">DOUBLE</button></div>
  <div class="acts" id="doneActs" style="display:none;grid-template-columns:1fr"><button class="pink" id="next">NEXT HAND ▶</button></div>
 </div>
@@ -328,7 +366,7 @@ body.fp #bHands{top:38%}
   <div class="chip" data-v="50" style="background:#1b6fd8">50</div>
   <div class="chip" data-v="100" style="background:#111;border-color:#ffd24a;color:#ffd24a">100</div>
  </div>
- <div class="acts" id="bBetActs" style="grid-template-columns:1fr 2fr"><button class="dark" id="bClear">CLEAR</button><button class="pink" id="bDeal">DEAL ▶</button></div>
+ <div class="acts" id="bBetActs" style="grid-template-columns:1fr"><button class="pink" id="bDeal">DEAL ▶</button><button id="bClear">CLEAR</button></div>
  <div class="acts" id="bDoneActs" style="display:none;grid-template-columns:1fr"><button class="pink" id="bNext">NEXT HAND ▶</button></div>
 </div>
 
@@ -348,6 +386,12 @@ body.fp #bHands{top:38%}
  <div class="acts" id="hDealActs" style="grid-template-columns:1fr"><button class="pink" id="hDeal">DEAL ▶</button></div>
 </div>
 
+<div id="slot"><div id="slotS">
+ <div class="top"><div class="chips" id="chips7">◉ $1,000</div><div class="tr"><button class="btn" id="slLeave" style="pointer-events:auto">✕ LEAVE</button></div></div>
+ <div id="slName">LUCKY 7</div>
+ <div id="slCab"><div id="slWin"><div id="slReels"><div class="slReel"><div class="slStrip"></div></div><div class="slReel"><div class="slStrip"></div></div><div class="slReel"><div class="slStrip"></div></div></div><div id="slLine"></div></div></div>
+ <div id="slMsg"></div><div id="slPay"></div><div id="slBets"></div><button id="slSpin">SPIN</button>
+</div></div>
 <div id="bar">
  <div class="top"><div class="chips" id="chips6">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="barLeave">✕ LEAVE</button></div></div>
  <div id="barSay"><b>MIA · BARTENDER</b><span id="barSayT"></span></div>
@@ -358,14 +402,16 @@ body.fp #bHands{top:38%}
 
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
-<script src="../chars/mayparker/uni.js?v=3"></script>
+<script src="../chars/mayparker/uni.js?v=6"></script>
 <script src="../chars/face_expr.js?v=1"></script>
 <script src="../dance/dance.js"></script><script src="../dance/hips.js"></script><script src="../dance/moves.js"></script>
-<script src="kay.js?v=24"></script>
+<script src="../tools/characters/mouth.js?v=5"></script>
+<script src="kay.js?v=41"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
-<script src="sound.js?v=2"></script>
+<script src="sound.js?v=6"></script>
+<script src="slot_sound.js?v=4"></script>
 <script>
 'use strict';
 // ---------- chips (saved in this browser) ----------
@@ -375,7 +421,9 @@ let S;try{S=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
 if(!S||typeof S.chips!=='number')S={chips:START,refill:''};
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
-function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips);document.getElementById('chips4').textContent='◉ '+fmt(S.chips);document.getElementById('chips5').textContent='◉ '+fmt(S.chips);document.getElementById('chips6').textContent='◉ '+fmt(S.chips)}
+// 돈을 얻으면 칩 표시 아래에 '+$N'이 잠깐 떠오름. 이 함수가 빠져 있어 VIP 좋은 답·소매치기 보상에서 오류로 멈췄음(2026-12-25 카지노16 사용자 "다음 질문이 이어서 안 나오는 오류")
+function erPop(n){try{const e=document.createElement('div');e.textContent='+$'+n;e.style.cssText='position:fixed;left:22px;top:calc(env(safe-area-inset-top) + 96px);z-index:99;font:900 22px Inter,sans-serif;color:#6dff8a;text-shadow:0 2px 6px #000;pointer-events:none;transition:transform .9s ease-out,opacity .9s';document.body.appendChild(e);requestAnimationFrame(()=>{e.style.transform='translateY(-34px)';e.style.opacity='0'});setTimeout(()=>e.remove(),1000)}catch(e){}}
+function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips);document.getElementById('chips4').textContent='◉ '+fmt(S.chips);document.getElementById('chips5').textContent='◉ '+fmt(S.chips);document.getElementById('chips6').textContent='◉ '+fmt(S.chips);document.getElementById('chips7').textContent='◉ '+fmt(S.chips)}
 save();showChips();
 const $=id=>document.getElementById(id);
 
@@ -422,8 +470,8 @@ for(const side of[-1,1])for(let i=0;i<7;i++){if(side<0&&(i===2||i===3))continue;
  const z=3-i*3.1,x=side*(X1-.7);
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=-side*Math.PI/2;scene.add(g);
  B(1,1.9,.8,L(0x3b2a52),0,.95,0,g);B(1.05,.25,.85,goldM,0,1.98,0,g);
- const sm=new THREE.MeshBasicMaterial({color:slotCols[(i+(side>0?2:0))%4]});
- B(.7,.5,.02,sm,0,1.35,.41,g);slots.push(sm);B(.8,.1,.3,L(0x111111),0,.85,.5,g)}
+ const cv=document.createElement('canvas');cv.width=168;cv.height=120;const sm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)});sm.map.encoding=THREE.sRGBEncoding;
+ B(.7,.5,.02,sm,0,1.35,.41,g);slots.push({m:sm,cv,x,z,side,t:Math.random()*6,r:[0,0,0]});B(.8,.1,.3,L(0x111111),0,.85,.5,g)}
 // figures
 // ---------- Rocketbox characters (MIT, models/LICENSE.txt) ----------
 const GLTF=new THREE.GLTFLoader();GLTF.setMeshoptDecoder(MeshoptDecoder);
@@ -468,6 +516,24 @@ const kay=makeKay(scene);FIGS.push(kay);kay.position.set(0,0,1.5);kay.rotation.y
 // tables
 let tableOpen=false;// Kay is seated at a table
 const tables=[];
+// 블랙잭·바카라·홀덤 딜러는 조금 높은 의자(DSIT)에 앉아 케이와 눈높이를 맞추고, 춤출 때만 일어섬(뒤돌아 추는 춤 포함). 2026-12-25 카지노16 사용자 시안 B. 시험 ?dsit=높이
+const DSIT=+(new URLSearchParams(location.search).get('dsit')||.78);
+const DSITP=(v=>({lean:v[0],back:v[1],head:v[2]}))((new URLSearchParams(location.search).get('dsitp')||'2,0,3').split(',').map(Number));// 딜러 앉은 자세 [윗몸 앞으로, 뒤로 젖힘, 고개 숙임(도)]. 소파 자세(뒤로 젖히고 고개 듦)라 위를 보던 것을 케이 쪽을 보게(2026-12-25 카지노16 사용자 "위 말고 나를 바라보게"). 시험 ?dsitp=
+const _dv=new THREE.Vector3(),DGAZE=+(new URLSearchParams(location.search).get('dgaze')||0);// 시험 ?dgaze=도(+ 더 숙임)
+// 세리나(ember) 딜러는 원래 얼굴이 찌푸려 보여 카지노 안에서만 눈썹 안쪽을 올린 무표정으로(2026-12-25 카지노16 사용자 시안 B). 다른 게임 얼굴은 그대로
+const _dc=(i,e,m)=>({c:'dcalm',nn:1,w:{'eyebrows-left-inner-up':i,'eyebrows-right-inner-up':i,'eyebrows-left-extern-up':e,'eyebrows-right-extern-up':e,'mouth-corner-puller':m||0}});
+const DCALM={ember:_dc(.9,.15),midori:_dc(.7,.1,.12)};// 미도리도 조금 덜 화난 얼굴로(2026-12-25 사용자 "표정도 조금만 덜 화난 표정이면"): 눈썹 안쪽 올림 + 입꼬리 아주 조금
+const DRISE=.45,DDROP=+(new URLSearchParams(location.search).get('ddrop')||.35);// DDROP: 딜러 춤 무릎 굽힘을 이만큼만(다 굽히면 골반이 앉은 높이보다 낮아져 앉아서 추는 것처럼 보임, 2026-12-25 사용자 "춤출때 일어서서"). 시험 ?ddrop=
+const _DR=0;// 앉았다 일어서는 데 걸리는 초
+function dealerSit(dt){for(const t of tables){const d=t.g.dealer;if(!d||!d.kind)continue;
+ {const F=d.K&&d.K.fx,C=DCALM[d.ch];if(C&&F&&!F.E&&!F.nx){F.E=C;F.hold=1e9}}
+ if(d.dance&&!d.__ds){d.__ds=1;d.rise=0;const od=d.dance;d.dance=(k,dur)=>{d.dUp=1;d.upT=20;setTimeout(()=>{d.rise=1;d.play('idle',1);od(k,dur!=null?Math.max(1,dur-DRISE):dur);if(d.D)d.D.P.drop*=DDROP},DRISE*1000);return true}}// 먼저 일어선 뒤에 춤 시작
+ const dn=d.dancing&&d.dancing();if(d.dUp){d.upT-=dt||0;if(dn)d.dUp=2;else if(d.dUp===2||d.upT<0)d.dUp=0}
+ const tg=(dn||d.dUp||!FP)?1:0,r0=d.rise||0;d.rise=tg?Math.min(1,r0+(dt||0)/DRISE):Math.max(0,r0-(dt||0)/DRISE);/* 3인칭에서는 서 있고 의자를 숨김, 1인칭에서만 앉음(2026-12-25 사용자 "1인칭일때만 의자에 앉고 3인칭일때는 일어나 있게") */if(t.g.dstool){const sv=d.rise<.5;/* 일어서 있는 동안(3인칭·춤)은 의자를 숨김: 춤출 때 다리와 겹침(2026-12-25 사용자) */for(const m of t.g.dstool)m.visible=sv}
+ if(dn||d.rise>=1)d.play('idle',1);else{d.seat=DSIT;let h=DSITP.head;
+  // 1인칭으로 그 테이블에 앉아 있으면 고개 각도를 카메라(케이 눈) 쪽으로 정확히 맞춤: 눈에서 카메라까지 내려다보는 각 − 윗몸 기울기. 0.5도 단위(자세를 매번 다시 계산하지 않게)
+  if(FP&&tableOpen&&CUR.kind===d.kind&&d.K&&d.K.B&&d.K.B.head){d.K.B.head.getWorldPosition(_dv);const a=Math.atan2(_dv.y+.09*d.scale.y-cam.position.y,Math.hypot(_dv.x-cam.position.x,_dv.z-cam.position.z))*180/Math.PI;h=Math.round((a-DSITP.lean*1.1+DGAZE)*2)/2}
+  if(!d.sitP||d.sitP.head!==h)d.sitP={lean:DSITP.lean,back:DSITP.back,head:h};d.play('sit',1)}}}
 function table(x,z,name,open,dealer,stools){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  // half-round table with a round cut-out on the dealer side so the dealer stands closer (2026-12-17 user request)
@@ -476,34 +542,36 @@ function table(x,z,name,open,dealer,stools){
  half(2.6,NR,.14,.79,0x4a2a10);half(2.5,NR+.1,.2,.59,0x2a1a0c);half(2.4,NR+.2,.06,.92,open?0x0e7a4e:0x0b5a3a);// dark wooden body under the top, so the cut-out reads as solid
  
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.32,.5,.8,12),L(0x2a1a0c));base.position.set(0,.4,NR+.6);g.add(base);// stands in front of the dealer's cut-out
- if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});d.ch=dealer.ch;d.kind={BLACKJACK:'bj',BACCARAT:'bac',"HOLD'EM":'hold'}[name];FIGS.push(d);g.dealer=d}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,NR-.57);g.add(d);
+ if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});d.ch=dealer.ch;d.kind={BLACKJACK:'bj',BACCARAT:'bac',"HOLD'EM":'hold'}[name];FIGS.push(d);g.dealer=d;d.ready.then(()=>window.requestIdleCallback?requestIdleCallback(()=>d.mouthPrep(),{timeout:4000}):setTimeout(d.mouthPrep,1500))}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,NR-.57);g.add(d);g.dfig=d;
+  if(d.ch&&d.kind){const st=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.08,12),L(0xd0102a));st.position.set(0,DSIT-.04,NR-.57);g.add(st);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,DSIT-.08,8),L(0xc79a3a));sp.position.set(0,(DSIT-.08)/2,NR-.57);g.add(sp);g.dstool=[st,sp]}// 딜러 의자(2026-12-25 카지노16 사용자 시안 B)
+
   // stools
   for(const a of stools||[-.5,0,.5]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,12),L(0xd0102a));s.position.set(Math.sin(a)*3.1,.55,Math.cos(a)*3.1);g.add(s);const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,6),goldM);p.position.set(Math.sin(a)*3.1,.275,Math.cos(a)*3.1);g.add(p)}}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(name,open?'#ffd24a':'#999999','56px Bungee',640,100,open?10:0),transparent:true}));
  sp.scale.set(3.6,.56,1);sp.position.set(0,2.75,0);g.add(sp);
  tables.push({x,z,name,open,g,r:0});}
-const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer, in the table's own frame
+const NOTCH_IN=1.05;const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer, in the table's own frame
 // ---------- the 8 friends (2026-12-15 user: "all 8 come every visit as guests and a VIP, also as dealers and the bartender, outfits random";
 // then "roles are random together with the old people") ----------
 // Each role picks evenly at random from its old person + the friends who have no role yet: dealer seats (bj·bac·hold: the table's old dealer), bartender (MIA),
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
-// CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
-// (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene'],GUEST_ONLY=['midori','mayparker','eugene'];// eugene 유진: 손님으로만(2026-12-18 유진5), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
-// midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
+// CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=hold:navis,bar:jack,vip:deepdark
+// 고정(FIXED, 2026-12-26 사용자): 블랙잭 딜러 미도리·바카라 딜러 오크(유진은 같은 날 다시 손님으로만). 이 둘은 다른 역할·손님으로 안 나오고 ?cast=로도 안 바뀜
+// (old people: hold:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene','mijin'],GUEST_ONLY=['mayparker','mijin','ember','bess','eugene'];/* 세리나(ember)·베스는 손님으로만(2026-12-26 사용자 "세리나 베스는 손님으로만"). */const FIXED={bj:'midori',bac:'oak'};/* mijin 미진(유진 동생): 손님으로만, (예전: 자기 대사·목소리 없이 보통 손님 것) 2026-12-25부터 자기 대사·목소리(2026-12-25 사용자 "카지노에 손님으로 투입") */// eugene 유진: 손님으로만(2026-12-26 사용자 "유진은 카지노 손님으로 변경", 그날 잠깐 VIP 블랙잭 딜러 고정이었음), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
+// midori 미도리: 블랙잭 딜러 고정(2026-12-26 사용자)
 // oldking 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
 const NO_GUEST=['pixie'];// 픽시: 손님 자리에는 안 앉음(2026-12-20 사용자 "카지노손님에서 픽시제외"), 바텐더 자리는 그대로
-const VIP_OK=['deepdark','oak','navis','oldking'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
-const BJ_DEAL=['mayparker','midori'],DEAL_OK=['ember','bess','navis',...BJ_DEAL],DEAL_SL=['bj','bac','hold'];// 딜러 자리(블랙잭·바카라·홀덤)에는 세리나·베스·네이비스만(2026-12-15 사용자 요청), 남은 사람이 없을 때만 예전 딜러
-const CAST={guest:[],bj:null,bac:null,hold:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={},taken=new Set(),SL=['bj','bac','hold','bar','vip'];
+const VIP_OK=['deepdark','navis','oldking'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청, 오크는 2026-12-26 바카라 딜러 고정으로 빠짐)
+const DEAL_OK=['navis'],DEAL_SL=['hold'];// 홀덤 딜러: 네이비스(VIP로 뽑히지 않았을 때), 아니면 예전 딜러. 세리나·베스는 손님으로만(2026-12-26 사용자)
+const CAST={guest:[],bj:null,bac:null,hold:null,vbj:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={...FIXED},taken=new Set(Object.values(FIXED)),SL=['bj','bac','vbj','hold','bar','vip'];
  (Q.get('cast')||'').split(',').forEach(s=>{const[r,c]=s.split(':');if(!c)return;if(r==='guest'||r==='g'){if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}return}
   if(!SL.includes(r)||r in fix)return;if(r==='vip'&&!VIP_OK.includes(c))return;if(DEAL_SL.includes(r)&&!DEAL_OK.includes(c))return;if(CAST_IDS.includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
  (Q.get('special')||'').split(',').forEach(c=>{if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}});
- if(!('bj' in fix)){const f=BJ_DEAL.filter(c=>!taken.has(c));if(f.length){fix.bj=f[Math.random()*f.length|0];taken.add(fix.bj)}}   // 블랙잭 딜러: 메이·미도리 중 무작위, 남은 쪽은 손님(2026-12-19 카지노대사수정 사용자 "블랙잭딜러를 메이와 미도리가 랜덤으로 하고 손님일때도 있음")
  if(!('bar' in fix)){fix.bar='laura';taken.add('laura')}   // 로라: 음료 바텐더 전담, 일단 맨몸(2026-12-20 사용자 "일단 맨몸으로 카지노 음료바텐더 전담으로 캐스팅", docs/CASTING.md). 목소리 casino/voice/laura(바텐더 대사만). ?cast=bar:mia면 예전 MIA
  for(const r of SL)if(r in fix)CAST[r]=fix[r];
  if(!('vip' in fix)){const free=VIP_OK.filter(c=>!taken.has(c));if(free.length){CAST.vip=free[Math.random()*free.length|0];taken.add(CAST.vip)}fix.vip=CAST.vip}
- for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c)&&!BJ_DEAL.includes(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
+ for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
  for(const r of SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=CAST_IDS.filter(c=>!taken.has(c)&&!GUEST_ONLY.includes(c)),k=Math.random()*(free.length+1)|0;
   if(k<free.length){CAST[r]=free[k];taken.add(free[k])}}
  for(const c of CAST_IDS.filter(c=>!taken.has(c)&&!NO_GUEST.includes(c)).sort(()=>Math.random()-.5)){taken.add(c);CAST.guest.push(c)}window.__CAST=CAST}// 손님 자리(8)보다 많으면 뒤가 빠지므로 섞음(미도리 2026-12-17)
@@ -589,12 +657,18 @@ const SPECIAL=[
   bj:{"hit": ["Hit, please. One more take.", "Another card. I'm used to reshoots.", "One more. No cameras here, right?"], "stand": ["I'll stop here. That's a wrap.", "Cut. I'm staying."], "bust": ["Oh no. Too many. Like my schedule.", "Over. Can we do another take?"], "win": ["I won? Really? Nobody's filming?", "Yay. Finally something goes my way."], "lose": ["That's okay. Nobody knows me here anyway.", "Lost. Still better than a bad review."], "bj": ["Twenty-one! In Seoul, this would be front page news."], "join": ["Can I sit here? Please don't take my photo.", "Is this seat free? I'm hiding from paparazzi."], "leave": ["Bye, Kay. Early call time tomorrow.", "I should go. The ferry back to Newport."]},
   bac:{bet:["Banker. It sounds safe.","Player. Like an actor.","The tie. Just for fun."],win:["I won? Really?","Yay. Beginner's luck."],lose:["Oh. That's okay.","Next time, maybe."],join:["Can I sit here?"],leave:["Bye, Kay. I have an early call."]},
   hold:{think:["Hmm. Give me a second.","I'm still learning this one.","Kay, don't read my face. I'm an actress."],raise:["Raise. A little.","A bit higher, please."],call:["Call.","I'll follow."],check:["Check."],fold:["Fold. Not this time.","I'll let it go."],allin:["All in. Like a big scene."],win:["Mine? Thank you!","I did it."],bust:["All gone. That's a wrap."],join:["Can I play too?"],leave:["Bye, Kay. I have an early call."]}}},
+ {name:'MIJIN',ch:'mijin',sex:'f',sv:'mijin',body:0x2f6fd0,style:'bold',L:{   // 미진(유진 동생, 20살): 밝고 장난기 많은 막내(2026-12-25 사용자 선택), 목소리 casino/voice/mijin
+  lobby:["Hi, Kay! I'm Mijin. Eugene's little sister.","Did my sister come in? Don't tell her I'm here.","Race you to the bar, Kay!","This place is so shiny. I want to touch everything.","I'm twenty. I'm allowed to have fun."],
+  bar:["A juice, please. With two straws.","Something blue. It has to match my shirt.","Cheers, Kay! Last one to finish pays."],
+  bj:{"hit":["Hit me! Come on, be nice.","One more! I feel lucky.","Again, again!"],"stand":["I'm good. Your turn, dealer.","I'll stop. See? I can behave."],"bust":["Oops. I was too greedy.","Oh no. That card hates me."],"win":["Ha! I won! Don't tell my sister.","Yes! Dinner is on me. Maybe."],"lose":["Oh no, I lost. Buy me a juice?","That was just practice."],"bj":["Twenty-one! Kay, did you see that?"],"join":["Scoot over, Kay! I'm playing too.","Is this seat lucky? I'll take it."],"leave":["Bye, Kay! My sister is calling. Again.","I have to run. Miss me, okay?"]},
+  bac:{bet:["Player! That's me.","Banker. He looks rich.","The tie! Why not?"],win:["Ha ha! That was too easy.","I won! Do a little dance with me."],lose:["Hey! That's not fair.","I'll get you next time."],join:["Make room for the baby sister!"],leave:["Bye, Kay! Be good."]},
+  hold:{think:["Well. What would my sister do?","Kay, blink twice if you're bluffing.","Wait, I'm making my serious face."],raise:["I raise! Are you scared?","A little more. Just for fun."],call:["Call! I want to see.","I'm not leaving yet."],check:["Check."],fold:["I fold. You got lucky, Kay.","Fine. You can have this one."],allin:["All in! My sister can never know."],win:["It's mine! It's all mine!","Ha! You believed me!"],bust:["All gone. Can I borrow five dollars?"],join:["Deal me in! I watched one video."],leave:["Bye, Kay! That was so fun."]}}},
  {name:'MIDORI',ch:'midori',sex:'f',sv:'midori',body:0x1a1a1a,style:'bold',L:{"lobby": ["I live at the Plaza. Room service, silk sheets. Come see.", "Boys, girls. Everyone here looks so good. I can't choose.", "Ten years of kickboxing. Look at these legs.", "My sponsor pays the bills. Nobody pays attention.", "Kay, that dress. I'd love to see how it's sewn. Every seam. Up close.", "Ladies, so beautiful tonight. I noticed. I always notice.", "Kay, if you ever get bored of men, you know my room number.", "That woman by the slots? Introduce me.", "Kay. Nice outfit. Who made it? Not me, sadly.", "I came for the lights. The carpet is a crime.", "Fukuoka girl in the big city. Still not tired.", "I'm sketching the dealers' vests in my head. Terrible cut.", "Black goes with everything. Especially chips.", "I design lingerie too. I'm wearing the prototype.", "Kickboxing made me flexible. Very useful. Everywhere.", "My lipstick leaves a trail. Follow it to the Plaza.", "Kay, let me measure you. Every inch. With my hands.", "Silk sheets at the Plaza get so messy. Worth it.", "I pack light for casinos. Just lipstick and bad intentions.", "Boys kiss rough. Girls kiss soft. I want both tonight.", "I like my lipstick on someone's collar. Or lower.", "I'm a five-star meal. No takeout.", "My body's a runway. Walk it slow.", "I'm hot sauce. Most people can't handle me.", "Like a silk dress, I slide right off.", "I'm a sports car. You don't drive me. I drive you.", "Ice cream on a summer night. Melts fast. Messy. Worth it.", "I'm the whole dessert menu. Order everything.", "I'm a midnight snack. Bad for you. Worth it.", "I'm a fire alarm in a silk dress.", "Zippers were made for me. Up is boring.", "The Plaza has thick walls. I checked.", "My sponsor's out of town tonight. Just saying.", "Top floor at the Plaza. Then knock twice.", "I slipped a key card into someone's pocket tonight. Check yours.", "Room service closes at two. I don't.", "The do not disturb sign is already on my door. Waiting.", "My suite has two bathrobes. I only need one.", "The elevator to my floor needs a key. Lucky you, I have two.", "I ordered strawberries for two. There's only one of me.", "My bathtub at the Plaza fits two. I measured. Professionally.", "The doorman knows your name now. I told him.", "Kay, I left my lipstick in your bag. Bring it back. Tonight.", "My balcony has the best view in Manhattan. Bring nothing.", "The bellboy has my spare key. And strict instructions."], "bar": ["Something red. To match my lipstick.", "Make it strong. I like strong.", "Drink with me. I hate drinking alone.", "Kay, sit with me. You smell better than the whiskey.", "One for me, and one for the prettiest girl here. Kay.", "Espresso, please. My Italian father taught me. Before he left.", "Cheers, Kay. To bad fabric and good luck.", "A cherry. I'll show you what my tongue can do.", "Something I can lick off the rim.", "Make it long and hard. The drink.", "Kay, drink from my glass. Lipstick and all.", "Ice, please. I like it cold in my mouth.", "Pour it like a waterfall. I love getting caught in the rain.", "Cherry on top? I am the cherry on top.", "Shake it, don't stir it. Like me on a dance floor.", "Strawberries and champagne. That's my love language.", "Finish your drink, Kay. My car is outside.", "The minibar upstairs is better. And free.", "Let's take this bottle upstairs. Glasses optional.", "Room service sends champagne at one. I ordered two glasses."], "bj": {"hit": ["Hit me. Harder.", "One more. I never stop at enough.", "Another card. Make it hot.", "Hit me harder. I bruise like a peach. Beautifully.", "Hit me like a bass drop."], "stand": ["I'll stay. Perfect fit, like this dress.", "Stop. I know my limits. Sometimes.", "I'll stay. Ask nicely and I'll stay all night."], "bust": ["Bust. My sponsor will pay. He always does.", "Bust. My eyes were bigger than my appetite. Story of my night."], "win": ["Mine. Like everything I want.", "I won. Celebrate with me upstairs.", "I won. Somebody unzip my evening.", "I won. Pop the champagne. Spill it on me."], "lose": ["Fine. Kiss it better, Kay?", "Even designers miss a stitch.", "Lost. Kay, punish me later. Creatively."], "bj": ["Twenty-one. Flawless. Like these legs.", "Blackjack. Kay, come give me a kiss for luck.", "Twenty-one. I'm glowing. Like after a long night."], "join": ["Hello. Did you miss me?", "Is this seat free? Sit closer.", "Kay! Finally, someone pretty at this table."], "leave": ["Bye, Kay. The Plaza is lonely without me.", "Bye. Don't miss me too much.", "Bye, Kay. Call me. Seriously, call me.", "Bye. I'll leave the door open a crack."]}, "bac": {"bet": ["Banker. Kay, bet with me. We look good together.", "Banker. Classic, like black.", "Player. I like to be played."], "win": ["Winning looks good on me. Everything does.", "Ha. Tailor-made.", "Won. I need a cold shower."], "lose": ["Lost. Somebody kiss me better.", "Even designers miss a stitch."], "join": ["Is this seat free?", "Move over. Or don't.", "Room for me next to the pretty lady?"], "leave": ["Bye, Kay. My sponsor's waiting at the Plaza.", "Bye, Kay. I'll be awake. All night. Just so you know."]}, "hold": {"think": ["Kay, your poker face needs a better fit.", "Kay, stop looking at me like that. I can't think.", "Patience. Like hand sewing.", "Kay, I'm imagining you without that dress."], "raise": ["Raise. I don't do small.", "Higher.", "Raise. Feel the heat.", "Raise. Make it hard for me.", "Raise. Turn up the heat till the sheets melt."], "call": ["Call.", "I'll see it."], "check": ["Check."], "fold": ["Fold. I'm saving myself for you, Kay.", "Fold. Not my color."], "allin": ["All in. Ten years of kickboxing. I can take a hit.", "All in. I finish every bottle I open.", "All in. Like a peach. Juicy. Every drop."], "win": ["Mine. Come here and congratulate me properly.", "Mine. Now somebody lick my wounds."], "bust": ["All gone. Somebody take me home.", "Gone. Back to the sewing machine."], "join": ["Deal me in.", "Save me a seat next to someone pretty."], "leave": ["Bye, Kay. Don't dream about me. Or do.", "Bye, Kay. Fashion week calls.", "Bye, Kay. Top floor. Take the stairs if you're shy."]}, "dealer": {"deal": ["Bets down. Eyes on me.", "Look at the cards. Or look at me. I don't mind.", "New hand. Try not to drool on the felt.", "Place your bets. I'm watching you.", "I deal better when everyone's looking at me.", "Boys, girls. Lean in. I don't bite. Much.", "Here they come. Hot off my fingers.", "You're staring. Good.", "Let's play, sexy.", "Every card I deal is a little gift.", "I dressed up just for this table.", "Come closer. Closer.", "Ladies first. Kay, you're first. Always.", "Bets in. Then you can keep flirting.", "I make this dress look good. And this deck.", "Who wants me first?", "One for you. One for me.", "Don't be shy. I like bold players.", "Hold your breath.", "I love it when the whole table wants me.", "Cards out. Hearts racing.", "Careful. Ten years of kickboxing. I hit back.", "Pray to the cards. I'm the one who answers.", "This vest is doing a lot of work tonight. Focus.", "I'll warm the cards with my breath. They never complain.", "Cards are hot. Like my bed. Fresh out of the oven.", "Line up, everyone. The kitchen's open.", "Cards are melting in my hands. Like everything else tonight."], "bj": ["Blackjack! You're dangerous.", "Twenty-one. Now that's sexy.", "Blackjack. Come here and let me kiss those cards.", "Blackjack, Kay. God, you're beautiful when you win.", "Twenty-one. I'm officially into you.", "Blackjack. You've got my full attention.", "Blackjack. Tailor-made, just like me.", "Twenty-one. Do that again and I'm yours.", "Blackjack. I'm blushing, and I never blush.", "Twenty-one. Hot. Very hot.", "Blackjack. You know exactly how to please me.", "Perfect hand. Perfect everything.", "Blackjack. I want to taste that win.", "Twenty-one. I'd say a little prayer for that. Up close.", "Blackjack. Hotter than a summer night in Fukuoka.", "Blackjack. Like fireworks over the Hudson.", "Blackjack. Celebrate with me. Top floor. Don't knock."], "win": ["You win. Want a prize?", "You beat me. I like that in a woman. Or a man.", "Winner. Come collect. From me.", "Take your chips. Take your time.", "You win. I look good losing, don't I?", "All yours. The chips, I mean. For now.", "You beat me. Now buy me a drink.", "Winner. Sexy and lucky. Unfair.", "You win. I'm getting very interested.", "Ooh. A winner. Exactly my type.", "Collect your chips. I'll watch.", "You beat the house. Want to try me again later?", "You win. Don't stop now, I'm enjoying this.", "You win. My sponsor pays for everything. Except my heart.", "You win. I'll remember your face. And the rest.", "Kay, winning looks hot on you. Everything does.", "You win. Your prize is my lips. Pick where.", "You win. Treat yourself. To me. Dessert's on the house.", "You win. Lick the sugar off your fingers.", "You win. Collect the rest of your prize upstairs.", "You win. Room fourteen twelve. That's the prize."], "dbust": ["Bust! I got too excited.", "Over twenty-one. I can never stop at enough.", "Dealer busts. I'm too much. I know.", "I went over. Too hot to handle.", "Bust. Everyone wins. And I get to watch you celebrate.", "Oops. I overdressed the hand.", "Bust. More is not always better. Except with me.", "Over. I just can't hold back.", "Dealer busts. Go on, celebrate. Kiss somebody.", "Too many. Greedy girl.", "I went over the edge.", "Bust. I melted too fast. Like candle wax.", "Over. Too much on my plate. I always order dessert first.", "Bust. I overflowed. Like champagne."], "dbj": ["Blackjack. Sorry. I'm just that good.", "Twenty-one for me. Hot, right?", "Dealer blackjack. Don't cry. Flirt with me instead.", "Blackjack. I always win when I wear black.", "Mine. Perfect fit. Like this dress.", "Blackjack. Admit it, that was sexy.", "Twenty-one. Bow down, everyone.", "Blackjack. Girls, boys, you can all stare. Everyone does.", "Blackjack. Nobody resists me.", "Blackjack. Bow to the queen.", "Twenty-one. I always come out on top."], "push": ["A tie. We're perfect together.", "Push. Same as me. We match.", "Push. So close to me. I like it.", "Tied. Feels like a date.", "Even. You and me. A match.", "A tie. Stay with me. Everyone leaves eventually.", "A tie. Let's settle this another way.", "Push. Two of a kind. Hot.", "A tie. Two fireworks, same second. Cute.", "Push. Let's go again. Slower.", "A tie. Two cherries on one stem.", "A tie. Two scoops, one cone.", "A tie. Let's settle it in my suite.", "A tie. Tiebreaker at the Plaza. Bring your appetite."], "house": ["House wins. I'll keep your chips warm.", "Mine. Pout for me.", "I win. You look cute when you lose.", "Dealer wins. Sorry. Stay and play.", "Mine. Everything on this table is mine tonight.", "House wins. Don't be sad. Look at me instead.", "I take it all. That's what I do.", "Dealer wins. I love the way you lose.", "Mine. Want to win it back? Try harder.", "House wins. You can thank me later.", "Sorry. Black always wins.", "I win. Come closer and I'll console you.", "Come visit me at the Plaza. Lose there, too.", "House takes it. And your heart, too.", "Mine. Next hand, wear something lucky.", "Dealer wins. Bet bigger. I like bold.", "I win. Don't pout, Kay. Your lips are too pretty for that.", "House wins. Stay. I'm not done with you.", "Mine. Swallow your pride. I never leave a drop in the glass.", "House wins. Apologize properly. Slowly.", "I win. Lick your wounds. Or mine.", "Mine. I eat winners for breakfast. And losers for dessert.", "House wins. I'm the main course. You're just a snack.", "Mine. Like the last cherry. I bite.", "Mine. Want it back? Room service can bring you to me.", "Mine. Come lose again upstairs. Higher stakes."]}}},
  {name:'MAY',ch:'mayparker',sex:'f',sv:'mayparker',body:0xd94a7a,style:'careful',L:{"lobby": ["Kay! I'm off duty tonight. Well, mostly.", "Hospital in the morning, casino at night. I'm very flexible.", "I'm a nurse. I know exactly where it hurts.", "May. Like the month. Things bloom in May.", "Last train to Queens is at one. I might miss it.", "Kay, you look good tonight. So does your date. Whoever it is.", "Thirty-eight and still the prettiest nurse on the floor. They tell me.", "I check pulses all day. Yours is my favorite.", "Men, women. I don't play favorites. Only at the table.", "Kay, your skin looks great. What's your secret? Tell me in private.", "That lady at the bar has lovely posture. I notice these things.", "Women make the best patients. And the best company.", "Don't tell my patients I'm here.", "Twelve-hour shifts. I'm very good at staying up all night.", "My scrubs are in the locker. Tonight I'm off the uniform.", "I've seen it all at the hospital. Surprise me anyway.", "Say ahh, Kay. Just practicing.", "Bedside manner is my specialty. Especially the bed part.", "I know every pressure point on the body. Every single one.", "Kay, want a sponge bath? Professional, of course.", "My lips are chapped. Somebody should fix that.", "Night nurses do it in the dark.", "I'm like a heating pad. Better after midnight.", "Some girls are coffee. I'm warm milk. I'll put you to bed. Eventually.", "My heart rate's a slow song tonight. Want to dance to it?", "I'm a night shift kind of woman. Long hours. No complaints.", "Think of me as a prescription. Take twice before bed.", "Queens girls know. The best rides happen after dark.", "I'm a slow dance in a fast city.", "Like a hot water bottle. I keep you warm all night.", "Some nurses take your temperature. I raise it.", "My shift ends at two. You know where the staff entrance is.", "Kay, my place in Queens has a very big bed. For one person, I mean.", "Lost my number? Check your pocket. I put it there.", "I'll be in the break room. If anyone needs a checkup.", "The 7 train runs late tonight. So do I.", "My door's unlocked after midnight. Safe neighborhood.", "I keep a spare toothbrush. For emergencies.", "My building has no doorman. Nobody asks questions.", "I make a great breakfast. Nobody's tried it yet.", "My roommate's away all week. The apartment's so quiet.", "Kay, I'm on the third floor. The stairs creak. I'll hear you coming.", "I leave the porch light on. Habit. Or a hint.", "My couch pulls out. It's never been pulled out."], "bar": ["Something warm. Like a heated blanket.", "A nurse's secret? We never drink alone.", "Pour slowly. I like to watch.", "Kay, share a drink with me? I'll even let you pick.", "Cheers to the ladies tonight. We look good.", "Just one. Nurse's orders.", "Something sweet, please. It's been a long shift.", "Something I can sip slowly. I hate to rush the good part.", "Put a cherry in it. I like to play with the stem.", "Kay, I can tie a cherry stem with my tongue. Want to see?", "One more and I take off my nurse face.", "Make it smooth. Like a slow drip.", "Honey in my tea. Honey on my lips. Taste test, anyone?", "Stir it slow, darling. Good things take time.", "A glass of red. Like my cheeks when you look at me.", "One more, then walk me to the train. Or past it.", "Let's finish this bottle somewhere with a door.", "I have a better wine at home. It's breathing. Waiting.", "My kitchen makes a mean nightcap. Come taste."], "bac": {"bet": ["Player. I like a little risk.", "Banker. On top. Always on top.", "Player. I like to switch positions.", "The tie. We finish together.", "Banker. I like someone with money. Man or woman."], "win": ["Lucky me. Don't tell the hospital.", "Kay, you're my lucky charm. Stay close.", "I won. I'm all warm inside."], "lose": ["It's fine. I've seen worse wounds.", "Ouch. These cards play rough. I kind of like it."], "join": ["Is this seat warm?", "Room for one tired nurse?"], "leave": ["Bye, Kay. Don't wait up for me.", "Bye, Kay. My door's the blue one."]}, "hold": {"think": ["Kay, stop smiling. It's distracting.", "Wait. I'm reading you. Like a chart.", "Kay, your pulse is showing. Right there, on your neck.", "Hmm. Firm. Very firm. The cards, I mean.", "Like a peach. Soft outside, sweet inside. My hand, I mean."], "raise": ["A little more.", "Raise. Make it bigger.", "Raise. Bigger is better. Medically speaking."], "call": ["Call.", "I'll see it.", "I'll take it all."], "check": ["Check."], "fold": ["I fold. Be gentle with my chips."], "allin": ["All in. I never hold back.", "All in. Every last drop."], "win": ["I won. Were you watching?", "I won. Now kiss the nurse."], "bust": ["All gone. I'll put it on my tab. At the hospital."], "join": ["Deal me in. My shift starts at seven.", "Deal me in. I'll be on my best behavior."], "leave": ["Bye, Kay. Someone in Queens needs a nurse.", "Bye, Kay. My bed's cold without company.", "Bye, Kay. I'll leave the chain off tonight."]}, "dealer": {"deal": ["No more bets now, handsome.", "Cards are out. Eyes on the table. The table.", "Place your bets. Don't be shy. I'm gentle.", "Relax. I've done this a thousand times.", "Hands where I can see them, please.", "Let me take care of you tonight.", "Sit still. This won't hurt a bit.", "I'll go slow. You can watch.", "New hand. Fresh start. Clean sheets.", "Bets in, sweetheart. I'm waiting.", "Don't stare at me. Stare at the cards.", "I like a full table. Lots of attention.", "Ladies first, Kay. Then the gentlemen.", "Careful. I can feel your pulse from here.", "Open up. Let's see what we're working with.", "Night shift's over. Now I'm all yours.", "You came back. I hoped you would.", "Say ahh. Now place your bets.", "Open wide. Cards are coming.", "My bedside manner is legendary. Ask my patients.", "Lie back and let me handle everything.", "I give the best sponge baths in Queens. And the best deals.", "Cards are like candy. Unwrap them slowly.", "Let's warm up. Like a kettle. Slow, then screaming.", "Close your eyes. Feel the deal."], "bj": ["Blackjack! Somebody's pulse just jumped.", "Twenty-one. Steady hands. I like that.", "Blackjack. Well, aren't you talented.", "Oh. Blackjack. My heart skipped.", "Perfect hand. I might need to check your temperature.", "Blackjack. Someone's very good with their fingers.", "Blackjack. You just made my night.", "Beautiful, Kay. The hand, too.", "Blackjack. I'll need a minute.", "Blackjack. My temperature just went up.", "Twenty-one. I need to lie down. With you.", "Blackjack. That's a hard one to beat. Very hard.", "Blackjack. You just turned my night shift into a day off."], "win": ["Take it. You earned it, sweetheart.", "Winner. You've got a good touch.", "Well played. I'm a little flustered.", "You win. I'll pay you back. Somehow.", "That's yours. Don't spend it all on me.", "I lost to you. Again. Interesting.", "Here, Kay. Your chips. Warm from my hands.", "Lucky you. Lucky me, watching.", "You win. Come to my place. I'll make you a hot compress.", "Take the chips. Take your time. Take me to dinner.", "You win. I'll give you a full checkup for that.", "Winner. You deserve a long, slow massage.", "You win. My shift ends at two. Just saying.", "Oh, you won. I love it when you finish strong.", "You beat me. I don't mind losing the lead now and then.", "Your prize? Mouth to mouth. Kidding. Mostly.", "You win. Collect your sugar, sugar.", "Sweet hand. I want a bite.", "You win. Sweet as the last bite of cake.", "You win. Turn your chip over. I wrote something on the back.", "You win. I owe you breakfast. My kitchen, nine o'clock."], "dbust": ["I went over. Too much excitement.", "Over twenty-one. I got carried away.", "Bust. I couldn't stop myself.", "Oops. I overdid it again.", "Bust. Even nurses lose control sometimes.", "Over. Don't look at me like that.", "I went over. Things got too hot under my scrubs.", "Bust. I always go too far after midnight.", "Over. I can't keep my hands steady around you.", "Dealer busts. I'm breathless. Your fault.", "Too many. I let my hair down tonight.", "Bust. I'm all hot and bothered. Pay the table.", "Bust. Like a bubble bath overflowing."], "dbj": ["Blackjack for me. Sorry, I'll be gentle.", "Twenty-one. I always finish what I start.", "Blackjack. Hold still, this won't take long.", "Oh. Blackjack. I'll go easy on you next time.", "Blackjack. I didn't mean to be so good.", "Twenty-one. I'll take care of everything.", "Blackjack. Quick and painless.", "Blackjack. A spoonful of sugar, darling. Down it goes.", "Twenty-one. I'm on top of the world tonight.", "Blackjack. Lie still. Nurse knows best.", "Blackjack. Visiting hours start at midnight."], "push": ["Push. Keep your chips. Keep your secrets.", "Tied, Kay. We're so alike. I like that in a woman.", "Push. Stay a little longer.", "A tie. Same heartbeat. How sweet.", "Push. Let's stay in bed a little longer. At the table, I mean.", "Even. Same rhythm. I like that.", "A tie. Neither of us is finished yet.", "Push. Kay, we'd be great together. At cards, I mean.", "Tied again? We're so in sync.", "A tie. Round two, then.", "A tie. Two spoons, one dessert.", "A tie. Like two candles. Same flame.", "A tie. Let's finish this somewhere quieter.", "A tie. Let's break it at my place. I have tea."], "house": ["House wins. Let me take care of that.", "Dealer wins. I'll be gentle with your chips.", "House takes it. I'll kiss it better. The chips, I mean.", "I win. Don't pout. It's cute, though.", "Dealer wins. Take it like medicine.", "Sorry. I'll make it up to you.", "I win this one. Come closer next time.", "I'll take these. Thank you, Kay. You can visit them anytime.", "Dealer wins. No hard feelings. Just soft ones.", "House wins. You can stay and watch.", "Mine. That look won't work on me.", "I won. Be a good patient and bet again.", "House wins. Lean in closer and try again. I'll be gentle.", "Mine. Say ahh. Take your medicine like a good patient.", "I win. I always leave the table full.", "Dealer wins. Don't cry. I'll kiss it all better.", "House wins. Ask me sweetly next time. I might listen.", "Mine. My lips say no. My eyes say ask again.", "Mine. Like a lollipop. I'll take my time with it.", "I like my wins like my baths. Long and hot.", "Mine. Like the last chocolate in the box.", "House wins. Come collect your losses at my place.", "Mine. You can earn it back. I'm home after two."]}}}];   // MAY 메이파커(2026-12-18 메이7 사용자 "카지노에도 메이" → "바카라 딜러로", 대사 "은근하게 아닌 척 섹시", 간호사 겸 카지노 딜러): 늘 블랙잭 딜러(아래 CAST), 딜러 대사 L.dealer(dsay), 목소리 af_heart+af_bella 반반 1.08(Room1009와 같음)
 // the guest-role friends take a regular guest's place (same sex if there is one, else anyone), with their own name, voice and lines
-const SP={};SPECIAL.forEach(sp=>{SP[sp.ch]=sp;if(CAST.bar)sp.L.bar=sp.L.bar.filter(t=>!/\bMia\b/.test(t))});// when a friend is the bartender, not Mia: drop lines that name her
+const SP={};SPECIAL.forEach(sp=>{SP[sp.ch]=sp;if(CAST.bar&&sp.L.bar)sp.L.bar=sp.L.bar.filter(t=>!/\bMia\b/.test(t))});// when a friend is the bartender, not Mia: drop lines that name her
 {const used=new Set();for(const ch of CAST.guest){const sp=SP[ch];let c=GUESTS.filter(g=>g.sex===sp.sex&&!used.has(g));if(!c.length)c=GUESTS.filter(g=>!used.has(g));if(!c.length)break;
-  const g=c[Math.random()*c.length|0];used.add(g);Object.assign(g,{name:sp.name,v:sp.sv,sex:sp.sex,body:sp.body,style:sp.style,L:sp.L,ch:sp.ch,file:null})}}
+  const g=c[Math.random()*c.length|0];used.add(g);Object.assign(g,{name:sp.name,v:sp.sv||g.v,sex:sp.sex,body:sp.body,style:sp.style,L:sp.L,ch:sp.ch,file:null})}}
 // own lines for a special guest: same moment (the key the generic line came from), their own words
 // 세리나표정2(2026-12-15): 특별 손님이 자기 대사를 하면 그 순간(열쇠)에 맞는 표정을 짓는다(kay.js g.face, ../chars/face_expr.js)
 function ownLine(g,S,t,set){const L=g&&g.L&&(set?g.L[set]:g.L);if(!L)return t;const fc=k=>{try{g.fig&&g.fig.face&&g.fig.face(k)}catch(e){}};if(Array.isArray(S)){if(!Array.isArray(L))return t;fc(set);return pick(L)}for(const k in S)if(S[k].includes(t)&&L[k]){fc(k);return pick(L[k])}return t}
@@ -617,9 +691,11 @@ function seatGuest(i,g){seats[i]=g;g.seat=i;const a=SEAT_A[i],f=g.fig;f.visible=
 // drink bar seats (left, right of Kay's middle stool)
 const BAR={x:0,z:-17.2},BAR_X=[-1.2,1.2];let barSeats=[null,null];
 function seatBar(i,g){barSeats[i]=g;g.seat='bar'+i;const f=g.fig;f.visible=true;f.position.set(BAR.x+BAR_X[i],-.05,BAR.z);f.rotation.y=Math.PI;f.play('sit',1)}
-function pickRoam(ok){const c=ok?roam.filter(ok):roam;return c[Math.random()*c.length|0]}
-// 블랙잭 손님은 이 9명만(미도리는 같은 날 사용자 "미도리 추가", 딜러가 아닐 때. 2026-12-19 카지노대사수정 사용자 "블랙잭손님으로 올수있는인물 블랙레이, 세리나, 딥다크, 베스, 오크, 픽시, 유진, 네이비스 그외 손님이나 다른 캐릭터는 불가")
-const BJ_GUEST=['blackred','ember','deepdark','bess','oak','pixie','eugene','navis','midori'],bjOK=g=>BJ_GUEST.includes(g.ch);
+// 로비를 걷던 손님이 눈앞에서 사라져 의자에 나타나지 않게, 화면에 안 보이는 손님을 부름(any면 보이는 손님이라도)
+const _rv=new THREE.Vector3();function onScreen(f){return[.2,1,1.7].some(y=>{_rv.set(f.position.x,y,f.position.z).project(cam);return _rv.z<1&&Math.abs(_rv.x)<1.15&&Math.abs(_rv.y)<1.1})}
+function pickRoam(ok,any){const a=ok?roam.filter(ok):roam,h=a.filter(g=>!onScreen(g.fig)),c=h.length||!any?h:a;return c[Math.random()*c.length|0]}
+// 블랙잭 손님은 이 6명만(2026-12-19 카지노대사수정 사용자가 정한 명단에서, 2026-12-26 딜러로 고정된 미도리·오크·유진이 빠짐)
+const BJ_GUEST=['blackred','ember','deepdark','bess','pixie','navis'],bjOK=g=>BJ_GUEST.includes(g.ch);
 function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null).filter(g=>!roam.includes(g))}
 // first seating: 0-2 guests
 {const n=Math.random()<.5?1:2;let pool=GUESTS.filter(bjOK).sort(()=>Math.random()-.5);
@@ -632,7 +708,29 @@ function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null)
 // the rest walk around or stand at slot machines
 const WP=[[-6,1],[-6,-4],[-6,-10],[6,1],[6,-4],[6,-10],[0,-11],[-3,2],[3,2],[0,-15.6]];
 const SLOT_SPOTS=[];for(const side of[-1,1])for(let i=0;i<7;i++)if(!(side<0&&(i===2||i===3)))SLOT_SPOTS.push([side*(X1-1.7),3-i*3.1,side]);
-function startRoam(g){g.seat=null;const f=g.fig;f.visible=true;f.position.y=0;f.play('idle',1);
+// 로비 길 찾기: 테이블·의자·기둥·음료바·슬롯을 피해 걸어감(전에는 슬롯 앞으로 순간이동하고 테이블 옆에서 최대 3m씩 튀어 손님이 사라져 보였음). 치한·경비(crime.js)도 같이 씀
+const PG=.5,PW=Math.round((X1-X0)/PG)+1,PH=Math.round((Z1-Z0)/PG)+1;let PGRID=null;
+function pBlock(x,z){if(Math.abs(x)>8.55||z>6.3||z<Z0+.8||(Math.abs(x)<3.7&&z<-16.3))return true;
+ for(const t of tables){if(t.vip)continue;const dx=x-t.x,dz=z-t.z,e=Math.hypot(dx,dz);if(dz>=0?e<3.75:e<1.1||(Math.abs(dx)<2.95&&dz>-.45))return true}
+ return PILLARS.some(c=>Math.hypot(x-c.position.x,z-c.position.z)<.65)}
+function pClear(ax,az,bx,bz){const n=Math.ceil(Math.hypot(bx-ax,bz-az)/.15);for(let i=0;i<=n;i++){const k=n?i/n:0;if(pBlock(ax+(bx-ax)*k,az+(bz-az)*k))return false}return true}
+function pNear(x,z){let b=-1,bd=1e9;for(let i=0;i<PGRID.length;i++)if(!PGRID[i]){const d=Math.hypot(X0+i%PW*PG-x,Z0+(i/PW|0)*PG-z);if(d<bd){bd=d;b=i}}return b}
+function findPath(ax,az,bx,bz){if(!PGRID){PGRID=new Uint8Array(PW*PH);for(let i=0;i<PGRID.length;i++)PGRID[i]=pBlock(X0+i%PW*PG,Z0+(i/PW|0)*PG)?1:0}
+ if(pClear(ax,az,bx,bz))return[[bx,bz]];
+ const P=i=>[X0+i%PW*PG,Z0+(i/PW|0)*PG],s=pNear(ax,az),e=pNear(bx,bz),D=new Float32Array(PW*PH).fill(1e9),F=new Int32Array(PW*PH).fill(-1),N=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.42],[1,-1,1.42],[-1,1,1.42],[-1,-1,1.42]];
+ D[e]=0;let q=[e];while(q.length){const nq=[];for(const i of q){const x=i%PW,z=i/PW|0;for(const[a,b,w]of N){const u=x+a,v=z+b;if(u<0||v<0||u>=PW||v>=PH)continue;const j=v*PW+u;if(PGRID[j]||(a&&b&&(PGRID[z*PW+u]||PGRID[v*PW+x])))continue;if(D[i]+w<D[j]-1e-4){D[j]=D[i]+w;F[j]=i;nq.push(j)}}}q=nq}
+ const raw=[];for(let i=s;i>=0;i=F[i])raw.push(P(i));if(!pBlock(bx,bz))raw.push([bx,bz]);
+ const out=[];let c=[ax,az],k=0;if(pBlock(ax,az)){out.push(raw[0]);c=raw[0]}
+ while(k<raw.length){let j=raw.length-1;while(j>k&&!pClear(c[0],c[1],raw[j][0],raw[j][1]))j--;out.push(raw[j]);c=raw[j];k=j+1}
+ return out}
+// 다음에 밟을 자리 {x,z,dx,dz,end}. 목적지가 .5m 넘게 바뀔 때만 길을 다시 찾음
+function pathStep(f,tx,tz,len){let p=f.__path;if(!p||Math.hypot(p.tx-tx,p.tz-tz)>.5||Math.hypot(p.x-f.position.x,p.z-f.position.z)>.3)p=f.__path={tx,tz,pts:findPath(f.position.x,f.position.z,tx,tz)};
+ let x=f.position.x,z=f.position.z,dx=0,dz=0;while(p.pts.length&&len>1e-6){const[a,b]=p.pts[0],ex=a-x,ez=b-z,d=Math.hypot(ex,ez);if(d>1e-6){dx=ex;dz=ez}if(d<=len){x=a;z=b;len-=d;p.pts.shift()}else{x+=ex/d*len;z+=ez/d*len;len=0}}
+ return{x,z,dx,dz,end:!p.pts.length,go(){f.position.x=p.x=x;f.position.z=p.z=z;if(p.pts.length===0)f.__path=null;if(dx||dz)f.rotation.y=Math.atan2(dx,dz)}}}
+// 걸어갈 슬롯 자리: 테이블에 앉아 있을 때는 pickWP처럼 카메라 밖 벽 쪽만
+function pickSlot(g){const k=tableOpen?CUR.kind:'',sd=g.fig.position.x<0?-1:1,c=SLOT_SPOTS.filter(s=>k==='bac'?s[2]>0:k==='hold'?s[2]<0:k==='bar'?s[1]>-12:k?s[2]===sd:true);return c[Math.random()*c.length|0]}
+function startRoam(g){const sat=g.seat!=null;g.seat=null;const f=g.fig;f.visible=true;f.position.y=0;f.__path=null;f.play('idle',1);
+ if(sat){g.mode='walk';g.to=Math.random()<.5?pickSlot(g):pickWP(g);g.wait=0;g.talk=0;if(!roam.includes(g))roam.push(g);return}// 의자에서 일어난 손님은 그 자리에서 걸어 나감
  const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];
  if(Math.random()<.5){g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=4+Math.random()*10}
  else{g.mode='walk';const w=pickWP(g);f.position.set(w[0],0,w[1]);g.to=pickWP(g);g.wait=0}
@@ -646,8 +744,9 @@ function pickWP(g){if(!tableOpen)return WP[Math.random()*WP.length|0];if(CUR.kin
 const DANCERS=['ember','mayparker','midori','eugene'],DANCE_P=/[?&]dance=1/.test(location.search)?1:.3;
 // 딜러 춤(2026-12-19 카지노10 사용자 선택 1 "딜러 메이도 카드를 돌리지 않을 때 가끔 춤"): 춤추는 4명이 딜러면 케이가 그 테이블에 앉아 있지 않을 때 15~40초마다 한 번
 function dealerDance(dt){for(const t of tables){const d=t.g.dealer;if(!d||!DANCERS.includes(d.ch)||!d.dance)continue;
- if(tableOpen&&CUR.kind===d.kind){if(d.dancing())d.stopDance();d.dT=8+Math.random()*10;continue}
- if(d.dT==null)d.dT=DANCE_P>=1?1:5+Math.random()*20;if(d.dancing())continue;d.dT-=dt;if(d.dT<0){d.dance(null,8+Math.random()*4);d.dT=15+Math.random()*25}}}
+ if(d.iH&&!d.dUp&&!d.dancing()){d.iH=0;d.rdY=d.rdBase}   // 뒤돌아 춘 골반춤이 끝나면 다시 앞으로
+ if(t.vip?vipMode==='comp':tableOpen&&CUR.kind===d.kind){if(d.dancing()&&!d.rd)d.stopDance();d.dT=8+Math.random()*10;continue}
+ if(d.dT==null)d.dT=DANCE_P>=1?1:5+Math.random()*20;if(d.dancing()||d.iH||d.dUp||d.rise>0)continue;d.dT-=dt;if(d.dT<0){const hp=Math.random()<.5;if(hp){if(d.rdBase==null)d.rdBase=d.rotation.y;d.rdY=d.rdBase+Math.PI;d.iH=1}d.dance(hp?'hips':'shimmy',8+Math.random()*4);d.dT=15+Math.random()*25}}}   // 반은 어깨 털기, 반은 뒤돌아서 골반춤(일어서는 동안 돎). 2026-12-25 사용자 "골반춤과 반반", "골반춤은 뒤돌아서"
 // 길 막기(2026-12-19 카지노12 사용자 "손님이 케이 길을 막아서면 대사가 나오거나, 춤추는 사람이면 춤추기", "손님말고 캐릭터들만"): 로비에서 돌아다니는 캐릭터(g.ch 있음, 일반 손님 제외)가
 // 케이와 BLOCK_R 안으로 붙으면 케이 쪽을 보고 한마디(BLOCK_LINES, 말풍선 npcBub), DANCERS면 그 자리에서 춤. 손님마다 12~18초에 한 번
 const BLOCK_LINES=["Oops! After you, Kay.","Excuse me!","Sorry, Kay!","Oh! Didn't see you there.","Go ahead, Kay.","Whoa, careful!","My bad. Go on."],BLOCK_R=1;
@@ -667,22 +766,34 @@ function barDance(dt){const b=barMIA;if(!b||CAST.bar!=='laura'||!b.dance)return;
  if(b.bst==='dance'){if(b.dancing())return;const sd=b.position.x<0?0:1;b.bst='back';barGo(b,[BD_W[sd],BD_HOME]);return}
  if(b.bdT==null)b.bdT=DANCE_P>=1?1:10+Math.random()*20;b.bdT-=dt;
  if(b.bdT<0){const sd=Math.random()<.5?0:1;b.bst='out';barGo(b,[BD_W[sd],BD_SPOT[sd]]);b.bdT=20+Math.random()*25}}
-function stepGuests(dt){dealerDance(dt);barDance(dt);
+// 블랙잭·바카라·홀덤 테이블에 앉아 있는 동안 사람(케이·딜러·손님 모두)을 PEOPLE_BJ배로 크게(2026-12-23 카지노14 사용자 시안 B "사람만 1.2배"). 테이블을 떠나면 원래 크기
+const PEOPLE_BJ=1.2;let peopleS=1;// 2026-12-23 사용자 선택 2: 바카라·홀덤 테이블에도
+// 커진 사람이 의자 위에 뜨던 것(2026-12-23 사용자 "의자 위에 떠 있는 오류" 2번째): 발밑을 기준으로 커져 골반이 위·앞으로 밀렸음 →
+// 앉은 사람은 원래 크기일 때의 골반 자리가 그대로 있도록 몸 자리를 옮김(높이만 내리던 SIT_DROP은 뺌)
+const _sv=new THREE.Vector3();
+function pelvisOf(f){if(f.__pv)return f.__pv;let b=null,c=null;f.traverse(o=>{if(!o.isBone)return;if(!b&&/pelvis/i.test(o.name))b=o;if(!c&&/hips|spine/i.test(o.name))c=o});return f.__pv=b||c}
+function sitDrop(){if(!window.__PS)return;const on=peopleS>1;__PS.forEach(f=>{const sp=f.__sp,same=sp&&f.position.distanceToSquared(sp.set)<1e-8;
+ if(!(on&&f.want==='sit')){if(sp){if(same&&f.want==='sit')f.position.copy(sp.p0);f.__sp=null}return}
+ if(f.K||f.ch||f.dance){if(sp){if(same)f.position.copy(sp.p0);f.__sp=null}return}// 케이 몸(kay.js) 인물은 sit()이 크기에 맞춰 엉덩이 높이를 잡음 — 여기서 옮기면 서로 밀어내 다시 뜸
+ const pv=pelvisOf(f);if(!pv)return;if(!same)f.__sp={p0:f.position.clone(),set:new THREE.Vector3()};
+ pv.getWorldPosition(_sv);f.worldToLocal(_sv);_sv.multiplyScalar(1-peopleS).applyQuaternion(f.quaternion);f.position.copy(f.__sp.p0).add(_sv);f.__sp.set.copy(f.position)})}
+function peopleScale(){sitDrop();const s=(tableOpen&&(CUR.kind==='bj'||CUR.kind==='bac'||CUR.kind==='hold'))?PEOPLE_BJ:1;if(s===peopleS)return;peopleS=s;const S=new Set(FIGS);S.add(kay);roam.forEach(g=>g.fig&&S.add(g.fig));S.forEach(f=>f.scale.setScalar(s));window.__PS=S}
+function bjTurn(dt){for(const T of tables){const d=T.g.dealer;if(d&&d.rdY!=null)d.rotation.y+=(d.rdY-d.rotation.y)*Math.min(1,dt*9)}}
+function stepGuests(dt){peopleScale();bjTurn(dt);dealerDance(dt);dealerSit(dt);barDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
   if(g.ch&&!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
   if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){if(DANCERS.includes(g.ch)&&f.dance&&Math.random()<DANCE_P&&f.dance(null,8+Math.random()*4)){g.mode='dance';f.rotation.y+=Math.PI}else{g.mode='walk';g.to=pickWP(g)}}continue}
   if(g.mode==='dance'){f.play('idle',1);if(!f.dancing||!f.dancing()){g.mode='walk';g.to=pickWP(g)}continue}
   if(g.wait>0){g.wait-=dt;f.play('idle',1);continue}
-  const dx=g.to[0]-f.position.x,dz=g.to[1]-f.position.z,d=Math.hypot(dx,dz);
-  if(d<.2){if(Math.random()<.35){const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=5+Math.random()*10}
+  const d=Math.hypot(g.to[0]-f.position.x,g.to[1]-f.position.z);
+  if(d<.2){if(g.to[2]){g.mode='slot';f.rotation.y=g.to[2]>0?Math.PI/2:-Math.PI/2;g.wait=5+Math.random()*10}
+   else if(Math.random()<.35)g.to=pickSlot(g);// 슬롯 앞까지 걸어가서 섬
    else if(DANCERS.includes(g.ch)&&f.dance&&Math.random()<DANCE_P&&f.dance(null,8+Math.random()*4))g.mode='dance';
    else{g.to=pickWP(g);g.wait=1+Math.random()*3}continue}
-  const sp=Math.min(d,1.5*dt);let nx=f.position.x+dx/d*sp,nz=f.position.z+dz/d*sp;
-  for(const t of tables){const ex=nx-t.x,ez=nz-t.z,e=Math.hypot(ex,ez),r=tBack(t,ex,ez)?1.1:4.2;if(e<r){nx=t.x+ex/e*r;nz=t.z+ez/e*r}}
-  if(Math.abs(nx)<3.6&&nz<-16.4)nz=-16.4;// the bar counter and stools
-  const kx=nx-kay.position.x,kz=nz-kay.position.z,kd=Math.hypot(kx,kz);if(kd<.8){g.wait=.6;continue}
-  f.position.x=nx;f.position.z=nz;f.rotation.y=Math.atan2(dx,dz);f.play('walk',1.1)}
+  const st=pathStep(f,g.to[0],g.to[1],1.5*dt),kd=Math.hypot(st.x-kay.position.x,st.z-kay.position.z);
+  if(kd<.8&&kd<Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)){g.wait=.6;f.__path=null;g.to=pickWP(g);continue}/* 케이가 길을 막으면 다른 곳으로 */
+  st.go();f.play('walk',1.1)}
 }
 // speech bubble over a nearby guest
 let bubG=null,bubTime=0,bubCool=3;const V3=new THREE.Vector3();
@@ -697,7 +808,7 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
 table(-5,-15,'BACCARAT',true,CAST.bac?{ch:CAST.bac}:['Police_Male_06','m']);// young man dealer (2026-12-04 user choice, docs/mockups/casino_bac_dealer3.png #3)
 table(5,-15,"HOLD'EM",true,CAST.hold?{ch:CAST.hold}:['Female_Adult_07_dealer','f'],HOLD_A);// young woman, wine vest + white shirt (2026-12-06 user choice #9, docs/mockups/casino_holdem_dealer_all.jpg)
 // ---------- drink bar (2026-12-06 user choice A spot + C screen, docs/mockups/casino_bar.png) ----------
-const BAR_SPOT={name:'BAR',open:true,x:0,z:-17.2};
+const BAR_SPOT={name:'BAR',open:true,x:0,z:-17.2};const SLOT_SPOT={name:'SLOT',open:true,m:null};
 {const bm=L(0x1d1430),top=L(0xc79a3a,{emissive:0x3a2600});
  B(6.4,1.0,.7,bm,0,.5,-18.1);B(6.6,.08,.86,top,0,1.04,-18.1);
  B(6.4,.04,.04,new THREE.MeshBasicMaterial({color:0xffc860}),0,.96,-17.74);// warm glow line under the top
@@ -736,7 +847,7 @@ const vc=(lx,y,lz)=>{const p=VW(lx,lz);return[p.x,y,p.z]};
  VB(3.2,.45,1,sm,sx,.225,sz);VB(3.2,.9,.25,sm,sx,.75,sz-.5);for(const s of[-1,1])VB(.25,.65,1,sm,sx+s*1.6,.33,sz);VB(3.3,.06,1.04,goldM,sx,.03,sz);
  const ct=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,20),goldM);VP(ct,sx,.42,sz+1.5);scene.add(ct);
  const cl=new THREE.Mesh(new THREE.CylinderGeometry(.06,.12,.4,8),L(0x2a1a0c));VP(cl,sx,.2,sz+1.5);scene.add(cl)}
-table(VT.x,VT.z,'VIP BLACKJACK',true,null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
+table(VT.x,VT.z,'VIP BLACKJACK',true,CAST.vbj?{ch:CAST.vbj}:null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
 // 2026-12-15: the VIP may be the friend picked for it this visit (CAST.vip, vip.js CAST_VIPS, a kay.js model; stays all visit), else an old VIP as before
 Object.values(CAST_VIPS).forEach(v=>v.cast=1);
 let VIP=CAST.vip?CAST_VIPS[CAST.vip]:(CAST.vipOld&&VIPS.find(v=>v.id===CAST.vipOld))||VIPS[Math.random()*VIPS.length|0],vipWasIn=false;let vipF;if(CAST.vip){vipF=makeKay(scene,{ch:CAST.vip});FIGS.push(vipF)}else{vipF=figure(VIP.file,VIP.sex);vipF.ready.then(()=>vipTint(vipF.model,VIP.skin))}
@@ -880,8 +991,16 @@ function moveKay(nx,nz){const DW=DOOR-.35,inDoor=Math.abs(kay.position.z-VZC)<=D
  if(kay.position.x<X0){nz=Math.max(VZC-VX+.6,Math.min(VZC+VX-.6,nz));nx=Math.max(X0-(Z0-ZV)+.6,nx);if(nx>X0-.5){if(inDoor)nz=cl(nz);else nx=X0-.5}
   if(nx<SOFA.x+.8&&Math.abs(nz-SOFA.z)<2)nx=SOFA.x+.8}// VIP room (behind the left wall)
  else{nx=Math.min(X1-1.6,nx);nz=Math.max(Z0+.8,Math.min(2.5,nz));if(nx<X0+1.6){if(inDoor)nz=cl(nz);else nx=X0+1.6}}
- for(const t of tables){const dx=nx-t.x,dz=nz-t.z,d=Math.hypot(dx,dz),r=tBack(t,dx,dz)?1.1:3.5;if(d<r){nx=t.x+dx/d*r;nz=t.z+dz/d*r}}
- if(Math.abs(nx)<3.5&&nz<-16.6)nz=-16.6;// bar counter and stools
+ // 테이블: 딜러 옆(말굽 안쪽 파인 자리)까지 들어갈 수 있게(2026-12-24 카지노14 사용자 "딜러 옆으로 가려면 튕겨져 나오는데 그냥 갈 수 있게, 음료 바 포함").
+ // 뒤쪽 반(딜러 등 뒤)은 열려 있고, 앞쪽 반은 파인 자리(반지름 NOTCH_IN) 안만 열림. 전에는 뒤 1.1·앞 3.5 원이라 옆으로 돌면 3.5 밖으로 튕겼음
+ for(const t of tables){const dx=nx-t.x,dz=nz-t.z,d=Math.hypot(dx,dz)||1e-6,sr=Math.sin(t.r||0),cr=Math.cos(t.r||0);
+  if(t.vip){const r=tBack(t,dx,dz)?1.1:3.5;if(d<r){nx=t.x+dx/d*r;nz=t.z+dz/d*r}continue}
+  if(!tBack(t,dx,dz)&&d>NOTCH_IN&&d<3.5){const px=kay.position.x-t.x,pz=kay.position.z-t.z,pd=Math.hypot(px,pz);
+   if(tBack(t,px,pz)){const lz=dx*sr+dz*cr+.001;nx-=sr*lz;nz-=cr*lz}   // 뒤에서 왔으면 테이블 뒷선에서 멈춤
+   else{const r=pd<=NOTCH_IN+.02?NOTCH_IN:3.5;nx=t.x+dx/d*r;nz=t.z+dz/d*r}}
+  }// 딜러·바텐더 몸은 막지 않고 그냥 지나감(2026-12-25 카지노16 사용자 "딜러 바로 앞으로 가도 안 튕기게 그냥 지나가게")
+ // 음료 바: 카운터·의자 자리(|x|<3.5, z -18.65~-16.6)만 막고, 양 끝으로 돌아 카운터 뒤 바텐더 옆까지 갈 수 있음
+ if(Math.abs(nx)<3.5&&nz<-16.6&&nz>-18.65){const pz=kay.position.z,px=kay.position.x;if(pz>=-16.6)nz=-16.6;else if(pz<=-18.65)nz=-18.65;else nx=px<0?-3.5:3.5}
  kay.position.x=nx;kay.position.z=nz}
 function stepFP(dt){
  let mx=jx,mz=jz;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;
@@ -919,34 +1038,55 @@ function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.upda
  stepGuests(dt);stepTalk(dt);stepVipLobby(dt);if(window.stepCrime)stepCrime(dt);
  near=null;for(const t of tables){if(t.vip)continue;const d=Math.hypot(kay.position.x-t.x,kay.position.z-t.z);if(d<4.3&&kay.position.z>t.z)near=t}
  if(Math.abs(kay.position.x-BAR.x)<3&&kay.position.z<BAR.z+3&&kay.position.z>BAR.z-1)near=BAR_SPOT;if(kay.position.z<-8)barMan();
+ if(kay.position.x>X0&&Math.abs(kay.position.x)>X1-(near?2.1:2.9))for(const m of slots)if(m.x*kay.position.x>0&&Math.abs(kay.position.z-m.z)<1.3){near=SLOT_SPOT;SLOT_SPOT.m=m}
  $('sit').style.display=near&&near.open?'flex':'none';
- const h=$('hint');if(near){const n=(near.name==='BACCARAT'?bseats:near.name==="HOLD'EM"?hseats:seats).filter(Boolean).length;h.textContent=near===BAR_SPOT?('DRINK BAR · '+(barSeats.filter(Boolean).length?barSeats.filter(Boolean).length+' AT THE BAR':BARN+' IS FREE')+' · TAP SIT'):near.open?(near.name+' · '+(n?n+(n>1?' PLAYERS':' PLAYER'):'EMPTY TABLE')+' · TAP SIT'):'COMING SOON';h.style.opacity=1}else h.style.opacity=0;
- const tt=performance.now()/1000;slots.forEach((s,i)=>s.color.setHSL(((i*.13+tt*.05)%1),.9,.55+.1*Math.sin(tt*3+i)).convertSRGBToLinear());
+ const h=$('hint');if(near){const n=(near.name==='BACCARAT'?bseats:near.name==="HOLD'EM"?hseats:seats).filter(Boolean).length;h.textContent=near===SLOT_SPOT?'LUCKY 7 SLOT · TAP SIT':near===BAR_SPOT?('DRINK BAR · '+(barSeats.filter(Boolean).length?barSeats.filter(Boolean).length+' AT THE BAR':BARN+' IS FREE')+' · TAP SIT'):near.open?(near.name+' · '+(n?n+(n>1?' PLAYERS':' PLAYER'):'EMPTY TABLE')+' · TAP SIT'):'COMING SOON';h.style.opacity=1}else h.style.opacity=0;
+ slotWall(dt);
 }
 // seated at the table: camera above and behind Kay, whole table in view (option B, 2026-12-04)
 let CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};
-// 휴대폰 블랙잭 카메라 [높이, 테이블에서 뒤로, 보는 높이, 보는 z, 화각]. 시험 ?bjc=3.4,6.8,.2,1.9,80
-const BJC=(new URLSearchParams(location.search).get('bjc')||'3.4,6.8,.2,1.9,80').split(',').map(Number);
+// 휴대폰 블랙잭 카메라 [높이, 테이블에서 뒤로, 보는 높이, 보는 z, 화각]. 시험 ?bjc=3,6.7,.4,1.55,76 (2026-12-26 사용자: 전 3.4,6.8,.2,1.9,80과 시안 A의 중간, 덜 내려다보게)
+// 휴대폰 1인칭 블랙잭 카메라 [눈높이, 테이블에서 뒤로, 보는 높이]. 2026-12-25 사용자 선택 A: 얼굴이 안 잘리게 조금 멀리(전 1.3,2.95,.5). 시험 ?fpc=1.3,3.25,.6
+const FPC=(new URLSearchParams(location.search).get('fpc')||'1.55,3.25,.85').split(',').map(Number);// 2026-12-25 카지노16: 사람 1.2배 뒤 케이 눈높이(약 1.55)에 맞춰 올림(전 1.3,3.25,.6)
+const BJC=(new URLSearchParams(location.search).get('bjc')||'3,6.7,.4,1.55,76').split(',').map(Number);
+// 1인칭 블랙잭·바카라: ① 키 큰 딜러도 머리가 안 잘리게 휴대폰에서 카메라 시선을 필요한 만큼만 위로 ② 시선은 고개 숙이기 대신 딜러를 앉히고 카메라를 케이 눈높이로 올려 맞춤(dealerSit·FPC). 2026-12-25 카지노16 사용자
+const _fv=new THREE.Vector3(),_fq=new THREE.Quaternion(),_fx=new THREE.Vector3(1,0,0),FPD={k:'',up:0};const FPTOP=+(new URLSearchParams(location.search).get('fptop')||.9);// 머리 꼭대기가 화면 위에서 5%보다 위로 안 가게(화면 좌표 -1~1의 .9)
+function fpDealer(T){const t=tables.find(t=>t.name===(CUR.kind==='bj'?'BLACKJACK':'BACCARAT')),d=t&&t.g.dealer,K=d&&d.K;if(!K||!K.B||!K.B.head)return;
+ const hb=K.B.head,hl=.21*d.scale.y;/* 머리 뼈(턱 높이)에서 정수리까지 */hb.getWorldPosition(_fv);const hx=_fv.x,hy=_fv.y,hz=_fv.z,top=hy+hl;
+ if(innerWidth<innerHeight){const c=(CUR.kind==='bac'&&BFC)||FPC,key=CUR.kind+d.ch+d.scale.y+'|'+(innerWidth/innerHeight).toFixed(3)+'|'+top.toFixed(1);
+  if(FPD.k!==key){FPD.k=key;FPD.up=0;for(let u=0;u<=1.2;u+=.03){FPD.up=u;cam.lookAt(T.x,c[2]+u,T.z+.3);cam.updateMatrixWorld();if(_fv.set(hx,top,hz).project(cam).y<=(CUR.kind==='bac'?FPTOP-.28:FPTOP-.2))break/* 머리 위에 안내 글씨 두 줄이 들어갈 자리를 남김(바카라는 기록판 아래로) */}}
+  cam.lookAt(T.x,c[2]+FPD.up,T.z+.3);cam.updateMatrixWorld();// 자리는 그대로 두고 시선만 필요한 만큼 위로
+  // 안내 글씨(BLACKJACK PAYS…, BACCARAT…·TAP A BOX…)가 얼굴을 가리지 않게 딜러 머리 바로 위에 둠(2026-12-25 카지노16 사용자 "얼굴 가린 텍스트는 머리 위로")
+  const sy=Math.round((1-_fv.set(hx,top+.05*d.scale.y,hz).project(cam).y)/2*innerHeight);if(FPD.sy!==sy||FPD.sk!==CUR.kind){FPD.sy=sy;FPD.sk=CUR.kind;
+   if(CUR.kind==='bj')$('rules').style.top=Math.max(92,sy-38)+'px';else{const t=Math.max(106,sy-58);$('bRules').style.top=t+'px';$('bHint').style.top=(t+38)+'px'}}}
+ else fpText0()}
+function fpText0(){if(FPD.sy==null)return;FPD.sy=null;for(const i of['rules','bRules','bHint'])$(i).style.top=''}
+const _q=n=>{const v=new URLSearchParams(location.search).get(n);return v?v.split(',').map(Number):null},BFC=_q('bfc'),B3C=_q('b3c'),HFC=_q('hfc');// 시험용: 휴대폰 바카라 1인칭 ?bfc=눈높이,뒤로,보는높이 · 3인칭 ?b3c=높이,뒤로,보는높이,보는앞뒤,시야각
 function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
+ if(CUR.kind==='slot'){slotWall(dt);return}
  const k=innerWidth>innerHeight?.72:1,T=CUR.T;// wide screens: closer so the seats spread out
  if(CUR.kind==='bar'){if(FP){cam.position.set(0,1.32,-17.05);cam.lookAt(0,1.45,-19.6)}else{cam.position.set(0,1.3+1.8*k,-12.9-1.2*(1-k));cam.lookAt(0,.95,-19.6)}cam.updateMatrixWorld();return}
  if(!FP&&innerWidth>innerHeight&&CUR.kind!=='bar'){cam.position.set(T.x,1.95,T.z+4.7);cam.lookAt(T.x,1.05,T.z-.4);cam.updateMatrixWorld();if(CUR.kind==='hold')return}// PC: back and low, the dealer's whole body above the table (option A, 2026-12-17)
  else if(CUR.kind==='hold'){const a=HOLD_A[KSEAT];// tags sit in a fixed row at the top, nothing to project
-  if(FP){cam.position.set(T.x+Math.sin(a)*2.95,1.3,T.z+Math.cos(a)*2.95);cam.lookAt(T.x,.5,T.z-.3)}
+  if(FP&&(HFC||k===1)){const c=HFC||FPC;/* 휴대폰 1인칭 홀덤: 블랙잭과 같은 눈높이(2026-12-25 카지노16 사용자 시안 A) */cam.position.set(T.x+Math.sin(a)*c[1],c[0],T.z+Math.cos(a)*c[1]);cam.lookAt(T.x,c[2],T.z-.3)}else if(FP){cam.position.set(T.x+Math.sin(a)*2.95,1.3,T.z+Math.cos(a)*2.95);cam.lookAt(T.x,.5,T.z-.3)}
   else if(k===1){cam.position.set(T.x,2.7,T.z+6.6);cam.lookAt(T.x,.8,T.z)}// phone portrait: lower, facing the dealer (option A, 2026-12-19)
   else{cam.position.set(T.x+.5,.2+5.2*k,T.z+2.6+4.8*k);cam.lookAt(T.x+.2,.2,T.z+1.6-(1-k)*1.6)}cam.updateMatrixWorld();return}
- if(innerWidth>innerHeight&&!FP){}else if(FP){cam.position.set(T.x,1.3,T.z+2.95);cam.lookAt(T.x,.5,T.z+.3)}// Kay's eyes on the stool
+ if(innerWidth>innerHeight&&!FP){}else if(FP){if(innerWidth>innerHeight&&CUR.kind==='bj'){cam.position.set(T.x,1.5,T.z+2.95);cam.lookAt(T.x,1.12,T.z-.3)}/* PC 1인칭 블랙잭: 사람이 1.2배라 딜러 머리가 잘려 눈높이·시선을 올림(2026-12-24 사용자 시안) */else if(CUR.kind==='bj'){const c=FPC;cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+.3)}else if(CUR.kind==='bac'&&innerWidth<innerHeight){const c=BFC||FPC;/* 휴대폰 1인칭 바카라: 블랙잭과 같게(2026-12-25 카지노16 사용자 시안 A) */cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+.3)}else{cam.position.set(T.x,1.3,T.z+2.95);cam.lookAt(T.x,.5,T.z+.3)}}// Kay's eyes on the stool
  else if(CUR.kind==='bj'){const c=BJC;cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+c[3]);if(cam.fov!==c[4]){cam.fov=c[4];cam.updateProjectionMatrix()}}// 휴대폰 블랙잭: 정면에서 딜러 가까이, 양옆 손님도 보이게(2026-12-19 카지노10 사용자 선택: 양옆 손님 보이기 우선)
- else{cam.position.set(T.x,.2+5.2*k,T.z+2.4+4.8*k);cam.lookAt(T.x,.2,T.z+2.4-(1-k)*1.6)}if(FP&&CUR.kind==='bj'&&innerWidth<innerHeight&&cam.fov!==62){cam.fov=62;cam.updateProjectionMatrix()}cam.updateMatrixWorld();
+ else if(CUR.kind==='bac'){const c=B3C||BJC;/* 휴대폰 3인칭 바카라: 블랙잭과 같게, 너무 위에서 보지 않게(2026-12-25 카지노16 사용자 시안 B) */cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+c[3]);if(c[4]&&cam.fov!==c[4]){cam.fov=c[4];cam.updateProjectionMatrix()}}
+ else{cam.position.set(T.x,.2+5.2*k,T.z+2.4+4.8*k);cam.lookAt(T.x,.2,T.z+2.4-(1-k)*1.6)}if(FP&&(CUR.kind==='bj'||CUR.kind==='bac')&&innerWidth<innerHeight&&cam.fov!==62){cam.fov=62;cam.updateProjectionMatrix()}if(FP&&(CUR.kind==='bj'||CUR.kind==='bac'))fpDealer(T);else fpText0();cam.updateMatrixWorld();
  // guest name tags and speech bubbles sit just above each 3D guest's head
  const tb=$(CUR.ov),W=tb.clientWidth,Hh=tb.clientHeight,ox=tb.getBoundingClientRect().left;// name tags may sit outside the centered column
  // first person: the guests sit beside Kay, out of view; their tags keep fixed spots at the sides
- if(FP){for(let i=0;i<2;i++){const el=$(CUR.seat+i),bb=$(CUR.bub[i]);el.style.left=el.style.right=el.style.top='';bb.style.top=bb.style.left=bb.style.right='';if(CUR.kind==='bac'){el.style.top='57%';bb.style.top='calc(57% + 44px)'}else{el.style.top='40%';bb.style.top='calc(40% + 112px)'}}return}
+ if(FP){for(let i=0;i<2;i++){const el=$(CUR.seat+i),bb=$(CUR.bub[i]);el.style.left=el.style.right=el.style.top='';bb.style.top=bb.style.left=bb.style.right='';if(CUR.kind==='bac'){el.style.top='57%';bb.style.top='calc(57% + 44px)'}else{el.style.top='47%';bb.style.top='calc(47% + 132px)'}bb.style.top='calc('+el.style.top+' - 30px)';bb.style[i?'right':'left']='12px';/* 바카라 오른쪽 대사가 왼쪽 끝에 나오던 것도 고침 *//* 양쪽 손님 대사는 이름 바로 위(2026-12-25 사용자 "왼쪽"·"우측사람도 마찬가지로") *//* 휴대폰 1인칭 블랙잭: 손님 카드가 초록 테이블 위에 놓이게(2026-12-24 사용자, 전 40%) */}return}
  for(let i=0;i<2;i++){const a=SEAT_A[i],el=$(CUR.seat+i),bb=$(CUR.bub[i]);
   const sx=T.x+Math.sin(a)*3.1,sz=T.z+Math.cos(a)*3.1;
   V3.set(sx,0,sz).project(cam);const x=(V3.x+1)/2*innerWidth-ox,y=(1-V3.y)/2*Hh;// under the stool
   V3.set(sx,1.75,sz).project(cam);const hy=(1-V3.y)/2*Hh;// above the head
-  el.style.left=Math.max(4-ox,Math.min(W+ox-116,x-56))+'px';el.style.right='auto';el.style.top=(y+14)+'px';
+  if(innerWidth>innerHeight&&CUR.kind==='bj'){// PC 3인칭 블랙잭: 손님 카드를 그 손님 앞 초록 테이블 위에(2026-12-24 사용자 "초록색 테이블 위에 올라가게") — 전에는 의자 발밑 기준이라 화면 아래 밖으로 나갔음
+   V3.set(T.x+Math.sin(a)*2.15,.9,T.z+Math.cos(a)*2.15).project(cam);const fx=(V3.x+1)/2*innerWidth-ox,fy=(1-V3.y)/2*Hh;
+   el.style.left=Math.max(4-ox,Math.min(W+ox-116,fx-56))+'px';el.style.right='auto';el.style.top=(fy-60)+'px'}
+  else{el.style.left=Math.max(4-ox,Math.min(W+ox-116,x-56))+'px';el.style.right='auto';el.style.top=(y+14)+'px'}
   bb.style.top=(hy-30)+'px';if(i)bb.style.right=Math.max(8-ox,W-x-70)+'px';else bb.style.left=Math.max(8-ox,x-70)+'px'}}
 viewUI();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(paused||document.hidden)return;if(vipMode)stepVip(dt);else if(tableOpen)stepTable(dt);else step(dt);R.render(scene,cam)}
@@ -961,8 +1101,10 @@ function soundStart(){if(!soundOn||SND||!window.CasinoSound)return;try{AC=AC||ne
 function soundStop(){if(SND){SND.stop();SND=null}}
 addEventListener('animationstart',e=>{if(SND&&/^deal/.test(e.animationName)){const n=performance.now();if(n-(window._cardT||0)>70){window._cardT=n;SND.card()}}});// card slide sound on every dealt card (2026-12-09)
 addEventListener('pointerdown',soundStart);addEventListener('keydown',soundStart);
-$('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else soundStop()};
+$('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else{soundStop();if(window.SlotSound)SlotSound.stop()}};
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
+// 휴대폰은 화면을 껐다 켜면 누르기 전에는 소리를 다시 못 켜는 일이 있다 → 화면을 누를 때마다 멈춰 있으면 다시 켠다(2026-12-24 사용자 "갑자기 음향이 안 나오는데")
+addEventListener('pointerdown',()=>{if(!soundOn)return;if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}},true);
 // ---------- title screen: ENTER goes full screen, starts the sound and opens the casino ----------
 (()=>{const t=$('ttl'),sc=t.querySelector('.sc');$('ttlChips').textContent='◉ '+fmt(S.chips);
  const fit=()=>{sc.style.transform='scale('+Math.min(innerWidth/390,innerHeight/844)+')'};fit();addEventListener('resize',fit);
@@ -980,7 +1122,7 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
   const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
   try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(_){}},true);
  addEventListener('keydown',e=>{if(open&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();e.stopImmediatePropagation();go()}},true)})();
-const sitDown=()=>{if(!near||!near.open)return;if(near===BAR_SPOT)openBar();else if(near.name==='BACCARAT')openBac();else if(near.name==="HOLD'EM")openHold();else openTable()};
+const sitDown=()=>{if(!near||!near.open)return;if(near===SLOT_SPOT)openSlot();else if(near===BAR_SPOT)openBar();else if(near.name==='BACCARAT')openBac();else if(near.name==="HOLD'EM")openHold();else openTable()};
 $('sit').onclick=sitDown;
 addEventListener('keydown',e=>{if(e.code==='Enter'&&!tableOpen&&near&&near.open)sitDown()});
 
@@ -988,8 +1130,8 @@ addEventListener('keydown',e=>{if(e.code==='Enter'&&!tableOpen&&near&&near.open)
 function checkBroke(){if(S.chips>=MIN_BET)return false;
  const can=S.refill!==today();$('brokeMsg').textContent=can?'Kay checks her pockets. The casino gives out free chips once a day.':'No more free chips today. The guests might tip you for a hand, though.';
  $('refill').style.display=can?'inline-block':'none';$('broke').style.display='flex';return true}
-$('refill').onclick=()=>{S.chips+=START;S.refill=today();save();showChips();$('broke').style.display='none';renderBet();renderBac();hRender()};
-$('brokeClose').onclick=()=>{$('broke').style.display='none';if(S.chips<MIN_BET&&tableOpen){if(CUR.kind==='bac')closeBac();else if(CUR.kind==='hold')closeHold();else closeTable()}}
+$('refill').onclick=()=>{S.chips+=START;S.refill=today();save();showChips();$('broke').style.display='none';renderBet();renderBac();hRender();slotUI()};
+$('brokeClose').onclick=()=>{$('broke').style.display='none';if(S.chips<MIN_BET&&tableOpen){if(CUR.kind==='slot')closeSlot();else if(CUR.kind==='bac')closeBac();else if(CUR.kind==='hold')closeHold();else closeTable()}}
 
 // ---------- blackjack ----------
 const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -1014,7 +1156,7 @@ function renderHands(){
  for(let i=shownD;i<D.length;i++)dh.appendChild(cardEl(D[i],i===1&&hole,true));
  if(shownHole&&!hole&&dh.children[1])dh.replaceChild(cardEl(D[1],false,true),dh.children[1]);
  shownP=P.length;shownD=D.length;shownHole=hole;
- ph.classList.toggle('many',P.length>4);dh.classList.toggle('many',D.length>4);
+ ph.classList.toggle('many',P.length>4);dh.classList.toggle('many',D.length>3);
  // Kay's row sits between the guests' name tags: overlap her cards so the row stays narrow
  {const avail=Math.max(150,$('table').clientWidth-250),n=P.length,m=n?Math.min(4,(avail/n-62)/2):4;[...ph.children].forEach(c=>c.style.margin='0 '+m+'px')}
  $('pTot').textContent=P.length?total(P):'–';
@@ -1024,7 +1166,7 @@ function renderHands(){
 const STC={ready:['#0008','#fff'],think:['#29d6ff','#062'],stand:['#ffd24a','#3a2200'],bust:['#d0102a','#fff'],win:['#7cff8a','#063'],lose:['#0008','#fff'],push:['#0008','#ffd24a'],bj:['#ffd24a','#3a2200']};
 function setSt(g,kind,txt){g.stK=kind;g.stT=txt}
 function renderSeat(i){const el=$('seat'+i),g=seats[i];
- if(!g){el.innerHTML='<div class="empty">EMPTY SEAT</div>';return}
+ if(!g){el.innerHTML='';return}
  const h=g.hand||[];let m='';h.forEach((c,k)=>{m+='<div class="mini'+(red(c)?' r':'')+(k>=(g.shown||0)?' in':'')+'">'+c.r+'<br>'+c.s+'</div>'});g.shown=h.length;
  const c=STC[g.stK||'ready'];
  el.innerHTML='<div class="minis">'+m+'</div><div class="av'+(g.turn?' turn':'')+'" style="background:'+hex(g.body)+';color:#fff;text-shadow:0 1px 2px #000">'+g.name[0]+'</div>'+
@@ -1038,12 +1180,40 @@ const gbT=[0,0];
 const DV={bj:CAST.bj?SP[CAST.bj].sv:'bf_alice',bac:CAST.bac?SP[CAST.bac].sv:'bm_daniel',hold:CAST.hold?SP[CAST.hold].sv:'af_kore'};// a friend dealer speaks in their own voice (2026-12-15)
 const DLN_BJ={deal:["Cards coming out.","Good luck, everyone.","Here we go."],bj:["Blackjack! Nicely done.","Twenty-one. Very nice."],dbust:["Dealer busts.","Too many for me."],
  dbj:["Dealer has blackjack. Sorry, folks."],win:["Player wins.","Nicely played."],push:["Push. Your bet stays."],house:["House takes this one.","Better luck next hand."]};
+// 1점 차로 갈린 판에만 나오는 말(2026-12-24 카지노14 사용자 "아슬아슬 딜러가 졌을 때 또는 이겼을 때 특별한 멘트", 후보 40줄 전부): dl 딜러가 짐·dw 딜러가 이김, kw·kl 케이가 받아침
+// 목소리: 딜러는 메이·미도리(casino/voice/mayparker·midori), 케이는 af_bella — tools/voice/casino_close.py
+const CLOSE={dl:["One point. One!","So close I could taste it.","You beat me by a hair, Kay.","One more pip and it was mine.","That one stings.","By one? Really?","I had you. Almost.","The cards love you tonight.","One point. I'll remember that.","Close only counts for you, it seems."],
+ dw:["By one. I'll take it.","That was close. Too close for you.","One point is still a win.","Just enough.","So close, Kay. So close.","The house wins by a whisker.","One point. That's all it takes.","Almost had me.","Tight one. My favorite kind.","A hair's width. Mine."],
+ kw:["One point is all I need.","Close? I call it perfect.","By one. On purpose.","Too close for you, not for me.","That's called timing.","I like it tight.","One point richer.","Did that hurt? It looked like it hurt.","Barely counts. Still counts.","Don't cry on the cards."],
+ kl:["One point. Seriously?","You're kidding me.","By one. Of course.","That's just rude.","I felt that one.","So close it's insulting.","One point. I want it back.","Fine. Enjoy your one point.","Next hand, I take that point back.","The table hates me."]};
 const DLN_BAC={deal:["No more bets.","Cards, please."],p:["Player wins.","Player, this time."],b:["Banker wins.","Banker takes it."],t:["It's a tie!"]};
 const DLN_HOLD={deal:["Blinds, please.","New hand. Good luck."],FLOP:["The flop."],TURN:["The turn."],RIVER:["And the river."],SHOWDOWN:["Let's see them."]};
 let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;hVoice(v,t)}
-let dT;function dsay(kind,k,p){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;hVoice(DV[kind],t);
- const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);if(+getComputedStyle(b).opacity>.1)return 1;b.textContent='Dealer: "'+t+'"';b.style.opacity=1;clearTimeout(dT);
- dT=setTimeout(()=>{if(b.textContent.startsWith('Dealer'))b.style.opacity=0},2400);return 1}
+let dT,dEnd=0;/* 목소리 없는 블랙잭 딜러 글씨가 떠 있는 때까지: 그동안 케이 say는 안 나옴. 목소리가 있으면 capWait가 뒤로 미룸 */function dsay(kind,k,p,txt){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=txt||pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;const a=hVoice(DV[kind],t);{const d=(tables.find(x=>x.g.dealer&&x.g.dealer.kind===kind)||{g:{}}).g.dealer;if(a&&d&&d.say&&window.Mouth)voiceTrack(a.__u).then(tr=>{if(tr&&curV===a)d.say(a,tr)})}   // 딜러 입 모양
+ const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);/* 케이 글씨가 떠 있어도 딜러 글씨로 바꿈(2026-12-25: 전에는 목소리만 나오고 글씨가 안 떴음) */if(kind==='bj')dEnd=a?0:performance.now()+2500;b.__cap=0;b.textContent=t;/* 2026-12-25 사용자 "딜러라고 쓸 필요 없고": 이름·따옴표 없이 대사만 */if(a)capRun(b,a,t);dealerBub(b,kind);b.style.opacity=1;clearTimeout(dT);
+ if(!a)dT=setTimeout(()=>{if(b.textContent===t)b.style.opacity=0},2400);return 1}
+// 딜러 자막: 목소리에 맞춰 단어가 하나씩 나옴(2026-12-25 카지노18 사용자 "음성에 맞게 부분적으로 나오게"). 목소리 없는 대사는 한 번에. 안 나온 단어도 자리는 차지해서 글씨가 움직이지 않음
+const CAP_LEAD=.06,CAP_HOLD=600;
+function capRun(b,a,t){const W=t.split(/\s+/),el=W.map((w,i)=>{const e=document.createElement('span');e.textContent=w;e.style.visibility='hidden';return e});
+ b.textContent='';el.forEach((e,i)=>{if(i)b.append(' ');b.append(e)});
+ let T=null,n=0;const t0=performance.now(),my=b.__cap={end:t0+2400+CAP_HOLD},upTo=k=>{while(n<k)el[n++].style.visibility=''},off=()=>{if(b.__cap===my){b.__cap=0;if(el[0].isConnected)b.style.opacity=0;for(const g of ['rules','bRules','bHint'])$(g).style.visibility=''}};
+ voiceTrack(a.__u).then(tr=>{T=tr?capTimes(W,tr.F,60):0});
+ (function tick(){if(b.__cap!==my)return;if(!el[0].isConnected)return off();const now=performance.now(),c=a.currentTime,mine=curV===a&&!a.error;
+  if(T===0||!mine||a.ended||(a.paused&&now-t0>1500))upTo(W.length);   // 소리를 못 읽거나 막히면 한 번에
+  else if(T)while(n<W.length&&c+CAP_LEAD>=T[n]&&c>0)upTo(n+1);
+  if(n<W.length)my.end=now+Math.max(0,(a.duration||2.4)-c)*1000+CAP_HOLD;else if(mine&&!a.ended&&!a.paused&&a.duration)my.end=now+(a.duration-c)*1000+CAP_HOLD;
+  clearTimeout(dGT);if(now>=my.end||now-t0>12000)return off();requestAnimationFrame(tick)})()}
+// 단어마다 말하기 시작하는 시각(초). F: Mouth.feats 결과. 문장부호는 소리가 잠깐 끊기는 틈에 맞추고, 그 사이는 단어 길이대로 소리 나는 시간만 나눔
+function capTimes(W,F,fps){const E=F.map(f=>f[0]+f[1]+f[2]+f[3]+f[4]),mx=E.slice().sort((x,y)=>x-y)[Math.floor(E.length*.95)]||1e-9,on=E.map(e=>10*Math.log10(e/mx+1e-12)>-30?1:0),a=on.indexOf(1),z=on.lastIndexOf(1)+1;if(a<0)return W.map(()=>0);
+ const wt=W.map(w=>{const s=w.toLowerCase().replace(/[^a-z]/g,'');return (s.replace(/e$/,'').match(/[aeiouy]+/g)||[1]).length+.5*s.length}),sum=(x,y)=>wt.slice(x,y).reduce((p,c)=>p+c,0),cnt=(x,y)=>{let c=0;for(let i=x;i<y;i++)c+=on[i];return c},gaps=[];
+ for(let i=a;i<z;i++)if(!on[i]){let j=i;while(!on[j])j++;if(j-i>=fps*.07)gaps.push([i,j]);i=j}
+ const parts=[];let k0=0,f0=a;for(let k=1;k<W.length;k++){if(!/[.,!?;:]["']?$/.test(W[k-1]))continue;const tot=cnt(f0,z),fr=sum(k0,k)/sum(k0,W.length);let best=null,bs=-1e9;
+  for(const g of gaps){if(g[0]<=f0)continue;const d=Math.abs(cnt(f0,g[0])/tot-fr),v=(g[1]-g[0])/fps-d;if(d<.15&&v>bs){bs=v;best=g}}
+  if(best){parts.push([k0,k,f0,best[0]]);k0=k;f0=best[1]}}parts.push([k0,W.length,f0,z]);
+ const T=[];for(const [x,y,p,q] of parts){const tot=cnt(p,q),s=sum(x,y);let need=0,c=0,i=p;for(let k=x;k<y;k++){while(i<q&&c<need/s*tot-1e-6)c+=on[i++];T.push(i/fps);need+=wt[k]}}return T}
+// 딜러 자막이 나오는 중이면 케이 대사는 끝난 뒤에(같은 글씨 칸을 써서 자막이 중간에 끊기지 않게)
+function capCut(b){if(!b.__cap)return;b.__cap=0;for(const g of ['rules','bRules','bHint'])$(g).style.visibility=''}   // 딜러 자막 바로 끊기
+function capWait(b,fn){const c=b.__cap;if(!c)return 0;const v=vForce;setTimeout(()=>{const o=vForce;vForce=v;fn();vForce=o},Math.max(60,c.end-performance.now()+40));return 1}
 function gsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(seats[i],GL,t,'bj');if(Math.random()<.5)vSay(seats[i]&&seats[i].v,t);const b=$(i?'gbubR':'gbubL');b.textContent=t;b.style.opacity=1;clearTimeout(gbT[i]);gbT[i]=setTimeout(()=>b.style.opacity=0,2200)}
 function guestWantsHit(g){const t=total(g.hand),up=cv(D[0]);if(g.style==='bold')return t<17||(t===17&&isSoft(g.hand));return t<12||(t<17&&up>=7)}
 
@@ -1066,7 +1236,23 @@ let pre=null;function setPre(k){pre=k;['hit','stand','dbl'].forEach(i=>$(i).clas
 const queue=k=>{if(st!=='others'&&st!=='deal')return false;setPre(pre===k?null:k);return true};
 function waiting(txt){$('waitTxt').textContent=txt;$('wait').style.display=txt?'block':'none'}
 let bubT;
-function say(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
+// 케이 대사는 화면 아래가 아니라 케이 등 위에(2026-12-23 사용자 요청). 1인칭(FP)이면 케이가 안 보이므로 원래 자리
+function kayBub(b){const st=b.style;st.padding=st.background=st.color=st.textShadow='';if(typeof FP!=='undefined'&&FP){['inset','left','right','top','bottom','width','max-width','transform','text-align'].forEach(k=>st.removeProperty(k));return}/* 2026-12-24: 브라우저가 top·left를 inset 한 줄로 묶어 정규식으로는 안 지워졌음 → 딜러 대사 뒤 케이 대사가 딜러 머리 위에 남던 것 */
+ const kp=kay.K&&kay.K.B&&kay.K.B.pelvis;if(kp)kp.getWorldPosition(V3);else{V3.set(0,.65,0);kay.localToWorld(V3)}V3.project(cam);/* 2026-12-24 사용자 "케이 엉덩이쯤": 등(1.18) → 골반 뼈 자리 */const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
+ st.left=((V3.x+1)/2*innerWidth-r.left)+'px';st.top=((1-V3.y)/2*innerHeight-r.top+4)+'px';st.right='auto';st.bottom='auto';st.width='max-content';st.maxWidth='230px';st.transform='translate(-50%,-50%)';st.textAlign='center'}
+// 딜러 대사는 딜러 머리 위에(2026-12-23 사용자 요청)
+const DBUB_UP=+(new URLSearchParams(location.search).get('dbup')||.16);/* 딜러 자막 높이(머리 뼈 위, m). 2026-12-25 사용자 "아래로 좀 내려서": .24→.16(비교 사진 두 번째를 고름). 시험 ?dbup= */
+let dGT;function dealerBub(b,kind){const T=tables.find(t=>t.name==={bj:'BLACKJACK',bac:'BACCARAT',hold:"HOLD'EM"}[kind]),f=T&&T.g.dfig;if(!f)return;const st=b.style,tall=innerWidth<innerHeight;
+ // 실제 머리(앉은 딜러) 바로 위, 상자 없이 흰 글씨만(2026-12-25 카지노17 사용자 "그냥 흰글씨만"). 전에는 선 키 1.76 고정이라 앉은 딜러와 안 맞았음
+ const h=f.K&&f.K.B&&f.K.B.head;if(h){h.getWorldPosition(V3);V3.y+=DBUB_UP*f.scale.y}else{V3.set(0,1.76,0);f.localToWorld(V3)}V3.project(cam);const r=b.offsetParent?b.offsetParent.getBoundingClientRect():{left:0,top:0};
+ st.right='auto';st.bottom='auto';st.left='0px';st.width='max-content';st.maxWidth=tall?'236px':'190px';st.padding='0 4px';st.background='none';st.color='#fff';st.textShadow='0 0 3px #000,0 0 3px #000,0 1px 6px #000,0 0 12px #000';st.transform='translate(-50%,-100%)';st.textAlign='center';
+ let x=(V3.x+1)/2*innerWidth,y=(1-V3.y)/2*innerHeight-2;const H=b.offsetHeight,w=b.offsetWidth/2;
+ if(tall){let lo=92;for(const e of document.querySelectorAll(kind==='bac'?'#road':kind==='hold'?'.htag':'.none')){const q=e.getBoundingClientRect();if(q.width&&q.bottom<y+20)lo=Math.max(lo,q.bottom+4)}y=Math.max(y,lo+H);// 위쪽 단추·기록판·이름표 아래로
+  let lim=innerWidth-6;if(kind==='bj'){const q=$('dHand').getBoundingClientRect(),l=$('dLbl').getBoundingClientRect();if(l.top<y&&q.bottom>y-H)lim=Math.min(q.width?q.left:1e9,innerWidth-106)-6}x=Math.max(w+6,Math.min(x,lim-w))}// 오른쪽 위 딜러 카드를 가리지 않게 왼쪽으로(2장 자리는 늘 비워 둠)
+ st.left=(x-r.left)+'px';st.top=(y-r.top)+'px';
+ // 같은 자리의 안내 글씨는 말하는 동안 숨김
+ const G=['rules','bRules','bHint'].map($);for(const g of G){const q=g.getBoundingClientRect();g.style.visibility=q.width&&q.top<y&&q.bottom>y-H?'hidden':''}clearTimeout(dGT);dGT=setTimeout(()=>G.forEach(g=>g.style.visibility=''),2500)}
+function say(t,p){if(p!==undefined&&Math.random()>p)return;if(performance.now()<dEnd)return;if(capWait($('bubble'),()=>say(t)))return;if(vForce){lastV=-1e9;hVoice('af_bella',t)}else if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600)}
 const pick=a=>a[Math.random()*a.length|0];
 // 케이 대사(2026-12-19 사용자 승인): CK 세 게임 공통, LN·LNB·LNH 게임 전용. 원문 목록 docs/KAY_LINES.md 카지노. 목소리 tools/voice/casino_tables.py·casino_holdem.py
 const CK={
@@ -1129,7 +1315,7 @@ function thinkLine(){const t=total(P);if(t>=17&&t<=19)say(mix(LN['think'+t],LN.t
 $('hit').onclick=async()=>{if(queue('hit'))return;if(st!=='play'||busy)return;busy=true;P.push(draw());renderHands();$('dbl').disabled=true;await wait(280);busy=false;
  const t=total(P);if(t>21)dealerPlay();else if(t===21)dealerPlay();else thinkLine()};
 $('stand').onclick=()=>{if(queue('stand'))return;if(st==='play'&&!busy)dealerPlay()};
-$('dbl').onclick=async()=>{if(queue('dbl'))return;if(st!=='play'||busy||P.length!==2||S.chips<bet)return;busy=true;S.chips-=bet;stake+=bet;save();showChips();$('leave').textContent='BET '+fmt(stake);
+$('dbl').onclick=async()=>{if(queue('dbl'))return;if(st!=='play'||busy||P.length!==2||S.chips<bet)return;busy=true;capCut($('bubble'));dEnd=0;if(curV)curV.pause();vForce=1;say('Double.');vForce=0;/* 2026-12-25 사용자 "더블 고르면 더블이라고 케이 음성": 늘 목소리(말하던 사람은 끊음) */S.chips-=bet;stake+=bet;save();showChips();$('leave').textContent='BET '+fmt(stake);
  P.push(draw());renderHands();await wait(350);busy=false;dealerPlay()};
 async function dealerPlay(){setStage('dealer');busy=true;hole=false;renderHands();await wait(550);
  const anyLive=(total(P)<=21&&!isBJ(P))||live().some(g=>total(g.hand)<=21&&!isBJ(g.hand));
@@ -1145,7 +1331,9 @@ function settle(){
  const net=pay-stake,sub=net>0?'+'+fmt(net):net<0?'−'+fmt(-net):'Bet returned';
  S.chips+=pay;save();showChips();
  const r=$('result');r.innerHTML=HEAD[k]+'<small>'+sub+'</small>';r.style.display='block';
- {const ds=dsay('bj',{bj:'bj',dbust:'dbust',dbj:'dbj',push:'push',win:'win'}[k]||'house',.45);setTimeout(()=>say(pick(LINE[k]),.7),ds?1700:0)}
+ const close1=(k==='win'||k==='lose')&&Math.abs(total(P)-total(D))===1;   // 1점 차: 딜러가 한마디, 케이가 받아침(늘 나옴)
+ if(close1){vForce=1;lastV=-1e9;const ds=dsay('bj','house',1,pick(k==='win'?CLOSE.dl:CLOSE.dw));vForce=0;setTimeout(()=>{vForce=1;if(curV&&!curV.paused&&!curV.ended)curT=-1e9;say(pick(k==='win'?CLOSE.kw:CLOSE.kl));vForce=0},ds?2700:0)}
+ else{const ds=dsay('bj',{bj:'bj',dbust:'dbust',dbj:'dbj',push:'push',win:'win'}[k]||'house',.45);setTimeout(()=>say(pick(LINE[k]),.7),ds?2700:0)}/* 딜러 글씨가 사라진 뒤 케이(1700→2700, 2026-12-25) */
  let talked=false;
  seats.forEach((g,i)=>{if(!g)return;const [gk,gp]=outcome(g.hand,g.bet),gn=gp-g.bet;g.turn=false;
   if(gk==='bust'){setSt(g,'bust','BUST')}
@@ -1157,10 +1345,19 @@ function shuffleSeats(){
  for(let i=0;i<2;i++){const g=seats[i];
   if(g&&Math.random()<.15){gsay(i,pick(GL.leave));seats[i]=null;startRoam(g)}
   else if(!g&&Math.random()<.3){const c=pickRoam(bjOK);if(c){roam.splice(roam.indexOf(c),1);seatGuest(i,c);gsay(i,pick(GL.join))}}}}
-$('next').onclick=()=>{if(st!=='done')return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
+// 판 사이 딜러 가슴춤(2026-12-23 카지노14 사용자 "중간중간에 랜덤으로 딜러가 가슴춤을 추고 다음판 시작"): NEXT HAND를 누르면 BJ_DANCE_P 확률로
+// 딜러가 어깨 털기(shimmy)를 BJ_DANCE_SEC초 추고 나서 거는 화면. 시험 ?dance=1이면 늘 춤. 춤추는 동안 dealerDance가 멈추지 않게 d.rd
+const BJ_DANCE_P=/[?&]dance=1/.test(location.search)?1:.03/* 사용자: 2026-12-23 .3→.15, 2026-12-24 .15→.075→.03("판 사이 딜러 춤: 3%") */,BJ_DANCE_SEC=4.5;let bjDanceOn=false;
+$('next').onclick=()=>{if(st!=='done'||bjDanceOn)return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
  shuffleSeats();resetSeats();
- bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()};
-function tableKey(e){const k=e.code;if(CUR.kind==='bar'){barKey(e);return}if(CUR.kind==='bac'){bacKey(e);return}if(CUR.kind==='hold'){holdKey(e);return}
+ const go=()=>{bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()},d=(tables.find(t=>t.name==='BLACKJACK')||{g:{}}).g.dealer;
+ if(d&&d.dance&&window.Moves&&window.DanceHips&&Math.random()<BJ_DANCE_P){bjDanceOn=true;d.rd=true;$('doneActs').style.display='none';
+  // 반은 가슴춤(shimmy), 반은 뒤돌아서 엉덩이춤(hips) — 2026-12-23 사용자 "돌아서서 엉덩이춤이랑 반반". 돌기 .45초 → 춤 → 다시 앞으로 .45초
+  const hips=Math.random()<.5,TURN=hips?450:0;if(d.rdBase==null)d.rdBase=d.rotation.y;if(hips)d.rdY=d.rdBase+Math.PI;
+  setTimeout(()=>d.dance(hips?'hips':'shimmy',BJ_DANCE_SEC),TURN);
+  setTimeout(()=>{d.rdY=d.rdBase;setTimeout(()=>{bjDanceOn=false;d.rd=false;d.rdY=null;d.rotation.y=d.rdBase;if(tableOpen&&CUR.kind==='bj'&&st==='done')go()},TURN)},TURN+BJ_DANCE_SEC*1000+200)}
+ else go()};
+function tableKey(e){const k=e.code;if(CUR.kind==='slot'){slotKey(e);return}if(CUR.kind==='bar'){barKey(e);return}if(CUR.kind==='bac'){bacKey(e);return}if(CUR.kind==='hold'){holdKey(e);return}
  if(st==='play'||st==='others'||st==='deal'){if(k==='KeyH')$('hit').click();if(k==='KeyS')$('stand').click();if(k==='KeyD')$('dbl').click()}
  else if(st==='bet'&&k==='Enter')$('deal').click();else if(st==='done'&&k==='Enter')$('next').click();
  if(k==='Escape')$('leave').click()}
@@ -1200,9 +1397,9 @@ const GLB={bet:["Banker. Always banker.","Player's due.","Feeling a tie tonight.
  join:["Mind if I sit?","Room for one more?"],leave:["Good luck, Kay.","I'm out. Have fun."]};
 const bgT=[0,0];
 function bgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(bseats[i],GLB,t,'bac');if(Math.random()<.5)vSay(bseats[i]&&bseats[i].v,t);const b=$(i?'bgbubR':'bgbubL');b.textContent=t;b.style.opacity=1;clearTimeout(bgT[i]);bgT[i]=setTimeout(()=>b.style.opacity=0,2200)}
-let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bBubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>b.style.opacity=0,2600)}
+let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;if(capWait($('bBubble'),()=>bsay(t)))return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bBubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600)}
 function renderBSeat(i){const el=$('bseat'+i),g=bseats[i];
- if(!g){el.innerHTML='<div class="empty">EMPTY SEAT</div>';return}const c=STC[g.stK||'ready'];
+ if(!g){el.innerHTML='';return}const c=STC[g.stK||'ready'];
  el.innerHTML='<div class="nm">'+g.name+'</div><div class="st" style="background:'+c[0]+';color:'+c[1]+'">'+(g.stT||'READY')+'</div>'}
 function renderBSeats(){renderBSeat(0);renderBSeat(1)}
 function renderBac(){
@@ -1331,18 +1528,22 @@ const GLH={think:["Hmm...","Let me think.","Decisions, decisions.","What do you 
  bust:["I'm busted. Good game.","That's my night."],join:["Deal me in.","Mind if I sit?"],leave:["Good luck, Kay.","I'm cashing out."]};
 // voices (Kokoro, tools/voice/casino_holdem.py): Kay af_bella, each guest its own g.v; files casino/voice/<v>/<slug>.mp3, fetched on first use
 const HWORD={check:"Check.",call:"Call.",bet:"Bet.",raise:"Raise.",fold:"Fold.",allin:"All in!"};
-const hVC={};let curV=null,curT=0;function hVoice(v,t){if(!soundOn||!v||!t)return;if(curV&&!curV.paused&&!curV.ended&&performance.now()-curT<8000)return;   // 한 번에 한 명만 소리(2026-12-20 사용자 "딜러나 손님들중 아무나 1명만 말한다 오디오안겹치게 나머지는 텍스트만") — 말하는 중이면 말풍선만
+const VOICE_P=.5;let vForce=0;/* vForce: 1점 차 대사는 늘 목소리(2026-12-24 사용자 선택 2) */const hVC={};let curV=null,curT=0;function hVoice(v,t){if(!soundOn||!v||!t)return;if(curV&&!curV.paused&&!curV.ended&&performance.now()-curT<8000)return;   // 한 번에 한 명만 소리(2026-12-20 사용자 "딜러나 손님들중 아무나 1명만 말한다 오디오안겹치게 나머지는 텍스트만") — 말하는 중이면 말풍선만
+ if(!vForce&&Math.random()>=VOICE_P)return;   // 2026-12-24 사용자 "음성이 너무 자주 나와서 지금의 절반만": 절반은 말풍선만
  const u='voice/'+v+'/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.mp3';
- lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));curV=a;curT=performance.now();a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
+ lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));curV=a;curT=performance.now();a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{});a.__u=u;return a}catch(e){}}
+// 목소리 파일 → 입 모양 값(Mouth.track), 파일마다 한 번만 계산(2026-12-25 카지노17)
+const hVT={};function voiceTrack(u){return hVT[u]||(hVT[u]=fetch(u).then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100).decodeAudioData(b,y,n))).then(b=>{const F=Mouth.feats(b.getChannelData(0),b.sampleRate,60),tr=Mouth.track(F,60,.8);tr.F=F;return tr}).catch(()=>{delete hVT[u];return null}))}
+window.__curV=()=>curV;
 let hst='done',HP=[],hBoard=[],hPot=0,hCurBet=0,hMinR=BB,hBtn=-1,hTurn=-1,hSize='half',hKayRes=null,hDeck=[],hStreet='',hShow=false,hKayLast='';
 const hbT={};
 function hgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(hseats[i],GLH,t,'hold');const b=document.querySelector('#htag'+i+' .hbub');if(!b)return;hVoice(hseats[i]&&hseats[i].v,t);b.textContent=t;b.style.opacity=1;clearTimeout(hbT[i]);hbT[i]=setTimeout(()=>{const x=document.querySelector('#htag'+i+' .hbub');if(x)x.style.opacity=0},2000);return 1}
-let hkT;function hsay(t,p){if(p!==undefined&&Math.random()>p)return;hVoice('af_bella',t);const b=$('hBubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(hkT);hkT=setTimeout(()=>b.style.opacity=0,2600);return 1}
+let hkT;function hsay(t,p){if(p!==undefined&&Math.random()>p)return;if(capWait($('hBubble'),()=>hsay(t)))return 1;hVoice('af_bella',t);const b=$('hBubble');b.textContent='Kay: "'+t+'"';kayBub(b);b.style.opacity=1;clearTimeout(hkT);hkT=setTimeout(()=>{if(b.textContent.startsWith('Kay'))b.style.opacity=0},2600);return 1}
 const kayP=()=>HP.find(p=>p.kay);
 const tmEl=(c,back)=>'<div class="tm'+(back?' b':red(c)?' r':'')+'">'+(back?'':c.r+'<small>'+c.s+'</small>')+'</div>';
 function hRenderTags(){[0,1,3].forEach(i=>{const el=$('htag'+i),g=hseats[i],p=HP.find(q=>q.i===i);
   const keep=el.querySelector('.hbub');const bub=keep?keep.outerHTML:'<div class="hbub"></div>';
-  if(!g){el.className='htag';el.innerHTML='<div class="empty">EMPTY SEAT</div>'+bub;return}
+  if(!g){el.className='htag';el.innerHTML=''+bub;return}
   el.className='htag'+(p&&p.fold?' fold':'')+(hTurn===i?' act':'')+(p&&p.won?' win':'');
   let cards='';if(p&&!p.fold&&p.hole.length)cards='<div class="tc">'+(hShow?p.hole.map(c=>tmEl(c)).join(''):tmEl(null,1)+tmEl(null,1))+'</div>';
   el.innerHTML='<div class="nm">'+g.name+(hBtn===i?'<span class="db">D</span>':'')+'</div><div class="stk">'+fmt(p?p.stack:g.hstack)+'</div><div class="hs '+(g.hc||'')+'">'+(g.hs||'')+'</div>'+cards+bub})}
@@ -1447,15 +1648,15 @@ let hFirst=false;// no one walks off on the first hand after Kay sits down
 function hFill(){const f=hFirst;hFirst=false;for(const i of[0,1,3]){const g=hseats[i];
   if(g&&(g.hstack<BB||!f&&Math.random()<.12)){hgsay(i,pick(g.hstack<BB?GLH.bust:GLH.leave));hseats[i]=null;g.hstack=0;g.hs='';startRoam(g)}
   else if(!g&&Math.random()<.3)hJoin(i)}
- if(!hseats.some(Boolean))hJoin([0,1,3][Math.random()*3|0]);hRenderTags()}
-function hJoin(i){const c=pickRoam();if(!c)return;roam.splice(roam.indexOf(c),1);c.hs='';c.hc='';seatHold(i,c);hgsay(i,pick(GLH.join))}
+ if(!hseats.some(Boolean))hJoin([0,1,3][Math.random()*3|0],1);hRenderTags()}
+function hJoin(i,any){const c=pickRoam(null,any);if(!c)return;roam.splice(roam.indexOf(c),1);c.hs='';c.hc='';seatHold(i,c);hgsay(i,pick(GLH.join))}
 function openHold(){CUR={kind:'hold',T:HOLD_TABLE,ov:'hold'};tableOpen=true;
  roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});const a=HOLD_A[KSEAT];
  kay.position.set(HOLD_TABLE.x+Math.sin(a)*3.1,-.05,HOLD_TABLE.z+Math.cos(a)*3.1);kay.rotation.y=a+Math.PI;kay.play('sit',1);
  if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('hold').style.display='block';holdPillar(false);
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
  // an empty-ish table fills up a little when Kay sits down
- if(hseats.filter(Boolean).length<2){const f=[0,1,3].filter(i=>!hseats[i]);hJoin(f[Math.random()*f.length|0])}
+ if(hseats.filter(Boolean).length<2){const f=[0,1,3].filter(i=>!hseats[i]);hJoin(f[Math.random()*f.length|0],1)}
  hFirst=true;hseats.forEach(g=>{if(g){g.hs='';g.hc=''}});HP=[];hBoard=[];hPot=0;hStreet='';hShow=false;hst='done';$('hResult').style.display='none';hRender();checkBroke()}
 function closeHold(){tableOpen=false;$('hold').style.display='none';holdPillar(true);
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
@@ -1527,10 +1728,63 @@ function closeBar(){tableOpen=false;$('bar').style.display='none';clearTimeout(b
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
  kay.position.set(BAR.x,0,-15.9);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
 $('barLeave').onclick=closeBar;
+// ---------- slot machines (2026-12-24 사용자 선택 1111) ----------
+// 릴 3개·가운데 한 줄. 배수는 건 돈의 몇 배를 돌려주는지(건 돈 포함). 돌려받는 비율은 SL_W 무게로 정함 — 계산은 tools/casino_slot_rtp.js
+const SL_SYM=['seven','bar','bell','cherry','lemon'],SL_W=[163,200,250,270,117],SL_PAY=[50,20,10,5,0],SL_CH2=2,SL_BETS=[5,25,100];
+const SL_SVG={
+ seven:'<path d="M18 14h66v16L52 90H28l30-56H18z" fill="#e0142f" stroke="#5a0010" stroke-width="5" stroke-linejoin="round"/><path d="M24 20h54" stroke="#ff9aa8" stroke-width="4" stroke-linecap="round"/>',
+ bar:'<rect x="6" y="30" width="88" height="40" rx="8" fill="#16161c" stroke="#ffd24a" stroke-width="5"/><path d="M20 40v20h9a5 5 0 0 0 0-10a5 5 0 0 0 0-10zM20 50h9M40 60l7-20l7 20M43 53h8M62 60V40h8a5.5 5.5 0 0 1 0 11h-8M70 51l6 9" fill="none" stroke="#ffd24a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>',
+ bell:'<path d="M50 12c-18 0-26 14-26 32 0 16-6 22-12 28h76c-6-6-12-12-12-28 0-18-8-32-26-32z" fill="#ffc21a" stroke="#8a5a00" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="82" r="9" fill="#8a5a00"/><path d="M36 26c-4 6-5 12-5 18" stroke="#fff3b0" stroke-width="5" stroke-linecap="round" fill="none"/>',
+ cherry:'<path d="M34 62C36 36 52 20 74 12M68 62C66 40 68 24 74 12" fill="none" stroke="#2f8a2f" stroke-width="5" stroke-linecap="round"/><path d="M74 12c10-4 18 0 20 8-10 4-18 0-20-8z" fill="#3fb34a"/><circle cx="32" cy="70" r="19" fill="#e0142f" stroke="#7a0012" stroke-width="4"/><circle cx="68" cy="72" r="19" fill="#e0142f" stroke="#7a0012" stroke-width="4"/><circle cx="26" cy="64" r="5" fill="#ff9aa8"/><circle cx="62" cy="66" r="5" fill="#ff9aa8"/>',
+ lemon:'<ellipse cx="50" cy="52" rx="38" ry="28" fill="#ffe14a" stroke="#8a7a00" stroke-width="5"/><path d="M12 52c-6 0-8-3-8-3M88 52c6 0 8-3 8-3" stroke="#8a7a00" stroke-width="5" stroke-linecap="round"/><path d="M28 40c8-8 20-10 30-8" stroke="#fff8c0" stroke-width="5" stroke-linecap="round" fill="none"/>'};
+const slSvg=i=>'<svg viewBox="0 0 100 100">'+SL_SVG[SL_SYM[i]]+'</svg>';
+const SL_IMG=SL_SYM.map((k,i)=>{const im=new Image();im.onload=()=>slots.forEach(m=>m.t=0);im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">'+SL_SVG[k]+'</svg>');return im});
+const slRoll=()=>{let r=Math.random()*1000;for(let i=0;i<5;i++){r-=SL_W[i];if(r<0)return i}return 4};
+function slPayout(r){if(r[0]===r[1]&&r[1]===r[2])return SL_PAY[r[0]];return r.filter(x=>x===3).length===2?SL_CH2:0}
+// 벽의 기계 화면: 흰 릴 3칸에 그림. 몇 초마다 새로 돌고, 케이가 앉은 기계는 케이의 결과를 보여 준다
+function slotDraw(m){const g=m.cv.getContext('2d');g.fillStyle='#1a0f08';g.fillRect(0,0,168,120);
+ for(let i=0;i<3;i++){const x=6+i*54;g.fillStyle='#fff';g.fillRect(x,8,48,104);const im=SL_IMG[m.r[i]];if(im.complete&&im.naturalWidth)g.drawImage(im,x+2,38,44,44)}
+ g.fillStyle='#ff3d8b';g.fillRect(2,58,164,3);m.m.map.needsUpdate=true}
+function slotWall(dt){for(const m of slots){m.t-=dt;if(m.t>0)continue;m.t=3+Math.random()*7;if(!(tableOpen&&CUR.kind==='slot'&&SLOT_SPOT.m===m))m.r=[slRoll(),slRoll(),slRoll()];slotDraw(m)}}
+let slBet=+(localStorage.getItem('ca-casino-slotbet'))||25,slBusy=false,slRes=[0,1,2],slTm=[];if(!SL_BETS.includes(slBet))slBet=25;
+function slSnd(n){if(soundOn&&AC&&window.SlotSound){if(typeof n==='number')SlotSound.win(AC,n);else SlotSound.play(AC,n)}}// casino/slot_sound.js. 숫자면 당첨 배수
+function slotFit(){const k=Math.min(innerWidth/390,innerHeight/844);$('slotS').style.transform='scale('+k+')'}
+addEventListener('resize',slotFit);
+function slotStrip(i,cells){const st=document.querySelectorAll('#slot .slStrip')[i];st.innerHTML=cells.map(c=>'<div>'+slSvg(c)+'</div>').join('');return st}
+function slotUI(){const b=$('slBets');if(!b)return;b.innerHTML=SL_BETS.map((v,i)=>'<button class="'+(v===slBet?'on':'')+'" data-v="'+v+'"'+(slBusy||S.chips<v?' disabled':'')+'>$'+v+'</button>').join('');
+ b.querySelectorAll('button').forEach(x=>x.onclick=()=>{slBet=+x.dataset.v;slSnd('bet'+SL_BETS.indexOf(slBet));try{localStorage.setItem('ca-casino-slotbet',slBet)}catch(e){}slotUI()});
+ $('slSpin').disabled=slBusy||S.chips<slBet}
+function slotPayTable(){const row=(i,n,txt,x)=>'<div><span>'+Array(n).fill(slSvg(i)).join('')+(txt||'')+'</span><b>×'+x+'</b></div>';
+ $('slPay').innerHTML=row(0,3,'',SL_PAY[0])+row(1,3,'',SL_PAY[1])+row(2,3,'',SL_PAY[2])+row(3,3,'',SL_PAY[3])+row(3,2,' &nbsp;ANY TWO',SL_CH2)}
+function openSlot(){const m=SLOT_SPOT.m;if(!m)return;if(soundOn&&window.SlotSound)SlotSound.prep(AC);CUR={kind:'slot',T:{x:m.x,z:m.z}};tableOpen=true;
+ kay.position.set(m.side*(X1-1.7),0,m.z);kay.rotation.y=m.side>0?Math.PI/2:-Math.PI/2;kay.play('idle',1);
+ bubG=null;$('npcBub').style.display='none';$('slot').style.display='block';slotFit();
+ ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
+ slBusy=false;$('slot').classList.remove('win');$('slMsg').textContent='';$('slMsg').style.color='#ffd24a';slRes=m.r.slice();
+ for(let i=0;i<3;i++){const st=slotStrip(i,[slRoll(),slRes[i],slRoll()]);st.style.transition='none';st.style.transform='translateY(-1px)'}
+ slotPayTable();showChips();slotUI();if(S.chips<SL_BETS[0])checkBroke()}
+function closeSlot(){if(window.SlotSound)SlotSound.stop();slSnd('leave');tableOpen=false;slTm.forEach(clearTimeout);slTm=[];slBusy=false;$('slot').style.display='none';
+ ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
+ kay.play('idle',1);yaw=kay.rotation.y;camSnap();resize()}
+$('slLeave').onclick=closeSlot;
+function slotSpin(){if(slBusy||!tableOpen||CUR.kind!=='slot')return;if(S.chips<slBet){const lo=SL_BETS.filter(v=>v<=S.chips).pop();if(lo){slBet=lo;slotUI()}else checkBroke();return}
+ slBusy=true;S.chips-=slBet;save();showChips();slotUI();$('slot').classList.remove('win');$('slMsg').textContent='';
+ const bet=slBet,r=[slRoll(),slRoll(),slRoll()],prev=slRes;slRes=r;
+ for(let i=0;i<3;i++){const n=14+i*7,cells=[slRoll(),r[i],slRoll()];for(let k=0;k<n;k++)cells.push(slRoll());cells.push(slRoll(),prev[i],slRoll());
+  const st=slotStrip(i,cells),off=(cells.length-3)*84,d=900+i*450;st.style.transition='none';st.style.transform='translateY('+(-off-1)+'px)';st.offsetHeight;
+  st.style.transition='transform '+d+'ms cubic-bezier(.18,.7,.3,1.04)';st.style.transform='translateY(-1px)';}
+ if(window.SlotSound)SlotSound.stop();slSnd('lever');slSnd('spin');/* 릴 소리는 위 멈추는 시간 d에 맞춰 만들어 둠(slot_sound.js REELS) */
+ slTm.push(setTimeout(()=>{const x=slPayout(r),win=x*bet;slBusy=false;if(SLOT_SPOT.m){SLOT_SPOT.m.r=r.slice();slotDraw(SLOT_SPOT.m)}
+  if(win){S.chips+=win;save();showChips();$('slot').classList.add('win');$('slMsg').style.color='#ffd24a';$('slMsg').textContent=(x>=50?'JACKPOT!  ':'')+'WIN '+fmt(win);slSnd(x)}
+  else{$('slMsg').style.color='#8f84a8';$('slMsg').textContent='TRY AGAIN'}
+  slotUI();if(S.chips<SL_BETS[0])slTm.push(setTimeout(checkBroke,700))},900+2*450+120))}
+$('slSpin').onclick=slotSpin;
+function slotKey(e){const k=e.code;if(k==='Escape')closeSlot();else if(k==='Space'||k==='Enter'){e.preventDefault();slotSpin()}else{const n=+k.replace('Digit','');if(n>=1&&n<=3&&!slBusy&&S.chips>=SL_BETS[n-1]){slBet=SL_BETS[n-1];slSnd('bet'+(n-1));slotUI()}}}
+
 function barKey(e){const k=e.code,n=+k.replace('Digit','');
  if(k==='Escape')closeBar();else if(n>=1&&n<=DRINKS.length)barOrder(n-1)}
 
 addEventListener('pagehide',save);
 </script>
-<script src="crime.js?v=3"></script>
+<script src="crime.js?v=4"></script>
 </body></html>

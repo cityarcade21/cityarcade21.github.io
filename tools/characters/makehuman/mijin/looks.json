@@ -1,0 +1,50 @@
+{
+ "_": "미진 겉모습(2026-12-25). 머리는 사용자가 다시 고르기로 함(후보 A~D), 머리색은 얼굴 사진의 갈색",
+ "hairc": [
+  92,
+  62,
+  45
+ ],
+ "hair": {
+  "A": {
+   "name": "긴 생머리 + 시스루뱅",
+   "dir": "hair/long01"
+  },
+  "B": {
+   "name": "굵은 웨이브 롱",
+   "dir": "comm/h176"
+  },
+  "C": {
+   "name": "하이 포니테일",
+   "dir": "hair/ponytail01"
+  },
+  "D": {
+   "name": "똑단발 + 풀뱅",
+   "dir": "comm/h1681"
+  }
+ },
+ "outfit": {
+  "N": {
+   "name": "맨몸(몸선 확인용, 사진은 스크래치에서만)",
+   "parts": [],
+   "shoes": null
+  }
+ },
+ "body": {
+  "B": {
+   "name": "모델형 → 보통 비율(2026-12-18 사용자 \"155가 왜이리 커보여\" \"보통 비율로 수정\": 다리 늘림 뺌, 머리 원래 크기) / 살 붙임(사용자 \"조금 살 붙이기\"): 41.1kg, 31.5-22.6-22.1-35.5인치 / 중간(사용자 \"아까랑 지금이랑의 중간\")",
+   "macrodetails/universal-female-young-averagemuscle-maxweight": 0.5,
+   "macrodetails/universal-female-young-maxmuscle-averageweight": 0,
+   "macrodetails/universal-female-young-averagemuscle-minweight": 0.275,
+   "torso/measure-waist-circ-decr": 0.85,
+   "legs/measure-thigh-circ-incr": 0,
+   "legs/measure-calf-circ-incr": 0,
+   "breast/breast-dist-decr": 0.7,
+   "breast/breast-trans-up": 0.6,
+   "breast/breast-volume-vert-up": 0.4,
+   "torso/measure-hips-circ-incr": 0,
+   "torso/measure-hips-circ-decr": 0.15
+  }
+ },
+ "default_body": "B"
+}

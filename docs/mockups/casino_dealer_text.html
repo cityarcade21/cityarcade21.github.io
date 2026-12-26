@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>딜러 대사 자리 시안</title>
+<style>
+body{margin:0;background:#15151a;display:flex;gap:20px;padding:20px;width:max-content;font-family:Inter,Arial,sans-serif;color:#fff}
+h2{font:700 21px 'WenQuanYi Zen Hei',sans-serif;margin:0 0 10px;text-align:center}
+.p{position:relative;width:390px;height:844px;border-radius:26px;overflow:hidden;background:linear-gradient(#0c0610,#1c0b1e 180px,#1b0a20 330px,#4a0f24 331px,#3a0c1e 480px)}
+.b{position:absolute;border:2px solid #555;border-radius:16px;background:#0009;font:800 14px Arial;padding:9px 12px;top:44px}
+.sg{position:absolute;top:114px;width:100%;text-align:center;font:900 27px Arial;color:#a82d62;text-shadow:0 0 12px #d13b80;white-space:nowrap}
+.sh{position:absolute;left:55px;width:280px;height:5px;background:#a8683a}.sh:before{content:'';position:absolute;left:8px;right:8px;bottom:5px;height:15px;background:repeating-linear-gradient(90deg,#3f9fc0 0 7px,#0000 7px 22px,#7a4fc0 22px 29px,#0000 29px 44px,#c03f74 44px 51px,#0000 51px 66px)}
+svg.d{position:absolute;left:95px;top:165px}
+.tb{position:absolute;left:-60px;right:-60px;top:478px;height:500px;border-radius:50% 50% 0 0/60px;background:linear-gradient(#24573a,#0b2016 260px);border-top:6px solid #4a2a14}
+.c{position:absolute;background:#fff;border-radius:6px;color:#111;font:800 17px Arial;box-shadow:-2px 2px 5px #0006;padding:4px 6px;box-sizing:border-box}.c i{position:absolute;right:4px;bottom:2px;font:19px Arial}
+.l{position:absolute;font:800 14px Arial}.l b{background:#000a;color:#ffd75e;border-radius:12px;padding:3px 10px;margin-left:6px}
+.bt{position:absolute;left:15px;right:15px;top:756px;height:60px;border-radius:14px;background:#ee4f8b;text-align:center;font:900 18px/60px Arial}
+.t{position:absolute;z-index:3;text-align:center;box-sizing:border-box}
+.A{left:56px;width:200px;bottom:686px;background:#000b;border-radius:14px;padding:9px 12px;font:700 14px/18px Arial}
+.B{left:48px;width:206px;bottom:690px;background:#fff;color:#1a1020;border-radius:16px;padding:9px 12px;font:700 14px/18px Arial;box-shadow:0 3px 10px #0008}
+.B:after{content:'';position:absolute;right:52px;bottom:-11px;border:11px solid #0000;border-top-color:#fff;border-bottom:0}
+.C{left:20px;right:20px;bottom:716px;font:800 16px/20px Arial;color:#ffe08a;text-shadow:0 0 4px #000,0 0 4px #000,0 2px 6px #000,0 0 10px #000}
+.D{left:15px;right:15px;bottom:718px;background:#12081acc;border:1.5px solid #ffcf5e;border-radius:12px;padding:7px 10px;font:700 14px/18px Arial}
+.D:after{content:'';position:absolute;left:50%;margin-left:-8px;bottom:-9px;border:8px solid #0000;border-top-color:#ffcf5e;border-bottom:0}
+</style><script>
+const L=[['A','검은 상자, 머리 바로 위','A','Dealer: "You came back.<br>I hoped you would."'],['B','흰 말풍선(꼬리)','B','You came back.<br>I hoped you would.'],['C','상자 없이 금색 글씨','C','"You came back. I hoped you would."'],['D','머리 위 넓은 띠','D','You came back. I hoped you would.']];
+document.write(L.map(([k,n,c,t])=>`<div><h2>${k}. ${n}</h2><div class="p"><div class="sg" style="${c==='A'||c==='B'||1?'opacity:.55':''}">CITY ARCADE CASINO</div>
+<div class="sh" style="top:210px"></div><div class="sh" style="top:237px"></div><div class="sh" style="top:264px"></div>
+<div class="b" style="left:15px;border-color:#ffd75e;color:#ffd75e;border-radius:22px">● $1,150</div><div class="b" style="right:113px">1P</div><div class="b" style="right:15px">✕ LEAVE</div>
+<svg class="d" width="200" height="330" viewBox="0 0 200 330"><path d="M22 330C16 220 24 140 62 124L88 112h24l26 12c38 16 46 96 40 206z" fill="#17171f"/><path d="M80 114l20 60 20-60z" fill="#f4f1ea"/><path d="M88 122l12 7 12-7v14l-12-6-12 6z" fill="#c02448"/><rect x="88" y="88" width="24" height="32" rx="9" fill="#b57f62"/><ellipse cx="100" cy="66" rx="27" ry="36" fill="#c68f70"/><path d="M70 66C66 24 82 14 100 14s34 10 30 52c-4-18-12-28-30-28s-26 10-30 28z" fill="#5a321f"/><circle cx="100" cy="12" r="13" fill="#5a321f"/><g fill="none" stroke="#d6ab4c" stroke-width="1.6"><circle cx="89" cy="66" r="8.5"/><circle cx="111" cy="66" r="8.5"/><path d="M97 66h6"/></g><circle cx="89" cy="66" r="2.4"/><circle cx="111" cy="66" r="2.4"/><ellipse cx="100" cy="87" rx="7" ry="4" fill="#7c2430"/></svg>
+<div class="tb"></div><div class="l" style="right:15px;top:131px">DEALER<b>16</b></div>${['4','2','7','3'].map((x,i)=>`<div class="c" style="left:${265+i*22}px;top:156px;width:44px;height:62px">${x}<i>${i===3?'♠':''}</i></div>`).join('')}
+<div class="l" style="left:155px;top:603px">KAY<b>16</b></div><div class="c" style="left:123px;top:630px;width:67px;height:95px;font-size:25px">7<i style="font-size:28px">♠</i></div><div class="c" style="left:199px;top:630px;width:67px;height:95px;font-size:25px">9<i style="font-size:28px">♠</i></div><div class="bt">HIT / STAND</div>
+<div class="t ${c}">${t}</div></div></div>`).join(''))</script>

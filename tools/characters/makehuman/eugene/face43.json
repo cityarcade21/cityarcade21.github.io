@@ -1,0 +1,68 @@
+{
+ "no": 43,
+ "name": "둥근 얼굴 일자 눈썹",
+ "iris": [
+  80,
+  52,
+  36
+ ],
+ "race": {
+  "asian": 0.5,
+  "caucasian": 0.5
+ },
+ "rx": 1,
+ "t": {
+  "head/head-round": 0.6,
+  "cheek/cheek-volume-incr": 0.4,
+  "eyes/eye-scale-incr": 0.4,
+  "eyes/eye-corner2-down": 0.3,
+  "nose/nose-scale-vert-decr": 0.3,
+  "mouth/mouth-scale-horiz-decr": 0.4,
+  "mouth/mouth-upperlip-volume-decr": 0.2
+ },
+ "look": {
+  "skin": [
+   1,
+   1,
+   1
+  ],
+  "lip": [
+   240,
+   135,
+   120
+  ],
+  "la": 0.6,
+  "blush": [
+   250,
+   170,
+   150
+  ],
+  "ba": 0.3,
+  "shadow": [
+   0,
+   0,
+   0
+  ],
+  "sa": 0,
+  "liner": 0.15,
+  "lash": 0.9,
+  "lc": [
+   40,
+   28,
+   22
+  ],
+  "brow": [
+   95,
+   70,
+   50
+  ],
+  "bt": 0,
+  "geo": [
+   1.2,
+   -0.05,
+   0,
+   1.05
+  ],
+  "freckle": 0
+ }
+}
