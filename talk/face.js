@@ -23,10 +23,13 @@ function apply(w,op,ro){for(const {o,m,body} of GS){const a=body?mo.o0:o.g.attri
   for(const k in w){const U=m.morph[k],v=w[k];if(!U||!v)continue;const I=U.i,D=U.d;for(let j=0;j<I.length;j++){const q=I[j]*3;a[q]+=D[3*j]*v;a[q+1]+=D[3*j+1]*v;a[q+2]+=D[3*j+2]*v}}
   if(!body)o.g.attributes.position.needsUpdate=true}
  mo.set(op,ro);FaceNorm.apply(bodyG,morph,o0)}
+/* 옷: 한 벌 모델(브라탑·정장·목폴라)이 없으면 댄스게임처럼 옷 목록(outfits/dance_list.json)의 옷을 입힌다 */
+async function loadFit(fit){if(/^(brasuit|suit|turtleneck)$/.test(fit||''))return Dance.load('midori',fit+'_game.json',null);
+ const L=await fetch('../chars/midori/outfits/dance_list.json').then(r=>r.json()),o=L.find(o=>o.id===fit)||L.find(o=>o.id==='cocktail_02');return Dance.load('midori','midori_game.json',{...o,heels:'kal_heels_black.jpg'})}
 async function start(cv,fit){
  /* 그림을 blob으로 받아 어느 주소에서 열려도 WebGL에 쓸 수 있게 한다 */
  T.TextureLoader.prototype.load=function(u,ok,_,no){const t=new T.Texture();fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.blob()}).then(b=>{const i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true;ok&&ok(t)};i.onerror=no;i.src=URL.createObjectURL(b)}).catch(no);return t};
- const M=await Dance.load('midori',/^(suit|turtleneck)$/.test(fit)?fit+'_game.json':FILE,null),bo=M.G.find(o=>o.name==='body');bodyG=bo.g;
+ const M=await loadFit(fit),bo=M.G.find(o=>o.name==='body');bodyG=bo.g;
  mo=Mouth.setup(M,bo.g,null,{id:'midori',srgb:1});o0=Float32Array.from(mo.o0);if(mo.cover)mo.cover();
  morph=M.meshes.find(x=>x.name==='body').morph;FaceNorm.addSmile(morph,o0,.55,.2);for(const o of M.G)o.mat.emissive.setHex(0x343434);
  {const a=M.G.find(o=>o.name==='brows').g.attributes.position.array;for(let j=0;j<a.length;j+=3){const t=Math.min(1,Math.max(0,(.36-Math.abs(a[j]))/.24));a[j+1]+=.02*t*t*(3-2*t)}}
