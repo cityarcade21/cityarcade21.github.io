@@ -84,6 +84,20 @@ for m in O['meshes']:
     bf=F[big[F].all(1)];ids=np.where(big)[0];mp=-np.ones(len(P),int);mp[ids]=np.arange(len(ids));P[ids]=clear(smooth(clear(smooth(P[ids],mp[bf],10),MINC),mp[bf],3),MINC)
     OS=P[sat];P,U,F,SI,SW=keep(P,U,F,SI,SW,kv);big=big[kv];satn=[];nold=len(P);newP=[];newU=[];newF=[];off=nold
     if top:
+        # 브라 윗선을 깊게 팜(사용자 그림): 컵 꼭대기(바깥 위)에서 가운데 아래(컵 높이의 PLG)까지 살짝 처진 곡선 위쪽을 잘라 냄. 잘린 가장자리 점은 곡선 위로 옮겨 매끈하게
+        PLG=float(os.environ.get('PLG',.34));PW=float(os.environ.get('PW',1.3));cl=P[big,1].min();Hc=np.ptp(P[big,1]);d=np.full(len(P),-1.)
+        for sg in(-1,1):
+            ix=np.where(big&(P[:,0]*sg>0))[0];q=P[ix];ia=np.argmax(q[:,1]);xa,ya=abs(q[ia,0]),q[ia,1];yg=cl+PLG*Hc;xg=np.abs(q[np.abs(q[:,1]-yg)<.06,0]).min()
+            dd=q[:,1]-(yg+(ya-yg)*np.clip((np.abs(q[:,0])-xg)/(xa-xg),0,1)**PW);dd[np.abs(q[:,0])>=xa]=-1;d[ix]=dd
+        ab=d>1e-4;mv={}
+        for f in F[ab[F].any(1)&~ab[F].all(1)]:
+            for a_,b_ in((f[0],f[1]),(f[1],f[2]),(f[2],f[0]),(f[1],f[0]),(f[2],f[1]),(f[0],f[2])):
+                if not ab[a_] and ab[b_]:
+                    s_=-d[a_]/(d[b_]-d[a_])
+                    if a_ not in mv or s_<mv[a_][0]:mv[a_]=(s_,b_)
+        P0,U0=P.copy(),U.copy()
+        for a_,(s_,b_) in mv.items():P[a_]=P0[a_]+s_*(P0[b_]-P0[a_]);U[a_]=U0[a_]+s_*(U0[b_]-U0[a_])
+        P,U,F,SI,SW=keep(P,U,F,SI,SW,~ab);big=big[~ab];nold=off=len(P);print('윗선: 가운데 높이 y %.2f(컵 아래 %.2f, 꼭대기 %.2f), 잘라 낸 점 %d'%(yg,cl,ya,ab.sum()))
         C=P[big];cl=C[:,1].min();ylo=cl-.12;zc=BP[TOR&(BP[:,1]>ylo)&(BP[:,1]<ylo+.6),2].mean();HS=.52*np.ptp(C[:,1])   # HS: 옆 날개 높이(컵 높이의 52%)
         th=np.degrees(np.arctan2(C[:,0],C[:,2]-zc));bins=np.arange(-180,181,3.);cm_=np.full(len(bins),np.nan);to=np.percentile(np.abs(th),99)   # to: 컵 바깥 끝 각도
         for k,b in enumerate(bins):   # 위 가장자리: 컵 아래 테두리를 따라가다 컵 바깥쪽에서는 컵 옆선을 타고 올라감(옆을 채움) → 등으로 가며 낮아짐
