@@ -58,3 +58,4 @@
 - 도구: 대본 `tools/longform/ep_bunsik.json`(n·who·en·ko·cam·on·cap. cam은 render5.js의 CAMS 이름, on은 그 줄부터 보이는 사람, cap은 분홍 자막), 렌더 `tools/longform/render5.js`(4화 render4.js와 같은 방식: 실제 사이트를 열어 인물을 불러온 뒤 도시를 숨기고 원점에 3D 분식집을 세움. 무대는 0.1m 단위 상자·원기둥, 글자는 vt()가 작은 상자로 쌓음. POS 자리, ARM 일하는 팔 자세, CAMS 구도)
 - 순서: voices.py → timeline_c.py → `STILLS=초,초 node render5.js <timeline.json> <글꼴> <저장>`로 몇 장 확인 → 네 조각 동시 렌더(40초에 약 8분) → ffmpeg concat + voice.wav(loudnorm -16)
 - 1분 시험판 A(케이·잭·블랙레이 직원, 52초)를 보냄 → 사용자 지적으로 위 규칙이 생김. 그 뒤 10분짜리를 세션 다섯 개(Fable 높음)에 나눠 맡김
+- 10분 5 '심야 분식집'(2026-12-26, 브랜치 `claude/bunsik10-5`): 6장·272줄·9분 45초. 대본 `ep_bunsik10_5_build.py`(→ json·`docs/longform_script_bunsik10_5.md`), 렌더 `render5_5.js`(밤 조명, 글자마다 켜지는 간판, 창가 탁자·문 구역, 자리 묶음 lay·자세 ps·소품 show·효과 fx, `CHECK=1` 자동 검사, `SHEET=1` 줄마다 한 장), 소리 `sfx_bunsik10_5.py`(배경음·효과음, 전부 계산으로 만듦)
