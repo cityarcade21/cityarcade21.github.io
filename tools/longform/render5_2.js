@@ -34,7 +34,7 @@ await p.evaluate(async([POSE,tl,W,H,POSES])=>{const T=THREE,sc=window.__scene,{Q
   const vt=(txt,cw,ch,fs,col,cx,cy,cz,Wd,dep,ry=0)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.fillStyle='#fff';g.font='900 '+fs+'px KR';g.textAlign='center';g.textBaseline='middle';txt.split('|').forEach((t,i,a)=>g.fillText(t,cw/2,ch/2+(i-(a.length-1)/2)*fs*1.2));const d=g.getImageData(0,0,cw,ch).data,px=Wd/cw,pts=[];for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(d[(y*cw+x)*4+3]>110)pts.push([x,y]);const im=new T.InstancedMesh(new T.BoxGeometry(px*1.02,px*1.02,dep),typeof col==='number'?M(col):col,pts.length),o=new T.Object3D();pts.forEach(([x,y],i)=>{o.position.set((x-cw/2)*px,-(y-ch/2)*px,dep/2);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.position.set(cx,cy,cz);im.rotation.y=ry*DEG;return add(im)};
   const WALL=0xdcc49a,WOOD=0x9a6a40,GOLD=0x94701a,RED=0x8a1222,STEEL=0xa9b0b8,ROYAL=0x22364c;
   // 바닥·천장·옆벽·먼 벽
-  for(let i=-6;i<6;i++)for(let j=-3;j<15;j++)B(6.9,.3,6.9,(i+j)&1?0xf2ece2:0xdcd2c2,i*7+3.5,.15,j*7-10);
+  for(let i=-6;i<6;i++)for(let j=-3;j<15;j++)B(6.9,.3,6.9,(i+j)&1?0xc6bca9:0xaca08b,i*7+3.5,.15,j*7-10);
   B(1,42,49,WALL,-43,21,7.5);B(1,42,53,WALL,-43,21,71.5);B(1,16,13,WALL,-43,30,38.5);   // 왼벽(문 자리 z 32~45는 뚫림)
   B(1,42,120,ROYAL,43,21,40);B(.4,1.2,120,GOLD,42.4,35,40);B(90,1,120,0xd9ccb2,0,38,40);B(90,42,1,WALL,0,21,98);
   for(let i=-1;i<=12;i++)B(88,.6,.8,0xa57b4f,0,37.3,i*8);B(1.2,1.6,49,WOOD,-42.4,.8,7.5);B(1.2,1.6,53,WOOD,-42.4,.8,71.5);B(1.2,1.6,120,WOOD,42.4,.8,40);
@@ -55,7 +55,7 @@ await p.evaluate(async([POSE,tl,W,H,POSES])=>{const T=THREE,sc=window.__scene,{Q
   for(const dz of [-6,6])B(.9,13,1,GOLD,42,29,37+dz);for(const dy of [-6,6])B(.9,1,13,GOLD,42,29+dy,37);B(.5,11.4,11.4,0x4a0f22,42.2,29,37);B(.5,2,6.4,GOLD,41.8,27.2,37);for(const dz of [-2.6,0,2.6])B(.5,3,1.4,GOLD,41.8,29.4,37+dz);for(const dz of [-2.6,0,2.6])Sp(.6,GOLD,41.7,31.4,37+dz);
   for(const z of [21.5,52.5]){B(1.2,32,6,0x5a0c1e,42,21,z);B(1.6,1.4,7,GOLD,41.8,36.4,z)}
   // 카운터와 음식
-  B(40,8,5,0xd94a4a,0,4,6);B(41,.6,6,0xf4efe6,0,8.3,6);
+  B(40,8,5,0xd94a4a,0,4,6);B(41,.6,6,0xc4bcab,0,8.3,6);
   Cy(4,4,.8,0x333333,-13,9.0,6.5,28);Cy(3.6,3.6,.4,0xd0331d,-13,9.5,6.5,28);for(let i=0;i<18;i++){const m=Cy(.22,.22,1.4,0xf06a3a,-13+(rnd()-.5)*5,9.8,6.5+(rnd()-.5)*5,8);m.rotation.z=Math.PI/2;m.rotation.y=rnd()*3}
   for(let i=0;i<6;i++){const x=-4+i*1.5;const m=Cy(.6,.6,.7,0x1a1a1a,x,9.2,7,16);m.rotation.z=Math.PI/2;const f2=Cy(.45,.45,.75,0xf4f0e0,x,9.2,7,16);f2.rotation.z=Math.PI/2;const y=Cy(.15,.15,.8,0xffc830,x,9.25,7,8);y.rotation.z=Math.PI/2}
   for(let i=0;i<4;i++){Cy(.08,.08,5,0xd9b98a,-20+i*1.3,11,7.5,6);for(let k=0;k<3;k++){const fc=B(1,.9,.25,0xe8c47a,-20+i*1.3,9.6+k*1.1,7.5);fc.rotation.z=.3*(k-1)}}
@@ -66,7 +66,7 @@ await p.evaluate(async([POSE,tl,W,H,POSES])=>{const T=THREE,sc=window.__scene,{Q
   // 주방(뒤벽 앞): 화구·큰 냄비·어묵 통·조리대·재료 선반·냉장고
   B(18,8.6,6,0x8d949c,-27,4.3,-12.7);B(18,.4,6.2,0x30343a,-27,8.8,-12.7);Cy(3.4,3.2,4.4,0x2e2e33,-24.5,11.2,-12.7,24);Cy(3.1,3.1,.3,0xd0331d,-24.5,13.3,-12.7,24);
   Cy(2.6,2.6,5,STEEL,-32,11.5,-12.7,20);Cy(2.4,2.4,.3,0xb98a55,-32,13.9,-12.7,20);for(let i=0;i<5;i++)Cy(.08,.08,6,0xd9b98a,-33+i*.5,15.5,-12.7+((i%2)-.5),6);
-  B(20,8.6,6,0xc9ccd1,-4,4.3,-12.7);B(20.4,.4,6.2,0xe9ecef,-4,8.8,-12.7);B(6,.4,4,0xd9b98a,-6,9.2,-12.5);for(let i=0;i<5;i++)B(2.4,.06,2.4,GOLD,1.5,9.1+i*.08,-12.4,i*.2);for(let i=0;i<4;i++)Cy(1.7,1.7,.14,0xffffff,-11.5,9.1+i*.16,-12.6,20);
+  B(20,8.6,6,0xa8acb2,-4,4.3,-12.7);B(20.4,.4,6.2,0xb4b9be,-4,8.8,-12.7);B(6,.4,4,0xd9b98a,-6,9.2,-12.5);for(let i=0;i<5;i++)B(2.4,.06,2.4,GOLD,1.5,9.1+i*.08,-12.4,i*.2);for(let i=0;i<4;i++)Cy(1.7,1.7,.14,0xffffff,-11.5,9.1+i*.16,-12.6,20);
   B(11,8.6,6,0xb08a60,13,4.3,-12.7);for(let i=0;i<3;i++)B(2.4,1.4,3,[0xffc830,0x4f9a4a,0xf4f0e0][i],9.8+i*3.2,9.3,-12.7);
   B(9,21,7,0xdfe4e8,34,10.5,-12.6);B(.3,7,.5,0x8d949c,30.2,13,-9);B(9.05,.2,7.05,0x9aa3ab,34,12.6,-12.6);
   grp('back');   // 뒤벽에 붙은 것(주방 안쪽에서 찍을 때는 숨김)
@@ -89,6 +89,8 @@ await p.evaluate(async([POSE,tl,W,H,POSES])=>{const T=THREE,sc=window.__scene,{Q
   grp('closed',false);B(7,3.4,.3,0x7a1a14,-37,16,46.9);vt('영업 종료',120,40,26,0xfff2c8,-37,16,47.05,6.4,.2);
   cur=G0;
   const amb=new T.AmbientLight(0xffffff,.05),dl=new T.DirectionalLight(0xfff2dc,.25);dl.position.set(-6,10,8);sc.add(amb,dl,dl.target);
+  // 2026-12-26 사용자 "조명이 너무 세다, 눈부시다" → 빛 0.8배(아래 l.intensity), 무대 색·배경 0.85배
+  {const sn=new Set();G0.traverse(o=>{for(const m of [].concat(o.material||[]))if(!sn.has(m)&&m!==SKY){sn.add(m);m.color.multiplyScalar(.85)}});sc.background.multiplyScalar(.85)}
   const LIGHTS=sc.children.filter(o=>o.isLight).map(o=>[o,o.intensity]);
   const EVE=[-1.4,0,1.4].map(x=>{const l=new T.PointLight(0xffb060,0,9,1.6);l.position.set(x,2.7,.2);sc.add(l);return l});
   // 손에 드는 것·종이 왕관(미터 단위, 장면에 바로 붙이고 매 프레임 손·머리를 따라감)
@@ -199,7 +201,7 @@ await p.evaluate(async([POSE,tl,W,H,POSES])=>{const T=THREE,sc=window.__scene,{Q
     const s3=SEC.sec===3;GR.plates.visible=s3;GR.cloche.visible=s3&&t<fxT('cloche');GR.bite.visible=s3&&t>=fxT('cloche');
     for(let k=1;k<=3;k++)GR['tick'+k].visible=SEC.sec===4&&t>=fxT('tick'+k);
     const stoolOn=t>=fxT('stool');GR.kimbagel.visible=t>=fxT('kimbagel');GR.closed.visible=SEC.sec===6;GR.trib.visible=SEC.sec>=5;
-    const ev=SEC.sec===6?1:0;for(const [l,i0] of LIGHTS)l.intensity=i0*(.86-.28*ev);for(const l of EVE)l.intensity=.75*ev;SKY.color.setHex(ev?0xf0905a:0xbfe6ff);LAMP.emissive.setHex(ev?0xffc860:0xffd77a);
+    const ev=SEC.sec===6?1:0;for(const [l,i0] of LIGHTS)l.intensity=i0*(.8-.18*ev);for(const l of EVE)l.intensity=.75*ev;SKY.color.setHex(ev?0xf0905a:0xbfe6ff);LAMP.emissive.setHex(ev?0xffc860:0xffd77a);
     // 자리
     for(const w of WS){const S=stateOf(w,t);S.y=.03;if(w==='p'&&stoolOn){S.y+=.24*sm(0,.35,t-fxT('stool'));STOOL.position.set(S.x*10,0,S.z*10);STOOL.visible=true}
       for(const q of FX)if(q.n==='hop'&&q.w===w&&t>=q.t&&t<q.t+.42)S.y+=.13*Math.sin((t-q.t)/.42*Math.PI);
