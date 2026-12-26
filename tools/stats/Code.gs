@@ -20,7 +20,7 @@ const COLS = {
   sessions: ['sid','pid','city','device','version','startedAt','updatedAt','playSec','cashStart','cashEnd','earned',
              'browser','screen','orient','tz','localHour','ref','jobs','jobsDelivery','jobsWalk','jobsRace','jobsEscape','jobsOther',
              'busted','maxStars','distKm','goal','test','char'],
-  visits:   ['visId','vid','pid','city','version','at','updatedAt','stage','staySec','device','browser','screen','orient','tz','lang','ref','test'],
+  visits:   ['visId','vid','pid','city','version','at','updatedAt','stage','staySec','device','browser','screen','orient','tz','lang','ref','test','ev'],
 };
 const STAGES = ['title','signup','started'];
 const AGES = ['u14','14-19','20s','30s','40s','50+'];
@@ -66,6 +66,7 @@ function env_(o, d) {
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false }); }
+  if (d.test) return out_({ ok: true });   // 클로드 테스트 기록은 저장하지 않는다(2026-12-13 사용자 선택, 시트가 시험 기록으로 가득 찼음)
   if (d.type === 'visit') return visit_(d);
   const pid = id_(d.pid);
   if (!pid || tooMany_(pid)) return out_({ ok: false });
@@ -124,6 +125,7 @@ function visit_(d) {
     v.updatedAt = now; v.pid = id_(d.pid) || v.pid || ''; v.city = txt_(d.city, 20); v.version = txt_(d.version, 10);
     const st = STAGES.indexOf(d.stage);   // 단계는 앞으로만(title → signup → started)
     if (st > STAGES.indexOf(String(v.stage))) v.stage = d.stage; else if (!v.stage) v.stage = 'title';
+    if (d.ev) v.ev = String(d.ev).replace(/[^a-z_0-9@.,]/g, '').slice(0, 200);
     v.staySec = Math.max(Number(v.staySec) || 0, num_(d.staySec, 86400));
     env_(v, d); v.orient = d.orient === 'landscape' ? 'landscape' : 'portrait'; v.lang = txt_(d.lang, 12);
     write_(V, 'visits', r, v);

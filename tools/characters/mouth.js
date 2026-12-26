@@ -6,8 +6,8 @@
 (function(){
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t;
 /* gap: 가장 크게 벌렸을 때 입술 사이 틈(입 반폭의 배수), corner: 입꼬리가 턱을 따라 내려가는 비율, lift: 윗입술 들림 */
-const DEF={gap:.62,corner:.3,lift:.07,teeth:1,teethLen:.07,tooth:0xcfc6ba,tongue:1,tong:0x8c3c44,purse:.24,wide:.12,push:.16,narrow:.4,hinge:.24,oval:2,sealed:0,dark:0x4a1416,srgb:0};
-const WHO={blackred:{chin:1,gap:.82,teeth:1,tongue:0,dark:0x141418,rim:0x26262b},oak:{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1,rim:0x0a0604},navis:{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6},deepdark:{gap:.74}};
+const DEF={gap:.62,corner:.3,lift:.07,teeth:1,teethLen:.07,tooth:0xcfc6ba,tongue:1,tong:0x8c3c44,purse:.24,wide:.12,push:.16,narrow:.4,hinge:.24,oval:2,sealed:0,dark:0x4a1416,srgb:0,tz:.26,tW:.72,back:.25,lteeth:0,lteethLen:.05,ltz:.3,tongS:1,tongY:0};   // tz·tW: 윗니 깊이·폭, back: 입 속 안쪽 어둡기, lteeth: 아랫니(아랫입술 따라 움직임), tongS·tongY: 혀 높이 배율·올림(미도리 입안1, 2026-12-19)
+const WHO={blackred:{chin:1,gap:.82,teeth:1,tongue:0,dark:0x141418,rim:0x26262b},oak:{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1,rim:0x0a0604},navis:{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6},deepdark:{gap:.74},midori:{dark:0x8a3a28,back:.6,tz:.16,teethLen:.12,tongS:1.5,tongY:.03}};   // 미도리 입 안 B(2026-12-19 사용자 선택: 밝은 입 안·윗니 키움·혀, 아랫니 없음)
 function setup(M,geo,head,opt){
   const o=Object.assign({},DEF,WHO[(opt&&opt.id)||'']||{},opt||{}),T=THREE,m=M.meshes.find(q=>q.name==='body'),P=m.pos,U=m.uv,n=P.length;
   // 입 안쪽 면: 그림 좌표가 입 속 칸(uv[1]<0.05, 0.76<uv[0]<0.92)에 있는 점과 삼각형으로 이어진 덩어리 전체(목구멍 쪽까지)
@@ -26,7 +26,7 @@ function setup(M,geo,head,opt){
   const sv=Object.keys(sa).map(Number);if(sv.length<6)return null;
   let cl=sv[0],cr=sv[0];for(const i of sv){if(P[i][0]<P[cl][0])cl=i;if(P[i][0]>P[cr][0])cr=i}
   const walk=first=>{const ch=[cl];let pv=cl,cu=first;while(cu!==undefined&&cu!==cl&&ch.length<200){ch.push(cu);if(cu===cr)break;const nx=sa[cu].find(j=>j!==pv);pv=cu;cu=nx}return ch};
-  let c1=walk(sa[cl][0]),c2=walk(sa[cl][1]);const my=c=>c.reduce((a,i)=>a+P[i][1],0)/c.length;if(my(c1)<my(c2))[c1,c2]=[c2,c1];   // c1 윗입술 줄, c2 아랫입술 줄(왼쪽 입꼬리 → 오른쪽 입꼬리)
+  let c1=walk(sa[cl][0]),c2=walk(sa[cl][1]);const my=c=>c.reduce((a,i)=>a+P[i][1],0)/c.length;const near=Math.abs(my(c1)-my(c2))<.02*(P[cr][0]-P[cl][0])/2&&c1.length!==c2.length;if(near?c1.length<c2.length:my(c1)<my(c2))[c1,c2]=[c2,c1];   /* near(2026-12-26 미진): 입술이 꼭 맞닿으면 높이로는 위아래가 뒤바뀜 → 점이 많은 줄(윗입술 25칸, 아랫입술 15칸)을 위로 */   // c1 윗입술 줄, c2 아랫입술 줄(왼쪽 입꼬리 → 오른쪽 입꼬리)
   const hw=(P[cr][0]-P[cl][0])/2,line=ch=>{const q=ch.map(i=>[P[i][0],P[i][1]]).sort((a,b)=>a[0]-b[0]);return x=>{if(x<=q[0][0])return q[0][1];for(let k=1;k<q.length;k++)if(x<=q[k][0]){const a=q[k-1],b=q[k];return b[0]-a[0]<1e-6?b[1]:lerp(a[1],b[1],(x-a[0])/(b[0]-a[0]))}return q[q.length-1][1]}};
   const yU=line(c1),yLo=line(c2),yL=(yU(0)+yLo(0))/2;let zF=-1e9;for(const i of sv)zF=Math.max(zF,P[i][2]);
   // 위(1)·아래(-1): 면을 따라 잰 거리로 윗입술 줄과 아랫입술 줄 가운데 가까운 쪽. 높이로 나누면 안 된다(윗입술 아랫면이 입술 선보다 낮게 말려 들어가 있어 아랫입술로 잘못 묶이고, 벌릴 때 입술끼리 붙은 채 늘어난다)
@@ -66,7 +66,7 @@ function setup(M,geo,head,opt){
   // 입 속: 입술 선에서 뒤로 들어가는 어두운 통 + 뒷면(모델의 입 안쪽 면은 뒤가 뚫려 있어 벌리면 머리 속·배경이 보인다). 윗니는 윗입술 뒤 얇은 띠
   const PT={},part=(k,me)=>{PT[k]=[me];if(head)head.add(me)};mo.PT=PT;
   if(head!==false){const hp=hb.head,ix=new Map(),ids=[];for(const i of sv){ix.set(i,ids.length);ids.push(i)}
-    const ns=ids.length,pa=new Float32Array((ns*2+1)*3),ca=new Float32Array((ns*2+1)*3),fc=new T.Color(o.dark),bc=new T.Color(o.dark).multiplyScalar(o.flat?1:.25),ti=[];if(o.srgb){fc.convertSRGBToLinear();bc.convertSRGBToLinear()}
+    const ns=ids.length,pa=new Float32Array((ns*2+1)*3),ca=new Float32Array((ns*2+1)*3),fc=new T.Color(o.dark),bc=new T.Color(o.dark).multiplyScalar(o.flat?1:o.back),ti=[];if(o.srgb){fc.convertSRGBToLinear();bc.convertSRGBToLinear()}
     for(let k=0;k<ns;k++){ca.set([fc.r,fc.g,fc.b],k*3);ca.set([bc.r,bc.g,bc.b],(ns+k)*3)}ca.set([bc.r,bc.g,bc.b],ns*6);
     for(const [a,b] of ed){const i=ix.get(a),j=ix.get(b);ti.push(i,j,ns+i,j,ns+j,ns+i,ns+i,ns+j,ns*2)}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pa,3));g.setAttribute('color',new T.BufferAttribute(ca,3));g.setIndex(ti);
@@ -74,18 +74,26 @@ function setup(M,geo,head,opt){
     if(o.rim!=null){const rt=[],rm=new Map(),rid=[];for(let t=0;t<m.idx.length;t+=3){const q=[m.idx[t],m.idx[t+1],m.idx[t+2]];if(q.every(i=>inn[i])&&q.some(i=>isSeam(i)))for(const i of q){if(!rm.has(i)){rm.set(i,rid.length);rid.push(i)}rt.push(rm.get(i))}}   // 입술 안쪽 테두리 색 바꾸기(블랙레드: 복면 속 빨간 입술 안쪽이 보이지 않게)
       const rg=new T.BufferGeometry(),rp=new Float32Array(rid.length*3),rc=new T.Color(o.rim);if(o.srgb)rc.convertSRGBToLinear();rg.setAttribute('position',new T.BufferAttribute(rp,3));rg.setIndex(rt);
       const rmesh=new T.Mesh(rg,new T.MeshBasicMaterial({color:rc,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));rmesh.frustumCulled=false;rmesh.visible=false;part('rim',rmesh);mo.rim={rmesh,rid,rp}}
-    if(o.teeth){const N=12,tw=.72*hw,tp=new Float32Array((N+1)*2*3),tc=new Float32Array((N+1)*2*3),ti2=[],c0=new T.Color(o.tooth),c1t=new T.Color(o.tooth).multiplyScalar(.45);if(o.srgb){c0.convertSRGBToLinear();c1t.convertSRGBToLinear()}
-      for(let k=0;k<=N;k++){const u=k/N*2-1,x=u*tw,z=zF-.26*hw-.5*hw*u*u-hp[2],y0=yU(x)+.1*hw-hp[1],y1=yU(x)-o.teethLen*hw*(1-.25*u*u)-hp[1],sh=1-.6*u*u;tp.set([x,y0,z,x,y1,z],k*6);tc.set([c1t.r*sh,c1t.g*sh,c1t.b*sh,c0.r*sh,c0.g*sh,c0.b*sh],k*6);if(k<N){const q=k*2;ti2.push(q,q+1,q+2,q+1,q+3,q+2)}}
+    if(o.teeth){const N=12,tw=o.tW*hw,tp=new Float32Array((N+1)*2*3),tc=new Float32Array((N+1)*2*3),ti2=[],c0=new T.Color(o.tooth),c1t=new T.Color(o.tooth).multiplyScalar(.45);if(o.srgb){c0.convertSRGBToLinear();c1t.convertSRGBToLinear()}
+      for(let k=0;k<=N;k++){const u=k/N*2-1,x=u*tw,z=zF-o.tz*hw-.5*hw*u*u-hp[2],y0=yU(x)+.1*hw-hp[1],y1=yU(x)-o.teethLen*hw*(1-.25*u*u)-hp[1],sh=1-.6*u*u;tp.set([x,y0,z,x,y1,z],k*6);tc.set([c1t.r*sh,c1t.g*sh,c1t.b*sh,c0.r*sh,c0.g*sh,c0.b*sh],k*6);if(k<N){const q=k*2;ti2.push(q,q+1,q+2,q+1,q+3,q+2)}}
       const tg=new T.BufferGeometry();tg.setAttribute('position',new T.BufferAttribute(tp,3));tg.setAttribute('color',new T.BufferAttribute(tc,3));tg.setIndex(ti2);
       const tm=new T.Mesh(tg,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));tm.frustumCulled=false;tm.visible=false;part('teeth',tm);mo.teeth=tm}
+    if(o.lteeth){const N=12,tw=o.tW*.9*hw,tp=new Float32Array((N+1)*2*3),tc=new Float32Array((N+1)*2*3),ti2=[],c0=new T.Color(o.tooth),c1t=new T.Color(o.tooth).multiplyScalar(.45);if(o.srgb){c0.convertSRGBToLinear();c1t.convertSRGBToLinear()}   // 아랫니: 아랫입술 뒤 띠, set에서 아랫입술 가운데 점을 따라 내려감
+      for(let k=0;k<=N;k++){const u=k/N*2-1,x=u*tw,z=zF-o.ltz*hw-.5*hw*u*u-hp[2],y0=yLo(x)-.1*hw-hp[1],y1=yLo(x)+o.lteethLen*hw*(1-.25*u*u)-hp[1],sh=1-.6*u*u;tp.set([x,y0,z,x,y1,z],k*6);tc.set([c1t.r*sh,c1t.g*sh,c1t.b*sh,c0.r*sh,c0.g*sh,c0.b*sh],k*6);if(k<N){const q=k*2;ti2.push(q,q+1,q+2,q+1,q+3,q+2)}}
+      const tg=new T.BufferGeometry();tg.setAttribute('position',new T.BufferAttribute(tp,3));tg.setAttribute('color',new T.BufferAttribute(tc,3));tg.setIndex(ti2);
+      const tm=new T.Mesh(tg,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));tm.frustumCulled=false;tm.visible=false;part('lteeth',tm);mo.lci=c2.reduce((a,i)=>Math.abs(P[i][0])<Math.abs(P[a][0])?i:a,c2[0])}
     if(o.tongue){const NX=10,NZ=6,tp=new Float32Array((NX+1)*(NZ+1)*3),tc=new Float32Array((NX+1)*(NZ+1)*3),ti3=[],c0=new T.Color(o.tong),c1g=new T.Color(o.tong).multiplyScalar(.28);if(o.srgb){c0.convertSRGBToLinear();c1g.convertSRGBToLinear()}   // 혀: 아랫입술 바로 뒤에서 시작하는 둥근 둔덕(앞 끝이 둥글고 뒤로 갈수록 어둡다). 턱을 따라 내려가고, 크게 벌릴수록 솟는다(set에서 scale.y)
       for(let a=0;a<=NZ;a++)for(let b=0;b<=NX;b++){const u=b/NX*2-1,d=a/NZ,k=a*(NX+1)+b,sh=(1-.45*u*u)*(1-.8*d);tp.set([u*.8*hw,(Math.sin(Math.min(1,d*1.25)*Math.PI*.9)-.75*u*u)*hw,lerp(-.1-.5*u*u,-1.05,d)*hw],k*3);tc.set([lerp(c1g.r,c0.r,sh),lerp(c1g.g,c0.g,sh),lerp(c1g.b,c0.b,sh)],k*3);
         if(a<NZ&&b<NX)ti3.push(k,k+1,k+NX+1,k+1,k+NX+2,k+NX+1)}
       const gg=new T.BufferGeometry();gg.setAttribute('position',new T.BufferAttribute(tp,3));gg.setAttribute('color',new T.BufferAttribute(tc,3));gg.setIndex(ti3);
       const tn=new T.Mesh(gg,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));tn.frustumCulled=false;tn.visible=false;part('tongue',tn);mo.tongue=tn;mo.lc=c2.reduce((a,i)=>Math.abs(P[i][0])<Math.abs(P[a][0])?i:a,c2[0])}}
   const V=(k,v)=>{if(PT[k])for(const me of PT[k])me.visible=v};
+  /* cover()(2026-12-18 페이블, 유진 눈 안 감김): 표정 값을 mo.o0에 더하고 mo.set을 부르는 쪽(댄스 Face, 표정 시트 도구)이 한 번 부른다.
+     mo.set은 입 둘레(D·R) 점만 o0에서 가져오는데, 그 범위가 입 너비(hw)에 비례해 입이 좁은 얼굴(유진)은 눈꺼풀까지 닿지 않아 눈 감는 표정이 반만 걸렸다.
+     몸 표정(morph) 점 가운데 D·R 밖의 점을 mo.ext에 모아 set 때 같이 가져온다. 표정을 몸 점에 직접 더하는 쪽(Room1009·운전 게임)은 부르지 않는다 */
+  mo.cover=()=>{const s=new Set();for(const k in m.morph||{})for(const i of m.morph[k].i)s.add(i);for(let j=0;j<D.length;j+=4)s.delete(D[j]);for(let j=0;j<R.length;j+=3)s.delete(R[j]);mo.ext=Int32Array.from(s);return mo};
   mo.set=(open,round)=>{open=Math.min(1,Math.max(0,open||0));round=Math.min(1,Math.max(-1,round||0));mo.open=open;mo.round=round;
-    const a=A.array;for(let j=0;j<D.length;j+=4){const k=D[j]*3;a[k]=o0[k];a[k+1]=o0[k+1];a[k+2]=o0[k+2]}for(let j=0;j<R.length;j+=3){const k=R[j]*3;a[k]=o0[k];a[k+1]=o0[k+1];a[k+2]=o0[k+2]}
+    const a=A.array;for(let j=0;j<D.length;j+=4){const k=D[j]*3;a[k]=o0[k];a[k+1]=o0[k+1];a[k+2]=o0[k+2]}for(let j=0;j<R.length;j+=3){const k=R[j]*3;a[k]=o0[k];a[k+1]=o0[k+1];a[k+2]=o0[k+2]}if(mo.ext)for(let j=0;j<mo.ext.length;j++){const k=mo.ext[j]*3;a[k]=o0[k];a[k+1]=o0[k+1];a[k+2]=o0[k+2]}   /* cover(): 입 둘레 밖 표정 점(눈꺼풀·눈썹 자리)도 o0에서 가져옴 */
     for(let j=0;j<D.length;j+=4){const k=D[j]*3;a[k+1]+=D[j+2]*open;a[k+2]+=D[j+3]*open}
     {const hx=(round>0?o.purse*round:o.wide*round)+o.purse*o.narrow*open*open,fz=round>0?o.push*round:.03*round;for(let j=0;j<R.length;j+=3){const k=R[j]*3;a[k]+=R[j+1]*hx;a[k+2]+=R[j+2]*fz}}
     A.needsUpdate=true;
@@ -93,7 +101,8 @@ function setup(M,geo,head,opt){
       ids.forEach((i,k)=>{const x=a[i*3],y=a[i*3+1],z=a[i*3+2];pa.set([x-hp[0],y-hp[1],z-hp[2]],k*3);pa.set([x*.45-hp[0],cy+(y-cy)*.6-hp[1],z-.6*hw-hp[2]],(ns+k)*3)});pa.set([-hp[0],cy-hp[1],zF-.9*hw-hp[2]],ns*6);im.geometry.attributes.position.needsUpdate=true}}
     if(mo.rim){const {rmesh,rid,rp}=mo.rim,hp=mo.inner.hp;V('rim',open>.02&&!o.sealed);if(rmesh.visible){rid.forEach((i,k)=>{rp[k*3]=a[i*3]-hp[0];rp[k*3+1]=a[i*3+1]-hp[1];rp[k*3+2]=a[i*3+2]-hp[2]});rmesh.geometry.attributes.position.needsUpdate=true}}
     V('teeth',open>.06&&!o.sealed);
-    if(mo.tongue){V('tongue',open>.12&&!o.sealed);const hp=mo.inner.hp,i=mo.lc;for(const tn of PT.tongue){tn.scale.y=.1+.12*sm(.15,.9,open);tn.position.set(-hp[0],a[i*3+1]+(.07*open-.05)*hw-hp[1],a[i*3+2]-hp[2])}}};
+    if(PT.lteeth){V('lteeth',open>.06&&!o.sealed);const i=mo.lci;for(const tm of PT.lteeth)tm.position.set(0,A.array[i*3+1]-o0[i*3+1],A.array[i*3+2]-o0[i*3+2])}
+    if(mo.tongue){V('tongue',open>.12&&!o.sealed);const hp=mo.inner.hp,i=mo.lc;for(const tn of PT.tongue){tn.scale.y=(.1+.12*sm(.15,.9,open))*o.tongS;tn.position.set(-hp[0],a[i*3+1]+(.07*open-.05+o.tongY)*hw-hp[1],a[i*3+2]-hp[2])}}};
   /* 같은 몸 geometry를 쓰는 다른 인물(게임의 걷는 인물·운전석 인물)의 머리뼈에도 입 속을 붙인다. 모양(geometry)은 함께 써서 한 번 set하면 모두 바뀐다. 장면에서 빠진 것은 지운다 */
   mo.attach=h=>{for(const k in PT){PT[k]=PT[k].filter((c,j)=>{if(!j)return true;let q=c;while(q.parent)q=q.parent;return q.isScene});const c=PT[k][0].clone();c.visible=PT[k][0].visible;h.add(c);PT[k].push(c)}return mo};
   return mo}

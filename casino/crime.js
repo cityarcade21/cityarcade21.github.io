@@ -30,7 +30,7 @@ function show(txt,red,timer){btn.textContent=txt;btn.className=red?'red':'';btn.
 function hideUI(){btn.style.display='none';bar.style.display='none';note.style.display='none';mark.visible=false}
 function say(fig,t,v,time){bubG={fig,name:''};bubTime=time||2.8;bubCool=Math.max(bubCool,5);$('npcBub').textContent=t;$('npcBub').style.display='block';if(v&&Math.random()<.6)hVoice(v,t)}
 // ---- figures (loaded once, the first time an event is due) ----
-function figs(){if(F)return F;F={thief:figure(CR.thief,'m'),creep:figure(CR.creep,'m'),guard:figure(CR.guard,'m')};
+function figs(){if(F)return F;F={creep:figure(CR.creep,'m'),guard:figure(CR.guard,'m')};
  for(const k in F){const f=F[k];f.visible=false;if(k!=='guard')f.ready.then(()=>vipTint(f.model,SKIN_M))}
  {const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText('SECURITY','#29d6ff','40px Bungee',512,80,8),transparent:true,depthTest:false,fog:false}));sp.scale.set(1.2,.19,1);sp.position.y=2.05;sp.renderOrder=8;F.guard.add(sp)}
  return F}
@@ -45,17 +45,14 @@ function gear(f,kind){if(f.gear||!f.model)return;const h=f.model.getObjectByName
  const fw=new THREE.Vector3(Math.sin(f.rotation.y),0,Math.cos(f.rotation.y));g.position.copy(p).addScaledVector(fw,G.z);g.position.y+=G.y;g.rotation.set(G.tilt||0,f.rotation.y,0,'YXZ');scene.add(g);h.attach(g);f.gear=g}
 const ready=f=>!!f.model;
 function walk(f,tx,tz,sp,dt){const dx=tx-f.position.x,dz=tz-f.position.z,d=Math.hypot(dx,dz);if(d<.15){f.play('idle',1);return true}
- const s=Math.min(d,sp*dt);let nx=f.position.x+dx/d*s,nz=f.position.z+dz/d*s;
- for(const t of tables){if(t.vip)continue;const ex=nx-t.x,ez=nz-t.z,e=Math.hypot(ex,ez),r=tBack(t,ex,ez)?1.1:4.2;if(e<r){let ux=ex/e,uz=ez/e,tx2=-uz,tz2=ux;if(tx2*dx+tz2*dz<0){tx2=-tx2;tz2=-tz2}nx=t.x+ux*r+tx2*s;nz=t.z+uz*r+tz2*s}}// slide around the table
- nx=Math.max(X0+.6,Math.min(X1-.6,nx));nz=Math.max(Z0+3.5,Math.min(Z1-.6,nz));
- f.position.x=nx;f.position.z=nz;f.rotation.y=Math.atan2(dx,dz);f.play('walk',sp>3?1.8:1.1);return false}
+ const st=pathStep(f,tx,tz,sp*dt);if(st.end&&!st.dx&&!st.dz){f.play('idle',1);return true}st.go();f.play('walk',sp>3?1.8:1.1);return false}
 const dist=(a,b)=>Math.hypot(a.position.x-b.position.x,a.position.z-b.position.z);
 const inLobby=()=>kay.position.x>X0+.3&&kay.position.x<X1-.3;
 const EXIT=[[0,6.2],[-8.5,6],[8.5,6]];
 function spawnFar(f,from){let best=null,bd=0;for(const w of WP){const d=Math.hypot(w[0]-from.position.x,w[1]-from.position.z);if(d>6&&d<14&&(!best||Math.random()<.5)){best=w;bd=d}}
  if(!best)best=WP[Math.random()*WP.length|0];f.position.set(best[0],0,best[1]);f.visible=true}
 // ---- events ----
-function start(kind,victim){const f=figs()[kind==='pick'?'thief':'creep'];if(!ready(f)||!ready(F.guard))return false;
+function start(kind,victim){if(kind==='pick')return false;/* chip thief removed 2026-12-19 user request */const f=figs()[kind==='pick'?'thief':'creep'];if(!ready(f)||!ready(F.guard))return false;
  E={kind,victim,f,st:'come',t:0,amt:0};spawnFar(f,victim==='kay'?kay:victim.fig);f.play('idle',1);f.mixer.update(0);gear(f,kind==='pick'?'beanie':'shades');if(victim!=='kay')victim.errHold=1;return true}
 function end(){if(E){if(E.victim!=='kay')E.victim.errHold=0;E.f.visible=false;F.guard.visible=false}E=null;hideUI()}
 function leave(fig,dt,sp){const x=EXIT.reduce((a,b)=>Math.hypot(b[0]-fig.position.x,b[1]-fig.position.z)<Math.hypot(a[0]-fig.position.x,a[1]-fig.position.z)?b:a);return walk(fig,x[0],x[1],sp,dt)}
@@ -70,9 +67,9 @@ addEventListener('keydown',e=>{if(btn.style.display==='block'&&(e.code==='Space'
 function step(dt){
  if(popT>0&&(popT-=dt)<=1){pop.style.opacity=0;pop.style.top='17%'}
  if(!E){if(!inLobby())return;kayT-=dt;gT-=dt;
-  if(kayT<20||gT<20)figs();// load the three men a little before they are needed
-  if(kayT<=0){if(typeof ER!=='undefined'&&ER)kayT=20;else{kayT=start(S.chips>=20&&Math.random()<.5?'pick':'creep','kay')?rnd(...CR.kay):10}}
-  else if(gT<=0){const c=roam.filter(g=>g.fig.visible&&!g.errHold&&g.mode!=='slot');gT=c.length&&start(Math.random()<.5?'pick':'creep',c[Math.random()*c.length|0])?rnd(...CR.guest):15}
+  if(kayT<20||gT<20)figs();// load the two men a little before they are needed
+  if(kayT<=0){if(typeof ER!=='undefined'&&ER)kayT=20;else{kayT=start('creep','kay')?rnd(...CR.kay):10}}
+  else if(gT<=0){const c=roam.filter(g=>g.fig.visible&&!g.errHold&&g.mode!=='slot');gT=c.length&&start('creep',c[Math.random()*c.length|0])?rnd(...CR.guest):15}
   return}
  const f=E.f,V=E.victim==='kay'?kay:E.victim.fig;E.t+=dt;
  if(E.victim!=='kay'&&!E.victim.fig.visible){end();return}
@@ -96,9 +93,9 @@ function step(dt){
   f.play('idle',1);f.rotation.y=Math.atan2(V.position.x-f.position.x,V.position.z-f.position.z);
   if(dist(kay,f)<3.2){if(btn.style.display!=='block')show(E.kind==='pick'?'STOP HIM':'HELP',E.kind!=='pick',false)}else{btn.style.display='none'}
   return}
- if(E.st==='caught'){const g=F.guard;if(E.t>2.2){if(E.after){E.after();E.after=null}const a=leave(f,dt,1.6);leave(g,dt,1.6);if(a||E.t>12)end()}return}
- if(E.st==='gone'){hideUI();if(leave(f,dt,E.kind==='pick'?4.2:1.8)||E.t>12)end()}}
+ if(E.st==='caught'){const g=F.guard;if(E.t>2.2){if(E.after){E.after();E.after=null}const a=leave(f,dt,1.6),b=leave(g,dt,1.6);if(a&&b||E.t>40)end()}return}
+ if(E.st==='gone'){hideUI();if(leave(f,dt,E.kind==='pick'?4.2:1.8)||E.t>40)end()}}
 // pause/clean up when Kay sits down or enters the VIP room mid-event
 (function watch(){requestAnimationFrame(watch);if(E&&(tableOpen||vipMode)){end()}else if(!E&&btn.style.display==='block')hideUI()})();
-window.stepCrime=step;window.__crime={CR,start:(k,v)=>{if(E)end();figs();return F.guard.ready.then(()=>Promise.all([F.thief.ready,F.creep.ready])).then(()=>start(k,v==='guest'?roam.find(g=>g.fig.visible&&!g.errHold):'kay'))},get E(){return E},get F(){return F},GEAR,gear};
+window.stepCrime=step;window.__crime={CR,start:(k,v)=>{if(E)end();figs();return F.guard.ready.then(()=>F.creep.ready).then(()=>start(k,v==='guest'?roam.find(g=>g.fig.visible&&!g.errHold):'kay'))},get E(){return E},get F(){return F},GEAR,gear};
 })();

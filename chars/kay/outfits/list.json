@@ -5,126 +5,6 @@
   "name": "흰 티+분홍 반바지(hero_game.json 안 옷)"
  },
  {
-  "id": "offknit_01",
-  "shape": "offknit",
-  "name": "오프숄더 니트",
-  "tex": "offknit_01.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
-  "id": "offknit_02",
-  "shape": "offknit",
-  "name": "오프숄더 니트(블랙)",
-  "tex": "offknit_02.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
-  "id": "offknit_03",
-  "shape": "offknit",
-  "name": "오프숄더 니트(크림)",
-  "tex": "offknit_03.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
-  "id": "offknit_04",
-  "shape": "offknit",
-  "name": "오프숄더 니트(카멜)",
-  "tex": "offknit_04.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
-  "id": "offknit_05",
-  "shape": "offknit",
-  "name": "오프숄더 니트(와인)",
-  "tex": "offknit_05.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
-  "id": "offknit_06",
-  "shape": "offknit",
-  "name": "오프숄더 니트(차콜)",
-  "tex": "offknit_06.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
-  "id": "offknit_07",
-  "shape": "offknit",
-  "name": "오프숄더 니트(더스티 핑크)",
-  "tex": "offknit_07.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
-  "id": "offknit_08",
-  "shape": "offknit",
-  "name": "오프숄더 니트(하늘색)",
-  "tex": "offknit_08.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
-  "id": "offknit_09",
-  "shape": "offknit",
-  "name": "오프숄더 니트(올리브)",
-  "tex": "offknit_09.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
-  "id": "offknit_10",
-  "shape": "offknit",
-  "name": "오프숄더 니트(레드)",
-  "tex": "offknit_10.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
   "id": "hoodie_01",
   "shape": "hoodie",
   "name": "후드티(짧은 원피스)",
@@ -225,18 +105,6 @@
   "shape": "cocktail",
   "name": "칵테일 드레스(블랙 물방울)",
   "tex": "cocktail_08.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
-  "id": "cocktail_09",
-  "shape": "cocktail",
-  "name": "칵테일 드레스(실버 스팽글)",
-  "tex": "cocktail_09.jpg",
   "heels": [
    "kal_heels.jpg",
    "kal_heels_black.jpg",
@@ -523,10 +391,26 @@
   ]
  },
  {
-  "id": "bikiniwide_01",
-  "shape": "bikiniwide",
-  "name": "흰 비키니 탑+검정 와이드 팬츠",
-  "tex": "bikiniwide_01.jpg",
+  "id": "mh2762",
+  "shape": "mh2762",
+  "name": "빈티지 드레스",
+  "tex": {
+   "mh2762": "mh2762.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ]
+ },
+ {
+  "id": "mh1239",
+  "shape": "mh1239",
+  "name": "우주선 제복",
+  "tex": {
+   "mh1239": "mh1239.jpg"
+  },
   "heels": [
    "kal_heels.jpg",
    "kal_heels_black.jpg",

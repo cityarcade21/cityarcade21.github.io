@@ -1,0 +1,175 @@
+[
+{
+"id": "mh2762",
+"shape": "mh2762",
+"name": "E11 드레스 Vestit vintage",
+"en": "VINTAGE DRESS",
+"tex": {
+"mh2762": "mh2762.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1239",
+"shape": "mh1239",
+"name": "C14 제복 starship uniform gold",
+"en": "STARSHIP UNIFORM",
+"tex": {
+"mh1239": "mh1239.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh26",
+"shape": "mh26",
+"name": "A06 속옷 Crude Leggings",
+"en": "LEGGINGS",
+"tex": {
+"mh26": "mh26.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+],
+"secret": true
+},
+{
+"id": "mh27",
+"shape": "mh27",
+"name": "A07 바지 Crude Loose Pants",
+"en": "LOOSE PANTS",
+"tex": {
+"mh27": "mh27.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+],
+"secret": true
+},
+{
+"id": "mh138",
+"shape": "mh138",
+"name": "A18 속옷 Stockings 01",
+"en": "STOCKINGS",
+"tex": {
+"mh138": "mh138.png"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+],
+"secret": true
+},
+{
+"id": "mh140",
+"shape": "mh140",
+"name": "A20 속옷 Panty String",
+"en": "STRING PANTY",
+"tex": {
+"mh140": "mh140.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+],
+"secret": true
+},
+{
+"id": "mh294",
+"shape": "mh294",
+"name": "B10 속옷 [LINGERIE] Stockings Black Fishnet Small",
+"en": "FISHNET STOCKINGS",
+"tex": {
+"mh294": "mh294.png"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+],
+"secret": true
+},
+{
+"id": "mh295",
+"shape": "mh295",
+"name": "B11 속옷 [LINGERIE] Stockings Black Fishnet Medium",
+"en": "FISHNET STOCKINGS II",
+"tex": {
+"mh295": "mh295.png"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+],
+"secret": true
+},
+{
+"id": "mh338",
+"shape": "mh338",
+"name": "B22 속옷 Female panties 01",
+"en": "PANTIES",
+"tex": {
+"mh338": "mh338.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+],
+"secret": true
+},
+{
+"id": "mh674",
+"shape": "mh674",
+"name": "B33 상의 hooded_cardigan",
+"en": "HOODED CARDIGAN",
+"tex": {
+"mh674": "mh674.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+],
+"secret": true
+},
+{
+"id": "mh3440",
+"shape": "mh3440",
+"name": "F19 치마 Wind skirt 1",
+"en": "WIND SKIRT",
+"tex": {
+"mh3440": "mh3440.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+}
+]

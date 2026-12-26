@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0}body{background:#1d0838;width:390px;font-family:Arial,sans-serif;color:#fff}
+h1{font-size:20px;text-align:center;padding:10px 0 6px;color:#ff5fb8;letter-spacing:1px}#g{position:relative;display:grid;grid-template-columns:repeat(2,195px)}.cell{position:relative;width:195px;height:150px}
+.cell b{position:absolute;z-index:2;left:6px;top:4px;font-size:16px;color:#5ff0ff}.cell i{position:absolute;z-index:2;right:6px;top:5px;text-align:right;font-style:normal;font-size:12px;color:#fff;text-shadow:0 0 3px #000}canvas{position:absolute;left:0}</style></head><body><h1 id="h"></h1><div id="g"></div>
+<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="sleevefix.js"></script><script src="dance.js"></script><script src="facenorm.js"></script>
+<script src="../tools/characters/mouth.js"></script><script>
+const Q=new URLSearchParams(location.search),FY=+(Q.get("fy")||.03),FD=+(Q.get("fd")||.3),KM=+(Q.get("km")||1.5),c=Q.get('c'),file=Q.get('file'),L=JSON.parse(decodeURIComponent(Q.get('L')));
+document.getElementById('h').textContent=Q.get('title');
+(async()=>{let FIT=null;if(Q.get('fit')){const DL=await (await fetch('../chars/'+c+'/outfits/dance_list.json')).json(),o=DL.find(x=>x.id===Q.get('fit'));FIT={...o,heels:o.heels&&o.heels[0]}}const M=await Dance.load(c,file,FIT),g=document.getElementById('g'),W=390,H=150*Math.ceil(L.length/2);
+ const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(devicePixelRatio);R.setSize(W,H);R.outputEncoding=THREE.sRGBEncoding;R.setClearColor(0x2a0d4a,1);R.clear();R.setScissorTest(true);R.domElement.style.top=g.offsetTop+'px';document.body.appendChild(R.domElement);
+ const bodyO=M.G.find(o=>o.name==='body'),mo=Mouth.setup(M,bodyO.g,null,{id:c,srgb:+(Q.get('srgb')||0)}),NM=+(Q.get('nm')||0),o0=Float32Array.from(mo.o0);if(mo.cover)mo.cover();
+ const LIFT=+(Q.get('lift')||0),BM=+(Q.get('bm')||1),BMI=+(Q.get('bmi')||BM),BR=+(Q.get('braise')||0);if(LIFT||BR)for(const o of M.G)if(o.name==='brows'){const a=o.g.attributes.position.array;for(let j=0;j<a.length;j+=3){let t=Math.min(1,Math.max(0,(.36-Math.abs(a[j]))/.24));t=t*t*(3-2*t);a[j+1]+=LIFT*t+BR}}   // 댄스 화면 BROW와 같음(lift=눈썹 안쪽 올림, bm=눈썹 unit 배율)
+ const SU=(Q.get('smile')||'').split(',').map(Number);if(SU[0]){const bm=M.meshes.find(x=>x.name==='body'&&x.morph);FaceNorm.addSmile(bm.morph,o0,SU[0],SU[1]||0);for(const it of L){const w=it[2];if(w['mouth-corner-puller'])w['smile-up']=Math.min(1,w['mouth-corner-puller']*(SU[2]||1.5))+(SU[3]||0);else if(SU[3])w['smile-up']=SU[3]}}   // 웃음 올림 시험: smile=up,cheek,배율,기본
+ const GS=M.G.map(o=>({o,m:M.meshes.find(x=>x.name===o.name&&x.morph),p0:o.g.attributes.position.array.slice()})).filter(x=>x.m);
+ for(let i=0;i<L.length;i++){const [lab,nm,w]=L[i],d=document.createElement('div');d.className='cell';d.innerHTML='<b>'+lab+'</b><i>'+nm+'</i>';g.appendChild(d);
+  const sc=new THREE.Scene();sc.background=new THREE.Color(0x2a0d4a);sc.add(new THREE.AmbientLight(0xffffff,.65));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(3,6,10);sc.add(dl);
+  const K=Dance.build(M);sc.add(K.root);if(Q.get('hide'))K.root.traverse(m=>{if(m.isMesh&&Q.get('hide').split(',').some(h=>(m.name||'').includes(h)||(m.geometry&&m.geometry.name===h)))m.visible=false});Dance.stand(K,0);mo.attach(K.B.head);
+  for(const {o,m,p0} of GS){const body=o===bodyO,a=body?mo.o0:o.g.attributes.position.array;a.set(body?o0:p0);
+   for(const k in w){const U=m.morph[k],v=Math.min(1,w[k]*KM*(k.includes('inner-up')?BMI:k.startsWith('eyebrows')?BM:1));if(!U||!v)continue;for(let j=0;j<U.i.length;j++){const q=U.i[j]*3;a[q]+=U.d[3*j]*v;a[q+1]+=U.d[3*j+1]*v;a[q+2]+=U.d[3*j+2]*v}}
+   if(!body)o.g.attributes.position.needsUpdate=true}
+  mo.set(w.open||0,w.round||0);
+  if(NM)FaceNorm.apply(bodyO.g,GS.find(x=>x.o===bodyO).m.morph,o0);   // 댄스 화면 Face.norm과 같음(nm=1)
+  K.root.updateMatrixWorld(true);const hp=new THREE.Vector3();K.B.head.getWorldPosition(hp);const h=K.top-K.bot;
+  const cam=new THREE.PerspectiveCamera(22,195/150,.1,200);cam.position.set(hp.x,hp.y+h*FY,hp.z+h*FD);cam.lookAt(hp.x,hp.y+h*FY,hp.z);
+  const x=(i%2)*195,y=H-((i/2|0)+1)*150;R.setViewport(x,y,195,150);R.setScissor(x,y,195,150);R.render(sc,cam)}
+ window.__ready=1})();
+</script></body></html>

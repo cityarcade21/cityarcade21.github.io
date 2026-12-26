@@ -214,7 +214,7 @@
 9. Go save somebody. (가서 누구 구해 줘)
 10. I'll wait. This time. (기다릴게. 이번만)
 
-## 그냥 달릴 때 cruise (13)
+## 그냥 달릴 때 cruise (15)
 1. Just me and the road. (나랑 길뿐이야)
 2. Warm night. Warm engine. (따뜻한 밤. 따뜻한 엔진)
 3. I could drive forever. (영원히 달릴 수도 있어)
@@ -228,3 +228,5 @@
 11. She laughed. Something burned. Not my hands. (걔가 웃었어. 뭔가 탔어. 손은 아니고) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
 12. Stay close, Kay. I'll keep you warm. (가까이 있어, 케이. 내가 따뜻하게 해 줄게) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
 13. Some fires stay secret. This one does. (어떤 불은 비밀로 남아. 이것도 그래) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+14. Deepdark's curses? I'll burn right through them. (딥다크의 저주? 태워서 뚫고 지나가 주지) ← 라이벌(2026-12-14 사용자 승인, docs/WORLD.md)
+15. One day the witch will feel my heat. (언젠가 그 마녀도 내 열기를 느끼게 될 거야) ← 라이벌(2026-12-14 사용자 승인, docs/WORLD.md)

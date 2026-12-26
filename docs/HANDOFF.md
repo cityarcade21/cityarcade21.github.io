@@ -1,421 +1,81 @@
 # 인수인계 문서 (시티 아케이드)
 
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
-2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
-
-
-## 비키니3 → "비키니4" 인수인계 (2026-12-13)
-- 브랜치 `claude/great-lovelace-hysxg5`(커밋 aab4972, main 0.394 합침). 배포 전. 비키니3에서 Room1009 케이 몸 고침 3가지(CHANGELOG 맨 아래 "비키니3" 세 줄): ① 겨드랑이 펴기(armfix)를 입은 옷도 같이 따라가게(OFX, 홀터 끈 묻힘 해결) ② 신체오류수정 패치 중 베스에만 켜져 있던 쇄골 자동 올림(K.acl 기본 [-30,.35,28])·어깨 무게 펴기(bessSmooth + 옷 kayClothW)를 케이에도 켬(`?noksm`로 끔) ③ 뒷짐처럼 손이 몸 뒤로 가면 쇄골을 뒤로·아래로 돌림(KARB [5,.8,30,.45]). 사진 도구 `tools/room1009/outfit_ten.js`(시작 기다림 4초로 늘림: 어깨 무게 펴기로 처음 불러오기가 약 0.7초 늦어짐)
-- **사용자 최신 요청(비키니4가 할 일)**: "비키니입고 다양한모습 릴스15초" → 케이 흰 홀터 비키니(`?outfit=halter_01`)로 여러 몸짓(R9.GEST m0xx, 각도 다양, 줌인 섞기)을 이어 붙인 세로 1080×1920 15초 릴스, 소리 꼭 넣기(CLAUDE.md 영상 규칙: `tools/room1009/record_video.js` 방식, OfflineAudioContext+ffmpeg). 쇼츠·릴스 규칙은 스킬 shorts-reels-guide. 잘 나온 몸짓·각도(비키니3 10장): m048 0 / m046 30 / m049 −25 / m068 50 / m021 −40 / m063 90 / m041 15 / m051 −60 / m070 160 / m047 180. 보낼 파일 이름에 한국 시간. 서버·녹화는 끝나면 끄기
-- 그 뒤 물을 것(번호 객관식, 권장 표시): 배포 요청 / 다른 색 시안 A·B·C·D / 파일 크기 줄이기(halter 1.7MB) / 전부 다 하기
-
-## 비키니2 → "비키니3" 인수인계 (2026-12-13)
-- 브랜치 `claude/great-lovelace-hysxg5`(main 0.394 합침 = 신체오류수정 패치 포함: Room1009 `armfix.json` 팔 들 때 겨드랑이 앞 주름 펴기, 쇄골 자동 올림·어깨 피부 무게 펴기 등). 케이 흰 **홀터 비키니** 완성: `room1009/outfits/halter.json` + list.json `halter_01` '홀터 비키니(흰색)'(배포 전, 1.7MB). 시안 `docs/mockups/kay_bikini_white_line.jpg`(마지막). 값·만드는 순서는 CHANGELOG 맨 아래 "비키니2" 줄들(최종 값은 '가슴 옆 감쌈' 줄 + '컵 옆 라인' 줄의 CO=2.3 WTOP=40 WTN=10)
-- 후처리 스크립트: princess/bikini_merge.py(0, slippers 뺌) → 법선 같은 자리 평균 → `CLFADE=0.4 bikini_cleft.py … 0.35` → bikini_seam.py → bikini_island.py → bikini_renorm.py 2. halter.json은 bk.json(shape·hide·noBase)에 처리한 비키니 조각을 넣고 name 'halter', tex bikini_01.jpg
-- **사용자 최신 요청(비키니3가 할 일)**: "신체오류개선 패치 받아서 다시" — 패치가 들어간 몸(main 합친 이 브랜치)으로 Room1009 실제 화면 사진 10장(다양한 각도·포즈·줌인)을 다시 찍기. 찍는 법: 서버 `python3 -m http.server 8811` 후 `node tools/room1009/outfit_ten.js tools/room1009/outfit_ten_halter.json <스크래치>/ten`(`?dbg&outfit=halter_01`, K.start(), **몸 돌림을 먼저 넣고** R9.GEST[m0xx](6000), 2.2초 뒤 clip 스크린샷 배율 3). 지난번 몸짓·각도: m048 0 / m046 30 / m049 −25 / m068 50 / m021 −40 / m063 90 / m041 15 / m051 −60 / m070 160 / m047 180. 팔 드는 몸짓에서 비키니 홀터 끈·컵이 패치된 몸과 어긋나지 않는지(겨드랑이·쇄골 쪽) 보고, 어긋나면 고친 뒤 찍기. 보낼 파일 이름에 한국 시간. 서버는 다 찍으면 끄기
-- 그 뒤 물을 것(번호 객관식, 권장 표시): 배포 요청 / 파일 크기 줄이기(1.7MB) / 다른 색 A·B·C·D / 전부 다 하기
-- **비키니3 결과**: 패치 몸으로 찍으니 팔 든 몸짓(m049·m048)에서 홀터 끈이 가슴 위부터 살 속에 묻힘(원인: armfix가 몸 점만 옮김) → room1009/index.html ARMFX에 OFX(옷도 같이 펴기) 넣어 고침, 다른 옷(slip·hoodie·offknit) 깨짐 없음. 사진 10장 다시 보냄. 배포 전. 사용자 "1 3 아직 이상한데 패치받은건가" → 패치 중 쇄골 자동 올림·어깨 무게 펴기가 베스에만 켜져 있었음 → 케이에도 켬(CHANGELOG 비키니3 둘째 줄), 사진 10장 다시 보냄
-
-## 베스 비키니 → "비키니2" 인수인계 (2026-12-13, 배스노란비키니개선1)
-- 브랜치 `claude/great-lovelace-hysxg5`(main 0.389 위). 베스 비키니 최종 시안 `docs/mockups/bess_bikini_final.jpg`(파스텔 버터 #f5e2a0, 홀터 끈 + 컵 사이 끈만(밑 끈 없음) + 넓은 컵 C + 옆 가는 끈·하이컷 팬티). 값과 겪은 것은 CHANGELOG 맨 아래 "배스노란비키니개선1" 줄들
-- **사용자 최신 요청(비키니2가 할 일)**: "케이로 모델 변경, 같은 모양 흰색 비키니" → 케이 몸(`room1009/outfits/base.json`, 베스와 점 수 같음)에 같은 값으로 `tools/characters/makehuman/outfits/bikini.py`를 돌려 흰색(케이 흰 비키니 #ecece6, `bikini_01.jpg`)으로. 베스 값: `SUB=3 CUPZ=0.2 CUPN=-0.5 KBLEND=0.9 BSMK=0.04 KF=0.7 KB=1.1 SBAND=0.04 TOPF=1.6 TOPB=1.7 NOBAND=1 CT=5.08 CBC=0.15 CBO=0.2 CB=3.8 CTRY=3.93 CO=1.48 CI=0.07 CX=0.8 CBX=0.77`. 케이는 가슴 앞 폭이 베스보다 약 1cm 넓고 가슴 밑 높이도 다를 수 있으니 컵 바닥 CB·CTRY는 사진 보고 맞출 것(베스에서 CB 3.7은 갈비뼈를 판처럼 덮고 3.88부터는 가슴 밑이 드러났음)
-- 후처리(베스에서 만든 것, `tools/characters/makehuman/princess/`): `bikini_merge.py <몸 모델> <bikini.json> <그림> <저장> 0`(마지막 값 0 꼭) → 법선 같은 자리 평균 → `bikini_cleft.py … 0.35` → `bikini_seam.py`(뒤 가운데 이음선 틈 = 검은 세로줄). 순서는 `bikini_post.sh`. 케이 몸 모델 json은 base.json 그대로 쓰면 됨(gown 등 뺄 조각 없음)
-- 사진: `tools/characters/makehuman/gallery/run.py`(MHDIR·MODEL). 시안은 390×844 HTML 목업, 이름표 A·B·C, 보낼 파일 이름에 한국 시간. 사진 찍을 때 천 옆 들쭉날쭉한 밝은 얼룩이 보이면 그림자 탓이 아니라 천 모양 탓이었음(MeshBasic으로 칠해 확인)
-- 게임 넣기는 사용자가 아직 안 정함(베스 시안 끝에 물은 '넣을 곳'은 답 대신 이 요청이 옴)
-## 어려운 일 17 → 18 인수인계 (2026-12-13)
-
-- 어려운 일 세션은 이제 "어려운 일 18 (Fable)"(session_01CejgdD7JNdRc7tftqCmKXu). 17(session_01CejgdEZs5pUfsrXc4rnVmi)은 대화가 약 35만 토큰이 되어 넘김
-- 17이 끝낸 것: ① 촬영 도구 케이·베스 겨드랑이 앞 접힘(`group/armpit_fix.py`, group.js가 팔 든 각도로 섞음) ② 케이·베스 머리카락(밑면 그늘 `GHAIR2`, `hair_edge.py`·`hair_subdiv.py`·`scalp_cap.py`, 누운 컷 `haircol.js`) — 둘 다 브랜치 `claude/keen-gauss-tlavo7`, 자세한 것은 `tools/characters/makehuman/group/README.md` ③ 게임 Room1009 케이 겨드랑이 앞 어두운 삼각형(`room1009/outfits/armfix.json`, `docs/room1009_outfits.md` 맨 아래) — 브랜치 `claude/great-davinci-okohbx` @ da6622cb, 배포 요청 보냄(반영은 `git fetch origin main` 후 CHANGELOG로 확인)
-- 18이 받은 일(감독13이 넘김): 1화 감독판 얼굴 가까운 샷에서 케이 단발 겹 끝이 갈라져 보임("전보다 이상해졌다"). 머리카락 패치(HAIRFIX·HAIRRIGID)를 꺼도 그대로 → 먼저 group.js 머리카락 그리기 방식(`GHAIR2=0`이면 예전 양면 한 번 그리기)을 의심할 것. 브랜치 `claude/keen-gauss-tlavo7`
-
-## 엉덩이춤2 결과 (2026-12-13)
-- 브랜치 `claude/amazing-wright-odze0l`. 베스 엉덩이 흔들기 게임 값 확정(사용자 승인): `HIPS.c`·`HIPS.cd`(드레스 rl 24·ha 1.3). 양옆만, 무릎 35 고정(pbs 0), 윗몸 고정(up .85 = 가슴이 엉덩이를 15%만 따라감, 가슴 자리를 재서 맞춤), 두 손바닥 뒤통수(palm·`palmOn`), 박자 1.5배(f .825), 끝날 때 손이 귀 옆→가슴 앞으로 내려옴(rm 2·rel .75, 사용자 선택 B), 흔들 때 대사 자막 41%(#ksub.hi). 값 기록은 CHANGELOG "엉덩이춤2" 줄들
-- 도구: `tools/tests/shake_video.js`에 ORBIT=1(카메라 한 바퀴), STILL=t(머리 가까이 5방향 사진). 로컬 시험 `bess_shake_test.js` 통과(오류 없음, 12명 모임)
-- main과 합칠 때 bessFile(옷 3벌)에 `window.__bessFit` 기록을 되살림(드레스면 HIPS.cd). 배포 요청 보냄
-- 사용자가 말한 "속도 1.5배로 하기로 했다"는 저장소·이전 세션 대화에서 기록을 못 찾아 지금 박자(.55)의 1.5배로 넣음
-
-## 블랙레이1 (2026-12-13) — 눈 모양 바꿈(표절 논란 피하기)
-- 사용자 선택: 흰 렌즈 두 개(검은 눈가 안) → **흰 한 줄 바이저**(시안 H "양끝 뾰족·가운데 두꺼움"을 조금 두껍게, 가운데 두께 0.16). 검은 눈가(둥근 모양)는 그대로
-- 도구 `tools/characters/blackray_visor.py <원본 json> <원본 body.jpg> <출력 json> <출력 body.jpg>`(원본은 커밋 7c8cc0cd의 chars/blackred/): lens·eyes 조각 빼기, 눈구멍을 렌즈 높이까지 메우기(점 344개, 법선 다시), 얼굴 3D 좌표로 바이저 그리기. 카드 사진 `img/chars/blackred.webp`는 card_photo.js로 다시 찍음
-- 시안(스크래치만 보냄): 눈 모양 10종 → 새 모양 10종 → 흰 바이저 20종 → H 다듬기 A~D
-
-## 새 인물 킹 → 오딘 (2026-12-12, 세션 "새로운인물 킹", 브랜치 `claude/dreamy-ritchie-c3903o`)
-
-- 흐름: "새로운인물 킹" → 위대한 왕 26명 3D 시안 → 위인 13~31번 → 오딘·토르, 그리스 신화 8명 → 사용자가 뉴턴·오딘·아테나 고름 → "일단 오딘만"
-- 도구·값: `tools/characters/makehuman/king/`(README). 오딘 = `figures.json`의 `O_odin`(모자·안대 없음, 오른손에 창, 흰 긴 머리·긴 수염, 회색 옷 + 털 단 푸른 망토, 옷 껍질 cloth)
-- 다시 만들기: `LOOKS=king/figures.json bash king/make_king.sh <재료> <출력> O_odin` → `HEADY=7.9 LIPS=0 SHARP=0 COVERS=cloth,skirt,shoes NORMAL_MESHES=body,cloth TARGET='{"body":4300,"cloth":1900,"eyes":200,"brows":120,"lashes":200,"shoes":480,"hair":1100,"skirt":520,"cape":816,"beard":160,"mus":160,"prop":32}' python3 decimate.py king.json tmp.json` → `LIPS=0 SHARP=0 python3 textures_game.py tmp.json game/` → `chars/odin/odin_game.json`(삼각형 약 11,900, 망토는 줄이면 털 테두리가 깨져 그대로 둠)
-- 게임 모델 `chars/odin/`(게임 미연결), 비교 `docs/mockups/odin_game_cmp.jpg`. 남은 것: 카드 이름·문구, 대사·목소리, 게임 연결(사용자에게 번호로 묻는 중)
-- **사용자 결정(2026-12-12)**: 카드 이름 "올드킹"(카드 표기 OLD KING, 파일·코드 이름은 odin), 다음 작업 "전부 다 하기" = ① 대사 약 180줄 + 목소리 후보 A~D(후보마다 짧은 대사 한 줄, 한 파일에 A·B·C·D 순서) ② 고르기 카드 시안(390×844) ③ 오딘 기술 시안 A~D(예: 창 던지기, 까마귀 떼). 세션 "킹2"가 이어 함
-- **킹2(2026-12-12)**: 대사 초안 `docs/ODIN_LINES.md`(182줄, 승인 전), 목소리 후보 `docs/mockups/odin_voice_ABCD.mp3`(A bm_lewis .82 / B bm_daniel .84 / C am_fenrir .80 / D bm_fable .85, 대사 "The old king rides again."), 카드 시안 `odin_card.html·png`(4쪽, 소개 문구 A~D), 기술 시안 `odin_skill.html·png`(A 창 던지기 / B 까마귀 떼 / C 여덟 다리 말 / D 룬 결계), 카드용 사진 `odin_cut.png`(gallery/run.py 정면 사진에서 하늘을 빼 만듦. chars/idle.js 대기 자세로 찍으면 창이 손에서 떨어져 나감 → 게임 연결 때 손볼 것). → 사용자 선택 "1 1 1 1"(목소리 A bm_lewis .82, 문구 A, 기술 A, 대사 승인) + "창말고 지팡이": 대사·문구("One staff. Two ravens.")·기술("지팡이 던지기") 고침, 목소리 `sfx/odin/` 183개. 지팡이 모양 후보 `odin_staff_ABCD.jpg`(A 옹이 knob / B 말린 끝 curl / C 갈라진 끝 fork / D 푸른 보석 gem, `figures.json` prop `{"t":"staff","st":..,"over":0.6,"r":0.11}`) 선택 기다림. 기술은 사용자 요청으로 "벼락이 하늘에서 내려와 꽂힘"(obolt, "Strike from the sky!")으로 바뀜, 꽂히는 모습 후보 `odin_bolt.png`(A 앞에 큰 벼락 하나 / B 세 줄기 차례로 / C 둘레 고리 / D 경찰차에 꽂힘) 선택 기다림. 고르면 O_odin을 바꾸고 게임 모델·카드·기술 시안 다시 만듦
-- **킹2 이어서(2026-12-13)**: 사용자 선택 벼락 A(앞에 큰 벼락 하나, obolt), 지팡이 C(갈라진 끝) → `figures.json` O_odin prop `{"t":"staff","st":"fork","over":0.6,"r":0.11}`, `chars/odin/` 다시 만듦(prop 목표 64). 시안 `odin_card.png`·`odin_bolt.png` 새 모습. 사용자 요청 "목소리 좀 더 할아버지" → 후보 `docs/mockups/odin_voice2_ABCD.mp3`(A bm_lewis .78 피치 .90 / B bm_lewis .76 피치 .86+떨림 / C bm_george .76 피치 .86+떨림 / D bm_daniel .78 피치 .84+떨림 강, ffmpeg asetrate·vibrato) → 사용자 선택 D, sfx/odin 183개 다시 만듦(odin_lines.py 맨 위에 변환 명령). 남은 것: 게임 연결(사용자에게 아직 안 물음)
-- **게임 연결(2026-12-13, 사용자 선택 1)**: index.html — CHARS 10번째 `{id:'odin',name:'OLD KING',tag:'One staff. Two ravens.'}`, heroChar·kayModel에 odin, 대사 `ODLINES`(자막 "Old King:"), 목소리 sfx/odin/, 팔 `KA.odin`(왼팔 잭, 오른팔 지팡이 쥔 채 굽힘 r:-14 f:40 e:62 t:-50, 흔들기 .25배 `rsw`), 지팡이는 모델 prop 대신 코드로 손뼈에 붙이고 `odinStaff()`가 매 장면 몸 기준으로 곧게 세움(운전 중 숨김, K.wand 재사용), 기술 버튼 BOLT(파란색) `odinBolt()`·`odinBoltFx()`: 앞 7m·오른쪽 1.6m에 벼락, 3.2m 안 행인 쓰러짐·수배 +1, 2.5초 쉼. chars/idle.js WHO.odin(staff·sx·tp·cut, 카드에서 지팡이가 틀에 들게), 카드 사진 img/chars/odin.webp. 확인 `tools/tests/odin_game_shot.js`·`odin_bolt_shot.js`. 운전 중 벼락(쫓길 때, AB_SET.odin, 경찰차 2대 4초 멈춤, `ability_shot.js <접두어> odin bolt`). 벼락 쓸 때 동작 = 사용자 선택 A 하늘로 치켜들기(`ODP` r150 f15 e10, 지팡이 6 위로, 0.45초에 `odinStrike`)
-- **카드 고유 동작(2026-12-13)** `docs/mockups/odin_idle_ABCD.png`, 사용자 선택 5 = 4가지 모두 넣음(WHO.odin.sig). 시안에 쓴 chars/idle.js 동작(그대로 mk로 넣으면 됨, D는 지팡이를 손 위로 5 밀어야 함): `mk('otap',3.6,u=>{const k=en(u,.2,.2),q=Math.max(0,S(u*2));return{k,r:{r:-14+12*q,f:40+14*q,e:62+48*q,t:-50},fr:78,hd:[-4*k,0,0]}});` / `mk('obeard',4.6,u=>{const k=en(u,.25,.25);return{k,l:{r:-8,f:72,e:150-12*Math.abs(S(u*2)),t:-35},fl:30,hd:[-12*k,-6*k,0]}});` / `mk('ofar',4.6,u=>{const k=en(u,.3,.3);return{k,hd:[-24*k,12*k,0],sp:[-6*k,0,0],cl:[4*k,-4*k]}});` / `mk('ohail',4,u=>{const k=en(u,.2,.25);return{k,r:{r:150,f:15,e:10,t:0},fr:78,hd:[-12*k,0,0]}});`
-## 도메인 (2026-12-12)
-- 실제 주소가 **https://cityarcade21.com/** 으로 바뀜(DNS Cloudflare, DNS only). 예전 cityarcade21.github.io 주소는 새 주소로 넘어가므로 아래 예전 기록의 주소도 그대로 열림. 자세한 것은 `docs/decisions.md` "도메인" 줄
-
-## 의상공유1 (2026-12-12) — 케이 옷을 다른 인물에게
-- 브랜치 `claude/eager-mccarthy-zs4gr1`. 사용자 선택: 베스 = 목폴라 롱드레스 아이보리(longtee_03, 살색 하이힐), 세리나 = 장교 군복 차콜 블랙(officer_02, 검정 하이힐), 딥다크 = 검정 재킷+브라 미디엄 그레이(brasuit_03). 시안 `docs/mockups/share_{bess_longtee,serena_officer,deepdark_brasuit}.jpg`(승인 전, 게임 미반영)
-- 새 도구 `tools/characters/makehuman/outfits/kay_outfit_share.py <인물 모델.json> <옷 id> <출력.json>`(쓰는 법·조절값은 파일 머리말). 몸 점 수가 달라도 됨(피부 UV로 대응). 예전 `princess/kay_outfit_fit.py`는 베스 전용
-- 만든 순서(재료는 `princess/make_all.sh`가 받는 것 + 머리 1677·2667을 `sysx/comm/h<번호>/`에, ember는 `<재료>/mpfb`=mpfb/mpfb·`sysx`, witch는 `<재료>/mpfb`·`sys`=sysx로 연결):
-  - 베스: `bash princess/make_all.sh <작업>` → `KEEPBODY=1 python3 make_princess.py <작업>/n <작업>/out looks/v1_nobun.json` → `HEELS=kal_heels_nude.jpg DROP=gown,piping,shoes kay_outfit_share.py <작업>/out/princess.json longtee_03 <출력>`. Room1009 롱드레스 그림은 분홍 조명 보정이 들어 있어 낮 사진에서는 ×(231/216, 226/229, 210/199)로 되돌린 그림을 씀
-  - 세리나: `bash ember/make_ember.sh <재료> <출력>` → `HEELS=kal_heels_black.jpg DROP=shoes kay_outfit_share.py <출력>/ember.json officer_02 …`(ember.json = 코트 입히기 전 몸)
-  - 딥다크: witch.json의 shoes에 no_delete를 넣은 설정으로 `SOFT=2 JIG= CFG=… bash witch/make_witch.sh` → `MAKEUP=1 python3 -I witch/paint_witch.py <출력>/witch.json <출력>/skin_base.png <출력>/skin_mk.jpg` → `BODYTEX=skin_mk.jpg DROP=coat,cat,book kay_outfit_share.py <출력>/witch.json brasuit_03 …`
-  - 사진: gallery/run.py, 장면 post 끝에 하이힐 `;for(const s of ['l','r']){BB['foot_'+s].quaternion.multiply(qa(X,40));BB['ball_'+s].quaternion.copy(qa(X,-40))};__S.g2.position.y+=0.0545`(한 번만 더해지게), 팔은 jack/stand_shots.json 값(raise −70처럼 크게 내리면 팔이 몸속으로 들어감)
-- 겪은 것: 가까운 몸 점 6개로만 옮기면 가슴 큰 몸(딥다크)에서 재킷 앞자락이 가슴 밑에서 꺾이고 어깨끈이 지그재그 → 이동량을 몸 면에서 고르게(BS) + 옷 면에서 고르게(SM) + 몸 밖으로 밀기(CAP, 옷 면 법선 쪽. 몸 법선 쪽으로 밀면 가슴 사이에서 브라가 접힘). 베스 롱드레스 어깨의 소매 이음새 턱은 케이 원본도 같은 자세에서 똑같음
-- 사용자 결정(2026-12-12): **베스·세리나 승인**(게임에 넣기 — 아래 "게임 넣기" 줄), **딥다크는 "안어색 개선"** → 3회 다듬어 시안을 다시 보냄(`share_deepdark_brasuit.jpg` 새 그림, 승인 전)
-- 딥다크 다듬으며 도구에 넣은 것(지금 기본값): 구두는 덩어리째 선형 변환(RIGID, 점마다 옮기면 앞코가 구겨짐) / 밀어낼 때 가슴골을 메운 몸을 씀(BRIDGE: 브라가 케이 원본처럼 한 장으로 걸쳐짐) / 미는 방향은 고르게 한 몸 법선(NS 400, 옷 면 법선은 접힌 깃에서 흔들려 깃이 들쭉날쭉) / 미는 양 퍼뜨림 PSM 8·PIT 10 / 최소 띄움 MINC 5mm / 옷 가장자리 선 고르게 EDG 12. 베스·세리나 승인 시안은 이 변경 전 도구(`outfits/kay_outfit_share_v1.py`)로 만든 것
-- 사진 찍을 때 주의: gallery는 쉬는 자세의 가장 낮은 점(구두 굽 끝)을 땅에 세우므로 하이힐 post에 몸 올리기(+0.0545)를 **넣지 않는다**(넣으면 5cm 뜸. 베스·세리나 첫 시안은 떠 있음). 바지 밑단 뒤 트임·등 가로 줄·엉덩이 가운데 선·구두 뒤 흰 줄은 케이 원본에도 있는 것
-- **딥다크 브라 다듬기**(2026-12-12 사용자 "딥다크가 가슴이커서 브래지어가 이상하게 나오는거 안어색개선"): 브라가 평평한 통처럼 나오던 것을 케이 원본 모양(둥근 두 컵·하트 윗선·곧은 띠·곧은 끈)으로 맞춤. 시안 `share_deepdark_brasuit.jpg` 다시 교체(승인 전). 도구에 넣은 것(지금 기본값): 가슴골은 절반만 메움(BRF 0.5, 전부 메우면 통 모양) / 딱 붙던 점은 떠 있으면 몸 쪽으로 당김(TIGHT 6mm) / **컵 끝 둥글게(APX 0.3)**: 가슴 꼭대기 둘레 3cm 안의 이동량을 둘레 값에서 이어 채우고(bfill) 밀어낼 몸의 끝도 같은 모양으로 — 꼭지 자국처럼 보이던 것은 꼭지가 아니라 인물 가슴 끝이 케이보다 약 1.6배 뾰족해서 컵 끝이 뾰족해진 것이었음(단계별로 재서 확인). 해 봤지만 끈 것: SNAP(딱 붙던 점을 몸의 같은 자리에 붙임 → 끈이 구불거리고 아랫단이 W 모양), GSM(옷 면 고르게 → 가장자리가 줄어듦), CSM을 크게(150 → 울퉁불퉁), ENV=0(가슴 밑에서 살이 뚫고 나옴), APX 0.5(가운데가 깊게 파이고 구멍). 확대 촬영 장면은 ddf 자세에 `d 1.25, ty 1.40, yaw 0·35·90`
-- **게임 넣기(베스·세리나, 2026-12-12 끝)**: `chars/bess/longtee_game.json`(삼각형 12,817) + `longtee.jpg`·`heels_nude.jpg`, `chars/ember/officer_game.json`(11,520) + `offjk·offsh·offpt.jpg`·`heels_black.jpg`. 엔진 `bessFile()`(셋이 같은 확률, 시험 `?char=bess&fit=dress|suit|longtee`), `emberFile()`(코트·군복 반반, 시험 `?char=ember&fit=coat|officer`). 로컬 390×844에서 걷기·달리기·운전석 확인(콘솔 오류·404 없음). 확인 도구 `node tools/tests/share_fit_shot.js <접두어> bess longtee`(서버 8802를 켜고 돌린 뒤 끔)
-  - 다시 만들기 베스(S=작업 폴더, T=tools/characters/makehuman): `bash princess/make_all.sh $S/pw` → `KEEPBODY=1 python3 princess/make_princess.py $S/pw/n $S/bl/gs princess/looks/game.json` → `HEELS=kal_heels_nude.jpg DROP=gown,piping,shoes python3 outfits/kay_outfit_share_v1.py $S/bl/gs/princess.json longtee_03 $S/bl/gs/p_lt.json` → `python3 outfits/share_slit_longtee.py $S/bl/gs/p_lt.json $S/bl/gs/princess.json chars/kay/outfits/longtee.json $S/bl/gs/p_lt2.json -1.2`(운전석에서 치마가 판처럼 뻗고 종아리가 비어, 케이 게임 롱드레스의 옆트임 면을 가져오고 정강이 살을 되살림) → gs 폴더에서 `TARGET='{"body":5600,"hair":1200,"eyes":320,"tiara":1200,"longtee":3400,"heels":500}' COVERS=heels NORMAL_MESHES=body,longtee python3 $T/decimate.py p_lt2.json lt_tmp2.json` → `LIPS=0 BROW=1 python3 $T/textures_game.py lt_tmp2.json $S/bl/g2` → G=$S/bl/g2/hero_game.json에 차례로 `game_fixnan.py $G` / `YF0=0.0 YF1=1.6 game_skirt_follow.py $G $G longtee 8` / `game_wsm.py $G longtee 10 -1.5` / `game_lap_crease.py $G $G longtee` / `game_calf_back.py $G $G longtee` → heels 조각 tex를 `heels_nude.jpg`로 바꿔 저장, 그림은 g2/heels.jpg → `chars/bess/heels_nude.jpg`, `chars/kay/outfits/longtee_03.jpg` → `chars/bess/longtee.jpg`
-  - 다시 만들기 세리나: `bash ember/make_ember.sh $S/re $S/em` → `HEELS=kal_heels_black.jpg DROP=shoes python3 outfits/kay_outfit_share_v1.py $S/em/ember.json officer_02 $S/eo/eo.json`(em의 그림을 eo에 복사) → eo 폴더에서 `COVERS=offjk,offsh,offpt,heels NORMAL_MESHES=body,offjk LIPS=0 SHARP=0 TARGET='{"body":5000,"eyes":200,"brows":120,"lashes":200,"hair":1100,"offjk":2600,"offsh":500,"offpt":1300,"heels":500}' python3 $T/decimate.py eo.json eo_tmp.json` → `LIPS=0 SHARP=0 python3 $T/textures_game.py eo_tmp.json $S/eo/game` → heels tex를 `heels_black.jpg`로 바꿔 저장, 그림 offjk·offsh·offpt.jpg와 game/heels.jpg(→ `heels_black.jpg`)를 `chars/ember/`에
-  - 남은 흠: 베스 게임 롱드레스에는 옆트임이 있음(시안에는 없음), 게임 조명에서 아이보리가 시안보다 하얗게 보임, 실제 휴대폰 성능은 안 봄
-- **"의상공유2" 세션으로 넘김(2026-12-12 23시)**: 배포 요청 보냄(배포 세션, 커밋 `73362312` = main 0.374를 합친 것). 남은 일 ① 반영 확인: `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION을 보고, 들어갔으면 실제 주소에서 `?char=bess&fit=longtee`, `?char=ember&fit=officer`를 열어 확인한 뒤에만 완료라고 말하기 ② 딥다크 브라 다듬은 시안(`docs/mockups/share_deepdark_brasuit.jpg`)에 대한 사용자 답 받기(보기: 1 승인하고 게임에 넣기 / 2 더 다듬기 / 3 다른 케이 옷으로 바꾸기 / 4 딥다크는 그만두기). 스크래치 파일은 넘어가지 않으므로 딥다크 몸·옷은 위 "만든 순서"대로 다시 만듦
-- 남은 것: 딥다크는 브라 다듬은 시안의 승인을 기다림(게임 넣기는 사용자가 아직 고르지 않음 — 넣게 되면 세리나와 같은 순서, 도구는 지금 판 `kay_outfit_share.py`)
-
-## 입벌림개선2 (2026-12-12) — 크게 벌릴 때 입 둥글게
-- 사용자 선택 A(타원): `mouth.js` 기본값 `oval:2`. 벌린 입 둘레를 타원에 맞춤(9명 모두, 벌림 크기 그대로). 시안 A~D·말하는 영상은 스크래치로만 보냄. 자세한 것은 스킬 talk-mouth '겪은 것' 3차
-
-## 입벌림개선1 (2026-12-12) — 말할 때 입 벌리기(게임 인물 9명)
-- **"입벌림개선2" 세션으로 넘김(2026-12-12, 사용자 선택 "1 1")**: 할 일 = 크게 벌릴 때 입 모양이 각진 것(마름모·육각형)을 둥글게(9명). 먼저 A~D 후보 시안 한 장(`mouth_shot.js close`, `MOPT`), 고르면 적용. 시작 브랜치 `claude/ecstatic-darwin-hvocsj` @ 8c7a599c(배포 세션에 요청함, 반영 여부는 `git fetch origin main`으로 확인). 각진 까닭: 입술 선 점이 적음(윗줄 25·아랫줄 15점), 아랫입술 가운데만 많이 내려감
-- 사용자 요청 "9명 전부 말할때 입벌어지는것 확인하고 안어색할때까지 개선". 게임용 모델에는 얼굴 뼈·표정이 없어 몸 점을 직접 옮기는 공용 모듈을 만듦: `tools/characters/mouth.js`(`Mouth.setup(M, 몸 geometry, 머리뼈, {id})` → `mo.set(벌림 0~1, 오므림 -1~1)`, `Mouth.track(소리 다섯 띠, fps)` → 음절마다 열리고 닫히는 값)
-- 입 자리는 인물마다 손으로 적지 않고 찾는다: 입 안쪽 면(그림 좌표 입 속 칸과 이어진 덩어리) ↔ 바깥 얼굴이 만나는 고리를 입꼬리에서 둘로 잘라 윗입술 줄·아랫입술 줄. 9명 모두 같은 방식으로 됨
-- 겪은 것: ① 높이로 위·아래를 나누면 윗입술 아랫면이 아랫입술로 묶여 입술이 붙은 채 늘어남 → 면을 따라 잰 거리로 나눔 ② 입 안쪽 면은 뒤가 뚫려 있어 벌리면 배경이 보임 → 어두운 통·윗니 띠·혀를 머리뼈에 붙임 ③ 턱 끝은 목뼈에도 걸려 있어 머리뼈 무게를 그대로 곱하면 입술이 턱 살을 덮음 ④ 블랙레이(blackred)는 복면: 처음에는 입술을 떼지 않게(sealed) 했다가 사용자 지적 "입이 안벌어짐" → 후보 A~D 중 **C(검은 입 속 + 윗니)** 선택, 턱 끝은 고정(chin, 복면 목 부분을 뚫음), 입술 안쪽 테두리는 복면 색(rim) ⑤ 오크는 이·혀 없이 검은 입, 네이비스는 파란 혀
-- 확인 도구: `mouth_test.html`(시험 화면) + `mouth_shot.js`(9명 × 입 모양 한 장) + `mouth_talk.js`(게임 목소리 `sfx/<id>/welcome_0.mp3`로 한 줄씩 말하는 영상, 소리 포함, 자막은 docs/*_LINES.md). 서버 8802, 끝나면 끔
-- 스킬 `.claude/skills/talk-mouth/SKILL.md`(말할때입벌림, 사용자 요청으로 저장): 쓰는 법·원리·겪은 것. **먼저 이 스킬을 읽을 것**
-- **이름 바뀜(2026-12-12 사용자 요청 "블랙레이로 이름변경 기억")**: 블랙레드 → **블랙레이**. `CLAUDE.md`에 적음. 파일·폴더·코드 이름(`blackred`, `BLACKRED_LINES.md`, `sfx/blackred/`)은 그대로. 영어 표기는 사용자가 아직 안 정함(입 도구 표시에만 임시로 BLACKRAY). 게임 화면 이름(index.html CHARS의 BLACKRED)·대사 문서는 아직 안 바꿈 → 사용자에게 번호로 물음
-- **연결(2026-12-12 사용자 선택 5 "전부 다 하기")**: ① 게임 화면 이름 BLACKRED → **BLACKRAY**(고르기 카드, 자막 이름표 "Blackray:" 114줄, 카지노 손님). 파일·코드 이름 blackred 그대로 ② 게임 안 말할 때 입 벌림(index.html `kayMouth`: 걷는 인물·운전석 인물, 대사 소리로 음절마다) ③ 고르기 카드를 누르면 인사 한 줄 + 카드 속 입 움직임(`chSay`, chars/idle.js `CharIdleTalk`) ④ 롱폼 도구는 그 세션이 이미 mouth.js로 연결함. 확인 도구 `tools/tests/mouth_game_shot.js`·`mouth_card_shot.js`. 배포 세션에 요청함
-- 보낸 것(스크래치만): 9명 말하는 영상 31초, 입 모양 확인 사진. 아직 게임(index.html)·롱폼 도구(`claude/tender-hypatia-4qnj6n`의 tools/longform/render.js, 케이·세리나·베스만 따로 만든 입)에는 연결하지 않음 → 사용자에게 번호로 물음
-
-## 단체4 (2026-12-12) — 동작 100가지
-- 사용자 요청 "동작들이 너무 어색하고 단조로운데 각각의 다양한 동작들 100장 만들어서 안어색할때까지 수정하고 스킬에 저장" → 동작 모음 `tools/characters/pose_lib.js`(104가지, 쓰는 것 100) + `pose100.js`(100장) + `pose_shot.js`(한 인물 확인). 4번 고쳐 100장 zip을 보냄(스크래치만). 겪은 것·쓰는 법은 스킬 group-photo "동작 100가지 모음" 절. main을 이 브랜치에 합쳐 오크·색 변경이 들어 있어 저장소 뿌리에서 바로 찍음
-- 사용자 답 기다리는 중: 고칠 장 번호 / 다른 씨앗 100장 / main에 합치기
-
-## 단체3 → "단체4" 인수인계 (2026-12-12)
-
-- 브랜치 `claude/modest-johnson-c2vqit`. 스킬 `.claude/skills/group-photo/SKILL.md` 먼저 읽기. 인물 9명은 `claude/po2-passenger-mission`에만 다 있어 스크래치 worktree로 꺼내 `tools/characters/`의 도구 파일을 복사해 거기서 서버(8802)를 켜고 찍음(끝나면 서버 끄기)
-- 단체3이 끝낸 것(모두 사용자에게 파일로 보냄, 저장소에 커밋 안 함):
-  - 릴스 "단체사진 찍는 순간" 9초 `tools/characters/group_reel_photo.js <저장.mp4> <목소리폴더>`(사용자 선택: 동작 계획 1, 대사 B: 케이 "Okay, everyone, smile!" af_bella 1.05 / 픽시 "I can't see! Too many giants!" af_jessica 1.1 / 오크 "I am smiling." bm_george .86, kokoro-onnx로 새로 만듦)
-  - 릴스 커버 A "SAY CHEESE!"(카메라 CZ=135 CLY=25로 뒤로 뺀 장면 + Lilita One 글꼴), 캡션 A(핵심어 반복판): "Indie game group photo: 9 characters, 1 shot 📸 …"
-  - 장면 사진 100장(1080×1350, zip 1개): 9명 같은 활동 30 / 9명 각자 30 / 1~3명 40, 3D 무대 70 + 게임 도시 배경 30
-- 새 도구: `group_photo.html`에 다리 자세(`legs:{l:[들기,벌리기,무릎,발목,돌림]}`, `pel`, `air`), 스키닝된 가장 낮은 점으로 땅에 세우기, 팔 목표 guard·punch·mouth·hold·tee·runf·runb·knee·floor. `scene_photo.js`(3D 무대 park·picnic·beach·gym·studio·club·cafe·street·rooftop·plate, 손 소품 glove·cone·burger·cup·mic·bowl, 의자·탁자), `city_plate.js`(게임 도시 땅 높이 배경, `t-70,40,1.6`처럼 제목 중심 기준 자리), `scene_gen100.py`(100장 목록, 씨앗으로 다시 만듦)
-- 겪은 것: 책상다리는 다리가 떠서 뺌(다리 뻗고 앉기·의자 앉기 사용). 베스는 치마라 다리 자세 빼고 먹기·만세 등만. 픽시 오른손(요술봉)엔 ik 안 줌. 도시 배경 쓸 만한 곳: bangkok_1 honolulu_2 jamsil_1·2 kathmandu_1 lille_1·2 lofoten_2 manhattan_1·2 patagonia_1 seoul_2 vik_2 paris(수평). 배경 카메라 높이 1.6m·fov 40에 인물 카메라 y 16·같은 위 각도로 맞춤
-- 사용자에게 마지막으로 물은 것(답 없음): 1 끝 2 다시 찍을 장 번호 3 다른 씨앗으로 100장 더 4 도구·스킬 main에 합치기(다음 배포 묶음) 5 전부
-
-## 단체사진 → "단체2" 인수인계 (2026-12-12)
-
-- 브랜치 `claude/modest-johnson-c2vqit`(main에 아직 안 합침). 도구 `tools/characters/group_photo.{html,js}` + 스킬 `.claude/skills/group-photo/SKILL.md`(쓰는 법·팔 꺾임 까닭·포즈 고를 때 주의 전부). **먼저 이 스킬을 읽을 것**
-- 한 일: 9명(잭·케이·블랙레드·픽시·네이비스·딥다크·세리나·오크·베스) 단체사진, 인스타 게시물 1080×1350, 세 줄 배치, 팔 IK 포즈. 사용자 지적 순서: 빈 곳 없이 가득 → 다양한 포즈 → 팔 꺾임 고침(두 번) → "너무 팔만 올린 거 말고 다양하게 5장" + 블랙레드(회색)·네이비스(네이비 피부) 색 변경 반영 → v1~v5 5장을 zip 하나로 보냄
-- 오크와 색 변경은 `claude/po2-passenger-mission`에만 있어, 그 브랜치를 스크래치 worktree로 꺼내 도구 두 파일을 복사해 찍음(스킬 "인물 찾기"). main에 들어가면 저장소 뿌리에서 바로 찍으면 됨
-- 사진은 저장소에 커밋하지 않고 스크래치에서 파일(여러 장은 zip 하나)로만 보냄
-- 남은 것: 사용자가 5장을 보고 고칠 곳을 말하면 그 사람 포즈만 `group_photo.js`의 `V`에서 바꿔 다시 찍기. 스킬·도구를 main에 합치는 것은 사용자가 아직 고르지 않음(묻는 중이었음: 1 지금 합치기 2 다음 배포 묶음 3 브랜치에만)
-
-## 세리나7 → "세리나8" 인수인계 (2026-12-12)
-
-- 브랜치 `claude/hopeful-keller-ecnbx8`. 세리나7이 한 일: 운전 자세 D(왼팔 문에 걸치고 한 손 운전, index.html `KS_ONE`), 운전 중 마법 쓸 때 1.5초 오른손 앞으로 뻗고 손바닥 펴기(`kayDrive`의 m.cast). 배포 세션에 5f8216e로 요청함(실제 주소 확인은 아직, `git fetch origin main` 후 CHANGELOG·VERSION으로 확인)
-- 끝남(세리나8, 2026-12-13): 윗선 정리(SHSM 12) → 이어서 사용자 선택: V 둥글게·조금 깊게 B(`docs/mockups/serena_neck_round4.jpg`), 깃 A(`serena_lapel4.jpg`, 깃 띠를 `ember/lapeltex.py`로 칠함), 가슴 1cm 위로(`serena_bust_up1.jpg`). 모두 make_ember.sh·ember.json 기본값이라 그냥 조립하면 됨. 배포 요청함
-- **진행 중: 코트 앞 라인 깨짐 고치기(사용자 요청 "코트앞부분 라인 깨진거개선")**. 후보 그림 `docs/mockups/serena_lapel_cands.jpg`(A 지금 · B 깃 보존 · C 깃 보존+윗선 매끄럽게 SHSM 12 · D 같은 것 SHSM 24, 열: 정면·비스듬히·위). 세리나8 첫 일: 사용자에게 1 A · 2 B · 3 C(권장) · 4 D를 번호로 묻기
-- 까닭: ① 게임용 면 줄이기(decimate.py)가 깃까지 줄여 톱니처럼 깨짐 → `LOCKUV=coat:0.98`(깃 점 잠금, make_ember.sh 기본 켬)·코트 목표 3300(`EM_COATT`) ② shirt.py SHFIT가 가장 가까운 몸 점 하나로 당겨 목·어깨 윗선이 계단 → `SHSM`(당김 양 이웃 평균, `EM_SHSM`, 기본 0). CSM(깃 펴기)은 깃 모양이 사라져 쓰지 않음
-- 적용: 재료 받기(아래 세리나6 절 "다시 만들기") 후 B는 `bash ember/make_ember.sh <재료> <출력>`, C는 `EM_SHSM=12`, D는 `EM_SHSM=24`. `<출력>/game/*`를 `chars/ember/`로, 카드 사진 다시 찍기(`node tools/characters/card_photo.js ember`), `outfits/__pycache__` 되돌리기. 확인 스크립트(서 있는 상반신 3장, 서버 8802): 이번 세션 스크래치에만 있었음 — `tools/tests/kay_drive_shot.js`처럼 띄우고 F키로 내린 뒤 `__walker.P.root` 기준 카메라로 찍음
-
-## 세리나6 → "세리나7" 인수인계 (2026-12-12)
-
-- 브랜치 `claude/hopeful-keller-ecnbx8`. 세리나6이 한 일은 모두 실제 주소에 들어감(확인함): 전용 대사 182줄·목소리(0.369, `docs/SERENA_LINES.md`, `sfx/ember/`, af_sarah, 재생 음량 .88), 가슴 0.55배(0.370, 사용자 선택 B, 시안 `docs/mockups/serena_bust_size.jpg`, 실제 주소 ember_game.json이 저장소와 같음)
-- 남은 일(사용자에게 번호로 물을 것, 마지막 보기 "전부 다 하기"): 운전 자세, 스킬 자세(두 손 앞으로, `ember/skill_pose.json`) 게임에 넣기, 휴대폰 성능 확인
-- 다시 만들기: 재료는 세션마다 새로 받음(`tools/characters/makehuman/ember/README.md` 137줄, 머리 1677은 assets.json의 files 주소를 https로), 조립 `bash ember/make_ember.sh <재료> <출력>` → `<출력>/game/*`를 `chars/ember/`로. 카드 사진은 `node tools/characters/card_photo.js ember <png>`(서버 8802) 후 예전 사진과 같은 자리·크기로 맞춰 webp. 조립하면 `outfits/__pycache__/garment.cpython-313.pyc`가 바뀌니 커밋 전에 되돌림
-
-## 어려운 일 15 → 16 인수인계 (2026-12-12, 카지노 다리 꼬기)
-
-- 어려운 일 세션은 이제 "어려운 일 16 (Fable)"(session_01CejgdBAkSrZjUn8YrEuGnn). 15(session_01CejgdBoy4VLxis9JBHVbc9)는 대화가 약 27만 토큰이 되어 넘김. 14는 요정 마법 일을 맡은 채 그대로(아래 항목)
-- 15가 끝낸 것(브랜치 `claude/serene-gates-34h7dn` @ f9150eea, 배포 세션에 요청함): 카지노 VIP 소파에서 Kay 다리 꼬고 앉기 A·C 무작위, 롱드레스 옆트임 속 메움, Kay 피부 그림 무릎 붉은 점 지움. 기록은 `docs/casino.md` 맨 아래 "VIP 소파 다리 꼬기" 줄, 도구 `tools/casino/cross/`
-- **실제 주소 확인 남음**: `git fetch origin main` 후 CHANGELOG에 들어갔으면 https://cityarcade21.github.io/casino/ 휴대폰 세로에서 VIP 소파 SIT → Kay 다리 꼬기(두 가지), 오류 없음 확인한 뒤 사용자에게 완료라고 말할 것
-- **다섯 명 사진 끝(어려운 일 16, 2026-12-12)**: yoga.js로 값을 옮기지 않고 카지노 엔진에 인물 맨몸 모델을 바꿔 끼워 찍음(뼈대가 같아 `crossLegs`가 그대로 동작). `node tools/casino/cross/shot5.js <접두어> <모델.json> <그림폴더> <뺄 부품,…> [배율]`(로컬 서버 8815, A·C × 정면·옆). 딥다크는 `MAKEUP=1 paint_witch.py` 피부, 베스는 `KEEPBODY=1` + look에 glove 1.5(엉덩이 97.8cm 시안은 승인 전이라 넣지 않음), 네이비스는 look plates 0 + paint_vega.py SKINONLY(스크래치 복사본). 네 명 피부 그림의 무릎 붉은 점은 케이 그림에서 고친 자리(커밋 a16400bf 앞뒤 차이)를 본떠 스크래치에서만 지움. 사진은 스크래치에서 파일로 보냄(커밋 안 함)
-- (끝난 일의 원래 기록) 사진2의 투명 의자 다섯 명(케이·베스·딥다크·세리나·네이비스) 맨몸 사진을 고른 다리 꼬기로 다시 찍기. 만드는 법은 브랜치 `claude/modest-bardeen-nyugcb`의 `tools/characters/makehuman/witch/README.md` "사진2" 항목들과 `witch/cross_try/README.md`(다섯 명 맨몸 모델 만들기·gallery/run.py + EXTRA=yoga.js,armik.js). 픽시는 넣지 않음. 사진은 커밋하지 않고 스크래치 파일로만 보냄
-  - 옮길 값(yoga.js와 같은 방향 벡터 방식, x는 위에 올리는 다리 쪽이 −·y 위·z 앞, 오른 다리를 올릴 때): 아래 허벅지 [−0.12,−0.1,1](몸 가운데로 모음, 이게 빠지면 위 허벅지 속에 묻힘)·아래 종아리 [0.02,−1,0.2]·위 무릎 = 아래 무릎 + [옆 0.03, 위 0.15, 앞 0]m로 위 허벅지 방향 계산·위 종아리 [0.4,−0.9,0.15]·위 발끝 32° 펴기·골반 올린 쪽 8° 들고 뒤로 8°·어깨 반대로 6°. 손은 아래쪽 손을 위 무릎(무릎 위 6cm·뒤 4cm), 올린 쪽 손을 그 허벅지(무릎에서 뒤 20cm), 팔꿈치는 옆으로 벌리지 말고 아래·뒤로. C(앞으로 숙이기)는 윗몸 앞으로 16°·골반 뒤 기울기 0·두 손 위 무릎에 포갬. 정확한 값은 `casino/kay.js` `KCROSS`, 계산은 `crossLegs`·`aimLeg`
-  - 의자는 투명 대신 회색 상자가 덜 떠 보였음(15의 맨몸 확인 사진). 사용자 요청은 "투명 의자"였으니 그대로 하되 어색하면 번호로 물을 것
-  - 케이만이면 `node tools/casino/cross/shot_bare.js <접두어> tools/casino/cross/cands_ABCD.json 1.5`(로컬 서버 8815)로 바로 찍힘. 다른 네 명은 맨몸 모델을 만들어야 함
-## 어려운 일 14: 받아 둔 일 — 앉아서 다리 꼬기 자세 (2026-12-12 11시 25분, 사진2 세션 session_01CejgdE24dyiy1JvCd44ykz가 넘김, 아직 시작 안 함)
-
-- 문제: MakeHuman 인물(딥다크 등 성인 5명)의 "앉아서 다리 꼬기" 자세가 사용자 눈에 계속 이상함. 4번(후보 16개) 모두 "이상함, 후보 새로 4개"
-- 브랜치 `claude/modest-bardeen-nyugcb` @ 51681d14. 시도 기록·장면 json: `tools/characters/makehuman/witch/cross_try/README.md`(해 본 것·찾은 원인·안 해 본 것)
-- 도구: gallery/run.py + `EXTRA=yoga.js,armik.js`(yoga()로 뼈 방향, armIK로 손을 무릎에). 팔 IK는 `.claude/skills/arm-ik/SKILL.md` "앉은 자세"
-- 모델: 맨몸 딥다크 = witch/README.md "마녀7 → 사진2 인수인계"대로 make_witch.sh(shoes no_delete, LIFT= SOFT= JIG=) 후 coat·cat·moon·book·shoes 빼고 body tex skin_base.jpg
-- 할 일: 자연스러운 다리 꼬기 후보 4개(A~D, 한 장에 정면 yaw 0·옆 yaw -90)를 딥다크로 만들어 사용자에게 번호로 고르게 하기 → 고르면 다섯 명(케이·엘리자베스·딥다크·세리나·네이비스) 투명 의자 A(손 허벅지)+B(다리 꼬기) 정면·옆 한 장 다시 찍기(만드는 법은 witch/README.md "사진2" 항목들). 픽시는 넣지 않음. 맨몸 사진은 커밋 금지, 스크래치 파일로만 보냄
-- 사진2의 제안: 실제 사진이나 모션캡처(gallery/cmu_fk.py)로 각도 잡기, 골반 좌우 기울기·허리 비틀기·3/4 각도 검토
-- 순서: 이 일과 위 "요정 마법 연출" 둘 다 14가 /clear 뒤에 이어서 함
-
-## 어려운 일 16 → 17 인수인계 (2026-12-13, 사용자 요청 "끝나면 어려운일17로")
-
-- 어려운 일 세션은 이제 "어려운 일 17 (Fable)"(session_01CejgdEZs5pUfsrXc4rnVmi). 16(session_01CejgdBAkSrZjUn8YrEuGnn)은 멈춤
-- 16이 끝낸 것: 다섯 명 다리 꼬기 사진(스크래치로 보냄), 카지노 VIP 소파 다리 꼬기 배포·**실제 주소 확인 끝**(/casino/ 휴대폰 세로, A·C 두 자세, 오류 없음), 운전 게임 케이 치마 깨짐 고침(아래 항목)
-- **남은 일**: 치마 고침(브랜치 `claude/skirt-fix-game`, 배포 세션에 요청함)이 main에 들어가면 실제 주소 `?char=kay&fit=cocktail_01`에서 내려서 달리기 확인 후 사용자에게 완료 보고. 실제 주소 index.html에 `kaySkirt`가 있으면 반영된 것
-
-## 어려운 일 16: 운전 게임 케이 치마 깨짐 고침 (2026-12-12, 룸1009호8이 넘김)
-
-- 브랜치 `claude/skirt-fix-game`. index.html `kaySkirt`(kayModel 바로 위): 케이 옷을 받을 때 치마 점의 골반+양 허벅지 몫을 위치로 다시 나눔. 걷는 케이만 새 무게, 운전석 케이는 원래 무게(`userData.seat0`로 따로 만든 geometry). 건너뛰는 옷 기준은 스킬 skirt-fix와 같음
-- 카지노(casino/kay.js)는 룸1009호8이 따로 고침. 숨긴 몸 면 경계 문제는 운전 게임에서 못 봄
-- 배포 세션에 요청함 → 실제 주소 확인 남음(?char=kay&fit=cocktail_01 내려서 달리기)
-
-## 어려운 일 14: 요정 마법 연출 게임 반영 — 조사만 함, 이어서 할 것 (2026-12-12, 픽시15가 넘김)
-
-- 브랜치 `claude/zealous-bohr-jzh6ao`. 기록은 `tools/characters/makehuman/pixie/README.md` 맨 아래 세 항목(정한 것·넘김·14가 조사한 것). 코드는 아직 고치지 않음
-- 14는 대화가 약 20만 토큰이 되어 새 세션(15)을 만들려 했으나 **세션 만들기가 막힘**(세션 이어 만들기 깊이 한도 8, 설정으로 못 바꿈) → 사용자에게 /clear를 부탁하고 같은 세션(14, session_01CejgdB63RbdETLsTsh3yJd)에서 이어서 함. 어려운 일 세션 번호·주소는 그대로
-- 이어서 할 순서: ① 엔진 `kayModel(ch)` 인물별로 받게 바꾸기 ② 효과 네 가지 ③ 놀람 동작 후보 3~4개 시안 → 사용자에게 번호로 묻기(길에서 나오는 자리·잦기, 카지노 대사·목소리도 함께) ④ 답 받은 것만 넣기 ⑤ 시험·배포 요청
-- 만들지 않는 것: 요정의 옷을 없애거나 부서지는 모양, 무릎 꿇고 우는 동작(README 참고)
-
-## 새 인물 OAK(참나무 인물) 진행 중 (2026-12-12, 세션 "새인물가오갤나무")
-
-- 브랜치 `claude/great-planck-4c3iwz`. 기록·만드는 법 전부 `tools/characters/makehuman/oak/README.md`. 실제 캐릭터 그대로가 아닌 새 인물(블랙레드·네이비스와 같은 방식)
-- 사용자 선택: 콘셉트 A 갈색 참나무 → 몸 B 굵은 줄기 → 얼굴 D 작은 눈 + 잔가지 눈썹(큰 눈은 "너무 크고 이상") → 근육 B 중간. 키 193cm
-- 끝난 것: 확정 모습 `docs/mockups/oak_final.jpg`, 게임용 가벼운 모델 `chars/oak/`(게임 미연결)
-- 사용자 선택(2026-12-12): 이름 OAK, 소개 문구 "Grows on you.", 말투 = 느긋하고 다정한 짧은 말 + 나무·계절 비유
-- 사용자 지시(2026-12-12): 고르기 순서 OAK 8번째·BESS 9번째 → PO14(session_01CejgdBfsQUKoXnehWan7Qk)에 게임 연결 요청함(커밋 51c10624, 대사는 잭 대사에 이름만 바꿔 임시). 반영은 `git fetch origin main` 후 CHANGELOG로 확인
-- 대사 초안 `docs/OAK_LINES.md` 182줄(승인 전), 목소리 후보 `docs/mockups/oak_voice_ABCD.mp3`(Kokoro A am_fenrir .85 / B bm_george .86 / C am_michael .88 / D bm_lewis .84, 사용자 선택 전)
-- 사용자 선택(2026-12-12 "2 1"): 목소리 B(bm_george .86), 대사 182줄 그대로 승인 → `sfx/oak/` 182개(2.5MB, `tools/voice/oak_lines.py`) 만들고 PO14에 대사·목소리 연결 요청함. CLAUDE.md에 "목소리 후보는 짧게씩만" 규칙 추가(다음 배포 때 main에 합칠 것)
-- 남은 것: 연결·배포 뒤 실제 주소 확인(?char=oak 카드·걷기·운전석·목소리)
-- **"오크2" 세션으로 넘김(2026-12-12, 사용자 요청)**. 재료(MakeHuman 받는 곳)와 만드는 법은 oak/README.md. 사용자에게 아직 답을 못 받은 질문: 배포 뒤 확인을 오크 세션이 할지 PO에 맡길지(1 이 세션 / 2 PO)
-
-## 새 인물 "공주" (2026-12-11 시작, 게임에는 아직 넣지 않음)
-
-- 기록·만드는 법 전부: `tools/characters/makehuman/princess/README.md`. 한 번에 만들기 `bash tools/characters/makehuman/princess/make_all.sh <작업폴더>`
-- 사용자 선택: 콘셉트 A 정통 드레스(`docs/mockups/princess_char.png`) → 얼굴 2번 + 윗입술 도톰 + 단정한 올림머리 + 옆선 조금 좁힘(`docs/mockups/princess_face_final.jpg`). 드레스 색·모양은 아직 안 고름(임시 분홍)
-- 사용자 지적 기억할 것: 케이 얼굴 그대로면 안 됨, 얼굴을 좁힐 때 눈·코·입은 그대로 두고 옆선만(`face_narrow.py`)
-- "공주2" 세션(2026-12-11): 전반 다듬기 + 얼굴(달걀형 윤곽·광대·화장·머리 0.95·눈코입 0.95) + 분홍 드레스 확정 + 게임용 줄이기 첫 단계. 사진 `docs/mockups/princess_full_{front,side,back}.jpg`. 다음 일과 만드는 법은 princess/README.md 맨 아래 "지금 확정된 모습 한눈에". 브랜치 `claude/eloquent-mendel-rekkd3`
-- "공주3" 세션(2026-12-11): 이름 **엘리자베스(베스)**, 가슴 한 단계 줄이고 모음(B), 포즈 10장, 게임용 모델 `tools/characters/makehuman/princess/game/`(삼각형 약 1만 5천, 어깨 피부 뚫림 고침), 운전석 치마 B 확정(seat_skirt.py), 대사 초안 180줄 `docs/BESS_LINES.md`(말투 = 우아한 척 대담한 제안, 차 뜻 플러그 이중 의미 10줄, 줄 승인 전), 목소리 후보 7개 `docs/mockups/bess_voice_7.mp3`(사용자 선택 전). 남은 일: 목소리 고르기 → 대사 줄 승인 → 도시 도착·문 앞 대사, 게임 연결(차 안 뚫림 확인 포함). "공주4" 세션으로 넘김
-- "공주4" 세션(2026-12-11): 목소리 확정(Isabella5:Nicole5, 속도 0.88, `tools/voice/bess_lines.py`), 180줄 듣기 `docs/mockups/bess_lines_180.mp3`(줄 승인 전). 케이 옷 옮기기 도구 `princess/kay_outfit_fit.py`, 72번 블랙 정장 시안 승인(`princess_outfit_suit72.jpg`, 게임엔 아직). CLAUDE.md에 "알몸 보기 = 회색 마네킹" 규칙 추가 — **다음 배포 요청 때 main에 함께 합칠 것**(사용자 선택). **사용자 결정(공주4 끝)**: 게임 넣기 시작 — 옷은 분홍 드레스·72번 블랙 정장 무작위, 대사는 180줄 그대로 넣고 고칠 줄만 나중에. 몸선 확인 사진 100장도 공주4에서 보냄(스크래치만). "공주5" 세션으로 넘김
-- "공주5" 세션(2026-12-11): 베스를 게임에 연결(배포 전). `chars/bess/` = 분홍 드레스 `hero_game.json`(운전석 치마 B를 `gown_seat` 조각으로 넣음) + 72번 블랙 정장 `suit_game.json`(검정 하이힐, 치마 앉는 무게), 무작위 반반(시험 `?char=bess&fit=dress|suit`). 대사 180줄 `BLINES`(index.html) + 목소리 `sfx/bess/` 180개, 베스 대사가 없는 상황(문 앞·도시별)은 케이 대사를 이름만 Bess로 바꿔 자막만. 운전석 문·계기판 뚫림 없음(`tools/tests/seat_car_shot.js`), 걷기·달리기 `tools/tests/bess_game_shot.js`. 카드 문구 "Royalty at the wheel"(2026-12-12 사용자 선택). 사용자는 2×2를 골랐지만 main이 그사이 7명·3명씩 넘기기(페이지)로 바뀌어 그 방식을 따름(베스는 3쪽). 배포 요청 보냄
-- "베스6" 세션으로 넘김(2026-12-12): 배포 요청 커밋 e7f1c2c9(배포 세션). 남은 일: ① 실제 주소에서 `?char=bess&fit=dress|suit` 확인(반영 여부는 `git fetch origin main` 후 CHANGELOG·VERSION) ② 사용자가 고를 것 — 대사 줄 고치기, 고르기 화면에서 베스 순서 앞으로. 시험 도구 `tools/tests/bess_game_shot.js`(FIT=dress|suit, 3쪽까지 넘겨 클릭), `seat_car_shot.js`
-## 새 인물 NAVIS(네이비스, 5번째) 진행 중 (2026-12-11, 세션 "새인물 네뷸라")
-
-- 브랜치 `claude/sweet-cray-pnoyua`. 보라 피부 + 온몸 기계(검정 장갑판) 여성. 실제 캐릭터 그대로는 만들지 않고 새 인물로 함. 기록·시안 목록은 `tools/characters/makehuman/vega/README.md`(도구 폴더 이름만 vega)
-- 끝난 것: 모습·체형 확정, 게임용 가벼운 모델 `chars/navis/`(게임 미연결), 카드 3×2 배열 시안 `docs/mockups/navis_card_3x2.jpg`
-- 사용자 결정(2026-12-11): 고르기 카드 3×2 배열 a안(여섯째 칸 "곧 추가" 카드, NEXT 위 여백), 소개 문구 "Half machine". PO 세션에 게임 연결(카드 3×2 포함)을 요청함 → 결과는 git fetch로 확인
-
-- **진행(세션 "네이비스2", 2026-12-11)**: 사용자 선택 "1 1 1" = 목소리 A(Kokoro af_kore 속도 .92, 효과 없음)·말투 A(기계 보고형)·금속 발 A(매끈한 장갑 발). 금속 발은 `chars/navis/`에 적용함(부품 이름·그림 이름 그대로). 대사 `docs/NAVIS_LINES.md`(182줄)와 금속 발은 사용자 승인("1 1"), 목소리 `sfx/navis/` 182개(2.1MB) 만듦. PO9에 대사·목소리 연결을 요청함 → 반영은 git fetch 후 CHANGELOG로 확인. 남은 것: 연결 뒤 실제 주소에서 걷는 발 모습·목소리 확인, 도시별 대사는 안 만듦. 자세한 기록은 vega/README.md 맨 아래
-- **"네이비스3"에 넘김(2026-12-11 사용자: "가슴 크기·모양 조절, 벗겨서 조정")**: 가슴판(armor_chest·armor_glow)을 뺀 몸으로 가슴 크기·모양 후보 3~4개를 한 장에(A~D) 그려 고르게 하고, 고르면 판을 다시 씌워 `chars/navis/`를 갱신. 먼저 `bust-shape` 스킬을 읽을 것(벌어지지 않게). 지금 값은 `vega/bodies/final.json`. 판을 빼려면 looks에 plates를 끄면 판이 전부 사라지니 gear_vega.py에 가슴판만 끄는 값을 더하는 편이 나음
-- **가슴 확정(세션 "네이비스3", 2026-12-11)**: 사용자 선택 = 3단계 모양을 가운데로 모으고 둥글게 + 밑면 넓이 그대로 부피만 65%(`vega/bust_volume.py`, make_vega.sh `VG_BUSTZ`)(`breast-dist-decr` 1, `breast-point-decr` .5 추가) → `vega/bodies/final.json`·`chars/navis/` 갱신. 판을 다시 씌워 확인함(가슴판 아래 끝 들뜸 없음). 미리보기 꼭지는 연하게 칠하는 방식. 작은 가슴 후보(작고 둥글게·봉우리 등) 값은 vega/README.md 맨 아래
-- **"네이비스4"에 넘김(2026-12-12 사용자: "네이비스 기술은 손을 뻗어서 손바닥에서 아이언맨 같은 레이저 나옴")**: 새 기능이라 시안(A~D, 390×844)부터 보여 주고 고르게 할 것. 다른 인물 기술이 어떻게 들어가 있는지 docs/CODEMAP.md로 찾아볼 것. 가슴 확정 배포는 PO9에 요청함(0b2276ab), 반영은 git fetch 후 CHANGELOG로 확인
-- **손바닥 레이저 완료(세션 "네이비스4", 2026-12-12)**: 사용자 선택 "2 2" = B(굵은 빔·한 손·왼손 받침) + 휴대폰 공격 버튼을 모든 인물에(네이비스 LASER, 나머지 PUNCH). 값 `LZ`(index.html), 시험은 로컬에서 ?char=navis 내려서 X. PO9에 배포 요청함
-- 다시 만들 때: 재료(MPFB2·기본 재료 zip)를 `tools/characters/makehuman/README.md` 1번 주소에서 받아 `<재료>/mpfb/mpfb/data`(zip 안 mpfb 폴더를 한 번 더 감싸거나 링크)와 `<재료>/sys/`로 두고 `bash tools/characters/makehuman/vega/make_vega.sh <재료> <출력>`(약 1~2분, 기본값이 확정 모습·체형). 가벼운 모델은 `<출력>/game/`에 나오며 `chars/navis/`에 복사
-- PO9(session_01CejgdCYsjgygpphoKtLtVL)에 게임 연결을 요청함(커밋 c0615f0b). 반영은 `git fetch origin main` 후 CHANGELOG로 확인. 연결 뒤 실제 주소 확인(?char=navis 카드·걷기·운전석)은 아직 안 함
-- 새 스킬 `bust-shape`(가슴 모양 규칙)가 생김: 체형을 다시 만질 때 먼저 읽을 것
-## 저주와마법2 → "캐릭터기술3" 인수인계 (2026-12-12)
-
-- 브랜치 `claude/serene-maxwell-i79795` @ 인수인계 커밋(능력 코드는 92e03467). 배포 세션에 92e03467로 요청함(0.367에는 까마귀 떼·화염 벽만 들어감). 새 능력 4개 반영은 `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 확인
-- 지금 능력: 딥다크 = 까마귀 떼·검은 안개·악몽의 눈, 세리나 = 화염 벽·유성우·화염 고리. 쫓길 때(별 1개 이상) 15~40초 무작위로 켜져 10초 동안 사용, 켜질 때마다 셋 중 하나 무작위. 자세한 것은 바로 아래 절
-- 도구: 시험 `node tools/tests/ability_shot.js <접두어> <인물> <종류>`(서버 8802), 소리 넣은 영상 `node tools/tests/ability_video.js <저장.mp4> <인물> <종류,종류>`(약 4분, 불러오기는 clock.fastForward로 넘김)
-- 사용자에게 보낸 것: 시안 그림(검은 안개·악몽의 눈·유성우·화염 고리), 새 능력 영상 18초(로컬 화면)
-- 답을 기다리는 질문(캐릭터기술3이 다시 번호로 물을 것): 1 이대로 두고 배포되면 실제 주소에서 여섯 가지 확인(권장) / 2 효과를 더 크고 오래 보이게 조정(후보 A~D 한 장) / 3 전부 다 하기
-- 남은 일: 실제 주소에서 여섯 능력 확인(아직 안 함). 다른 인물(케이·네이비스·베스·픽시 등) 기술은 정한 것 없음. 네이비스 손바닥 레이저는 "네이비스4", 픽시 저주는 픽시 세션 일
-
-## 저주와 마법 → "저주와마법2" 인수인계 (2026-12-12)
-
-- 브랜치 `claude/curse-ability`(커밋 0e0bb91, main c3af3b3에서 시작). 아직 배포 안 함
-- 사용자 결정: 딥다크 저주는 B 까마귀 떼(90m 안 경찰차 3초 멈춤), 세리나 마법은 B 화염 벽(차 뒤 7m, 폭 20m, 뒤 경찰 4초 막음·안쪽 경찰은 벽 뒤로 밀림). 쓰는 법 A 오른쪽 둥근 버튼(PC G키). 조건: 경찰에게 쫓길 때만(별 1개 이상) 버튼이 보이고, 15~40초 무작위로 켜져 10초 동안만 사용. 쓰는 순간 1.5초 뒤돌아보기 카메라(Q와 같은 LB)
-- 코드: index.html "인물 능력" 구역(`abilityKind`·`abilityUse`·`abilityTick`·`abilityPolice`, CSS `#b-ab`), policeAI 앞머리·경찰 갱신 뒤·KeyG에 연결. 소리 sfx('crow')·sfx('fire')
-- 시험: `python3 -m http.server 8802` 후 `node tools/tests/ability_shot.js <접두어> deepdark|ember` (버튼이 깜빡여서 tap은 force:true)
-- 픽시 옷벗기기 저주는 픽시 세션에서 진행 중(이 세션 일 아님). 시안 그림(저주 5종·세리나 마법 5종·버튼 A~D)은 이전 세션 스크래치에만 있었음
-- **저주와마법2(2026-12-12)**: 사용자 "1"(지금 배포) → 브랜치 `claude/serene-maxwell-i79795`로 합쳐 배포 세션에 요청함. 이어서 사용자 선택 "3 3": 딥다크는 까마귀 떼 + 검은 안개(60m 안 경찰 5초 엉뚱한 쪽) + 악몽의 눈(가까운 경찰 2대 서로 들이받음), 세리나는 화염 벽 + 유성우(뒤 40m 불덩이 5개, 맞으면 3초 멈춤) + 화염 고리(15m 밖으로 밀어 냄). 켜질 때마다 셋 중 하나가 무작위(연달아 같은 것 없음). 코드 `AB_SET`·`abilityPick`·`eyeFx`·`meteorFx`·`ringFx`, 안개 화면은 `#ab-fog`. 시험 `node tools/tests/ability_shot.js <접두어> <인물> <종류>`
-- 남은 일: 배포 뒤 실제 주소에서 여섯 능력 확인. 고르지 않은 후보: 저주 그림자 사슬·석화·불운의 표식·거꾸로·유령 차·가시 덩굴, 마법 불새 돌진·불꽃 분신
-
-## 세리나4 → "세리나5" 인수인계 (2026-12-11)
-
-- 브랜치 `claude/hopeful-keller-ecnbx8` @ 83175e1. 배포 요청 보냄(커밋 6c75bc6, 배포 세션). 0.360까지는 아직 안 들어감
-- 세리나5 첫 일: `git fetch origin main` 후 실제 주소 https://cityarcade21.github.io/ 에서 고르기 3쪽 SERENA 카드(3D)와 세리나로 걷기 확인(`tools/tests/ember_card_shot.js` 주소만 바꿔 쓰기)
-- 사용자 결정: 카드 이름 영어 SERENA 유지, 인물 순서 5 네이비스 6 딥다크 7 세리나(docs/decisions.md)
-- 남은 일(사용자에게 번호로 물을 것): 대사·목소리(지금은 케이 대사에 이름만, 목소리·자막 끔), 운전 자세, 스킬 자세(두 손 앞으로, `ember/skill_pose.json`) 게임에 넣기, 휴대폰 성능 확인
-- 다시 만들기: 재료 받기·조립은 `tools/characters/makehuman/ember/README.md`(맨 아래 "게임 연결"), 게임 모델은 `make_ember.sh` 끝에서 `<출력>/game/`에 생김 → `chars/ember/`로 복사
-
-## 새 인물 세리나(파일 이름 EMBER) → "세리나4" 인수인계 (2026-12-11, 스칼렛3에서 옮김)
-
-- 브랜치 `claude/hopeful-keller-ecnbx8`. 기록·남은 일은 `tools/characters/makehuman/ember/README.md`에 있음(맨 아래 "스칼렛3 → 세리나4 인수인계" 절부터 읽기)
-- 이름: 세리나(사용자 지정). 파일·폴더 이름은 ember 그대로
-- 확정 모습 그림 `docs/mockups/ember_3d_v6.jpg`: 얼굴 1번·밝은 피부·깊은 눈, 갈색 단발, 목걸이, 깊은 V 빨간 트렌치코트 + 허리끈 + 견장, 어깨 2번(PAD 0.12·SHFIT 1·SCAP 0.3), 가슴 모으기 3번 + 크기 a(ember.json), 검은 부츠. 스킬 자세 = 두 손 앞으로 뻗어 손바닥 펼침(`ember/skill_pose.json`)
-- 세리나4가 한 일: ① V 바닥·소매 끝 틈 고침(`docs/mockups/ember_gapfix.jpg`) ② 견장 c 확정(`ember_epaulet_size4.jpg`) ③ 게임 연결(CHARS 6번째 SERENA, chars/ember/, img/chars/ember.webp) → 배포 세션에 요청함. 실제 주소 확인 남음. 자세한 것은 ember/README.md 맨 아래
-- 질문 규칙(2026-12-11 사용자): 그림의 후보 이름표는 a·b·c·d, 질문 선택지는 1·2·3·4(CLAUDE.md)
-- 실제 캐릭터를 닮게 만드는 요청은 받지 않음(새로 지은 인물로 유지)
-
-## 어려운 일 14: 예전 상자 군중을 새 행인 모습으로 (2026-12-11, PO13이 넘김, 사용자 선택 "전 도시 모두")
-
-- 브랜치 `claude/po2-passenger-mission`. 게임 사진 `docs/mockups/crowd_newlook_game.jpg`(위 파리 개선문 광장, 가운데 센트럴 파크 벤치, 아래 MoMA 줄)
-- 바꾼 곳: ① 공원 무리(index.html, 산책·조깅·구경꾼·벤치에 앉은 사람 + 노점·공연·마부·마차 손님 `person()`) ② 파리 광장·거리 군중(`crowdBuild`) ③ 맨해튼 MoMA 줄 ④ 서울·잠실 버스 정류장 기다리는 사람 ⑤ 잠실 호숫가 사람은 크기만 약 90%로. 모두 길 행인과 같은 생김새(얼굴·머리·의상), 크기 0.86~0.94배
-- 엔진 `X.pedCrowd(n,o)`가 늘어남: `o.sit`(앉은 다리: 무릎에서 꺾은 다리 모양 `pedSitLeg`) `o.parent` `o.plain`(군인·영웅 빼기). 돌려주는 것에 `put(i,x,y,z,h,크기,{lL,lR,aL,aR,zL,zR,tilt,nod})`(몸 부위 행렬을 한 번에), `hide(i)` `flush()` `show(v)` `count(c)`, **`order(사람 번호들)`**(가까운 사람만 추려 그림. 그 뒤 put은 추려진 사람만 씀, `slot(i)<0`이면 안 그리는 사람). 새 군중은 이 put을 쓰면 됨(잠실 호숫가는 예전 방식 그대로)
-- 성능: 새 모습은 한 사람 삼각형이 약 1,300개(예전 상자 약 130개)라 그대로 바꾸면 시험기에서 파리 개선문 27%·맨해튼 전역이 느려짐 → ① 공원 무리는 170m(안개가 가까우면 안개까지) 안 사람만 그림(0.5초마다 추림) ② 파리는 곳마다 80명 → 50명 + 150m 안만 그림(사용자가 수 줄이기 동의) ③ 버스 정류장은 정류장마다 6명 한 묶음, 260m 안에 처음 들어올 때 만들고 밖이면 숨김. 시험기(휴대폰 세로, 번갈아): 파리 개선문 예전 100~105ms·31만 삼각형 → 새 109~114ms·40만, 맨해튼 시작 자리 예전 109~140ms·34~38만 → 새 118~129ms·36만. 실제 휴대폰은 못 잼
-- 파리 사진 찍는 자세·휴대전화 상자·차 오면 흩어지기(팔 들기)는 그대로. 공원 마부 실크해트는 따로 붙인 모양 그대로, 노점 모자는 행인 모자 조각(CAP·BEANIE)으로
-- 시험 도구 `tools/tests/crowd_kind_shot.js <쿼리> <저장> <sit|solo|moma|bus|photo|stand>`(쿼리에 `at=경도,위도` `d=거리` `abs=카메라 방향` `i=` `k=`). 14개 도시 스모크·ped_behave 통과
-- 안 바꾼 것: 카트만두 릭샤 사람(extras.js 248줄), 맨해튼 extras.js 432줄 원통 사람, 주인공 예전 상자 모양(makePedHero). 잠실 호숫가 507명은 350m 안이면 전부 그림(삼각형 약 66만, 12-10부터 그대로) → 느리면 `order`로 추릴 수 있음
-
-## 새 인물 마녀 (2026-12-11, 세션 "마녀2")
-
-- 브랜치 `claude/modest-bardeen-nyugcb`, 3D 모델 시안 단계(게임 연결 전). 기록·인수인계는 `tools/characters/makehuman/witch/README.md` 맨 아래. 사용자가 얼굴 10종(`docs/mockups/witch_faces2_grid.jpg`) 중 고르는 것을 기다림
-
-## 어려운 일 14: X.walkIn — 걸어 들어가는 가게·로비·홀을 엔진 기능으로 (2026-12-11, 맨해튼13이 넘김)
-
-- 브랜치 `claude/walkin-engine`. 서울 extras.js의 walkIn을 엔진(index.html `/* ---------- 걸어 들어가는 가게·로비·홀`, XAPI 바로 위)으로 옮김. 서울 11곳은 `X.walkIn({...},X.scene)`으로 부르게만 바꿈(모양·막힘 그대로: walkin_shot 앞뒤 비교에서 안쪽 사진 차이 0%, 막힘 값 같음). CU(obBuild)는 예전 방식 그대로
-- **쓰는 법**: `X.walkIn(o[,부모])` (부모 기본 scene, 칸 도시는 X.CUR). 벽에서 0.12m 바깥 점을 준다
-  - 기본(가게): `{name, x,z, nx,nz 바깥 방향, w 폭, d 깊이, gh 유리 높이 3.6, dh 문 반폭 1.1, k:{wall,wallE,floor,floorE,ceil,ceilE,counter,top,table,chair,frame,board,boardInk, rack:1 옷걸이, empty:1 탁자 없음}}` → 통유리 + 가운데 열린 문 + 계산대·메뉴판·탁자
-  - 크게: `h` 천장 높이(유리보다 높게), `doors:[-4,0,{u:4,hw:1.5}]` 문 여러 개, `front:'doors'`(벽은 두고 문 자리만 뚫음, `doorH` 2.6. 호텔·역처럼 돌벽에 문만 있을 때), `bare:true`(가구·천장 등 없음), `counter:false`·`tables:false`
-  - 방 여러 칸: `rooms:[{u 가운데, s 시작 깊이, w, d, h, k, from 붙는 방 번호(0=첫 방, 기본 바로 앞 방), door:{at,hw 1.1,h 2.4} | [문 여러 개] | 'open'(벽 없이 트임), tables:true, counter:true, bare}]`. 벽을 맞댄 방끼리만(뒤·옆) 이어지고 문 틈은 저절로 뚫림. 예: 로비(첫 방) → 뒤 식사 공간 `{u:3,s:7,w:12,d:8,tables:true}`
-  - 직접 꾸미기: `build(api)`에서 `api.bx(u,y,s,가로,높이,세로,색,빛색,막힘1)`, `api.pl(geo,색,빛색)`(모양은 (u,y,-s) 좌표), `api.block(u0,u1,s0,s1)`(부딪힘만), `api.mesh(geo,재질)`(그림 붙인 판 등 따로 그릴 것), `api.rooms`
-  - 엔진 기본 1층 상점이 유리를 가리면 `CX.noShop=[[x,z],...]`(그 점이 든 건물은 상점·차양 안 붙임). 예전 `b.noShop=true`도 그대로 됨
-- 큰 홀 판단: 그랜드 센트럴 대합실(84×37m, 천장 38m)도 X.walkIn으로 됨(건물 높이 45.8m·바닥 92×87m 안에 들어감). 시험: `node tools/tests/walkin_big.js <저장앞글자>`가 그 건물에 "문 3개 현관 → 60×30m·높이 30m 홀 → 옆방"과 "통유리 로비 → 식사 공간·프런트"를 임시로 붙여 찍음. 파리 생라자르 방식(건물을 통째로 직접 그리고 b.open)은 **건물 겉모양까지 새로 그릴 때만** 필요. 방이 건물 바닥 밖이나 지붕 위로 나가면 밖에서 보이니 건물 안에 들어가게 잡을 것
-- 달라진 점: ① 가게 자리가 걷는 사람·걷기 카메라에만 열림(`inBuilding(x,z,pad,walk)`). 예전엔 차·행인도 유리를 지나 들어갈 수 있었음 ② 가게 하나를 물체 4~5개로 합침(색·빛색을 꼭짓점에 실음) + 360m 밖은 안 그림 ③ 방 밖 1m 여유 띠는 진짜 건물일 때만 막음(모퉁이 가게 옆 투명한 벽 없앰) ④ 막힘 판정이 엔진 `wiBlock`으로(CX.walkBlock보다 먼저)
-- 성능(시험기, 휴대폰 세로 390×844, 서울 가게 앞 `at=127.0262,37.5008`, 번갈아 2번씩): 그리기 호출 828·860 → 378·391, 한 장 130~136ms → 115~139ms(오차 안). 실제 휴대폰은 못 잼
-- 확인: 14개 도시 스모크 통과, 서울 11곳 앞뒤 비교, 큰 홀·여러 방 막힘 값(문·벽·방 사이 문·가구). 시험 창 `window.__wi`(목록), `__wiBlock(x,z)`, `__wiT.walkIn`
-- 색 주의: 낮 햇빛이 세서 밝은 벽 색 + 빛색(wallE)을 같이 주면 하얗게 날림(맨해튼 낮 시험에서 봄). 벽 색은 중간 밝기로
-- 맨해튼13 덧붙임 답(2026-12-11): ① 둥근 천장은 `h`를 꼭대기 높이(38)로 주고 `build`에서 그 아래에 둥근 면을 `api.pl`로 그리면 됨(평평한 천장은 그 위에 가려짐) ② 실내 사람 무리는 `X.pedCrowd(n)`(잠실 호숫가 extras.js 1238줄 방식: 도시 코드가 자리·걸음을 직접 움직임)을 쓰고, 그 물체들을 `api.g`에 넣고 **renderOrder를 -0.8로** 줄 것(안 주면 벽 가림 판 뒤라 문 밖에서 안 보임). 길 행인 엔진이 실내를 스스로 걷게 하는 것은 새 기능이라 안 만듦(사용자가 고르면 따로)
-- 맨해튼 실내 꾸밈(레지던스 인 로비, 그랜드 센트럴 대합실)은 맨해튼13(브랜치 claude/cool-meitner-e3u47p)이 시안으로 정해 직접 넣음. 엔진 쪽은 끝
-
-## 행인3 → "행인4" 인수인계 (2026-12-10)
-
-- 행인3이 한 일: 얼굴 보정(fbdb607)이 0.338에 배포된 것 확인(머리 653삼각형). 새 행인 시안 `docs/mockups/ped_newtypes.png` → 사용자 선택(군인 1·3, 학생 1·3, 영웅 4종 전부, 군인·학생 3%·영웅 1%) → 어려운 일 13이 구현·배포(위 절, 영웅 부품 12개·도시별 비율 style.pedHero 0.342). 얼굴 비교 그림(ped_face_diff F2·R2 대비)은 사용자가 안 하기로 함
-- 실제 주소 확인은 아직 안 함(0.344). 행인4는 먼저 실제 주소에서 새 행인(군인·학생·영웅)을 찍어 사용자에게 보여 줄 것
-- 시험 팁: 실제 주소 찍기는 tools/tests/ped_shot.js의 주소를 https://cityarcade21.github.io/ 로 바꿔 쓰면 됨. 시작 후 대기 6초로는 ?hour=13이어도 저녁 조명이라 20초 기다릴 것
-- 어벤저스처럼 실제 캐릭터를 닮게 해 달라는 요청은 받지 않고 새 차림으로 대신함(사용자에게 알림)
-
-## 어려운 일 세션이 14로 바뀜 (2026-12-11)
-
-- 어려운 일은 "어려운 일 14 (Fable)"(session_01CejgdB63RbdETLsTsh3yJd)로 보낸다. 13(session_01CejgdDoJwFYSZPPq5mKvD4)은 사용자 요청으로 정리해 더 쓰지 않는다
-- 13이 넘긴 진행 중 작업 없음. 확인 남은 것: 브랜치 `claude/focused-bohr-wznb88` @ 09e5ef74(귀 주변 머리카락 틈·어깨 공 톱니) 배포 반영. 사용자가 답하지 않은 것: 공원 사람도 둥근 몸으로 맞출지
-
-## 어려운 일 13: 행인 얼굴 그림 바꿈 (2026-12-11, 사용자 직접 요청)
-
-- 사용자 선택: 시안 `docs/mockups/ped_face_10.png` 8번 = 둥근 눈동자 + 가는 눈썹 + 옅은 볼터치, **코·입은 그리지 않음**(평평한 면에 그린 코·입이 어색하다는 사용자 말). 게임 사진 `docs/mockups/ped_face8_game.jpg`
-- index.html `PED_FACE`만 바뀜(머리 모양·조각은 그대로). 거친 과정: 머리 모양 시안(ped_headshape) → 케이·잭 실물 머리 시안(취소, 파일 지움) → 얼굴 그림 시안(ped_face_draw, ped_face_nose) → 10개(ped_face_10)
-- 남은 흠 두 가지도 고침(2026-12-11 사용자 1번 = 전부): ① 귀 주변 머리카락 틈 → `hairCap`의 머리선이 귀 위(옆면 각도 1.25~1.75rad)에서 내려오지 않고 0.2로 머물러 귀를 덮는다. 짧은 머리는 귀가 거의 가려짐(민머리·모자는 그대로) ② 어깨 공 톱니 자국 → 공을 **반구**로 바꾸고(sph .07, thetaLength π/2) 소매 윗지름을 .07로 맞춰 맞물림을 없앰. 소매는 .32→.3, 패딩 겉소매도 따라 맞춤
-
-## 어려운 일 13: 행인 몸 둥글게 구현 끝 (2026-12-11, 행인4가 넘김)
-
-- 브랜치 `claude/focused-bohr-wznb88`. 사용자 결정 시안 `docs/mockups/ped_round.png` 2번(조금 둥글게), 게임 사진 `docs/mockups/ped_round_game.jpg`
-- index.html `PED_G`: 몸통은 `TORSO_P`(높이·가로·앞뒤 반지름) 윤곽을 돌린 8각 둥근 기둥(`lathe`, 어깨가 넓고 허리·엉덩이로 좁아짐, 위는 기울어진 어깨선). 팔다리는 5각 → 6각 원통, 어깨 공은 팔 조각 안(팔과 같이 돎, 소매 색). 손·신발은 상자 그대로
-- 몸통 앞뒤 두께는 예전과 거의 같아 가슴·등 조각 자리는 안 바꿈. 허리띠·밑단·패딩 누빔·영웅 허리띠는 `ring(y,h,여유)`가 윤곽에서 반지름을 읽음(몸통 윤곽을 바꾸면 따라옴). 코트 자락·치마는 숫자로 맞춤
-- `X.pedCrowd`도 같은 모양이라 함께 바뀜. 공원 사람(`person()`/`pedMesh`, 상자 모양)은 대상이 아니라 그대로
-- 삼각형(기본 조각): 몸통 200 → 264, 팔 138·134 → 166·162, 다리 28 → 36. 시험기 맨해튼 130명 번갈아 2번씩: 새 110.7·112.9ms, 예전 109.9·108.4ms(약 2%, 오차 범위) → 행인 수는 줄이지 않음. 실제 휴대폰은 못 잼
-- 14개 도시 스모크·ped_behave 통과, `?pedsp=all` 부품 붙음 확인
-
-## 어려운 일 13: 새 행인 군인 2·학생 2·영웅 4 구현 끝 (2026-12-10, 행인3이 넘김)
-
-- 브랜치 `claude/focused-bohr-wznb88`. 사용자 결정·시안 `docs/mockups/ped_newtypes.png`, 게임 사진 `docs/mockups/ped_newtypes_game.jpg`(위 앞, 아래 뒤)
-- `pedLook` 맨 앞에서 종류를 뽑는다: 보통 93%, 위장복·정복·후드+백팩·바시티 각 1.5%, 영웅 4종 각 0.25%(모든 도시 공통). 시험용 `?pedsp=all`(9종 차례로) 또는 `?pedsp=1~9`
-- 조각 추가(처음 PB 43 → 52, 아래 영웅 늘리기로 66): `CAMO`(모양 없음, 셰이더가 옷·모자에 얼룩 무늬를 그림: `vCam`), `DRESS`(베레모+휘장·약장·금단추), `SPK`(백팩 앞 멜빵), `VARS`(가슴 글자·흰 밑단, 소매 색은 `L.arm`), `HERO`(모양 없음, 손을 신발 색 장갑으로: 색 선택 21), 영웅 부품(아래). 새 색 선택 21 장갑, 22 빨강, 23 파랑
-- 영웅 늘리기(2026-12-10 사용자 14번 = 새 부품 12개 전부, 시안 `docs/mockups/ped_heroes_parts.png`, 게임 사진 `ped_heroes_game.jpg`): 영웅 묶음 H1~H4를 부품 비트로 쪼갬. PB는 이제 **66개로 꽉 참**(더 넣으려면 iMask를 4칸으로 늘려야 함). 영웅 비트: `CAPE MASK EMB HBELT HELM LINES FMASK(어깨띠 포함) HBAND WING HORN SHIELD TAIL PADS GOG ANT STAFF ROBO JET`. 두건 망토는 DOME+BOB을 망토 색으로, 긴 코트는 기존 COAT, 외계 피부는 피부색만 바꿈
-- 종류 9(`?pedsp=9`)가 섞어 뽑는 영웅: 색 묶음 `PED_HP` 16개 × 머리 10가지 × 등 7가지 × 코트·꼬리·문양·띠·어깨 갑옷·지팡이. 처음 고른 4종(5~8)도 남김(각 0.08%, 섞은 영웅 0.68%, 합 약 1%). 실제 캐릭터 상징 색 조합은 PED_HP에 넣지 않음
-- 기본 조각(모든 사람): 몸통 124 → 200, 머리 732 → 774, 오른팔 102 → 114삼각형(망토·방패·꼬리·로켓 배낭·투구·코입 가림·로봇 머리·베레모·지팡이). 나머지는 가까이서만 그리는 작은 조각
-- 수치(시험기, 맨해튼 130명 휴대폰 세로, 같은 시각 번갈아 2번씩): 영웅 늘리기 전 105~116ms, 후 112~115ms(오차 안). 14개 도시 스모크·ped_behave 통과. 실제 휴대폰은 못 잼
-- 영웅 비율(2026-12-10 사용자 1번): 도시마다 `style.pedHero`(%, 없으면 1). 맨해튼 4, 서울·잠실·호놀룰루·파리·방콕 2, 제네바·릴·카트만두·피지 1(기본), 모뉴먼트 밸리·로포텐·파타고니아·비크 0. 어느 도시가 2인지는 13의 판단
-- 처음 4종에서 달라진 것: ① 가슴 원이 금색 → 강조색2(어두운 청록), ④ 날개·가슴 V는 gear 색(금 그대로)
-
-## 어려운 일 13: 행인 얼굴 R2·머리·꾸미기·의상 12·가방 7·애완동물 6 구현 끝 (2026-12-10, 행인2 → 12 → 13)
-
-- 브랜치 `claude/po2-passenger-mission`. 사용자 결정(행인2 세션이 전함)과 시안: 얼굴 `docs/mockups/ped_f2_refine.png` 2번(R2), 꾸미기 `ped_variety.png`, 의상·가방·애완동물 `ped_outfit.png`
-- 구현한 것(index.html `/* ---------- 거리의 사람들`):
-  - 얼굴 `PED_FACE` 512px: 이마·광대 빛, 눈두덩·얼굴 옆·턱 아래 그늘, 이마의 머리카락 그림자, 콧대 빛·콧망울·코끝 그림자·콧구멍, 인중, 입술 위아래 명암. 목은 그늘진 피부색
-  - 생김새는 `pedLook(R,o)` 한 곳에서 뽑는다: 피부 6, 머리색 7, 머리 모양 7(짧은 34·긴 22·단발 12·올림 8·아프로 6·짧게 민 9·민머리 9), 모자 18%(야구모자·비니·중절모, 올림·아프로엔 없음, 더운 도시는 비니 없음), 선글라스 12%(검정 사각·금테 보잉), 헤드폰 7%(모자 없을 때, 흰·검정), 수염(짧은·민 머리에만 턱수염 12%·콧수염 8%, 원피스·치마엔 없음), 의상 12, 가방 7(백팩 14·숄더 12·크로스 8·토트 7·서류가방 4(정장은 16)·쇼핑백 6·캐리어 4), 커피컵 10%·휴대폰 14%
-  - 의상: 코트류(트렌치·패딩·롱코트+목도리)는 `style.pedCoat` 확률(기본 .22, 더운 도시 0), 나머지 9종은 비율로. 더운 도시(pedCoat 0)는 후드·가죽 재킷·니트를 줄이고 티셔츠·원피스·반바지를 늘림(13의 판단). 옷 색은 색 묶음 4개(기본·흙색·진한·밝은)+청바지에서 고르고 도시마다 `style.pedPal=[기본,흙색,진한,밝은]` 비율(맨해튼 1.5/1/1.7/.5, 호놀룰루 .9/.6/.4/2.4 등 13개 도시 city.js, 값은 13의 판단)
-  - 애완동물: 행인의 약 11%(오른손이 빈 사람), 최대 24마리. 개 5종은 `PET`(물체 1개에 5종, 다리는 셰이더로 흔듦) + 목줄(가는 상자), 주인 오른쪽 앞을 따라 걸음. 주인이 도망·쓰러지면 목줄을 놓음. 고양이는 오른손에 든 이동장(팔 조각)
-- 구조(성능 때문에 바꿈): 조각 번호 `PB`(43개) → `iMask` 3칸×22비트(`pbM(...)`으로 만듦, q.mk는 숫자 3개 배열). 색은 `iCols`(피부·머리·가방·모자)+`iCol2`(덧색 2·신발·헤드폰). 모양은 두 벌: **기본 조각(PED, 모든 사람, 865삼각형)**과 **작은 조각(PEDX, 주인공에서 약 34m 안 최대 32명만 덧그림: 안경·수염·헤드폰·귀·깃·넥타이·벨트·줄무늬·후드·패딩 누빔·목도리·손잡이)**. 조각 목록에서 넷째 값 1이 작은 조각. 전부 한 벌에 넣으면 1872삼각형/명이라 시험기에서 약 20% 느려져서 나눔
-- 도시 코드용 `X.pedCrowd(n)`(새로 만듦): 길 행인과 같은 생김새의 사람 묶음(기본 조각만, 손에 든 것 없음). `{M, look(i,R), done()}`. 잠실 호숫가 사람들이 이걸로 바뀜(예전엔 엔진 모양을 그대로 나눠 써서 조각·색 정보 개수가 안 맞았음). aPS가 없는 모양(센트럴 파크 사람 등)은 셰이더가 그대로 그림
-- 수치(그래픽 카드 없는 시험기, 맨해튼 130명 휴대폰 세로): 예전 78~85ms·27만 삼각형 → 지금 80~89ms·27~31만(차이는 재는 오차 안). 실제 휴대폰은 못 잼
-- 확인: 14개 도시 스모크 통과, 걷기·무단횡단·도망·치임 통과, 맨해튼·호놀룰루·잠실 호숫가·센트럴 파크 사진 확인
-- 시험 도구(저장소 맨 위에서 `python3 -m http.server 8765` 띄우고 끝나면 꼭 끌 것): `node tools/tests/ped_shot.js '?city=manhattan&hour=14' <저장앞글자> [all]`(14명 줄 세워 앞·뒤·옆·가까이. all이면 조각을 종류별로 억지로 켬), `ped_perf.js`(값이 흔들리니 `git stash`로 번갈아 2번씩), `ped_behave.js`, `ped_crowd_shot.js <쿼리> <저장.png>`(공원·호숫가 사람 묶음), `cities_smoke.js http://127.0.0.1:8765/`. 연결 고리 `window.__ped`(peds·PED·PEDX·PB·pbM·PET·pedLook)
-- 얼굴 보정(2026-12-10 행인2가 넘김, 사용자 선택 1~4번, 비교 그림 `docs/mockups/ped_face_diff.png`): ① 머리를 16×11칸 + 이음매 법선 맞춤으로 매끈하게 ② 짧은 머리 조각을 공 뚜껑에서 `hairCap`(머리 모양 `eggP`를 1.09배 키운 껍질, 이마는 높고 관자놀이·귀·뒤통수로 내려옴)으로 ③ 턱을 더 좁고 길게(아래쪽 세로 1.2배), 머리를 4cm 올리고 목을 길게 ④ 볼·얼굴 옆·눈두덩·턱 아래 그늘을 약하게. 머리 기본 조각 469 → 653삼각형, 맨해튼 130명 약 90ms(보정 전 80~89ms, 시험기). 5 선글라스·6 낮 얼굴색은 사용자가 안 고름
-- 남은 것(사용자가 고르지 않음 = 안 함): 눈썹을 머리카락 색에 맞추기, 도시 전용 건물 재질 낮 반사 유리, 더운 도시 코트 되돌리기. 멀리(34m 밖)서는 안경·수염 등 작은 조각이 안 보임(가까워지면 나타남)
-
-## 맨해튼13 → 맨해튼14 (2026-12-11)
-
-- 브랜치 claude/cool-meitner-e3u47p. 시작 자리(6번 애비뉴 레지던스 인 앞, e6e38629)는 실제 주소 반영 확인 끝(0.344, 타이틀 화면만 찍음)
-- 걸어 들어가는 실내(사용자 선택, docs/decisions.md 맨 아래 "맨해튼 걸어 들어가는 실내"): 서울 가게 walkIn(origin/main cities/seoul/extras.js 409줄)을 엔진 공용 X.walkIn으로 옮기는 일을 "어려운 일 14 (Fable)"(session_01CejgdB63RbdETLsTsh3yJd)에 넘김(크기 조건도 보냄). **그 일이 끝나면**(git fetch 후 HANDOFF·CHANGELOG에 X.walkIn 쓰는 법) 레지던스 인 3안·그랜드 센트럴 3안을 cities/manhattan/extras.js에 넣는다. 그 전엔 엔진·서울 파일을 고치지 않는다
-- 시안 docs/mockups/ny_walkin_ri.png·ny_walkin_gct.png(원본 tools/mockups/ny_walkin.html?p=ri|gct), 실제 사진 ny_resinn_in_ref1~3.jpg(Marriott 공식)·ny_gct_in_ref1~2.jpg(Wikimedia CC BY 2.5)
-- 레지던스 인은 지도 건물 128.6m(6번 애비뉴 서쪽 38~39번가), city.js resinn·extras.js 맨 아래 블록. 그랜드 센트럴은 city.js GRAND CENTRAL gct:1(x:739,z:614)
-- 사용자가 고르지 않은 것(= 안 함): Room1009 엘리베이터 연결, 크라이슬러 로비·FIVE LADIES·MoMA·도서관 실내, 트럼프 타워 등 다음 명소
-
-## 맨해튼12 → 맨해튼13 (2026-12-10)
-
-- 브랜치 claude/cool-meitner-e3u47p. 앞선 묶음(30 록펠러·FIVE LADIES·BoA·NYT·레지던스 인)과 42가–브라이언트 파크역 입구는 실제 주소에서 확인 끝(extras.js v=92)
-- 42가–브라이언트 파크역 입구(사용자 선택 "실제 위치에 넣기"): 6번 애비뉴·40번가 남서·남동·북동 계단 + 39~40번가 서쪽 엘리베이터(초록 틀 유리 상자, 시안 없이 그림. 모양 질문에 답 없음 → 그대로). extras.js 맨 아래 블록, window.__subEnt=4
-- 원 밴더빌트(사용자 선택 4안, 시안 docs/mockups/ny_vand.png, 사진 ny_vand_ref, 게임 화면 ny_vand_game.jpg): city.js ONE VANDERBILT ov:1·h:30(지도 427m 덩어리를 받침으로), extras.js 원 밴더빌트 블록(네 뿔대 유리 기둥 397m + 첨탑 427m, SUMMIT 300m, 동쪽 유리 입구, 밤 불빛). 배포 요청 보냄(커밋 308c4e5e). **실제 주소 확인 남음**(window.__ov). 찍기: cam_shot `?city=manhattan&hour=15&at=-73.9787,40.7530` [520,120,760]→[629,250,644], 입구 [700,3,700]→[640,25,650]
-- 흠: 해 마주 보는 쪽에서 낮에 탑이 하얗게 날림. 탑 옆 빨간 점(다른 건물 항공등 추정, 확인 안 함)
-- 사용자에게 다음 할 일을 물어 둠(답 없음): 1 트럼프 타워(권장) 2 티파니 본점 3 삭스 피프스 애비뉴 4 원 밴더빌트 낮 모습 손보기 5 전부
-
-## 맨해튼11 → 맨해튼12 (2026-12-10)
-
-- 브랜치 claude/cool-meitner-e3u47p. 배포 요청 보냄(커밋은 배포 요청 메시지 참고): 레지던스 인·뱅크 오브 아메리카·뉴욕 타임스·30 록펠러·FIVE LADIES를 한꺼번에. **실제 주소 확인 남음**(city.js v=78, extras.js v=90이 실제 주소에 보이면 반영됨)
-- 30 록펠러 플라자(사용자 선택 4안, 시안 docs/mockups/ny_rock.png, 사진 ny_rock_ref): city.js ROCKEFELLER CTR에 rock30:1·h:45(지도 덩어리를 받침으로 낮춤), extras.js "30 록펠러" 블록이 층층이 좁아지는 석회석 탑(259m)·전망대 유리 난간·입구 금빛 조각판·밤 꼭대기 조명·항공등을 쌓음. 꼭대기 지느러미는 작아서 잘 안 보임
-- FIVE LADIES(실제 파이브가이즈 6번 애비뉴 1008번지 자리, 이름은 사용자가 정함, 4안, 시안 ny_fiveladies.png): 지도 남쪽 끝 38번가 바로 밖 모퉁이 건물(x 85.5~103, z 1017~) 북·동쪽 1층. extras.js 맨 아래 블록. 줄 선 손님은 MOMA.q에 4명을 더해 MoMA 줄 모양을 같이 씀. 흠: 엔진 가게 차양(초록)이 유리 위에 겹쳐 보임, 밤 간판 불빛 번짐이 조금 큼. 찍기: cam_shot `?city=manhattan&hour=15&at=-73.9858,40.7528` [115,6,995]→[96,3,1020]
-- 뱅크 오브 아메리카·뉴욕 타임스(4안)는 앞서 넣음. 흠: NYT 서쪽 면이 오후 해에 거의 하얗게 보임
-- 사용자가 묻기만 하고 정하지 않은 것: 구글 본사(맨해튼 지도 밖), 철강왕 카네기(카네기 홀은 이미 있음)
-
-## 맨해튼10 → 맨해튼11 (2026-12-10)
-
-- 브랜치 claude/cool-meitner-e3u47p. 배포 요청 보냄(커밋 7747345, 배포 세션): MoMA 4안 + 줄 선 사람을 게임 보행자 모양(extras.js MoMA 블록 momaPeds, 엔진 pedMat은 밖에서 못 써서 같은 재질·옷 색을 옮김) + 맨해튼 옆길 가로수 절반(엔진 style.treeMul, 맨해튼 .5). **실제 주소 확인 남음**
-- 레지던스 인 타임스스퀘어(6번 애비뉴 서쪽 38~39번가, 지도 건물 128.6m, 사용자 선택 3안) 넣음: 커밋 1192714, **배포 전**. 사용자 선택 2 "다른 명소 더 만든 뒤 함께 배포". 코드 city.js resinn, extras.js 맨 아래 블록. 시안 docs/mockups/ny_resinn.png, 게임 화면 ny_resinn_game.jpg. 흠: 실제는 가는 탑인데 지도 덩어리 그대로(4안은 안 고름)
-- **다음 할 일**: 사용자가 2·3 고름 → 뱅크 오브 아메리카 타워(6번 애비뉴·42번가, 브라이언트 파크 북서) + 뉴욕 타임스 빌딩(8번 애비뉴·40~41번가) 시안을 각각 3~4안 한 장으로(왼쪽 실제 사진). 실제 사진은 받아 둠 docs/mockups/ny_boa_nyt_ref/r1~r5(r1·r2 BoA, r3~r5 NYT). 시안 승인 뒤 넣고 레지던스 인과 함께 배포 요청
-- 지도 건물 찾기: `node -e "global.window={};require('./cities/manhattan/map.js')"` 후 CITY_MAP.bld 각 [높이×10, x,z 쌍×10]. 브라이언트 파크 box [132,700,301,840], 6번 애비뉴는 x≈103~133, 40번가 z≈840, 39번가 z≈930, 38번가 z≈1000(남쪽 경계). 찍기 예: cam_shot `?city=manhattan&hour=15&at=-73.9858,40.7528` 카메라 [124,1.7,958]→[102,6,972]
-- 같은 브랜치에 다른 세션(session_01CejgdCxrt2gQHLVWFauiMS)이 레지던스 인 센트럴 파크(1717 브로드웨이) 시안을 올림(docs/mockups/ny_residence_inn.png). 사용자가 처리 질문에 답하지 않음 → 그대로 둠
-- 남은 흠: 걷는 사람이 MoMA 줄을 뚫고 지나감
-
-## 어려운 일 12: 분리 도로 사거리 가운데 섬 지우기 (2026-12-09, PO6이 넘긴 일)
-
-- 브랜치 `claude/po2-passenger-mission`. 사용자 신고: 가운데 섬이 있는 큰길 사거리에서 턱·보도가 길 한가운데를 막음. 원인: 분리 도로끼리(또는 갈라진 길과) 만나는 사거리 안에 차도로 사방이 둘러싸인 작은 보도 조각이 남음(서울 도산대로·강남역 사거리 등)
-- 고침(index.html `ISL_S`, DRIVE_Q 바로 위): 같은 이름의 마주 보는 일방통행 두 줄을 잇는 32m 이하 길로 사거리 묶음을 만들고, 그 안에서 차도에 완전히 둘러싸인 250㎡ 이하·길이 24m 이하 조각을 차도로 바꿈(바닥·턱·부딪힘 모두. DRIVE_Q·ROAD_Q에 캡슐로 넣음). 묶음 안 토막(`e.inJ`)은 차선·횡단보도를 안 그리고, 그 자리 가로등·걷는 사람도 뺌. 사거리 밖으로 이어지는 긴 분리대(맨해튼 파크 애비뉴 등)는 그대로
-- 지워진 곳 수: 서울 12, 잠실 1, 파리 6, 제네바 4, 릴 32, 호놀룰루 1, 맨해튼·방콕 0. 전후 사진 `docs/mockups/median_island_fix.jpg`(강남역 사거리). 끄기 `?noisl=1`, 개수 `window.__jisl`
-- 확인: 섬 자리에 둔 차가 예전엔 약 3m 밀려났고 이제 그대로(도산대로·강남역), 스모크 14도시 통과. 실제 휴대폰은 확인 안 함
-- 남은 흠: 파리 광장(캉브론 등)의 지워진 섬 자리에 길 건너는 사람이 가끔 서 있음. 우회전 전용 길 옆 세모 섬 등 사거리 묶음 밖의 섬은 그대로
-
-## 어려운 일 12: 맨해튼 영역 바꾸기 ①~③ 끝 (2026-12-09, 맨해튼6이 넘긴 일)
-
-- 브랜치 `claude/cool-meitner-e3u47p`(같은 커밋을 `claude/manhattan-area-fable`에도 올림). **배포 요청은 하지 않음**: 맨해튼 세션이 새 명소 시안(브라이언트 파크·유엔·엠파이어 스테이트 등)을 한 뒤 함께 요청
-- 새 지도: 9번 애비뉴~이스트강 강변 도로, 38~62번가. 전체 그림 `docs/mockups/ny_area_new_map.jpg`(빨강 일방, 파랑 양방향, 주황·청록은 경계 밖 보이기만). map.js 652KB → 450KB, 교차점 468·길 784(달리는 길 675)·건물 3,967(상자 안 3,463. 경계 밖은 45m 안 첫 줄과 높이 40m 이상만 남김, 사용자 선택으로 솎음)
-- 만드는 도구를 새로 써서 저장소에 둠: `tools/city/build_nyc_manhattan.py`(받는 주소·순서는 파일 맨 위). 옛 지도와 겹치는 곳(옛 상자 +100m)의 건물·광장·공원 길·연못은 옛 지도에서 그대로 옮기고 나머지만 새 자료로 만듦 → 명소가 붙는 건물이 그대로. 확인: 겹치는 구역 교차점 159곳이 옛 지도와 0.3m 안에서 일치, 타임스퀘어·LOVE·그랜드 센트럴 화면이 같은 자리
-- 좌표식: 옛 지도는 반지름 6371km 구(경도 1도 84224.87m, 위도 1도 111194.93m)로 만든 것이었고 엔진 LL은 다른 어림값이라 원점에서 멀수록 어긋났음(1.7km에서 약 10m). city.js `geo.k`를 넣고 엔진 LL이 그 값을 쓰게 함(다른 도시는 그대로). **이제 `at=경도,위도`와 LL()이 지도와 정확히 맞음**. 예전에 눈으로 맞춘 경위도(style.crowd 등)는 몇 m 움직였을 수 있음(타임스퀘어 근처는 1m 안)
-- 성능(perf.js, 클라우드 수치라 비교만): 화면 삼각형 260k → 242k, 불러오기 4.9초 → 4.5초(오차 범위). 스모크 12도시 통과. 실제 휴대폰은 확인 안 함
-- 강변 도로(FDR DRIVE): 실제 본선 두 방향의 가운데 선을 땅 높이 양방향 20m 길 하나로 만듦. 실제로는 53~60번가에서 건물 밑을 지나므로 건물 동쪽 끝 밖으로 밀었음(최대 약 20m). 드나드는 곳: 38·42·48·53·61·62번가(동쪽 끝을 곧게 늘여 이음, 1번 애비뉴 동쪽 토막은 양방향). 본선보다 강 쪽 건물(부두·헬기장)은 뺌
-- 강물: NYC 물가선(강변 도로 동쪽 끝 +6m보다 안쪽이면 그만큼 밀음) 동쪽을 큰 물 다각형 하나로(map.js water 마지막). 차는 물에 못 들어감(엔진 offBlocked). 루스벨트섬·퀸스는 없음(물만)
-- 경계: 서 9번 애비뉴·북 62번가·남 38번가는 예전처럼 바깥 110m 토막 + 바리케이드. 동쪽은 길 없이 강(상자 x1=1870). 센트럴 파크는 지도에 보이는 북쪽 끝(z=-1029)까지만 남김. **공원 안 62번가 선(z≈-929)에는 보이는 경계가 없고 차가 보이지 않는 벽에 막힘**(울타리 같은 표시는 디자인이라 안 함)
-- 뺀 길: 터널·고가·다리·진출입로(1번 애비뉴 지하차도, 파크 애비뉴 터널과 40~42번가 고가, 퀸스 미드타운 터널, 퀸즈보로 다리와 진입로, 링컨 터널·버스 터미널 경사로). 그랜드 센트럴을 도는 고가는 옛 지도처럼 둠. **퀸즈보로 다리 진입로**(사용자 선택): 2번 애비뉴(1267,-720)에서 동쪽 1번 애비뉴 앞(1468)까지 폭 18m 막힌 길 토막 `QUEENSBORO BRIDGE`(달리는 길 아님, 2번 애비뉴 쪽 들머리에 바리케이드. map.js `exits` + 엔진 barricadeD). 다리 모양은 시안 거리. 유엔 북쪽 잔디·42번가 남쪽 1번 애비뉴 동쪽도 실제로 빈 터라 넓은 보도로 보임
-- 유엔 앞 1번 애비뉴(41~50번가)는 원본이 지하차도 들머리 때문에 여러 갈래라, 곧은 한 줄(북행 일방 21m)로 다시 만들고 둘레 32m 안 교차점을 그 선에 붙임(사용자 선택). 유엔 플라자 길은 뺌
-- 알려진 흠: 막다른 토막 몇 곳(E 41·E 43 동쪽 끝, 튜더 시티 플레이스)에 들어간 다른 차는 다시 배치됨. 브라이언트 파크는 공원 자료가 없어 빈 블록
-- city.js: 지도 밖 명소 7곳(링컨 센터·다코타·동물원·울먼 링크·쉽 메도우·베데스다·프릭) 뺌, CENTRAL PARK 이름표를 (-20,-850)로, 도서관·크라이슬러는 이제 지도 안(옛 건물 그대로라 모양 같음). city.js v=70, map.js v=48
-- 되돌리기: `git checkout 055d986 -- cities/manhattan/map.js cities/manhattan/city.js` 후 index.html의 v= 숫자만 올림(엔진의 geo.k 처리는 그대로 둬도 됨)
-
-## 어려운 일 11 → 12 인수인계 (2026-12-09)
-
-- 어려운 일을 받는 세션: "어려운 일 14 (Fable)"(session_01CejgdB63RbdETLsTsh3yJd, 2026-12-11부터. 13은 session_01CejgdDoJwFYSZPPq5mKvD4, 대화가 길어져 옮김). 12(session_01CejgdCsMzCtHkxAGACb5V7)는 대화가 길어져 정리함(더 보내지 않음). 11은 사용자가 멈춤
-- 11이 끝낸 것 두 가지는 바로 아래 구역 맨 위 두 줄(보도 턱, K 하이힐 옷). 보도 턱은 커밋 c645ba9로 배포 세션에 배포 요청을 보냄(반영 확인 안 함: `git fetch origin main` 후 CHANGELOG나 실제 주소로 확인)
-- 사용자가 아직 고르지 않은 것(고르지 않으면 하지 않음): ① 자연 코스 6곳(비크·로포텐·파타고니아·밸리·피지·카트만두)의 보도 턱: 지금처럼 끔 / 카트만두만 켬 / 6곳 모두 켬(켠 모습은 확인 안 함, city.js features.curb:true) ② K 하이힐 옷 결과(브랜치 ccr-5f71f659-525y55 @ c7efe47)를 K 의상 16(session_01CejgdAvH3Ge3bhMs2Rp1QB)에 알리기: 11이 보낸 send_message는 권한 검사에서 거부됨. 사용자가 허락하면 다시 보내거나, K 의상 16이 git fetch로 확인하거나, 사용자가 직접 알림
-- 보도 턱에서 사용자에게 알린 승인과 다른 점: 보도 전체를 올리지 않고 테두리 뒤 1.2m를 비스듬히 이음, 돌색을 #d8d2c4 → #cfc8b8로 조금 낮춤(낮 햇빛에 흰색으로 보여서). 사용자 반응은 아직 없음
-
-## 서버번 → 콜로라도 픽업 인수인계 (2026-12-09)
-
-- 브랜치 `claude/range-rover`. 큰 검정 SUV(TYPES.suburban)를 FBI 차 닮게 다시 그려 게임에 넣음(커밋 8322877, 배포 세션에 요청함). **실제 주소 확인이 남음**: 오류 없이 출발하고, 길 차 중 큰 검정 SUV에 빨강·파랑 경광등이 깜박이는지. 결정은 `docs/decisions.md` "큰 검정 SUV" 줄
-- (콜로라도 세션이 한 일) 픽업을 쉐보레 콜로라도(이전 세대 2015~2022) 닮게 바꿈: 사용자가 시안 1에서 연식 이전·후보 3·지금 픽업 바꾸기를 고르고, "보닛 많이 짧게·프레임(창 테두리) 두껍게" → 시안 2 후보 2(중간)를 고름. index.html에 coParts·coWheel, TYPES.pickup에 co·fr(win()이 T.fr만큼 유리를 줄임). 신형(g:'n')·오프로드(zr) 갈래도 coParts 안에 남겨 둠(지금은 안 씀). 시험 도구 tools/tests/newcars/pk_shot.js·pk_patch.js·pk_types.txt·co_sheet1·2.js. 스모크 12도시 통과, 배포 세션에 요청함. 실제 주소 확인 남음(길 픽업이 4도어 콜로라도로 보이는지)
-- 사용자가 좋아한 방식: 실제 사진을 구해 **왼쪽 실제 · 오른쪽 그린 것**으로 줄마다 나란히, 같은 각도로. 후보 3가지를 한 장에. 게임 색과 모양 비교용 흰색 둘 다
-- 실제 사진 구하기: 위키미디어 API는 요청 제한에 걸림. 영어 위키백과 문서 HTML(`en.wikipedia.org/wiki/Chevrolet_Colorado`)에서 `thumb.wikimedia.org/...` 주소를 grep하고 `…/960px-파일이름`으로 받는다. 저작자·라이선스는 commons 파일 쪽에서 확인해 `docs/mockups/<차>_ref/CREDIT.txt`에 적는다
-- 도구(`tools/tests/newcars/`): `sub_shot.js <폴더> [주소] [배율] [종류들]`가 index.html에 `sub_patch.js`(바꿈 쌍)와 `sub_types.txt`(시안 종류)를 끼워 차만 찍는다(색 `SUB_COLOR=eeeeec`, 보기 pf·pf2·pr·side·front·rear). 지금 게임 모습만 찍으려면 두 파일을 비우고 찍는다. 한 장으로 묶기는 `sub_sheet2.js`~`sub_sheet6.js`가 예. 픽업용으로 복사해 쓰면 됨(서버 8802, 끝나면 끔)
-- 차 전용 부품을 넣는 틀: TYPES에 전용 키(`rr`, `sb`)를 두고 carGeo에서 `rrParts`/`sbParts`를 부름, 휠은 `makeAxle`의 인자, 깜박이는 등은 `parts.flash`(updateSpecials에서 번갈아 켬). 상표 글자·로고는 그리지 않는다
-
-## 어려운 일 10 → 11 인수인계 (2026-12-08)
-
-- (어려운 일 11이 한 일) 보도 턱·돌 테두리·둥근 모서리: index.html '연석' 블록을 새로 씀(사용자 승인 2안, docs/decisions.md 맨 아래). 차도 끝에 15cm 턱 + 폭 30cm 돌색(0xcfc8b8) 윗면, 교차로 모서리 반지름 3m(깎인 자리는 차도로 칠함), 그림만 바뀜. 엔진이 높이 0 전제라 보도 전체는 올리지 않고 테두리 뒤 1.2m를 비스듬히 내려 예전 높이에 이음(건물·사람·소품 높이는 그대로). 다른 길 위에 걸치는 조각·폭 1.5m 안 되는 분리대는 뺌. 켜진 도시: 맨해튼·파리·서울·잠실·방콕·호놀룰루(FEAT.curb 기본값 = 오프로드·지형 없는 도시). 꺼진 도시: 비크·로포텐·파타고니아·밸리·피지·카트만두(자연 길·지형이라 뺌. 켜려면 city.js features.curb:true, 사용자에게 물어야 함). 시험: `node tools/tests/curb_shot.js <접두어> <도시들>`(Q='&wide=1' 넓은 길, Q='&nofeat=curb' 끄기), 사진 docs/mockups/curb_cities.jpg. 스모크 12도시 통과, 서울 불러오기 +0.4초. 안 한 것: 실제 휴대폰 확인, 턱 바로 옆(1.2m 안)을 걷는 사람 발이 경사에 최대 15cm 묻히는 것 올려 주기, 비·눈 때 턱 색 바꾸기
-- (어려운 일 11이 한 일) 운전게임 K 하이힐 옷: 브랜치 `ccr-5f71f659-525y55` @ c7efe47에 올림(배포 전, 사용자 승인 전). 내용·남은 흠은 그 브랜치 docs/CHANGELOG.md 맨 아래 줄, 시안 docs/mockups/kay_heels_game_kal.jpg·kay_heels_game_bunny.jpg. K 의상 16에 보내는 메시지는 권한 검사에서 거부되어 못 보냄(K 의상 16이 git fetch로 확인하거나 사용자가 알려 줘야 함)
-
-- 잭 어깨·팔(브랜치 `claude/po2-passenger-mission`, 배포 전, 사용자 확인 중). 한 일: ① 캐릭터 고르기 카드(`chars/idle.js`)에도 아래팔 18도 안쪽 접기(fz) ② 셔츠만 좌우 맞춤(화면 오른쪽 팔 = 잭의 왼쪽을 거울로 뒤집음, 벨트·바지는 그대로) ③ 케이 어깨의 뼈 묶임을 잭 셔츠 어깨에 옮김(사용자 "케이어깨 참조") ④ 어깨 끝만 살짝 다듬기(사용자 선택 "후보 2의 절반": 4번·반경 .35~.8). 다시 만드는 순서: `python3 tools/characters/jack_mirror.py l` → `python3 tools/characters/jack_shoulder.py` → `python3 tools/characters/jack_shoulder_morph.py -9 -8 4 0.35 0.8 1` → `python3 tools/characters/jack_pants_loops.py chars/jack/jack_game.json`(2026-12-09 바지 가로 줄, 달리기 천막 고침). 원본은 `tools/characters/makehuman/jack/game/jack_game.json`(손대지 않음), 결과는 `chars/jack/jack_game.json`. 모서리 이동량(`suit.mph`)은 팔을 내린 만큼 섞음(index.html `kayShoulder`·`SHF`, idle.js `shw`)
-- 잭 남은 것: 운전석에 앉은 잭 확인 안 함(kay_seat_shot.js는 케이 옷용). 가슴 사선 주름이 좌우에 생겨 게임 정면에서 V자로 보임(펴면 셔츠가 안으로 들어가 되돌림). 달릴 때 가랑이 천 늘어짐은 원래 모델부터 있던 것. 잭은 셔츠 속에 어깨·팔 몸이 없음(목·가슴 위와 손만). 손바닥이 앞을 향함·손가락 펴짐·걸을 때 손 모양은 사용자가 아직 고르지 않음. 배포 요청은 사용자가 고르면 보냄
-- 받은 어려운 일(끝남, 위 줄 참고): "K 의상 16"(session_01CejgdAvH3Ge3bhMs2Rp1QB) 요청, 브랜치 `ccr-5f71f659-525y55` @ 048280c. 운전게임(index.html)의 걷는·운전석 K가 하이힐 옷을 입게 하기: casino/kay.js의 noBase(기본 운동화 빼기, 25줄)·heel {foot:40, lift:0.083}(g2 높이 올림 39줄, heelFeet로 발끝 세움 84·94·101줄)·하이힐 색 무작위(list.json heels, fit())를 index.html로 옮김. 그다음 승무원(kal_01~03)·가능하면 바니걸(bunny_01·02)을 운전게임에서 시험(list.json casinoOnly: true라 index.html 약 4091줄 `Ls.filter(o=>!o.casinoOnly)`에서 빠짐. casinoOnly 빼기는 사용자 승인 뒤). 확인: `node tools/tests/kay_seat_shot.js <접두어> kal_01,kal_02,bunny_01`(서버 8802) + 걷는 K(발끝·몸 높이, 운동화 안 겹침). 운전석에서 치마 밑단·무릎이 뚫리면 game_calf_back.py·game_lap_crease.py. 결과 사진은 K 의상 16에 send_message로 보내면 그 세션이 사용자에게 시안으로 보여 줌(요청 세션이 그렇게 부탁함). K 의상 16은 그동안 index.html을 건드리지 않음
-
-- (K 의상 18, 2026-12-09) 게임 하이힐 모양을 다시 만들 때는 kal·bunny뿐 아니라 cocktail·longtee·offknit·turtleneck·officer.json에도 game_heels_pump.py를 돌릴 것(이 다섯 벌도 같은 펌프스를 신음)
-
-## 지금 상태
-
-- 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
-- 버전 표기: MANHATTAN · PROTOTYPE 0.170 (2026-12-05 기준. 숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
-- 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다. 다른 세션에서 배포 요청이 오면 사용자 승인 없이 배포한다(2026-12-03, 사용자 요청). 여러 요청이 겹치면 충돌 없게 합쳐서 올리고, 문제가 생길 때만 사용자에게 말한다. 저장소를 옮긴 뒤 새 배포 세션은 제목 "배포"인 세션이다(session_01CejgdBMB12DMDaFzW4JBMx). 작업 브랜치에 올린 뒤 그 세션에 브랜치 이름, 커밋 번호, 확인할 항목을 보낸다
-- 공통 엔진(index.html 공통 기능)·구조 결정은 PO 세션이 맡는다(2026-12-07 사용자 결정, Dev아키텍트 역할을 PO가 겸함). 지금 PO 세션은 "PO6"(session_01CejgdA3JBkK4oFt64fjpYy, 2026-12-09 PO5에서 옮김). 도시 세션의 엔진 요청은 PO 세션에 보낸다. 어려운 일을 Fable 세션에 넘기는 기준(CLAUDE.md)은 그대로
-- 버전 번호는 배포 세션만 붙인다(2026-12-03, 사용자 요청. 세션마다 따로 올리다 0.31이 겹친 일이 있었음). 다른 세션은 작업 브랜치에서 버전 표기(index.html의 `VERSION`과 시작 화면 eyebrow)를 바꾸지 않고, 개선 기록에도 번호 없이 적어 넘긴다. 배포 세션이 main에 올릴 때 다음 번호를 붙인다. 0.99 다음은 1.00이 아니라 0.100, 0.101…로 이어 간다(2026-12-04 사용자 선택)
-- 배포 요청 전에 main을 먼저 합친다(2026-12-03, 사용자 요청. 이미 배포된 커밋을 다시 요청하는 일이 있었음). 요청 직전에 `git fetch origin main`으로 최신 main을 작업 브랜치에 합치고, 합친 커밋 번호를 보낸다. 배포 세션은 요청 커밋과 main의 차이가 버전 표기뿐이면 다시 배포하지 않고 "이미 배포됨"으로 답한다
-- 배포 완료 알림 안 보냄(2026-12-07 사용자 요청, 사용량 아끼기): 배포 세션은 배포가 끝나도 요청한 세션에 완료 메시지를 보내지 않는다. 요청 세션은 완료 소식을 기다리지 말고, 필요하면 `git fetch origin main` 후 개선 기록(CHANGELOG)이나 실제 주소의 VERSION으로 직접 확인한다. 문제가 생겼을 때만 배포 세션이 사용자에게 말한다
-- 배포 방식: GitHub Pages, `main` 브랜치의 `/(root)`. `main`에 올리면 1분쯤 뒤 사이트에 반영된다.
-- 게임 글자는 모두 영어다. 예외: 서울 거리 간판(가게·층 간판·창문 글씨·세로 간판·네온·아파트 동 번호·회사 이름)과 미니맵 명소 이름은 한글(2026-12-04 사용자 승인), 길 위 초록 방향 표지판은 한글+영어 함께(2026-12-04 사용자 선택). 안내·미션 글("near ○○" 포함)은 서울도 영어. 방콕도 간판·미니맵 명소 이름에 태국 글자를 섞는다(2026-12-04 사용자 선택, `docs/cities/bangkok.md`). 이 문서, `README.md`, `CLAUDE.md`는 한글이다.
+**이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.** 2026-12-26에 짧게 줄였고, 줄이기 전 전체 내용은 `docs/HANDOFF_ARCHIVE.md`에 한 글자도 빼지 않고 있습니다.
+
+## 이 문서 쓰는 법
+
+- 크기는 20KB 안쪽으로 둔다. 같은 일감의 새 인수인계를 적을 때는 예전 것을 `docs/HANDOFF_ARCHIVE.md` 맨 아래로 옮기고, 여기에는 일감마다 최신 것 하나만 남긴다
+- 보관 문서는 통째로 읽지 않는다. 제목을 찾고(`grep -n '^## .*카지노' docs/HANDOFF_ARCHIVE.md`) 그 줄 범위만 읽는다
+- **어떤 일감을 고치기 전에는 보관 문서에서 그 일감의 "바꾸지 않기"·"사용자 결정" 줄을 먼저 찾는다**(`grep -nE '바꾸지 않기|사용자 결정' docs/HANDOFF_ARCHIVE.md | grep 카지노 | cut -c1-300`)
+- 여기 적힌 배포 상태는 적을 때 기준이다. 지금 상태는 CHANGELOG 맨 아래와 실제 주소의 VERSION으로 확인한다
+
+## 배포
+
+- 실제 주소 https://cityarcade21.com/ (GitHub Pages, `main` 브랜치 맨 위 폴더). 버전은 index.html의 `VERSION`
+- 배포 세션은 **시티배포5**(session_01CejgdEHogYsoD6TWgKfXHQ). 시티배포2·3·4에는 보내지 않는다. 배포 요청은 사용자가 하라고 할 때만
+- 버전 번호는 main에 올리는 쪽만 붙인다. 작업 브랜치에서는 `VERSION`을 바꾸지 않고 CHANGELOG에도 번호 없이 적는다. 0.99 다음은 0.100, 0.101…
+- 요청 직전에 최신 main을 합치고 그 커밋 번호를 보낸다. main과의 차이가 버전 표기뿐이면 이미 배포된 것이다
+- 배포 순서: 요청 브랜치 fetch → main 대비 바뀐 것·겹침 표시 확인 → `git merge --no-ff --no-commit` → 시험 서버로 바뀐 게임을 열어 봄(댄스·옷이면 `node tools/dance_check.js`) → `VERSION` 올림 + CHANGELOG '배포' 줄 → 푸시 직전 main이 움직였는지 다시 봄 → 커밋·푸시 → 3분쯤 뒤 실제 주소에서 확인
+- main 푸시가 자동 안전 검사에 막힌 적이 있어, 배포마다 사용자에게 번호로 승인을 받는다(승인은 그 배포에만 해당)
+- 사용자가 "직접배포"라고 하면 그 세션이 위 순서로 main에 바로 올린다
+
+## 미진2 → 미진4 (2026-12-25, 사용자 "끝나면 미진4세션만들고 이어서")
+- 브랜치 `claude/mijin-1`. **카지노의 미진은 당분간 옷 없이**(사용자 결정, 바꾸지 않기): casino/kay.js 49줄이 `mijin_game.json`(맨몸)을 받음. 옷 입히려면 그 줄 주석대로 `ch==='mijin'?'tee':ch`. 댄스의 미진 옷(크롭티·요가팬츠)은 그대로
+- 미진4 할 일: 사용자가 옮겨 오면 다음 할 일을 번호로 물음(2026-12-26 표정 10개·세계관 직업·사는 곳·결핍 끝. 아직 없는 것: Room1009, 유진 말고 다른 인물과의 관계)
+
+## 진행 중인 일 (일감마다 최신 것 하나)
+
+자세한 값·시험 방법은 괄호 안 제목을 보관 문서에서 찾아 읽는다.
+
+### 카지노 — 카지노18, 브랜치 `claude/sweet-shannon-x2s4oj` (보관: "카지노17 → 카지노18", "카지노16 → 카지노17", "카지노14 → 카지노15")
+- 최근 한 일은 CHANGELOG "카지노18" 줄들. 마지막 배포 0.669(슬롯머신 소리)
+- 사용자 결정(바꾸지 않기): 대기 중 딜러 춤은 어깨 털기 반·뒤돌아 골반춤 반, 딜러는 1인칭에서만 앉음, 딜러 대사는 머리 위 흰 글씨, 음성 절반(1점 차 대사만 늘), 케이 바니걸 뺌, 테이블에서 사람 1.2배. 미도리 몸·피부는 지금 그대로
+- 배경음악: 20곡 무작위로 되돌림(0.647, 잡음은 사용자 말로 오래된 폰에서만). casino/sound.js는 페이블 담당이라 고치지 않는다
+- 답 못 받은 질문: 손님·바텐더·케이도 말할 때 입을 움직일지 / 케이 대사도 흰 글씨로 할지 / 세리나가 손님일 때도 무표정으로 할지 / 3인칭 안내 글씨를 앉은 딜러 머리 위로 옮길지 / 딜러가 일어서고 앉을 때 발이 튀는 것을 고칠지
+- 블랙잭 테이블에서 일부 인물이 옷 없이 나오는 것은 물었으나 고르지 않음 → 다시 묻지 말고 사용자가 말하면 한다
+
+### 미진 — 미진4, 브랜치 `claude/mijin-1` (보관: "미진2 → 미진4", "미진3", "미진2")
+- **카지노의 미진은 당분간 옷 없이**(사용자 결정, 바꾸지 않기, 0.667). 댄스의 옷(크롭티·요가팬츠)은 그대로
+- 아직 없는 것: 표정 목록, Room1009. 세계관(직업·사는 곳·자매 관계)은 이 브랜치 커밋 d1722344·27d96fce에 있고 main에는 아직 없음. 만드는 법은 `tools/characters/makehuman/mijin/README.md`
+- 유진 파일(chars/eugene, tools/…/eugene)은 리아 세션 것이라 고치지 않는다
+
+### 유진 — 유진9, 브랜치 `claude/friendly-pascal-1z1eid` (자세한 값: `tools/characters/makehuman/eugene/README.md` 맨 아래 "CHICAGO 맨투맨 시안")
+- 지금 모습(얼굴 43번·일자 단발·두 손 모음)은 0.665, 카지노는 손님으로만(초록 CHICAGO 맨투맨), 배포 버전은 CHANGELOG 맨 아래
+- 하던 일: 초록 CHICAGO 맨투맨 옷 시안(게임에는 아직 안 넣음). 사용자 마지막 결정 = 짧게, 허리에서 밴딩, 하체는 드러나게. 짧은 시안은 아직 못 보냄
+- 답 못 받은 질문: 표정 14개를 새 얼굴로 다시 볼지, 댄스에 유진을 다시 넣을지, Room1009 무작위 등장, 다른 인물과의 관계
+
+### 어려운 일 — 페이블38 (보관: "페이블37 → 페이블38", "페이블37", "페이블36 인수인계")
+- 받는 곳은 CLAUDE.md에 적힌 세션. 브랜치 `claude/dance-poke-fable36`
+- 카지노 배경음악 건은 끝남(0.647, CHANGELOG "페이블38")
+- 댄스 승무원 치마 앞 밑단: 사용자가 기울기를 알고 올림. 실제 주소 확인 남음
+
+### 의상 점검 — 의상점검2, 브랜치 `claude/hopeful-gauss-yalt2i` (보관: "의상 점검 및 수정")
+- 남은 흠 ④~⑨(스타킹 윗단·얼룩, 케이 목폴라 청바지 살 점, 케이 mh1239 허리단·kal 머리 위 검은 줄, 캐미솔 작은 흠, mh3440 등판 시안, 안 본 옷 점검). 일부는 페이블36·37이 고쳤으니 CHANGELOG와 화면으로 먼저 확인
+
+### Room1009 — 룸1009호20, 브랜치 `claude/sweet-rubin-ejh84p` (보관: "룸1009호20", "룸1009호19", "룸1009호15")
+- 케이·미도리·메이는 옷을 입고 나오고 셋 다 8%는 맨몸(사용자 결정). 세리나는 출연하지 않음. 재킷 벌리기는 삭제(사용자 결정)
+- 답 못 받은 질문: 케이 바지 옷 4벌 영상 확인 / 메이 옷 같은 작업 / 둘 다
+- 휴대폰 푸시 알림(브랜치 `claude/room1009-push`): 버튼 배포됨(0.623), Worker 주소도 `PUSH_URL`에 들어 있음. 보관 문서의 "Worker 올리기가 남음"은 지난 일(보관: "Room1009 휴대폰 푸시 알림")
+
+### 댄스 — 댄스게임작업3 (보관: "댄스게임작업2 → 댄스게임작업3")
+- 흔들림 값은 dance/index.html `danceJig`·`JG`, 점검은 `ALL=1 node tools/dance_jig_check.js`
+- 답 못 받은 질문: 흔들림을 영상으로 볼지·배포할지, 미도리 목 길이가 괜찮은지
+
+## 남은 할 일 (사용자가 아직 고르지 않은 것)
+
+- 배고픔(HUNGRY) 시스템: 사용자가 "나중에"로 미룸(2026-12-04)
+- 서울: 실제 휴대폰 확인, 간판 1.5배, 남은 명소 모양, 먼 건물 손보기(`docs/cities/seoul.md` 맨 끝)
+- 잠실: `docs/cities/jamsil.md` 맨 끝
+- 엔진 하나로 합치기: `docs/ENGINE_PLAN.md`(사용자가 고르면 진행)
+- 실제 휴대폰에서의 운전 속도와 터치 조작감 확인, 달리기 다리 움직임 확인
+- 나머지(골프, 도시 구조, 릴스 끝 문구 등)는 보관 문서 "남은 할 일"
+
+## 보관 문서에서 찾기
+
+- 엔진 `X.walkIn`(걸어 들어가는 가게) 쓰는 법: "어려운 일 14: X.walkIn"
+- 행인 모습: "행인 디자인 개선", "어려운 일 13" / 도시 PO·엔진 결정: "PO15 → PO16" 등 PO 줄들
+- 맨해튼·잠실 / 새 인물(미도리·메이·올드킹(옛 이름 오딘)·오크·공주·네이비스·세리나) / 표정·입 벌림·단체사진 / 비키니·의상공유·자산(MakeHuman 자료실) / 몸표준화·가슴 스킬: 그 낱말로 제목을 찾는다
 
 ## 주제별 문서 (필요할 때만 읽기)
 
@@ -425,11 +85,13 @@
 - `docs/cities/<도시>.md`: 도시별 작업 상태. paris, seoul, patagonia(파타고니아, 게임 안 이름 Patagonia, 실제 마을 엘 찰텐. 2026-12-04 이름 바꿈), vik(비크), valley(모뉴먼트 밸리, 게임 안 이름 Valley Road. "Monument Valley"는 같은 이름 모바일 게임의 미국 상표라 화면에 쓰지 않음), lofoten(+`docs/LOFOTEN.md`), bangkok(방콕 수쿰윗, BETA), kathmandu(카트만두 옛 시가지, 2026-12-04 시작, 2026-12-05부터 BETA), jamsil(잠실 석촌호수, 2026-12-05 시작·BETA 공개), lille(릴 대학가 빌뇌브다스크, 2026-12-09 시작·BETA 공개). 맨해튼은 `docs/game.md`
 - `docs/CODEMAP.md`: index.html 구역 목차와 찾는 법
 - `docs/KAY_LINES.md`: Kay 대사 목록과 규칙
+- `docs/CASTING.md`: 게임 캐스팅 — 본게임·댄스·Room1009·카지노에 누가 어떤 역할로 나오는지. 인물을 넣고 빼거나 고칠 때 먼저 읽기(2026-12-20)
 - `docs/WORLD.md`: 세계관 파일 하나(세계관 한 줄·악당 더 핸드·인물 9명의 나이·국적·결핍·사는 곳·취향·관계 상성·무기·러브라인). 대사·장면·이야기를 쓸 때 참고(2026-12-13 사용자 정리)
 - `docs/tools.md`: tools 폴더 스크립트 주의 사항
 - `docs/STATS.md`: 플레이어 데이터(처음 시작할 때 닉네임 필수·국가·연령대 선택, 플레이 기록)를 구글 시트에 쌓고 관리자 페이지(/admin/)에서 본다. `stats-config.js`, `admin/`, `tools/stats/Code.gs`. 많아지면 파이어베이스로 옮김(2026-12-03~04 사용자 승인)
 - `docs/room1009.md`: Room1009(/room1009/, 1009호 문을 노크하면 K가 나와서 한마디·욕·들어오라·"어때?"(한 바퀴 돌기) 하거나 없는 척하는 작은 게임. 3D Kay, 옷 6벌이 노크마다 바뀜, 영어 자막·Bella 음성). 남은 일은 그 문서 맨 아래
 - `docs/casino.md`: 카지노(/casino/, 블랙잭. 3D로 걸어 다님, 돈은 시티 아케이드와 따로, 2026-12-04)
+- `docs/HANDOFF_ARCHIVE.md`: 2026-12-26까지의 인수인계 전체(찾는 법은 위 "이 문서 쓰는 법")
 - `docs/CHANGELOG.md`: 개선 기록. 읽지 말고 맨 아래에 한 줄만 이어 적는다
 
 ## 파일 구성
@@ -440,345 +102,6 @@
 - `cities/<id>/map.js`, `terrain.js`, `tiles/`: 지도 데이터(매우 큼, 읽기 금지). 도구로만 만든다(`tools/city/README.md`, `tools/nature/`)
 - 도시 목록: index.html `<!--CITY-LOAD-->` 안 `ALL` 한 곳
 - `lib/`: three.js r128, GLTFLoader / `sfx/`: 소리(Kay 목소리 `sfx/kay/`) / `img/cities/`: 도시 카드 사진 / `tools/`: 도구와 시험 스크립트 / `docs/mockups/`: 시안
-
-## 맨해튼9 → 맨해튼10 (2026-12-09)
-
-- 강변(이스트강) 3안: 0.326 배포·실제 주소 확인 끝. 코드 extras.js "이스트강 강변" 블록, 엔진 훅 CX.walkX1(z). 기록은 CHANGELOG (맨해튼9) 줄
-- **MoMA 4안: 브랜치 claude/cool-meitner-e3u47p 커밋 fc2a970a(main 0.326 합침), 배포 전.** 사용자가 "배포 요청할까요?"(1 배포 권장 / 2 명소 더 만든 뒤 함께 / 3 줄 선 사람을 보행자 모양으로)를 고르지 않고 맨해튼10으로 넘김 → 배포 요청 안 보냄. 맨해튼10이 다시 번호로 물을 것
-- MoMA 코드: city.js 명소 moma·w53·mtw·gws(53번가 북쪽 면 z≈-202), extras.js 맨 아래 "MoMA" 블록. 시안 docs/mockups/ny_moma.png. 찍기: cam_shot `?city=manhattan&hour=15&at=-73.9776,40.7614` 정면 [232,1.7,-180]→[245,22,-215], 올려보기 [226,2,-189]→[232,120,-235]
-- 흠: 1939 건물 지붕 피아노 차양이 길에서 잘 안 보임, 줄 선 사람이 단순한 모양. 원래 흠(회색 둥근 덩어리, FDR 쪽 하늘)은 그대로
-- 배포 세션 session_01CejgdBMB12DMDaFzW4JBMx
-
-## 맨해튼8 (2026-12-09)
-
-- 사용자 선택 1: 엠파이어 스테이트·유엔·브라이언트 파크를 넣고 새 지도·LOVE와 함께 배포 요청함(커밋 dbfdde7, 배포 세션). **실제 주소 확인 남음**(VERSION이 0.321보다 오르고 맨해튼에서 ESB·유엔 깃발·스케이트장이 보이는지)
-- 자리·모양 메모는 docs/CHANGELOG.md 맨 아래 (맨해튼8) 줄, 실제에 맞춘 점은 docs/decisions.md 맨 아래. 게임 화면 `docs/mockups/ny_new3_ingame.jpg`. 코드는 extras.js 맨 아래 "새 명소 셋" 블록, city.js landmarks의 esb·un·unGA·unPod·unGun·unFlags·bpark
-- 시험: `?date=2026-07-01`(브라이언트 파크 여름 잔디), `hour=21.03`(ESB 정각 반짝임). 남은 할 일: 크라이슬러 로비(걸어서 건물 안 들어가는 새 기능 필요)
-- **맨해튼8 → 맨해튼9 (2026-12-09)**: 사용자가 "강가시안보기" 요청 → 이스트강 강변 시안(HTML 목업 390×844, 3~4안 한 장)을 만들기 시작했으나 그리기 전에 넘김. 지금 강변은 하늘색 평평한 물 + 회색 상자 스카이라인뿐(사진 r.png 없음, 다시 찍기: cam_shot `?city=manhattan&hour=15&at=-73.9620,40.7540` 카메라 [1830,4,250]→[2100,10,150]). 생각해 둔 후보: 1 강변 산책로(철 난간·가로등·벤치)+물결 2 +건너편 루스벨트섬·롱아일랜드시티 스카이라인(보이기만) 3 +퀸즈보로 다리 철골·밤 조명, 루스벨트섬 트램 4 +강 위 배. 실제 사진 참조 필요(East Midtown Greenway, 53~61번가 서튼 플레이스 쪽 강변 산책로 2023 완공, 북쪽 퀸즈보로 다리·동쪽 루스벨트섬·LIC가 보임)
-- 알려진 흠(새 지도 때부터, 맨해튼8 변경 전 acecce4에도 있음): FDR 근처 높은 곳 (1700,60,500)에서 북쪽을 보면 하늘에 큰 둥근 회색 덩어리가 보임. 광선 검사로는 안 맞음(하늘·안개 쪽 물체일 수 있음). 원인 못 찾음
-
-## 맨해튼7 → 맨해튼8 인수인계 (2026-12-09)
-
-- 브랜치 `claude/cool-meitner-e3u47p`, 마지막 커밋 69387f0(최신 main + 어려운 일 12 새 지도 합침, city.js v=70, map.js v=48, extras.js v=76). **배포 요청 아직 안 함**(어려운 일 12도 새 지도를 배포 요청하지 않고 맨해튼 세션이 명소와 함께 요청하기로 함)
-- 0.314 LOVE 조각은 실제 주소 확인함(`docs/mockups/ny_love_live_0314.jpg`). 그 뒤 LOVE 다듬기 4안을 넣음(extras.js "LOVE 조각" 블록: 바닥등 상자 빼고 받침 앞 숨은 줄 조명 밤만, 둥근 사람 6명). 게임 화면 `docs/mockups/ny_love_fix_ingame.jpg`, 새 지도에서도 제자리 확인. 흠: 쪼그린 사람 다리 어색
-- 사용자가 고른 시안(docs/decisions.md 맨 아래 "맨해튼 새 명소 시안 선택"): 엠파이어 스테이트 3안(`ny_esb.png`, 지도 밖 보이기만, 밤 꼭대기 색 조명·정각 반짝임), 유엔 3안(`ny_new_un.png`), 브라이언트 파크 3안(`ny_new_bp.png`, 겨울 스케이트장), 크라이슬러 로비 2안(`ny_new_chr.png`, 걸어서 건물 안 들어가는 새 기능 필요). 도서관 안은 하지 않음. 시안 원본 `tools/mockups/*.html`
-- 새 지도 주의: 브라이언트 파크는 공원 자료가 없어 빈 블록. 엠파이어(34번가)는 지도 밖. 좌표식은 city.js `geo.k`(HANDOFF "어려운 일 12" 구역)
-- **사용자에게 물었으나 답 없음**: 1 엠파이어·유엔·브라이언트 파크 넣고 새 지도와 한꺼번에 배포 요청(추천) 2 새 지도+LOVE 먼저 배포 요청 3 크라이슬러 로비부터 4 전부 다 하기
-- 찍기: `node tools/tests/cam_shot.js '?city=manhattan&hour=15&at=-73.9787,40.7627' '[["a",[121,2.4,-331],[134,3,-336]]]' 저장앞글자 [실제주소]` (서버 8765, 끝나면 끔)
-
-## 맨해튼6 → 맨해튼7 인수인계 (2026-12-09)
-
-- 브랜치 `claude/cool-meitner-e3u47p`. deb1da6(전광판 글꼴·원 타임스스퀘어·걷는 사람 130명)은 0.313으로 실제 주소 반영 확인함(사진 `docs/mockups/ny_tsq_live_0313.jpg`)
-- LOVE 조각(시안 `docs/mockups/ny_love.png` 3안 + 4안 1.3배, 게임 화면 `ny_love_ingame.jpg`): extras.js 끝 "2026-12-09 LOVE 조각" 블록, 6번가·55번가 남동(게임 134,-336), 6번가(서쪽)를 봄. 876edff(extras.js v=73)로 배포 요청함. **실제 주소 확인 아직**: extras.js에 'LOVE 조각'이 있는지 curl → 찍기 `?city=manhattan&hour=15&at=-73.9787,40.7627` [121,2.4,-331]→[134,3,-336] (밤 hour=21). 아쉬운 점: 낮에도 바닥등이 흰 네모로 보임, 사람이 네모 블록
-- **영역 바꾸기 결정**(docs/decisions.md 맨 아래): 9번 애비뉴~이스트강가, 38~62번가. 엠파이어 스테이트는 지도 밖 보이기만. 그림 `docs/mockups/ny_area_*.png`. 어려운 일 12에 ①새 지도(같은 변환) ②perf 비교 ③경계·강물·FDR을 넘김(완료 메시지 없음 → `git fetch` 후 CHANGELOG·HANDOFF로 확인). 넘긴 동안 map.js·city.js landmarks·경계 관련 코드는 고치지 않는다
-- 사용자에게 물었으나 답 없음: 1 엠파이어 스테이트 보이기만 시안(실제 사진) 2 LOVE 다듬기 3 원 타임스스퀘어 로비 4 전부. 그 뒤 새 명소(유엔·브라이언트 파크·도서관 안으로·크라이슬러 안으로) 시안
-- 지도 그리기 요령: map.js edges의 e[4]가 names 번호. 애비뉴 x: 10번 -977, 9번 -703, 8번 -430, 7번 -156, 6번 118, 5번 429, 매디슨 584, 파크 739, 렉싱턴 895. 거리 z(n)=687-(n-42)*80.8
-
-## 맨해튼5 → 맨해튼6 인수인계 (2026-12-09)
-
-- 브랜치 `claude/cool-meitner-e3u47p`. 마지막 배포 요청 커밋 deb1da6(main 0.311 합침, city.js v=68, extras.js v=71). 이 안에 아직 실제 주소 확인 안 한 세 가지: ① 전광판 글꼴(시안 `docs/mockups/ny_tsq_font.png` 2안) ② 원 타임스스퀘어를 실제 103m 건물로 + 12m 화면 받침(시안 `ny_ots.png` 2안, 게임 화면 `ny_ots_ingame.jpg`) ③ 걷는 사람 130명 + 명소 5곳 둘레 몰림(city.js style.crowd)
-- 확인 방법: `curl -s https://cityarcade21.github.io/cities/manhattan/city.js | grep -c crowdShare` 가 1이면 반영됨. 찍기(cam_shot 5번째 인자에 실제 주소): `at=-73.9855,40.7580` 밤(21) 광장 [-150,4,480]→[-140,25,628], 받침 [-118,3,585]→[-137,9,620], 위에서 [-125,25,570]→[-135,20,630]. cam_shot은 구글 글꼴을 막으므로 글꼴까지 보려면 cam_shot의 route 정규식에서 `fonts\.|`를 뺀 임시 사본을 쓴다(끝나면 지움)
-- 0.304 타임스퀘어 개선(밤 바닥 빛·전광판·TKTS·소품)은 실제 주소 확인 끝
-- 걷는 사람은 늘 내 차 반경 약 100m 안에만 생기고, crowd는 그 안에서 명소 쪽 길을 더 고르게 함. 둘레 길이 적은 곳(콜럼버스 서클)을 넣으면 한곳에 쏠림(128/130) → 뺌. 휴대폰 성능은 실제 기기로 확인 안 함
-- 사용자에게 물었으나 답 없음(답 없으면 하지 않음): 1 배포 반영 확인 2 명소 앞에 멈춰 서서 구경·사진 찍는 무리(시안 먼저, 실제 사진 참조) 3 원 타임스스퀘어 1층 로비 불빛·입구 4 새 명소 5곳 아쉬운 점(플라자 뾰족 지붕, 탑 꼭대기 빛 띠, 원57 계단) 5 전부
-- 새 규칙(CLAUDE.md 2026-12-09): 실제 장소는 실제 사진을 찾아 참조해 시안·모양을 만든다
-
-## 맨해튼5 진행 (2026-12-09)
-
-- 명소 5곳(53de37f)은 0.302로 실제 주소 반영 확인, 낮·밤 사진 `docs/mockups/ny_next5_live.jpg`
-- 타임스퀘어 개선: 시안 `docs/mockups/ny_tsq_*.png`(5항목×3안), 사용자가 추천 조합(밤 바닥 2·전광판 3·TKTS 3·원 타임스스퀘어 3·소품 2) 고름 → 넣음. 게임 화면 `docs/mockups/ny_tsq_ingame.jpg`. 커밋 edadf22 배포 요청함(extras.js v=67). 배포 뒤 실제 주소 확인 필요: extras.js에 'tsqFace' 있는지 curl → 찍기 `at=-73.9855,40.7580` 밤 [-150,4,480]→[-140,25,628], TKTS [-180,2.5,350]→[-188,3,321], 원 타임스스퀘어 [-125,3,545]→[-139,55,625]
-- 코드: extras.js 끝 "2026-12-09 타임스퀘어" 블록. 엔진은 상점 면마다 CX.tsqFace를 부르고, XAPI에 TSQ·PLAZAS·carRoad(광장 뺀 차도 이름). 더피 광장의 지도 상자 건물(4m)은 CX.building으로 안 그리고 계단을 세움. 광장은 지도상 도로라 roadD 대신 carRoad로 7번가·가로를 피함
-- 성능: perf.js 화면 안 삼각형 220k→227k
-
-## 잠실10 → 잠실11 인수인계 (2026-12-10)
-
-- 브랜치 `claude/jamsil`. 잠실10이 한 일: ① BBQ치킨 석촌점(시안 jamsil_bbq.html 2번, extras.js lm10) → 배포 세션에 커밋 53acb7e로 요청함(실제 주소 확인 아직). ② BBQ 남쪽~석촌동 고분군 연립주택(시안 jamsil_villa.html 3, 사용자 "석촌고분까지 계속 연립주택") 코드 적용·로컬 확인까지, **배포 요청 안 함**. 자세한 건 `docs/cities/jamsil.md` 맨 아래 두 절
-- 바로 할 일: 연립주택 결과 화면(docs/mockups/jamsil_villa_done_air.png·_street.png)을 사용자에게 보여 주고, 백제고분로 큰길 상가 줄을 남긴 것·새 빌라 흰 벽 밝기를 번호로 묻기 → 배포 요청(최신 main 합친 커밋). BBQ 배포가 올라갔으면 실제 주소(?city=jamsil&at=127.10130,37.50600)에서 window.__lm10 확인
-- 로컬 시험: `node tools/tests/cam_shot_local.js '?city=jamsil&hour=14&at=경도,위도' '[["이름",[x,y,z],[보는x,y,z]]]' 저장앞글자 https://cityarcade21.github.io/`
-
-## 잠실9 → 잠실10 인수인계 (2026-12-10)
-
-- 브랜치 `claude/jamsil`. 잠실9가 한 일: 호텔 레이크를 실제 사진처럼 바꿈(2안: 흰 타일 벽+파란 창, 아래 베이지 아치 회랑, 맨 위 유리 식당층, 옥상 크림색 간판, 돔 없앰). 0.334로 배포되었고 실제 주소에서 확인함. 자세한 건 `docs/cities/jamsil.md` "호텔 레이크 실제 모습으로"
-- 사진 도구 `tools/tests/insta_shot.js`(1080×1350, 실제 주소, fog:[250,1400]이면 사진에서만 회색 안개 걷힘, 맨 앞에 버릴 장 하나 둠). 호텔 좌표 (-215,291), 러버덕 (150,-204). 경도·위도 ↔ 게임 좌표 어림: lng=127.10351+x/88200, lat=37.5095−z/111000
-- 로컬 서버(python http.server)는 권한에서 막힘. 로컬 시험은 playwright route로 저장소 파일을 직접 주는 방식(jamsil.md 호텔 절 참고). cam_shot의 "모든 물체 보이게" 줄은 벽 무늬를 가리니 뺄 것
-- (잠실10, 2026-12-10) BBQ치킨 석촌점 넣음: 시안 jamsil_bbq.html 2번(옥상 bb·q 간판), extras.js lm10, 자세한 건 jamsil.md "BBQ치킨 석촌점". 배포 요청 보냄
-- ~~바로 할 일: BBQ 석촌점~~ (끝남)
-- 남은 선택지(답 없음 = 안 함): 호텔 밤 조명(3안), 1층 분홍 카페 테라스, 게임 하늘 시점 안개 줄이기(휴대폰 성능 → 어려운 일 세션)
-
-## 잠실8 → 잠실9 인수인계 (2026-12-10)
-
-- 브랜치 `claude/jamsil`. 잠실8이 한 일: 더 스피어 건너편 식당 7동+오피스텔(베이지 벽·위층 간판 없음), 러버덕 동호로(`docs/cities/jamsil.md` "더 스피어 건너편 블록"·"러버덕 동호로" 절). 커밋 8a2057e 배포 요청함, **실제 주소 확인 아직**(window.__sblock.n===8, window.__lm7.duck.x>100)
-- **바로 할 일(사용자 요청): 호텔 레이크 개선.** 지금 모양: extras.js lm7 ⑦(LM7.hotel [-215,291,35], 석촌호수로 216, 실명) 옥상 반원 유리 라운지 + 호수 쪽 벽 "HOTEL LAKE" 간판, 벽은 CX.wallMat에서 업무 유리(M.off[1]). 게임 화면은 하늘색 유리 상자라 밋밋함(인스타 사진 24·25·30번)
-- 순서: 실제 사진 찾기(CLAUDE.md 규칙) → 무엇을 고칠지 3~4안 시안(HTML 그림, 390×844) → 사용자 승인 뒤 적용 → 배포 요청
-- 찍기 좌표: 호수 쪽 (-195,18,215)→(-215,22,291), 위에서 (-140,90,340)→(-235,0,170). 도구: 잠실8이 만든 인스타 촬영 방식은 tools/tests/cam_shot.js에 at=127.10107,37.50688 넣으면 됨
-- 남은 선택지(답 없음 = 안 함): 휴대폰 속도 재기, 산책로 벚나무 분홍 줄이기, 길 건너 넓어진 보도 손보기, 인스타 글귀·릴스
-
-## 잠실8 상태 (2026-12-09)
-
-- 브랜치 `claude/jamsil`. 더 스피어 건너편 블록(시안 4번 식당 7동 + 오피스텔)을 넣음: `docs/cities/jamsil.md` "더 스피어 건너편 블록" 절. 이어서 시안에 가깝게(위층 간판 빼고 베이지 벽)·러버덕 동호로 옮김(같은 절 아래). 배포 세션에 요청함. **실제 주소 확인 아직**: ?city=jamsil에서 window.__sblock.n===8, signs===7, window.__lm7.duck.x>100이고 스피어 앞에서 길 건너 간판이 보이면 완료
-- 남은 선택지(답 없음 = 안 함): 휴대폰 속도 재기, 산책로 벚나무 분홍 줄이기, 길 건너 넓어진 보도 손보기
-
-## 잠실7 → 잠실8 인수인계 (2026-12-09)
-
-- 브랜치 `claude/jamsil`. 잠실7이 한 일은 `docs/cities/jamsil.md` "더 스피어"·"호숫가 큰길 당기기" 절: 더 스피어(9m LED 공·화면 29종·밤 바닥 빛, 0.314 배포), 숲 30m 그대로·큰길을 물가 쪽으로 최대 33m 당김(&nopull=1, main에 들어감), 시작 화면 카메라 titleR·titleH(엔진에 추가), 시작 방향 북쪽(start.face, 커밋 cb9ec32 배포 요청함, 반영 확인 아직)
-- **바로 할 일**: 더 스피어 건너편(석촌호수로 남쪽·송파대로 서쪽·송파대로49길 북쪽 블록, 원본 지도에 건물이 없어 비어 있음) 채우기. 사용자가 시안 `docs/mockups/jamsil_sphere_block.html` **4번 "식당 줄 + 뒤 오피스텔"** 을 고름: 앞(석촌호수로 쪽) 2~3층 식당 7동(1층 간판·차양, 이름은 지어낸 것), 뒤(49길 쪽) 12층 오피스텔 1동. 실제 사진은 못 찾음(실제 가게: 나리식당 석촌호수로 240 2층, 정원 송파나루 234, 제주 은희네 해장국 송파대로49길 10)
-- 만들 때: 큰길 당기기 뒤라 블록 북쪽 끝이 바뀜 → 게임 안 X.roadD로 자리 잡기. map.js 건물 추가는 extras.js 맨 위 지도 손질 블록처럼 M.bld에 넣거나 CX.init에서 직접 세움. 끝나면 실제 주소에서 확인
-- 남은 선택지(답 없음 = 안 함): 휴대폰 속도 재기, 산책로 벚나무 분홍 줄이기, 길 건너 넓어진 보도 손보기
-- 시험 요령: 시작 화면에서는 CX.tick이 안 돌아 스피어 화면이 안 바뀜 → window.__sphere.show(k)로 고정해 찍음. 게임 시작은 #tapStart → #chGo → #idName(ClaudeTest) → #start
-
-## 잠실6 → 잠실7 인수인계 (2026-12-09)
-
-- 브랜치 `claude/jamsil`. 한 일은 `docs/cities/jamsil.md` "호숫가 숲"·"로딩 사진" 절: 낮은 산책로 7→14m, 옹벽 위~차도 사이 숲(잎 그림 판 X자, 짙은 초록 75%, 120m 구역마다 합침, &noforest=1로 끄기), 길가 줄만 꽃, 산책로 벚나무 벽 쪽+벤치, 숲 앞 보도 절반(차도 1.7m부터), 로딩·카드 사진을 게임 속 상공 화면으로(tools/shots/jamsil_air_shots.js)
-- 커밋 81846d8(main 0.311 합침)로 배포 요청함(앞 7cc5de7 요청 대신). **실제 주소 반영 확인 아직**: VERSION이 0.311보다 오르고, ?city=jamsil에서 window.__forest.trees>1500, 로딩 사진이 게임 화면인지 본 뒤에만 완료라고 말한다. 0.311에는 처음의 무거운 분홍 숲이 올라가 있음
-- 사용자에게 물은 것(답 없음 = 하지 않음): 1 배포 반영 확인 2 산책로 벚나무 분홍 줄이기 3 휴대폰 속도 재기 4 전부
-- 시험 요령: 자동 시험 브라우저는 느려 하늘이 2초마다 바뀌는 게 늦음 → 찍기 전에 오래 기다리지 않으면 밤처럼 찍힘. 숲 보도 시점 카메라 (263.1,1.7,-140.2)→(291,0.6,-168.8), 위에서 (150,25,-60)→(230,0,-170)
-
-## 맨해튼4 → 맨해튼5 인수인계 (2026-12-09)
-
-- 브랜치 `claude/cool-meitner-e3u47p`. 명소 5곳(카네기·라디오 시티·플라자·억만장자 거리 탑 셋·허스트, 시안 `docs/mockups/ny_next5_*.png` 3안) 커밋 53de37f(main 합침, city.js v=66, extras.js v=65) 배포 요청함. **실제 주소 반영 확인 아직**: city.js에 'steinway:1'이 있는지 curl → 있으면 아래 "맨해튼4가 한 것" 좌표로 낮(15)·밤(21) 찍어 보고, 없으면 send_later 60분
-- 코드: extras.js 끝 "2026-12-08 명소 5곳" 블록(wbox·canvasMat, lmWall 감싸기, CX.landmark 감싸기, 플라자만 CX.mansard·roofMat). 탑 꼭대기 빛은 밤 안개에 묻혀 fog:false
-- 사용자에게 물었으나 아직 답 없음(답 없으면 하지 않음): 1 아쉬운 점 고치기(플라자 탑 뾰족 지붕 작음, 탑 꼭대기 빛 띠가 낮에도 하얀 줄, 원57 네모 계단→둥글게) 2 기존 명소 밤 조명(그랜드 센트럴·MetLife·월도프) 3 쉬기 4 전부
-
-## 맨해튼3 → 맨해튼4 인수인계 (2026-12-08)
-
-- 브랜치 `claude/cool-meitner-e3u47p`. 콜럼버스 서클 B안·월도프 계단식은 실제 주소 반영 확인함(사진 보고 끝)
-- 이번에 넣은 것(사용자 시안 3·6·8, 시안 `docs/mockups/ny_stpat.png`·`ny_chrysler.png`·`ny_nypl.png`, 게임 화면 `ny_368_ingame.png`): 세인트 패트릭 하얀 대리석·금 십자가·밤 조명, 크라이슬러(지도 밖 렉싱턴 동쪽, city.js landmarks `chrysler`, 받침 70m→탑→왕관 6단→바늘 319m, 밤 삼각 창), 공공도서관(지도 밖 42번가 남쪽, `nypl`, 정면·사자·분수). 커밋 008ae2d(main 합침, city.js v=64, extras.js v=62) 0.298에 배포됨, 실제 주소에서 세 곳 찍어 확인함(2026-12-08 22시)
-- 밤에만 켜는 것: extras.js `NIGHT`(mats는 emissiveIntensity, spr는 스프라이트 opacity)를 맨해튼 `CX.env(k)`에서 k.win으로 조절. 엔진 `CX.tiledMats`에 넣으면 먼 건물 단색 처리와 섞여 하얗게 뭉개지니 넣지 않는다
-- 찍기 좌표(서버 8765, 실제 주소는 cam_shot.js 5번째 인자): 성당 `at=-73.9772,40.7570` `[["sp2",[420,4,48],[520,40,20]]]`, 크라이슬러 `at=-73.9760,40.7540` `[["z",[860,250,560],[937,262,645]]]`, 도서관 같은 at `[["ny",[425,4,705],[385,9,775]]]`. 맨해튼 좌표: 동쪽 +x, 북쪽 -z, 5번가 x≈425~440, 파크 애비뉴 x≈738, 렉싱턴 x≈895, 42번가 z≈687
-- 맨해튼4가 한 것: 사용자가 3번(다른 명소 시안) → 5곳 전부 3안(실제 모양+밤 불빛)을 고름(시안 `docs/mockups/ny_next5_*.png`). 카네기·라디오 시티·플라자·억만장자 거리 탑 셋·허스트를 extras.js 끝 블록(lmWall 감싸기, CX.mansard·roofMat는 플라자만)에 넣고 배포 요청함. 실제 주소 확인: city.js에 'steinway:1'이 있는지 curl. 찍기 좌표(로컬·실제 같음): 카네기 at=-73.98032,40.76518 [-160,5,-390]→[-120,24,-475], 라디오 at=-73.98022,40.76018 [100,5,75]→[140,8,15], 플라자 at=-73.97391,40.76424 [420,20,-645]→[330,55,-642], 탑 셋 at=-73.97898,40.76511 [-80,90,-790]→[-80,300,-560], 허스트 at=-73.98315,40.76637 [-425,4,-390]→[-476,80,-475]
-- 남은 후보: 1 기존 명소 밤 조명 손보기(그랜드 센트럴·MetLife·월도프) 2 쉬기
-
-## 맨해튼2 → 맨해튼3 인수인계 (2026-12-08)
-
-- 브랜치 `claude/cool-meitner-e3u47p`. 최신 main 합침
-- 콜럼버스 서클 B안(c6ba6b96)은 배포 요청만 됨. 사용자가 "그대로 배포 대기"를 고름. 실제 주소 `cities/manhattan/extras.js`에 ccircle이 들어갔는지 확인하고, 들어갔으면 화면 보고(작업 브랜치 화면은 이미 보여 줌)
-- 월도프 앞 파란 빌딩(지도 bld 735, 175m, 실제 299 파크 애비뉴)은 낮추지 않기로 함. 대신 월도프를 실제 높이로: 사용자가 시안 `docs/mockups/waldorf_tall.png` 1번 계단식을 고름 → 넣음(city.js h:62 받침 + extras.js 계단 3단·쌍둥이 탑, 끝 약 200m). 게임 화면 `docs/mockups/waldorf_tall_ingame.png`. 이번 커밋으로 배포 요청함. 배포 뒤 실제 주소에서 확인 필요
-- 화면 찍기: `node tools/tests/cam_shot.js '?city=manhattan&hour=15&at=-73.9739,40.7564' '[["n",[740,3,-60],[805,95,100]]]' 저장앞글자` (서버 8765, 끝나면 끔). 카메라가 건물 안에 있으면 한 색으로만 나옴 → 파크 애비뉴 가운데(x≈738)에 둔다
-
-## 맨해튼 → 맨해튼2 인수인계 (2026-12-08)
-
-- 브랜치 `claude/cool-meitner-e3u47p`. 맨해튼 명소 코드는 `cities/manhattan/extras.js`(landmark·afterLandmarks), 목록은 `cities/manhattan/city.js` landmarks. 엔진 LANDMARKS에 `free`(건물에 안 붙이고 빈 자리에 세움) 있음
-- 이번에 넣은 것(모두 배포됨, 0.112~0.141): MetLife·헬름슬리·그랜드 센트럴, 월도프(높이 70m, 탑은 파크 애비뉴 쪽), 세인트 바트 돔, 애플 큐브, 퓰리처 분수, 록펠러 스케이트장(트리 늘 켬). 립스틱 빌딩은 지도 밖이라 뺌
-- 하던 일: 콜럼버스 서클 B안(가운데 기둥·분수·벤치·나무, 서쪽 쌍둥이 유리 탑, 북쪽 지구본, 메인 기념비). 커밋 c6ba6b96 배포 요청함(city.js v=57, extras.js v=51). **실제 주소에서 화면 확인은 아직 안 함** — 8번가에서 북쪽으로 들어가면 정면에 기둥, 센트럴 파크 사우스에서 서쪽을 보면 기둥 뒤 유리 탑
-- 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
-- 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
-
-## PO15 → PO16 인수인계 (2026-12-12)
-
-- 지금 PO 세션은 "PO16"(Opus, 사용자 요청). 브랜치 `claude/po2-passenger-mission`(다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
-- PO15가 한 것
-  - 네이비스 피부 보라 → 네이비(사용자 확정, 시안 `docs/mockups/color_navis_2.jpg`의 B): `chars/navis/body.jpg`, `img/chars/navis.webp`. 다시 구울 때 `vega/paint_vega.py`의 skin·lip은 아직 보라
-  - 블랙레드 빨강 → 어두운 회색(사용자 선택, 시안 `docs/mockups/color_blackred_4.jpg`의 B): `chars/blackred/{body,cap,lens,swords}.jpg`, `img/chars/blackred.webp`. 허리띠 노랑 그대로
-  - 위 둘 + PO14의 OAK 연결(28efef0)을 **배포 세션에 요청함(커밋 e1a549b). 실제 주소 확인은 아직**. `git fetch origin main` 후 `git merge-base --is-ancestor e1a549b origin/main`으로 확인
-  - 오크 운전석 확인 끝: 인물이 타는 차는 주인공 차(eldo, 지붕 없음)뿐이라 지붕 뚫림 없음, 앉은 높이 잭과 같음. 고친 것 없음
-  - 새 색은 로컬 카드 화면에서만 확인(게임 안 걷기·운전석은 안 봄)
-- **사용자가 답하지 않은 것(= 안 함)**: 배포 뒤 실제 주소 확인 — 1 블랙레드·네이비스 새 색과 오크(카드·걷기·운전석) / 2 1번 + 요정·블랙레드 자막과 소리, 고르기 줄 맞춤, 네이비스 레이저 / 3 전부
-- 색 바꾸는 법: 그림 파일의 해당 색조만 HSV로 바꿈(색조 범위·채도·밝기 배수는 CHANGELOG 2026-12-12 PO15 줄). 카드 사진은 `node tools/characters/card_photo.js <id> <저장.png>` 후 webp(quality 90)
-- 운전석 사진: `node tools/tests/seat_car_shot.js <저장앞글자> "0&char=oak"`(서버 8802, 끝나면 끔)
-- 207 SHOGUN은 "새인물쇼군1" 세션이 진행. PO는 건드리지 않음
-- 나머지는 아래 "PO14 → PO15" 절 그대로
-
-## PO14 → PO15 인수인계 (2026-12-12)
-
-- 지금 PO 세션은 "PO15". 브랜치 `claude/po2-passenger-mission`(다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
-- PO14가 한 것
-  - CLAUDE.md 규칙 추가(사용자 요청): 게임 제작 업무에 부정적 견해 금지·게임 캐릭터 판단 금지 → main 반영됨
-  - 블랙레드 카드 소개 문구 "Never shuts up"(사용자 선택) → 0.367 반영
-  - 네이비스 손바닥 레이저·휴대폰 공격 버튼(claude/sweet-cray-pnoyua 033ed34, PO9가 넘김) 합쳐 요청 → 0.368 반영
-  - 새 인물 OAK 게임 연결(사용자 결정: 8번째 OAK "Grows on you.", 9번째 BESS): CHARS·heroChar·kayModel·KA.oak(잭 값)·idle.js WHO.oak·img/chars/oak.webp, 전용 대사 OLINES 182줄·목소리 sfx/oak/(음량 기본 1.1). **배포 세션에 요청함(커밋 28efef0), 실제 주소 확인은 아직**. `git fetch origin main` 후 index.html에 `const OLINES=`가 있으면 올라간 것
-  - 207 SHOGUN: 그림 시안 `docs/mockups/men_207_shogun.jpg`에서 사용자가 B·C·D를 골라 "3D로 보여줘" → "새인물쇼군1" 세션(session_01CejgdCUnBmBz7xj6W9Tvs5, 브랜치 claude/new-char-shogun)이 진행. PO는 그 일을 하지 않음
-- **사용자가 답하지 않은 것(= 안 함)**: 오크를 지붕 있는 차에 태워 머리 가지 뚫림 확인·앉은 높이 맞추기(오픈카·걷기만 로컬 확인함) / 실제 주소 확인(요정·블랙레드 자막 'Pixie:'·'Blackred:'과 sfx 200, 고르기 화면 줄 맞춤, 블랙레드 문구, 네이비스 레이저 ?char=navis 내려서 X, 오크 ?char=oak와 고르기 3쪽 SERENA·OAK·BESS)
-- 시험 요령: 서버 8802(`python3 -m http.server 8802 --bind 127.0.0.1`, 끝나면 바로 끔), `window.__cityReady` 기다린 뒤 `#start`를 evaluate로 누름(page.click은 시간 초과). 첫 대사·목소리를 꼭 나오게 하려면 시작 전에 `Math.random=()=>.1`. kayMurmur·kaySay는 밖에서 못 부름. 카드 사진은 `node tools/characters/card_photo.js <id> <저장.png>` 후 webp로 저장
-- 나머지는 아래 "PO13 → PO14" 절 그대로
-
-## PO13 → PO14 인수인계 (2026-12-12)
-
-- PO14(2026-12-12): 블랙레드 문구 "Never shuts up" 적용, 네이비스 레이저(sweet-cray 033ed34) 합쳐 배포 요청, 새 인물 OAK 게임 연결(8번째, 베스 9번째. 전용 대사 OLINES 182줄·목소리 sfx/oak/ 연결됨, 음량은 기본 1.1). 오크 지붕 있는 차 운전석 뚫림은 확인 못 함(오픈카·걷기만 확인). 207 SHOGUN은 "새인물쇼군1" 세션(session_01CejgdCUnBmBz7xj6W9Tvs5, 브랜치 claude/new-char-shogun)이 3D 시안 B·C·D 진행
-- 지금 PO 세션은 "PO14". 브랜치 `claude/po2-passenger-mission`(다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
-- PO13이 한 것(배포 세션에 요청함, 마지막 요청 커밋 0aae6745, main 0.365 합침. **실제 주소 확인은 아직** — 요청 때 실제 주소는 0.365. `git fetch origin main` 후 index.html에 `const PLINES=`·`const BLINES=`가 있으면 올라간 것)
-  - 요정(PIXIE) 전용 대사 182줄·목소리: 사용자 선택 목소리 B(Kokoro af_jessica 1.1, 후보 `docs/mockups/pixie_voice.mp3`), 말투 장난꾸러기 요정(사용자 승인). `docs/PIXIE_LINES.md`, `sfx/pixie/` 182개, index.html `PLINES`, 음량 .98, `tools/voice/pixie_lines.py`
-  - 블랙레드 전용 대사 114줄·목소리: 데드풀대사1 세션(끝남)이 만든 것을 브랜치 claude/beautiful-hamilton-1uxj4x @ 57ffb8d에서 가져와 연결. `docs/BLACKRED_LINES.md`, `sfx/blackred/` 114개, `BLINES`, 음량 .74. door 대사 없음 → `line()`이 없는 상황 키를 cargo·cruise로 돌림(다른 인물에게 없는 키도 같은 길), meta 6줄은 cruise에 30% 섞음
-  - 이제 게임 인물 7명(잭·케이·블랙레드·픽시·네이비스·딥다크·엠버) 모두 전용 대사·목소리 있음. 픽시·블랙레드·네이비스는 도시별 대사 없음
-  - 고르기 카드 이름·설명 줄 맞춤(`#chPanel #chList button` 위쪽 맞춤, 이름 줄 높이 24px). 로컬 3쪽 모두 같은 높이 확인
-  - 배포 뒤 확인할 것: 실제 주소 `?char=pixie`·`?char=blackred`에서 자막('Pixie:'·'Blackred:')과 sfx 파일 200, 고르기 화면 줄 맞춤. 시험 방법: `#start`를 눌러 시작(cities_smoke.js 방식) 후 #ksub·#toast q 글자와 sfx 응답을 봄. 소리 크기는 사용자 휴대폰으로만 확인 가능
-- 넘긴 일: 예전 상자 모양 군중(파리 광장·거리, 서울 무리, 잠실 일부, 맨해튼 MoMA, 전 도시 공원 무리 drawCrowd)을 새 행인 모습으로 바꾸기 → 어려운 일 14(사용자 선택 "전 도시 모두", 2026-12-11). 그 파일은 PO가 고치지 않음. 결과는 CHANGELOG·HANDOFF로 확인
-- 블랙레드 카드 소개 문구: 사용자 선택 "Never shuts up"(2026-12-12, PO14 적용)
-- 사용자가 안 고른 것(= 안 함): 남자 인물 고르기(A GOLEM·B GRIM·C ZORP·D UGG, 권장 D), 3D 시안 더 고치기, 옷 메뉴 카드 겹침·엔진 소리·행인 크기 실제 주소 확인, 쪽마다 카드 높이 맞추기(1쪽 269px, 2·3쪽 252px)
-- 나머지는 아래 "PO12 → PO13" 절 그대로
-
-## PO12 → PO13 인수인계 (2026-12-11)
-
-- 지금 PO 세션은 "PO13". 브랜치 `claude/po2-passenger-mission`(이 브랜치에 네이비스 대사·목소리 등 다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
-- PO12가 한 것(모두 배포 세션에 요청함, 마지막 요청 커밋 3e772b7. **실제 주소 확인은 아직**)
-  - 옷 변경 메뉴(관리자) 인물 탭을 고르기 화면 인물 목록 그대로 3칸 두 줄로(사용자 선택 A안, 시안 `docs/mockups/fit_tabs.jpg`). `STATS.chars()` 추가, 빈칸은 "?". 이 탭은 이미 실제 주소에 올라감(사용자 휴대폰 화면으로 확인)
-  - 옷 카드 겹침 고침: 사용자 휴대폰에서 카드 줄 높이가 무너져 겹쳐 보임 → `#fitGrid`에 `grid-auto-rows`로 줄 높이를 직접 정함. 로컬 브라우저에서는 처음부터 안 겹쳐서, **휴대폰에서 고쳐졌는지는 배포 뒤 사용자에게 확인해야 함**
-  - 행인 크기 90%: 거리 행인 `sc:rf(.81,.99)`, 공원 무리 사람 `drawCrowd`에서 0.9배(앉은 사람은 y +.047). 케이 옆에 선 비교 사진은 못 찍음
-  - 자동차 주행 엔진 소리 절반: `egn=.005+throttle*.0075+revK*.00625`(2026-12-03에 이어 두 번째 절반). 소리는 직접 못 들음
-- 남자 후보: 사용자가 PO11 대화창에 141 GOLEM·148 GRIM·152 ZORP·196 UGG를 고름. 그림 시안 `docs/mockups/men_141_148_152_196.jpg`, 3D 시안 `docs/mockups/men3d_{golem,grim,zorp,ugg}.jpg`(사용자 요청 "외계인 머리 안 크게", "좀 더 완성도 높게"를 반영한 판). **사용자가 아직 게임에 넣을 인물을 고르지 않음(= 안 함)**
-  - 3D 시안 도구: `docs/mockups/men3d.html?who=golem|grim|zorp|ugg`(잭 몸 `chars/jack/outfits/base.json`을 그 자리에서 조립, 게임 자료 아님), 찍기 `node docs/mockups/men3d_shot.js [배율] [이름...]`(서버 8802). 뼈대에 붙는 재질과 소품 재질은 따로 써야 함(같이 쓰면 옷이 자세를 안 따라감)
-  - 게임에 넣을 때: UGG가 가장 쉬움(잭 몸·동작 그대로). 골렘·외계인은 몸 비율이 달라 운전석·걷기 자세를 따로 맞춰야 하고 골렘은 차 지붕을 뚫을 수 있음. 사신은 옷자락이 걸을 때 다리를 뚫지 않게 손봐야 함. 소개 문구는 임시
-  - 남은 흠: 외계인 윗옷·바지 경계가 들쭉날쭉하고 얼굴에 사람 코 윤곽이 남음, 원시인 가죽 옷 어깨 끈이 덜 뚜렷함
-- 사용자가 안 고른 것(= 안 함): 실제 주소에서 고르기 화면·네이비스·옷 메뉴·행인 크기·엔진 소리 확인, 행인 키 차이 줄이기(0.86~0.94), 쪽마다 카드 높이 맞추기, 남자 후보 201~300
-- 나머지는 아래 "PO11 → PO12" 절 그대로
-
-## PO11 → PO12 인수인계 (2026-12-11)
-
-- 지금 PO 세션은 "PO12". 브랜치 `claude/po2-passenger-mission`
-- PO11이 한 것: 최신 main 합침(코드 변경 없음), 남자 후보 100명을 더 제안함(번호 101~200, 아래). 사용자가 아직 번호를 고르지 않음(= 안 함). 고르면 휴대폰 세로 시안부터
-- 사용자가 말한 "남자후보100명1" 세션은 찾지 못함(제목 검색·최근 세션 40개에 없음). 그 세션의 100명과 겹치는지는 확인 못 함. 사용자가 목록을 붙여 주면 겹치는 이름을 빼고 다시 채울 것
-- 남자 후보 101~200(PO10의 1~40과 안 겹침): 도시 101 BRICK(소방관) 102 PORTER(벨보이) 103 HANK(핫도그 노점상) 104 GUS(클럽 문지기) 105 LOU(이발사) 106 JUDGE(판사) 107 MAILMAN 108 WINSTON(집사) 109 WALLSTREET(증권맨) 110 SCOOP(기자) / 뒷골목 111 SAFECRACK(금고털이) 112 SMUGGLER 113 FIXER(해결사) 114 GETAWAY(도주 운전사) 115 GHOST(해커) 116 FINGERS(소매치기) 117 BOUNTY(현상금 사냥꾼) 118 FORGER(위조 화가) 119 WHISPER(정보원) 120 WARDEN(교도소장) / 탈것 121 BIG RIG(화물차 기사) 122 CHOPPER(폭주족 두목) 123 MACH(전투기 조종사) 124 SPOKE(자전거 배달원) 125 BLAZE(스턴트맨) 126 CRASH(충돌 시험 인형) 127 HOOK(견인차 기사) 128 CONDUCTOR(기차 차장) 129 JETPACK JIM 130 DEPTH(잠수함 함장) / 전사 131 SPARTAN 132 SIR GALLOP(기사) 133 MUSKETEER 134 SHADE(닌자) 135 KHAN(기마 궁수) 136 JAGUAR(아즈텍 전사) 137 CENTURION 138 HWARANG(화랑) 139 MATADOR 140 HUSSAR / 판타지 141 GOLEM 142 FANG(늑대 인간) 143 DRAKE(용 인간) 144 THORN(엘프 궁수) 145 ANVIL(드워프) 146 DJINN 147 HORN(미노타우로스) 148 GRIM(사신) 149 AEGIS(성기사) 150 TRITON(인어 왕자) / SF 151 GLITCH(홀로그램) 152 ZORP(외계인) 153 UNIT 7(복제 병사) 154 TIMEKEEPER 155 PILOT-X(로봇 조종사) 156 ORE(소행성 광부) 157 SLUDGE(돌연변이) 158 RUST(황무지 방랑자) 159 RED DUST(화성 이주민) 160 ORION(함대 사령관) / 스포츠 161 STRIKER(축구) 162 SLUGGER(야구) 163 GOALIE(하키) 164 YOKO(스모) 165 SENSEI(가라테) 166 BIRDIE(골프) 167 TANK(미식축구) 168 OLLIE(스케이트보드) 169 JOCKEY 170 ARROW(양궁) / 무대 171 PRESTO(마술사) 172 VELVET(재즈 가수) 173 MC BRONX 174 GIGGLES(광대) 175 CUT(영화감독) 176 BRUSH(화가) 177 SPIN(비보이) 178 STIX(드러머) 179 FIGARO(테너) 180 SPIKE(펑크 로커) / 세계 181 GAUCHO 182 PEMBA(셰르파) 183 DUNE(유목민) 184 MARIACHI 185 GONDOLIER 186 GINGA(카포에라) 187 TIMBER(벌목꾼) 188 OLD SALT(어부) 189 DORYEONG(조선 도령) 190 KOA(폴리네시아 불춤꾼) / 괴짜 191 GOURD(호박 머리) 192 BANDAGE(미라) 193 BONES(해골) 194 MONDAY(좀비 회사원) 195 MASCOT(인형탈) 196 UGG(원시인) 197 DR. VOLT 198 NOBODY(투명 인간) 199 NUTCRACKER 200 CLOVER(레프리콘). PO11 권장: 114·121·138·190(사람 몸이라 지금 방식에 맞음. 판타지·괴짜는 몸을 새로 만들어야 해 오래 걸림)
-- 사용자가 안 고른 것(= 안 함): 실제 주소에서 고르기 화면·네이비스 배포 확인(커밋 6187056 요청분), 쪽마다 카드 높이 맞추기, 완전히 다른 100명 더(201~300)
-- 나머지는 아래 "PO10 → PO11" 절 그대로
-
-## PO10 → PO11 인수인계 (2026-12-11)
-
-- 지금 PO 세션은 "PO11". 브랜치 `claude/po2-passenger-mission`
-- PO10이 끝낸 것: 고르기 화면 3명씩 넘기기(B안, PO9 구현) 확인 + 카드 위쪽 빈칸 줄임(`#chPanel #chList .chF` 높이를 인물 비율 309/570에 맞춤, 최대 38vh), 네이비스 운전석·걷기·달리기 로컬 확인, 14개 도시 스모크 통과 → **배포 세션에 요청함(커밋 6187056, main 0.357 합침). 실제 주소 확인은 아직** (`git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 확인, 고르기 1쪽 잭·케이·블랙레드 / 2쪽 픽시·네이비스·곧 추가). 확인 사진 `docs/mockups/char_pages_b.jpg`, 찍는 방법은 서버 8802 + `#chNext` 눌러 2쪽(네이비스 카드는 2쪽이라 blackred_game_shot.js를 그대로 쓰면 못 누름)
-- 인물 순서 바뀜(사용자 결정): 6 마녀(딥다크) 7 공주(엘리자베스) 8 스칼렛(세리나). docs/decisions.md. 마녀 자료는 아직 이 브랜치에 없음
-- 남자 후보 40명 제안함(사용자가 "여자만 많아졌다"고 함). 사용자가 아직 번호를 고르지 않음(= 안 함). 고르면 휴대폰 세로 시안부터. 목록: 1 DUKE(왕자) 2 WARLOCK(마법사) 3 TITAN(기계 인간) 4 PUCK(숲 도깨비) 5 ROOK(잭 동생) 6 WHITEBLUE(블랙레드 맞수) 7 VINNIE(택시 기사) 8 DIESEL(정비사) 9 ACE(레이서) 10 SARGE(전직 경찰) 11 DON(마피아) 12 LUCKY(도박사) 13 RONIN(무사) 14 COWBOY REX 15 CAPTAIN FLINT(해적) 16 COUNT(뱀파이어) 17 VIKING BJORN 18 PHARAOH 19 ASTRO(우주 비행사) 20 GRANDPA JOE 21 CHEF MARCO 22 DOC(의사) 23 COACH 24 PROFESSOR 25 BIG TONY(건설) 26 MAESTRO(지휘자) 27 K.O.(권투) 28 SLAM(농구) 29 EL TORO(레슬러) 30 RIFF(기타리스트) 31 DJ ZERO 32 SURF 33 DUSTY(탐험가) 34 FROST(극지) 35 MONK(승려) 36 GLADIUS(검투사) 37 MIME 38 SCARECROW 39 YETI 40 SANTA. PO10 권장: 1·3·7·13 또는 21·27·30·35
-- 사용자가 안 고른 것(= 안 함): 쪽마다 카드 높이 다른 것 맞추기(1쪽은 소개 문구 두 줄이라 카드가 길어 넘길 때 ◀ n/N ▶ 줄이 움직임), 고른 카드 ✓가 머리 옆에 가까운 것, 네이비스 금속 재질
-- 쓰지 않게 된 시안: `docs/mockups/char_swipe.*`(PO10이 그린 A~D, 사용자는 PO9의 char_pager B안을 골랐음)
-
-## PO9 → PO10 인수인계 (2026-12-11)
-
-- 지금 PO 세션은 "PO10". 브랜치 `claude/po2-passenger-mission`
-- PO9가 끝낸 것(배포 요청함, 실제 주소 확인은 아직): 고르기 카드 사진→3D 크기 맞춤(0.346), 훔친 차 부스터 1.52, 사이렌 작게·최대 3초·빈도 낮춤, 맨손 공격(PC X·왼쪽 클릭, 잽→스트레이트→훅→어퍼컷, 맞은 행인 넘어졌다 도망·처음 맞으면 별+1, `kayPunch`·`punch`·`stepPunch`·`pedPunched`, 시험 `tools/tests/punch_test.js`, 자세 시안 `docs/mockups/punch_cands.jpg`). 마지막 배포 요청 커밋 7f914c6
-- 인물 순서(사용자 결정, docs/decisions.md): 잭·케이·블랙레드·픽시·네이비스·마녀(딥다크)·공주(엘리자베스)·스칼렛(세리나)(2026-12-11 PO10에서 마녀를 6번으로 올림), 운전게임 인물과 카지노 손님 둘 다. 계속 늘어남
-- **하던 일(배포 안 함): 네이비스(NAVIS) 연결 + 늘어나는 고르기 화면.** "새인물 네뷸라" 세션(session_01Cejgd9tHTr8AA3EeohfjkL) 요청, 자료는 그 브랜치 claude/sweet-cray-pnoyua에서 chars/navis·시안만 가져옴
-  - 들어간 것: CHARS 5번째 navis, heroChar·kayModel(BR 묶음, chars/navis/navis_game.json)·heroLines(케이 대사에 이름만 Navis)·목소리·혼잣말 자막 끔, chars/idle.js WHO navis(케이 값)·`CharIdleStop`(v=357), img/chars/navis.webp, 3열 격자 CSS(`#chPanel #chList ...`, data-rows로 2줄 168px·3줄 이상 104px), 마지막 칸 "?" 곧 추가 카드(.chMore), #chSoon 띠 없앰, 고른 카드만 3D(`chLive`). 로컬 시험: 3D 캔버스 1개만, 고르면 그 카드로 옮겨감, 오류 없음
-  - 사용자가 승인한 시안 `docs/mockups/char_grid.jpg`(왼쪽 5명 3×2, 오른쪽 8명 3×3 작게). 시안 도구 `tools/tests/char_grid_shot.js <접두어> [N]`
-  - **사용자 새 생각(PO10에서 정할 것)**: "3명씩 나오고 밑에서 양옆으로 넘길 수 있게, 보이는 3명만 3D". 지금 격자 대신 한 줄 3명 + 좌우 넘기기(페이지 점 표시 등) 안으로 바꿀지 시안(3~4안)부터 보여 주고 고르게 할 것. 고르면 chLive를 '보이는 3명 3D'로 바꾸면 됨(CharIdle/CharIdleStop 그대로 씀)
-  - **PO9가 이어서 한 것(2026-12-11, 배포 안 함):** 사용자가 3명씩 넘기기 시안(`docs/mockups/char_pager.html`·`.jpg`) 중 **B(양옆 화살표 + 아래 ◀ n/N ▶)**를 고르고 "상단 공백 제거"를 요청 → 구현함: #chWrap·.chArw(#chPrev/#chNext)·#chPg, `chPage(n)`(3개씩 .off로 숨김, 고른 인물 쪽부터), 휴대폰 밀기, `chLive`는 보이는 3명만 3D. 위 빈칸: #chPanel .idHd margin 0·min-height 24px, padding-top st+4px. 로컬 시험(390×844): 1/2쪽 잭·케이·블랙레드 3D, 2/2쪽 픽시·네이비스 3D, 오류 없음. 마지막 고침(1쪽에 "곧 추가" 카드가 보이던 것 → `#chPanel #chList>.off{display:none!important}`)은 다시 찍어 확인하지 못함. PO10은 확인 후 배포 요청
-  - 남은 것: 네이비스 금속 재질(armor·gear metalness .55·roughness .38, 어려우면 빼도 됨), ?char=navis 걷기·달리기·운전석 확인, 스모크, 배포 요청. 끝나도 네뷸라 세션에 완료 메시지 보내지 않음(저장소 문서에만)
-- **받은 요청(PO10이 할 것, 2026-12-11 22시대 "네이비스2" 세션 session_01CejgdCueeZMTQPmouqQLbM, 급하지 않음·다음 묶음 배포)**: 브랜치 claude/sweet-cray-pnoyua @ 1156eec. 사용자 승인(대사 182줄 기계 보고형·목소리 A·금속 발 A)이라고 적혀 있음. ① 대사 원본 docs/NAVIS_LINES.md(상황 19가지 각 10줄, door 2줄, 영어 문장만), 목소리 sfx/navis/<상황>_<번호>.mp3 182개(잭 sfx/jack과 같은 규칙) → heroLines에서 navis를 요정 묶음에서 빼고 NAVIS 전용 대사(말머리 'Navis:')·소리·자막 켜기. 도시별 대사는 없음(일반 대사만). 음량 평균 -19dB로 잭(-22.5dB)보다 큼 → 재생 음량 낮추기 ② chars/navis/navis_game.json·shoes.jpg 등을 그 브랜치 것으로 덮기(금속 발, 코드 변경 없음), 가능하면 shoes에도 금속 느낌. 확인: ?char=navis 출발 대사 소리·자막, 걷기 발 모양. 완료 메시지 보내지 않음
-- 다른 할 일(사용자 안 고름): 실제 주소에서 오늘 배포분 확인, 몽둥이·총 단계(맨손 반응 본 뒤), 피지 PC 로딩 사진, 비크 로딩 안개
-
-## PO8 → PO9 인수인계 (2026-12-11)
-
-- 지금 PO 세션은 "PO9". 브랜치 `claude/po2-passenger-mission`
-- PO8이 끝낸 것
-  - 낮 창문: 시안 4안(docs/mockups/day_windows.png) 중 사용자가 B 하늘 반사 유리 선택 → 어려운 일 12가 구현, 0.331로 배포됨. **PO8은 실제 주소에서 직접 확인 안 함**
-  - 블랙레드(BLACKRED) 게임 연결(새인물 데드풀 세션 요청): index.html CHARS·heroChar·kayModel(chars/blackred/blackred_game.json, 옷 없음)·KA.blackred=KA.jack, 카드 폭 같게·긴 이름 15px(b.long), chars/idle.js v=285(WHO blackred, 칼 swords는 틀 높이에서 뺌), 대체 사진 img/chars/blackred.webp. 대사는 임시로 잭 대사에 이름만 Blackred, 목소리(kaySay)·혼잣말 자막(kaySub) 끔. 0.340으로 배포됨. **실제 주소 확인 남음**
-  - 요정(PIXIE) 게임 연결(2026-12-11 요정12, 사용자 요청): 블랙레드와 같은 방식 + 날개(kayInst). 자세한 것은 `tools/characters/makehuman/pixie/README.md`의 '게임 연결'. 대사·목소리·소개 문구는 임시
-  - 딥다크(DEEPDARK, 마녀) 게임 연결(2026-12-11 마녀5, 사용자: 네이비스 5번·딥다크 6번): 요정과 같은 방식. 네이비스를 넣을 때 CHARS에서 딥다크 앞에. 자세한 것은 `tools/characters/makehuman/witch/README.md` 맨 아래. 대사 182줄(DLINES)·목소리 af_nicole(sfx/deepdark/) 연결됨, 소개 문구는 임시
-  - 새 도구: `tools/characters/card_photo.js <id> <저장.png>`(카드 대체 사진, 서버 8802), `tools/tests/blackred_game_shot.js <접두어>`(카드·운전석·걷기)
-- 할 일(사용자가 아직 안 고름): ① 실제 주소에서 0.331 낮 창문·0.340 블랙레드 확인 ② 피지 PC 로딩 사진 다시 찍기 ③ 비크 로딩 사진 안개 고치기
-- 블랙레드 대사·목소리·소개 문구는 "데드풀대사1"/"데드풀2" 세션 결과를 기다림(나오면 heroLines·kaySay·kaySub의 blackred 예외를 바꿈)
-
-## PO7 → PO8 인수인계 (2026-12-09)
-
-- 지금 PO 세션은 "PO8". 브랜치 `claude/po2-passenger-mission`
-- PO7이 끝낸 것(배포할 게임 코드 변경 없음, 영상·도구만)
-  - 뉴욕 장면 릴스 개선판 `docs/videos/nyc_reel_scenes_v2.mp4`(8초: 타임스스퀘어+제목 → 낮 고층 → 이스트강 실루엣 → 비 오는 렉싱턴가 → 드론 밤 불 30% + 끝 문구·주소). 미리보기 `docs/mockups/nyc_reel2_*.jpg`
-  - 낮 거리 6초 릴스 `docs/videos/nyc_reel_day_crossing.mp4`(사용자가 준 인스타 참고 영상 느낌, 6번가·42번가, 문구 "One day, you'll be crossing here.", 3안 시안 `nyc_reel3_day_3plans.jpg`)
-  - 영상은 세로만 찍기(decisions.md). 한글 글꼴은 apt로 fonts-noto-cjk 설치해서 씀(새 컨테이너엔 없을 수 있음)
-  - 찍기 도구 drone_frames.js 새 환경 변수: SIM(게임 시계 넘기기) CROWD·CARS(행인·택시 모으기, 내 차는 카메라 뒤 60m에 숨김, 버스 숨김) SHAKE EASE SKIP WIN·WINC(창문 불) NOSC NOVIS(반투명 대역 숨김=차 유령 없앰). index.html은 찍을 때만 window.__G를 끼워 넣음(파일은 안 바꿈)
-- 넘긴 일: 행인 디자인 → "행인1" 세션(session_01CejgdCYygyQoaiXWdyBQHs), 아래 절 참고
-- 사용자가 답하지 않은 것(= 안 함): 드론 장면 밝게, 릴스 소리 고치기, 낮 릴스 카메라·횡단보도 고치기
-- 낮 창문 = 하늘 반사 유리(사용자 선택 B안, 2026-12-09 어려운 일 12가 구현, 배포 세션에 요청함). 비교 사진 `docs/mockups/day_windows_result.png`(왼쪽 예전, 오른쪽 새것)
-  - 방식: 그림을 하나 더 만들지 않음(휴대폰 메모리 그대로). `windowMat`의 낮 그림(map)은 모든 창을 반사 유리로 칠하고, 불 켜진 창은 밤 그림(emissiveMap)에만 둠. applyEnv에서 windowMat 재질(`WIN_MATS`, `userData.dayGlass`)은 불빛 세기 = k.win(낮 0, 밤 1). 밤 불빛 배치는 예전과 같음
-  - 남은 한계: 도시가 직접 그린 재질(서울·잠실·제네바·릴·호놀룰루·피지의 CX.tiledMats 등)은 손대지 않아 낮에도 예전 그대로(.12 불빛). 맨해튼 랜드마크 일부(NIGHT.mats)는 낮 .05
-
-## 행인 디자인 개선 → "행인1" 세션 (2026-12-09, PO7에서 넘김)
-
-- 사용자 선택: 게임 행인 자체를 꾸미기(영상 전용 아님). 시안 `docs/mockups/ped_design.png`(HTML `ped_design.html`): A 머리카락+신발+반팔 / B A+키·체형·가방·모자 / C B+둥근 모서리·코트 / D C+휴대폰·커피컵. **사용자가 D를 고름(2026-12-09, 행인1)** → 구현은 "어려운 일 12 (Fable)"에 넘김
-- 얼굴(행인1, 2026-12-09): 얼굴형은 사용자가 **계란형 하나로 통일**을 고름(실물형 시안 `docs/mockups/ped_headshape2.png` F2). → 게임 행인 얼굴을 이 F2 그림처럼(실물형 눈·눈썹·코·입술, 계란형 윤곽) 만들기로 하고 어려운 일 12에 넘김(머리는 계란형으로 다듬은 낮은 다각형 + 얼굴 그림, 시험 시안 `ped_face_b.png` B2 정도). 안경은 안 고름(하지 않음)
-- 행인1 → "행인2" 인수인계(2026-12-09): 사용자가 F2 계란형(`docs/mockups/ped_f2.png`, 원본 그림 `ped_headshape2.html`의 F2)을 **조금 더 다듬은 시안**을 행인2에서 보자고 함. 실물에 더 가깝게(명암·코 입체감·머리카락 결 등) 3~4개 후보를 한 장에(휴대폰 세로 390×844, 배율 2). 사용자 혼동 주의: 사용자는 '구현 방식(A~D, 3D 렌더)'이 아니라 이 2D 얼굴 그림 자체를 보고 고름. 묻지 말고 F2 그림 기준으로 그릴 것. 어려운 일 12에는 이미 F2 기준으로 행인 얼굴 구현을 넘김(D안과 함께) → 다듬은 안이 정해지면 어려운 일 12에 바뀐 점만 send_message. 3D 시험 시안 `ped_face_methods.*`·`ped_face_b.*`는 참고용
-- 행인2 결과(2026-12-10): 사용자가 R2(`ped_f2_refine.png`) + 꾸미기 잘 보이는 것만(`ped_variety.png`: 피부6·머리색7·머리 모양7·모자3·사각/보잉 선글라스·헤드폰·턱수염/콧수염. 눈색·립스틱·귀걸이·둥근 안경·수염 자국·염소수염 제외) + 의상12·색 묶음·가방7·애완동물 6종(`ped_outfit.png`)을 고름(2026-12-10 애완동물 포함으로 바꿈). 구현은 어려운 일 12에 넘김
-- 행인2 → "행인3" 인수인계(2026-12-10 13시대 KST): 0.332에 R2 얼굴·꾸미기·의상12·가방7·애완동물6이 다 들어감(어려운 일 13). 사용자가 실제 얼굴이 F2처럼 안 보인다고 함 → 비교 그림 `docs/mockups/ped_face_diff.png`(다른 곳 6개). 사용자가 1~4번(머리 윤곽 매끈하게·머리카락이 얼굴선 따라 내려오게·턱 좁고 목 보이게·볼 그늘 은은하게)만 골라 어려운 일 13에 넘김(커밋 c39e7401). 5 선글라스 육각판·6 낮 얼굴 하얗게 뜸은 안 고름. 행인3 할 일: `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION(0.333 이상)으로 반영 확인 → `tools/tests/ped_shot.js`(주소만 실제 주소로 바꿔) 뉴욕 낮 `?hour=13`·밤으로 찍어 ped_face_diff.png와 비교해 사용자에게 보여 주기. 그 전에는 넘긴 파일(index.html 행인 코드)을 고치지 않음
-- 행인 코드: index.html `/* ---------- 거리의 사람들` 근처(약 3920줄~), InstancedMesh 6개(torso·head·legL·legR·armL·armR, PED_N 기본 90), 색 CLOTH·PANTS·SKIN, initPeds·placePed
-- 모든 도시·휴대폰 성능에 영향 → 고른 뒤 구현은 CLAUDE.md 규칙대로 어려운 일(Fable) 세션에 넘김
-- **D안 구현 끝(2026-12-09, 어려운 일 12, 배포 세션에 요청함. 반영은 `git fetch origin main` 후 CHANGELOG로 확인)**. 결과 사진 `docs/mockups/ped_design_result.png`
-  - 물체 6개(그리기 6번) 그대로. 머리카락·모자·숄더백·백팩·코트·커피컵·휴대폰은 같은 모양 안에 넣어 두고 사람마다 켤 조각(`iMask` 비트 `PB`)과 색(`iCols`: 피부·머리카락·가방·모자)을 셰이더(pedMat.onBeforeCompile)에서 고름. 키 0.9~1.1배(`q.sc`), 몸통 폭(`q.w`)
-  - 비율(initPeds): 긴 머리 38%·짧은 50%·민머리 12%, 모자 15%, 숄더백 22%·백팩 18%, 코트 22%(`style.pedCoat`, 피지·호놀룰루·방콕은 0), 긴소매 40%, 커피컵 10%·휴대폰 14%. 도망·싸움·쓰러질 땐 든 물건을 놓음(`q.mk0`)
-  - 성능(맨해튼 130명, 휴대폰 세로, 그래픽 카드 없는 시험기): 그리기 횟수 같음, 프레임 75ms(예전 77ms)로 차이 없음. 처음 만든 모양은 삼각형 +28%·프레임 +7%라 모양을 줄이고 꼭짓점을 함께 쓰게 바꿈. 그래서 먼 거리·저사양에서 소품을 빼는 장치는 넣지 않음
-  - **얼굴 F2 계란형 추가(2026-12-10, 어려운 일 12, 배포 세션에 요청함)**. 결과 사진 `docs/mockups/ped_face_result.png`. 머리 물체 안에서 공 머리를 계란형(세로 1.12배, 턱 좁힘, 코·눈썹뼈·턱끝, 귀·목)으로 바꾸고, 얼굴 그림 한 장(`PED_FACE` 256×256, 눈·눈썹·코·입술만, 바탕 투명)을 피부색 위에 얹음(정면 투영 `aUV`). 안경 없음. 그리기 횟수 그대로, 시험기 프레임은 약 5% 느려짐(삼각형 +2만, 재는 값이 흔들려 어림값). 실제 휴대폰은 못 잼
-  - 시험용 `window.__ped`(peds·PED·PB·upd·act). 걷기·무단횡단·도망·치임 동작 그대로, 14개 도시 스모크 통과. 실제 휴대폰 프레임은 재지 못함
-- PO7이 한 영상(모두 소리 포함, 세로만): `docs/videos/nyc_reel_scenes_v2.mp4`(8초 장면 릴스), `docs/videos/nyc_reel_day_crossing.mp4`(6초 낮 6번가·42번가). 도구 `tools/video/drone_frames.js`(SIM·CROWD·CARS·SHAKE·EASE·SKIP·WIN·WINC·NOSC·NOVIS, 첫 줄 주석), `reel_post.py`, `reel_day.py`
-
-## PO6 → PO7 인수인계 (2026-12-09)
-
-- 지금 PO 세션은 "PO7". 브랜치 `claude/po2-passenger-mission`
-- PO6가 끝낸 것(배포 요청 안 함, 분리 도로를 넘겨받은 "어려운 일 12"가 고친 뒤 함께 배포 요청하기로 사용자가 고름. 다음에 `git fetch`로 확인)
-  - 무단횡단 빈도 .012→.005(d1b6ec0), 사이버트럭 진한 회색+낮 칠 보정(시안 docs/mockups/cyber_grey.png 4안, ac5f211), 다른 앱 다녀와 전체 화면 풀리면 첫 터치에 다시 켬(7a466ae, 아이폰 사파리는 원래 안 됨)
-  - 분리 도로 사거리 가운데 섬 지우기는 어려운 일 12가 e65afe0으로 이 브랜치에 올림
-- 영상(모두 docs/videos, 소리 포함): 드론 6초 노을·밤 × 가로·세로(manhattan_drone_6s*.mp4, 창문 불 켬), 뉴욕 장면 릴스 nyc_reel_scenes.mp4(8.6초, 1080×1920, 첫 장면 제목 NEW YORK CITY, 장면 미리보기 docs/mockups/nyc_reel_storyboard.jpg)
-- 찍기 도구 `tools/video/drone_frames.js`(게임 장면을 자유 카메라로 찍음, 첫 줄 주석에 사용법). 환경 변수: PORT(서버), DETAIL=1(먼 건물 단색 사본 숨겨 창문 불빛 보이게), SKY(하늘 색 띠 JSON), FC(안개색), FN·FF(안개 거리), FOV, WX(날씨), Q(추가 주소, 예 &at=경도,위도), DARKW(강물 색 덮기). 하늘은 게임 하늘 대신 직접 그린 구(게임 하늘은 높이 오르면 실루엣이 벽처럼 보임)
-- 릴스 장면 값(540×960으로 찍어 1080×1920로 키움, 25fps, 43장=1.7초). GS(낮 하늘)=[[0,"#3a62a8"],[0.3,"#6f93c8"],[0.42,"#c9a7b0"],[0.47,"#f2b98a"],[0.5,"#ffd9a0"],[0.51,"#8a6a70"],[1,"#2a2230"]], NS(밤 하늘)=[[0,"#02030c"],[0.3,"#080b26"],[0.44,"#171a44"],[0.485,"#2e2a5a"],[0.5,"#4a3a6a"],[0.51,"#221a34"],[1,"#0c0a14"]]
-  - A 낮 고층(콜럼버스 서클): Q=&at=-73.9817,40.7681 SKY=GS FN=500 FF=3000 FOV=60, 시각 16.6, [-466,1.7,-596,-472,1.7,-602,-522,40,-702,-530,135,-710]
-  - B 이스트강 노을: Q=&at=-73.9600,40.7560 DARKW=#1d2a40 FN=900 FF=4000 FOV=50, 18.6, [1950,8,420,1950,8,300,900,80,320,900,80,200]
-  - C 비 오는 밤 렉싱턴가·51번가: Q=&at=-73.9722,40.7566 WX=rain SKY=NS FC=#2a2a3a FN=60 FF=700 FOV=62, 21.5, [887,1.7,60,887,1.7,28,880,10,-60,880,10,-92]
-  - D 타임스스퀘어(기본 출발점 근처): SKY=NS FC=#1a1832 FN=250 FF=1600 FOV=62, 22, [-150,1.3,400,-150,1.3,440,-147,16,580,-147,16,620]
-  - E 드론 밤: 시각 22, DETAIL=1 SKY=NS FC=#1a1832, [1990,535,810,1760,505,600,530,0,110,420,0,0] 540×960 150장 중 뒤 43장
-  - 소리: ffmpeg anoisesrc 갈색(바람, lowpass 320)+분홍(도시, bandpass 900)+흰(비, C 구간 3.44초부터 1.72초). 제목: DejaVuSans-Bold 90px 흰 글자 그림자, y 880 가운데, 0~1.72초
-  - 좌표: 게임 북쪽=-z. 42번가 z≈690, 59번가 z≈-680, 렉싱턴가 x≈895, 파크가 x≈730, 타임스스퀘어 x≈-149 z 284~687
-- 사용자가 고른 다음 일(PO7이 할 것): 릴스 "개선점 전부 다 하기" ① 첫 장면을 가장 화려한 것(타임스스퀘어 또는 드론)으로 ② 찍는 곳 가까이 행인·노란 택시 채우기(사람·차 배열은 index.html peds·traffic) ③ 컷마다 다른 움직임+약한 손떨림 ④ 색보정·필름 알갱이·가장자리 어둡게·빛 번짐 ⑤ 비 장면 바닥 불빛 반사 ⑥ 강 장면 물 덜 보이게(카메라 높이기) ⑦ 컷 길이를 1초 박자 단위로 ⑧ 끝에 "이 거리를 직접 달려 보세요"+게임 주소. 음악은 넣지 않음(앱에서). 쇼츠·릴스 스킬(shorts-reels-guide) 따라 미리보기 먼저 보여 주고 승인 뒤 렌더링
-- 사용자가 준 참고 사진(인스타 릴스 캡처, 맨해튼 드론·뉴욕 거리 12장)은 이 세션 업로드라 새 세션엔 없음. 필요하면 사용자에게 다시 받기
-
-## PO5 → PO6 인수인계 (2026-12-09)
-
-- 지금 PO 세션은 "PO6"(session_01CejgdA3JBkK4oFt64fjpYy). 브랜치 `claude/po2-passenger-mission`
-- PO5가 끝낸 것(0.326까지 실제 주소에서 확인함)
-  - 도시 선택 화면 = 탑승권 카드(사용자 선택 시안 10-A, 시안 10종 중 10 → 날씨 크게 3안 중 A). 휴대폰 1열·PC 2~3열·가로 2열, 오른쪽 꼬리표 = 큰 날씨 칸(SUNNY·CLEAR·CLOUDY·FOG·RAIN·SNOW·STORM별 색), 제목 Boarding, 고른 도시로 자동 스크롤, 날씨 못 받으면 꼬리표에 도시 약자+순번. 코드: index.html `#cpList`·`.cp` CSS, draw·cpTime·CPW·cpWx
-  - PC 도시 선택 아래 잘림 고침: 스크롤 칸 아래 여백 대신 `.cpIn::after` 빈칸(고정 GO 칸 높이만큼)
-  - PC·가로 화면 로딩 사진: `img/cities/<id>_ldw.jpg`(1600×900, 13개 도시), ldPhoto가 가로 화면이면 _ldw, 없으면 _ld. 찍기 `WIDE=1 node tools/shots/loading_shots.js`, 출처 `img/cities/CREDITS.md`
-  - "메뉴얼 (게임하는법)" 세션을 만들어 How to play 4개 언어 창을 맡김 → 0.321로 배포됨
-- 보류: 블루투스 게임패드 조작(지금 게임은 키보드·터치만 읽음, Gamepad API 없음). 사용자가 "홀딩"
-- 남은 선택지(답 없음 = 안 함): 1 피지 PC 로딩 사진을 게임 화면으로 새로 찍기(지금은 세로 위성사진을 잘라 키워 조금 흐림) 2 게임패드 조작 넣기(보류 풀리면) 3 비크 로딩 사진이 안개로 흐림
-
-## PO4 → PO5 인수인계 (2026-12-08)
-
-- PO4가 끝낸 것
-  - 1인칭 차: 눈 1.62m·기울기 .12, 세로 화면 3D 핸들 숨김, 앞유리 위 틀 올림, 보닛 번짐 고침(1인칭 동안 내 차 재질을 복사해 반사 끔. 원인: 2초마다 낮밤 광택 조정이 원본 광택을 되돌림). 커밋 fbbd159
-  - 걷기 1인칭(시안 docs/mockups/walk_fpv.png 1안): 어려운 일 10이 만듦(814e21a3). 걷기 1인칭 조작은 좌우=몸 돌리기, 앞뒤=걷기
-  - 화면 도시 이름 Seoul→Seoul Gangnam, Jamsil→Seoul Jamsil(주소·저장 이름은 그대로, 사용자 선택). 도시 카드 긴 이름 두 줄(시안 city_name_long 2안)
-  - 위 셋은 배포 세션에 c5242a38로 배포 요청함(반영 확인 안 함)
-  - 플레이어 정보 화면 캐릭터 칸 지우고 STEP 옆 ‹ Back(커밋 2dafdf0). **배포 요청 안 함** → 다음 묶음과 같이 요청할 것
-- 넘긴 일(완료 메시지 안 옴, git으로 확인)
-  - 보도 15cm·30cm 밝은 돌색 테두리·모서리 3m, 부딪힘 그대로(decisions.md 맨 아래, 시안 sidewalk_curb 2안): 어려운 일 11
-  - 레인지로버 닮은 SUV: 새 세션 "레인지로버 (Fable)" session_01CejgdAvQEugdjwEwHtx4is, 브랜치 claude/range-rover. 타이칸은 사용자가 포기
-- 사용자가 아직 고르지 않은 것: 걸을 때 차 안 대사("Glad I'm in the car." 등 잭 fight 4줄, 케이도 확인) 빼기 / 새 대사 만들기, 배포 뒤 실제 주소 확인
-- 규칙 변경: 어려운 일(Fable) 세션도 완료 메시지 안 보냄(CLAUDE.md)
-
-## PO3 → PO4 인수인계 (2026-12-08)
-
-- PO3가 끝낸 것(모두 배포 요청함, 0.278까지 실제 주소 반영 확인 일부): 고르기 실사 사진(img/chars/*.webp)+숨쉬기, 잭 앞·기본값, GO 버튼 아래 고정 칸(시안 A, 0.278), 도시 고르기 오른쪽 위 사람 아이콘 #cpChar로 캐릭터 바꾸기·닉네임 줄 지움(시안 1), 버드 모드 끌기 시야 반대로(스트리트뷰 방식). 마지막 두 개는 커밋 dee1037d로 배포 요청함(반영 확인 안 함, 사용자가 "확인 필요 없음"이라 한 적 있음)
-- 어려운 일 10이 한 것: 고르기 카드 3D 대기 동작(chars/idle.js), 도시 바꿔도 전체 화면 유지(틀 iframe, docs/decisions.md "도시 바꾸기")
-- 하던 일: 1인칭(1P) 세로 화면에서 계기판이 시야를 가림. 사용자가 3번(눈 1.62m, 기울기 .12)을 골라 "보닛 번짐·3D 핸들 겹침·앞유리 위 틀" 세 가지를 고친 모습을 보기로 함. `tools/tests/fpv_patch.js`(index.html 문자열을 고쳐 찍기만 함, 파일은 안 바꿈)에 ② 세로 화면 3D 핸들 숨김 ③ 위 틀·기둥·백미러를 눈 높이만큼 올림은 됨(`docs/mockups/fpv_eye162_fix.png` 왼쪽 고치기 전, 오른쪽 후). ① 보닛 하얀 번짐은 안 풀림: specular를 0으로 해도 그대로. 차 몸체 재질은 MeshPhong(+vertexColors, 흰색) 5개와 MeshBasic+vertexColors 1개라 번짐은 꼭짓점 색에 구워졌거나 Basic 쪽으로 보임. 다음: 보닛 메시를 찾아 1인칭 동안 꼭짓점 색 밝은 부분을 어둡게 하거나 그 메시만 숨기기. 2번 고쳐도 안 되면 어려운 일 10에 넘김. 사용자에게는 고친 사진을 보여 주고 승인받은 뒤 index.html에 넣는다. 찍기: 저장소 맨 위에서 서버(8802) 켜고 `node tools/tests/fpv_shot.js`
-- 새 신고(사용자, 아직 답 안 함): ① 걸을 때 1P를 켜도 시야가 안 바뀜. 원인: index.html `const fp=fpv()&&!onFoot&&...` 로 1인칭은 차 안에서만(걷기 1인칭은 원래 없음). 걷기 1인칭을 새로 만들지, 걸을 때 1P 버튼을 숨길지 사용자에게 번호로 물어야 함 ② 걷는 중 거리 싸움 때 잭 대사 "Glad I'm in the car."가 나옴(JLINES fight에 차 안 전제 줄이 섞임, 케이 fight도 확인). 걸을 때는 차 안 대사를 빼는 방법을 물어야 함
-- 사용자 규칙 다시: 고치기 전에 해결 방법부터 번호로 제시(사용자가 "알아서 하지 말고 방법부터"라고 함, 2026-12-08)
-
-## PO2 → PO3 인수인계 (2026-12-08)
-
-- 캐릭터 고르기(KAY·JACK) → 플레이어 정보 → 도시 고르기, 잭 게임 연결(chars/jack), 잭 대사 259줄·목소리 sfx/jack(am_onyx) 완성. 결정은 docs/decisions.md "캐릭터 고르기" 줄, 대사 docs/JACK_LINES.md, 사진 docs/mockups/jack_ingame.jpg
-- 배포: 브랜치 claude/po2-passenger-mission 커밋 60fbcf1c를 배포 세션에 요청(10:12), 사용자 "지금 배포"로 재요청(10:14 KST). 반영 확인(실제 주소에서 JACK 골라 출발)이 남음
-- 사용자 몫: 통계에 char를 남기려면 구글 Apps Script에 새 tools/stats/Code.gs를 붙여 넣고 새 버전으로 재배포
-- 나중 할 일(사용자 미정): 잭 서 있는 자세(팔 8cm)·미소는 게임에 안 들어감(케이 걷기 동작 공유). 직업 등 개인정보 항목 추가 예정(사용자 "나중에")
-- 잭 3D를 맡았던 "어려운 일 9"는 사용자가 되돌리고 멈춤(PO2가 직접 연결함). "잭 도시 대사" 세션 일은 끝남
-
-## 남은 할 일 (사용자가 아직 고르지 않은 것)
-
-- 골프 다듬기(브랜치 `claude/golf-car`, 2026-12-04): 후미등(시안 15)과 앞모습(시안 17)은 승인됨. 시안 18(뒷유리 사다리꼴·굵은 뒤 기둥·뒤 범퍼)도 승인되어 배포 세션에 배포를 요청함(2026-12-04). 시안 6~13의 몸통 변경은 따로 승인 기록이 없고 배포하면 함께 나간다. 밤 화면·게임 거리 확인은 못 했다. 시안 찍기: `node tools/tests/golf_shot.js <폴더> golf http://127.0.0.1:8802/ 2`(앞·뒤·옆·먼 거리 7장), 승인 내용은 `docs/decisions.md`의 골프 줄
-- (2026-12-04 공통 작업 세션) 로딩 화면 도시 사진·도시 카드 높이·네비 끄고 켜기 버튼(#b-nav, PC N키)·겹침 고침은 0.136~0.140에 모두 배포됨. 남은 것 없음
-- 배고픔(HUNGRY) 시스템: 2026-12-04 사용자가 "나중에"로 미룸(기름만 먼저 함). 규칙: 배고프면 편의점 또는 사망, 돈 떨어지면 벌어야 함, 아주 천천히
-
-- 잠실(2026-12-08): 큰 모서리 계단광장 배포 요청(확인 전), 다음 명소 5곳(몰·실내 놀이공원 돔·호텔·서울놀이마당·수변무대). 자세한 건 `docs/cities/jamsil.md` 맨 끝 "잠실3 → 잠실4"
-
-- 서울: 넓히기 D안(강남역~신사·압구정, 한남대교·동호대교, 한강)과 엔진 메모리 줄이기는 0.117에 배포됨. 남은 것은 실제 휴대폰 확인(메모리·처음 불러오기가 가장 걱정), 간판 1.5배(시안 seoul_towers_signs.html ②), 남은 명소 모양, 먼 건물 회색/숨김 손보기. 자세한 건 `docs/cities/seoul.md` 맨 끝
-
-- 엔진 하나로 합치기 계획 초안: `docs/ENGINE_PLAN.md`(2026-12-03, Dev 세션. 단계는 사용자가 고르면 진행)
-- 여러 도시 구조(2026-12-03 사용자와 정함): 값은 0.32에서 city.js로 뺐다. 구조(타임스스퀘어 광장 `TSQ`, 센트럴 파크 `PARK`, 명소 목록과 특별한 건물 모양 `LANDMARKS`, 네비·길 찾기)는 맨해튼 전용으로 섞여 있고, 두 번째 도시를 정할 때 그 도시를 보고 공통 부분을 정해 나눈다(미리 나누면 틀이 안 맞아 다시 뜯게 되므로). 다른 도시 지도는 NYC Open Data가 없으니 OSM → 게임 지도 변환 도구를 새로 만들어야 한다(map.js를 만든 스크립트는 없음). 대사 `LINES`와 화물 이름 `CARGO`는 공통으로 엔진에 두었다
-
-- 릴스 영상 끝 문구: 만드는 스크립트(tools/video/trailer30.js)는 "PLAY NOW"로 바꿨다(2026-12-03). 이미 만든 영상 파일은 그대로 "COMING SOON"이다. 다시 만들려면 스크립트를 지금 게임 구조(game/index.html 경로, 예전 주인공 모델 전제)에 맞게 고쳐야 한다
-- 실제 휴대폰에서의 속도와 터치 조작감은 한 번도 확인하지 못했다. 실제 지도(0.14)는 예전보다 무거우므로 특히 확인이 필요하다
-- 더 가볍게 할 여지: 건물 창문 표현 단순화(밤 풍경이 조금 밋밋해질 수 있음)
-- 달리기 다리 움직임이 빨라진 속도와 맞는지 화면으로 확인하지 못했다
-
-## MakeHuman 여주인공·복싱 릴스 (게임에는 넣지 않음)
-
-- 기록이 길어 `docs/HANDOFF_KAY.md`로 옮겼다(2026-12-04). 케이 사진·릴스 작업을 할 때만 그 문서를 읽는다. 다른 작업 세션은 읽지 않아도 된다
-- 남자 캐릭터 잭(2026-12-07~08 확정, 케이와 같은 방식. 게임에 넣을지는 정하지 않음): `tools/characters/makehuman/jack/README.md`
-- 요약: 스크립트·모델은 `tools/characters/makehuman/`. 게임용 가벼운 모델은 `game/hero_game.json`(게임에 넣을지는 정하지 않음). 영상용 고해상도 모델은 `bash make_reel_hi.sh 출력폴더`. 영상은 사용자가 말할 때까지 만들지 않는다
 
 ## 확인 방법
 
@@ -792,3 +115,4 @@
 
 - three.js: MIT License (`lib/THREE-LICENSE`)
 - 지도: NYC Open Data(뉴욕시 공개 데이터). 시작 화면에 출처 표시가 있다
+

@@ -1,0 +1,101 @@
+[
+ {
+  "id": "mh26",
+  "shape": "mh/26",
+  "name": "A06 속옷 Crude Leggings",
+  "tex": {
+   "mh26": "mh/mh26.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh27",
+  "shape": "mh/27",
+  "name": "A07 바지 Crude Loose Pants",
+  "tex": {
+   "mh27": "mh/mh27.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh138",
+  "shape": "mh/138",
+  "name": "A18 속옷 Stockings 01",
+  "tex": {
+   "mh138": "mh/mh138.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh140",
+  "shape": "mh/140",
+  "name": "A20 속옷 Panty String",
+  "tex": {
+   "mh140": "mh/mh140.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh294",
+  "shape": "mh/294",
+  "name": "B10 속옷 [LINGERIE] Stockings Black Fishnet Small",
+  "tex": {
+   "mh294": "mh/mh294.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh295",
+  "shape": "mh/295",
+  "name": "B11 속옷 [LINGERIE] Stockings Black Fishnet Medium",
+  "tex": {
+   "mh295": "mh/mh295.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh338",
+  "shape": "mh/338",
+  "name": "B22 속옷 Female panties 01",
+  "tex": {
+   "mh338": "mh/mh338.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh674",
+  "shape": "mh/674",
+  "name": "B33 상의 hooded_cardigan",
+  "tex": {
+   "mh674": "mh/mh674.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh1239",
+  "shape": "mh/1239",
+  "name": "C14 제복 starship uniform gold",
+  "tex": {
+   "mh1239": "mh/mh1239.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh2762",
+  "shape": "mh/2762",
+  "name": "E11 드레스 Vestit vintage",
+  "tex": {
+   "mh2762": "mh/mh2762.jpg"
+  },
+  "noHeel": true
+ },
+{
+  "id": "mh3440",
+  "shape": "mh/3440",
+  "name": "F19 치마 Wind skirt 1",
+  "tex": {
+   "mh3440": "mh/mh3440.jpg"
+  },
+  "noHeel": true
+ }
+]

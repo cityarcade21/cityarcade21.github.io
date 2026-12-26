@@ -17,3 +17,5 @@
 ## 라이선스 표시
 
 - three.js: MIT License (`lib/THREE-LICENSE`)
+- 미도리 머리카락(`chars/midori/`): MakeHuman 커뮤니티 "Hairstyle Curly 2 (alpha 7 adaptation)", MH1.1 adaptation by punkduck, CC-BY
+- 케이 캐미솔·바지(`room1009/outfits/brasuit.json`): MakeHuman 커뮤니티 "spaghetti strap tank top" by punkduck, CC-BY / "F Trousers 01" by Mindfront, CC-BY (모양을 고쳐 씀)

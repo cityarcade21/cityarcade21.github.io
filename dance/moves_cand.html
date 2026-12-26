@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>moves candidates</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#07020f;width:1560px;height:844px;overflow:hidden;font-family:'WenQuanYi Zen Hei',Arial,sans-serif;color:#fff}
+#bg{position:absolute;inset:0;display:flex}
+#bg div{flex:1;background:radial-gradient(ellipse at 50% 35%,#6a1f8a 0%,#1d0838 58%,#07020f 100%);border-right:3px solid #000}
+canvas{position:absolute;left:0;top:0}
+#ttl{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:34px;color:#fff;text-shadow:0 0 10px #000;z-index:3}
+.lb{position:absolute;top:14px;width:390px;text-align:center;z-index:3}
+.lb b{font-size:50px;color:#ffd84a;text-shadow:0 0 14px #ff8a00;display:block;font-family:Arial Black,Arial}
+.lb span{font-size:24px;display:block;margin-top:2px;text-shadow:0 0 8px #000}
+</style></head><body>
+<div id="bg"><div></div><div></div><div></div><div></div></div><div id="ttl"></div><div id="pv" style="position:absolute;left:0;right:0;top:92px;text-align:center;font:20px/1.35 Arial Black,Arial;color:#ffd84a;z-index:3;text-shadow:0 0 6px #000;white-space:pre"></div>
+<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="sleevefix.js"></script><script src="dance.js"></script><script src="moves.js"></script>
+<script>
+// 새 춤 후보 4개 나란히. ?k=wave|circle|shimmy|step|flip &who=kay&file=hero_game.json &view=각도
+const Q=new URLSearchParams(location.search),who=Q.get('who')||'kay',file=Q.get('file')||'hero_game.json';
+const INFO={wave:['몸 웨이브',35,['기본 (2박에 한 번)','크고 느리게 (4박)','작고 빠르게 (매 박)','거꾸로 (아래→위)']],
+ circle:['골반 돌리기',15,['손 허리 옆','두 손 위로','손 엉덩이 뒤','팔 벌리고']],
+ shimmy:['어깨 털기',20,['서서 털기','팔 벌리고 털기','상체 숙여 털기','손 허리 옆','내려갔다 올라오며 팔 벌림','두 손 머리 위']],
+ step:['스텝 터치',10,['손뼉','팔 흔들기','손가락 위로 찌르기','무릎 튕기기']],
+ flip:['헤어 플립',15,['오른손 (2박)','좌우 번갈아','두 손 같이','크고 느리게 (4박)']]};
+let kind=Q.get('k')||'wave',one=Q.get('one'),N=one?1:4,VS=one?[one]:['A','B','C','D'];
+// ?rc=.5,1,1.6,2.4&form=B: 어깨 털기 반동(골반) 세기 후보 4개를 같은 모양(form)으로 나란히(2026-12-16 댄스게임12)
+const OPS=Q.get('op')?Q.get('op').split(',').map(Number):null,RCS=OPS?OPS.map(()=>0):Q.get('rc')?Q.get('rc').split(',').map(Number):null,RCN=(Q.get('rcn')||'').split('|');if(RCS){VS=RCS.map(()=>Q.get('form')||'B');N=RCS.length}
+if(one){document.body.style.width='390px';document.getElementById('bg').innerHTML='<div></div>'}
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(devicePixelRatio);R.setSize(390*N,844);R.outputEncoding=THREE.sRGBEncoding;R.setScissorTest(true);document.body.appendChild(R.domElement);
+const cams=[],scenes=[],Ks=[];
+function labels(){document.querySelectorAll('.lb').forEach(x=>x.remove());const I=INFO[kind];document.getElementById('ttl').textContent=one?I[0]:I[0]+(OPS?' 팔 벌림':RCS?' 반동':'')+' — 후보 A·B·C·D';
+  VS.forEach((n,i)=>{const d=document.createElement('div');d.className='lb';d.style.left=(i*390)+'px';d.innerHTML=RCS?`<b>${'ABCD'[i]}</b><span>${RCN[i]||('반동 '+RCS[i])}</span>`:`<b>${n}</b><span>${I[2]['ABCDEF'.indexOf(n)]}</span>`;document.body.appendChild(d)});
+  for(const K of Ks)K.root.rotation.y=(+(Q.get('view')||I[1]))*Math.PI/180}
+Dance.load(who,file).then(M=>{for(let i=0;i<N;i++){const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,.55));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(4,10,8);sc.add(dl);
+  const rim=new THREE.DirectionalLight(0xff5fd0,.5);rim.position.set(-6,6,-8);sc.add(rim);
+  const K=Dance.build(M);sc.add(K.root);
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(5,40),new THREE.MeshBasicMaterial({color:0x16051f}));fl.rotation.x=-Math.PI/2;fl.position.y=K.bot;sc.add(fl);
+  const h=K.top-K.bot,cam=new THREE.PerspectiveCamera(30,390/844,.1,200);cam.position.set(0,K.bot+h*.5,h*2.4);cam.lookAt(0,K.bot+h*.47,0);
+  scenes.push(sc);cams.push(cam);Ks.push(K)}labels();window.__ok=1;step(0)});
+function step(t){for(let i=0;i<N;i++){Moves.pose(Ks[i],t,RCS?Object.assign({speed:1.55},window.__P,{rc:OPS?2:RCS[i]},OPS?{op:OPS[i]}:{}):(window.__P||{speed:1.55}),kind,VS[i]);R.setViewport(i*390,0,390,844);R.setScissor(i*390,0,390,844);R.render(scenes[i],cams[i])}}
+window.__step=t=>step(t);window.__kind=(k,v)=>{kind=k;if(v)VS[0]=v;labels()};window.__view=d=>{for(const K of Ks)K.root.rotation.y=d*Math.PI/180};
+</script></body></html>
