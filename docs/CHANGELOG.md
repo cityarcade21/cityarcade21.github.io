@@ -2091,3 +2091,6 @@
 - 2026-12-26 메이11: 메이 레이스 속옷 게임 불러오기 준비 — 게임 4곳(room1009/index.html, casino/kay.js, dance/dance.js, chars/idle.js)에 비치는 천(sheer) 지원, chars/mayparker/uni.js에 lace 4색(FIT.lace, 그림만 바꿔 끼움, uni.js?v=5). 시험 주소 ?mayfit=lace | lace_white | lace_black | lace_red (Room1009 ?char=mayparker, 카지노 ?cast=bj:mayparker). 아직 무작위로 나오지는 않음(어디에 어떻게 나올지 사용자 답 기다림). dance_check 문제 없음
 - 2026-12-26 메이11: 메이 레이스 속옷 4색(회색·흰색·블랙·레드)을 세 게임에 연결(사용자 "세 게임 모두 넣기") — Room1009: 간호사복 3·딜러복 4·레이스 4벌 무작위(8% 맨몸은 그대로), 댄스: 메이 옷 목록에 LACE LINGERIE 4벌(dance/index.html MAYUNI kind lace), 카지노: 맨몸·레이스 4색 무작위(uni.js loadCasino, kay.js?v=40, uni.js?v=6). 세 게임 화면에서 뜨는 것 확인, dance_check 문제 없음. 실제 사이트 배포 안 함
 - 배포 0.676 (메이11 직접 배포, 사용자 "메이 레이스 속옷 4색과 세 게임 연결. 직접배포"): 메이 레이스 속옷 4색(회색·흰색·블랙·레드) — Room1009 무작위 옷에 추가, 댄스 옷 목록에 LACE LINGERIE 4벌, 카지노 맨몸·레이스 무작위. 비치는 천(sheer) 지원(room1009·casino/kay.js·dance.js·idle.js), uni.js?v=6, kay.js?v=41. claude/cool-cray-tt6nl8
+- 2026-12-25 미진4: 세계관(docs/WORLD.md) 미진 — 사는 곳(뉴포트 유진 집), 결핍 없음, 유진과의 자매 관계 적음. 직업 없음
+- 2026-12-26 미진4: 미진이 말하거나 표정 지을 때 입이 안 열리고 아랫입술만 늘어나던 것 고침(mouth.js, 댄스·카지노 ?v=5). 표정 10개 정해 댄스에 넣음(chars/mijin/faces.json)
+- 배포 0.677 (미진4 직접 배포, 사용자 "직접배포"): 미진 입 벌림 고침(mouth.js, 댄스·카지노), 댄스 미진 표정 10개, 세계관 미진 항목

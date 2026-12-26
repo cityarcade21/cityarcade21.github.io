@@ -69,3 +69,5 @@
   - **라이트핑크 더함(22:52, 사용자 "끝나면 라이트핑크색상 추가")**: `chars/mijin/lace_top_lightpink.png`·`lace_bot_lightpink.png`(바탕 실 240,176,190 / 도드라진 실 254,218,226). 지금 색 = 흰색·라이트핑크. 흰색 아랫옷은 메이 것(`../mayparker/uni/lace_bot_white.png`)을 같이 씀
   - 전부 다시 만들기: `bash tools/mijin_lace_fit.sh`(머리말에 순서·색 더하는 법). 찍을 때 그림 경로(outfits/ 기준): 윗옷 `../lace_top_<색>.png`, 아랫옷 흰색 `../../mayparker/uni/lace_bot_white.png`·라이트핑크 `../lace_bot_lightpink.png`
   - 움직이는 자세는 아직 안 봄. 찍는 도구는 스크래치에만 있었음(위 '찍기' 줄대로 다시 만들면 됨). DBG=<폴더>/ 를 주면 점마다 메이 높이·미진 높이를 npz로 남김
+- **미진4 표정 43개 바둑판(2026-12-26)**: 서버 8811 켜고 `ID=eugene FILE=eugene_game.json TEXDIR=$PWD/chars/mijin CY=0.02 Z=3.9 TITLE=미진 node tools/tests/face_grid_game.js chars/mijin/tee_game.json <저장>`. 번호는 사진 속 1~43 = face_mh.js 순서. **정함(사용자 "1 3 5 10 15 17 19 20 23 24 빼고삭제")**: 번호는 부정적인 14개(사진 번호 2 3 6 13 14 17 26 30 32 33 35 40 41 43)를 뺀 1~29 기준, 이 10개만 = `chars/mijin/faces.json`, 댄스는 dance/index.html `mijinFace`가 받아 XP.mijin에 넣음
+  - 입이 안 열리던 것 고침: 미진은 입술이 꼭 맞닿아 mouth.js가 윗입술·아랫입술 줄을 뒤바꿔 잡았음 → 높이 차가 거의 없으면 점이 많은 줄을 윗입술로(다른 인물 모델 값은 그대로)
