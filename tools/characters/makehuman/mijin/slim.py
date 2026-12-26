@@ -35,6 +35,7 @@ def T(n):
     return C[n]
 U='macrodetails/universal-female-young-averagemuscle-'
 BR='breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness'
+BRLOW=float(q.get('brlow',-.3))   # 가슴 조절값은 여기까지만 빼고(더 빼면 가슴이 꺼짐) 나머지는 가슴둘레 조절값으로 줄임
 def pm(n,v):return (T(n+('-incr' if v>0 else '-decr'))*abs(v))
 R=json.load(open(MP+'/rigs/standard/rig.game_engine.json'));R=R.get('bones',R)
 bn={x['name']:x for x in d['bones']};ny=np.array(bn['head']['head'])[1];nb=np.array(bn['neck_01']['head'])[1]
@@ -48,8 +49,18 @@ for l in open(MP+'/3dobjs/base.obj'):
         c=[INV[key[tuple(x.split('/')[:2])]] for x in l.split()[1:]]
         for i in range(len(c)):ED|={(c[i],c[i-1]),(c[i-1],c[i])}
 ED=np.array([e for e in ED if e[0]!=e[1]]);DG=np.maximum(np.bincount(ED[:,0],minlength=NU),1).astype(float)
+_u,_inv=np.unique(np.round(P,4),axis=0,return_inverse=True);_inv=_inv.ravel();_I=_inv[np.array(b['idx']).reshape(-1,3)]
+_E=np.unique(np.concatenate([_I[:,[i,j]] for i in range(3) for j in range(3) if i!=j]),axis=0);_E=_E[_E[:,0]!=_E[:,1]];_dg=np.maximum(np.bincount(_E[:,0],minlength=len(_u)),1)[:,None];_cn=np.bincount(_inv,minlength=len(_u))[:,None]
+def lap(A,n,w=.5):   # 그림 이음매로 갈라진 점은 하나로 보고 이웃 평균 쪽으로 n번
+    U=np.zeros((len(_u),3));np.add.at(U,_inv,A);U/=_cn
+    for _ in range(n):
+        a=np.zeros_like(U);np.add.at(a,_E[:,0],U[_E[:,1]]);U=(1-w)*U+w*a/_dg
+    return U[_inv]
+_bi={z['name']:i for i,z in enumerate(d['bones'])};_si=np.array(b['skinIndex']).reshape(len(P),-1);_sw=np.array(b['skinWeight'],float).reshape(len(P),-1);TW=np.zeros(len(P))
+for n,w in(('pelvis',1),('spine_01',1),('spine_02',1),('spine_03',1),('thigh_l',.6),('thigh_r',.6)):TW+=w*(_sw*(_si==_bi[n])).sum(1)
+TW=np.clip(lap(np.repeat(TW[:,None],3,1),3)[:,0],0,1)
 def build(x):
-    D=q.get('macro',0)*(T(U+'minweight')-T(U+'averageweight'))+x[0]*T(BR)+pm('torso/measure-underbust-circ',x[1])+pm('torso/measure-waist-circ',x[2])+pm('torso/measure-hips-circ',x[3])+pm('legs/measure-thigh-circ',x[3]*.5)
+    D=q.get('macro',0)*(T(U+'minweight')-T(U+'averageweight'))+max(x[0],BRLOW)*T(BR)-min(x[0]-BRLOW,0)*T('torso/measure-bust-circ-decr')+pm('torso/measure-underbust-circ',x[1])+pm('torso/measure-waist-circ',x[2])+pm('torso/measure-hips-circ',x[3])+pm('legs/measure-thigh-circ',x[3]*.5)
     for n,w in q.get('t',{}).items():D=D+w*T(n)
     D=D*s;DB=D[SRC];p0=P[:N0]
     ring=(abs(p0[:,1]-(nb+ny)/2)<.25)&(abs(p0[:,0])<.8);Dn=DB[ring].mean(0);Dn[0]=0
@@ -60,6 +71,8 @@ def build(x):
             a=np.zeros_like(u);np.add.at(a,ED[:,0],u[ED[:,1]]);u=u+wu*.6*(a/DG[:,None]-u)
         DB=u[INV]
     if len(P)>N0:DB=np.vstack([DB,(DB[PA]+DB[PB])/2])
+    if q.get('sm'):   # 조절값이 옮긴 양을 온몸에서 이웃끼리 고르게(센 조절값이 만드는 꺼진 자국·각 없애기, 원래 몸 굴곡은 그대로). 목 위는 다시 한 덩어리로
+        DB=lap(DB,int(q['sm']));m=sm((P[:,1]-nb)/(ny-nb))*(abs(P[:,0])<1.3);DB=DB*(1-m[:,None])+Dn*m[:,None]
     N=json.loads(json.dumps(d)) if x is None else {**d,'meshes':[dict(z) for z in d['meshes']],'bones':[dict(z) for z in d['bones']]}
     J={}
     for z in N['bones']:
@@ -67,6 +80,8 @@ def build(x):
             c=R[z['name']][t];h=np.array(z[t],float);up=z['name']=='head' or (z['name']=='neck_01' and t=='tail')
             J[z['name'],t]=h+(Dn if up else D[sorted(G[c['cube_name']])].mean(0) if c.get('strategy')=='CUBE' else D[c['vertex_index']] if c.get('strategy')=='VERTEX' else D[c['vertex_indices']].mean(0) if 'vertex_indices' in c else 1/0) if z['name']!='Root' else h
     X={z['name']:np.array(z['pos'],float).reshape(-1,3)+(DB if z['name']=='body' else Dn) for z in N['meshes']}
+    for _ in range(int(q.get('psm',0))):   # 몸통(골반·허리·가슴 뼈에 붙은 살)만 모양 자체를 고르게: 줄였다 늘렸다를 번갈아 부피는 지킴
+        for lam in(.5,-.53):X['body']=X['body']+lam*TW[:,None]*(lap(X['body'],1,1)-X['body'])
     # 다리 배수(골반 관절 아래~발목만 세로로) → 머리 크기 → 키
     k=q.get('leg',1);hy=J['thigh_l','head'][1];ay=J['foot_l','head'][1];g=np.arange(-10,10,.01);r=1+(k-1)*sm((hy+.1-g)/1.)*sm((g-ay)/.5);Y=np.concatenate([[0],np.cumsum((r[1:]+r[:-1])/2*.01)]);Y+=5-np.interp(5,g,Y)
     def leg(a):a=np.array(a,float).reshape(-1,3).copy();a[:,1]=np.interp(a[:,1],g,Y);return a
@@ -93,6 +108,6 @@ if q.get('goal'):
         if abs(e).max()<best[0]:best=(abs(e).max(),x)
         if best[0]<.12:break
         if Jm is None:Jm=np.array([(meas(x+.15*np.eye(4)[i])-r)/.15 for i in range(4)]).T
-        x=np.clip(x+np.clip(np.linalg.lstsq(Jm,e,rcond=.05)[0],-.8,.8),[-1.6,-.5,-1.6,-1.6],[1.6,.5,1.6,1.6])   # 밑가슴은 재는 높이가 튀어 값이 달아나므로 ±.5까지만
+        x=np.clip(x+np.clip(np.linalg.lstsq(Jm,e,rcond=.05)[0],-.8,.8),[-2,-.5,-2,-3.2],[1.6,.5,1.6,1.6])   # 밑가슴은 재는 높이가 튀어 값이 달아나므로 ±.5까지만
     x=best[1]
 json.dump(build(x),open(o,'w'),separators=(',',':'));print(o,'조절값',np.round(x,3).tolist())
