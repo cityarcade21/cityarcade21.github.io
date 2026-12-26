@@ -1,0 +1,3068 @@
+[
+{
+"sec": 1,
+"title": "손님 없는 아침",
+"time": "오전 10:00",
+"cam": "room",
+"on": "krs",
+"pos": {
+"k": [
+-1.3,
+2.1,
+62
+],
+"r": [
+0.5,
+1.8,
+-42
+],
+"s": [
+1.2,
+2.6,
+-58
+]
+},
+"arm": {
+"k": "hip",
+"r": "none",
+"s": "none"
+},
+"set": {
+"clock": [
+10,
+0
+],
+"st": 0
+}
+},
+{
+"n": 1,
+"who": "k",
+"en": "Okay, team. Today, we run a snack shop. For one whole day.",
+"ko": "자, 팀. 오늘 하루, 우리는 분식집을 한다.",
+"cam": "meet",
+"cap": "개업 첫날"
+},
+{
+"n": 2,
+"who": "k",
+"en": "Rule one. In this shop, you call me Boss.",
+"ko": "규칙 1번. 이 가게에서 나는 사장님이다.",
+"cam": "c:k",
+"hard": 1
+},
+{
+"n": 3,
+"who": "r",
+"en": "Got it, Kay.",
+"ko": "알겠어, 케이.",
+"cam": "t:r,s",
+"cap": "바로 어김"
+},
+{
+"n": 4,
+"who": "s",
+"en": "Understood, Kay.",
+"ko": "알았어, 케이."
+},
+{
+"n": 5,
+"who": "k",
+"en": "Boss.",
+"ko": "사장님.",
+"cam": "c:k"
+},
+{
+"n": 6,
+"who": "r",
+"en": "Where? Is the boss coming?",
+"ko": "어디? 사장님 오셔?",
+"cam": "meet",
+"look": {
+"r": [
+-2.85,
+1.5,
+6.6
+]
+},
+"cap": "사장님 찾는 중"
+},
+{
+"n": 7,
+"who": "k",
+"en": "Rule two. Smile at the customers.",
+"ko": "…규칙 2번. 손님에겐 웃는다.",
+"cam": "meet"
+},
+{
+"n": 8,
+"who": "s",
+"en": "I am smiling.",
+"ko": "웃고 있는데.",
+"cam": "c:s",
+"cap": "웃는 중 (본인 주장)"
+},
+{
+"n": 9,
+"who": "k",
+"en": "Serena. That's the face you make before a fight.",
+"ko": "세리나. 그건 싸우기 직전 얼굴이야.",
+"cam": "t:r,s"
+},
+{
+"n": 10,
+"who": "s",
+"en": "Yes. I enjoy fights.",
+"ko": "응. 싸움 좋아하거든.",
+"cam": "c:s",
+"cap": "미소 (전투용)"
+},
+{
+"n": 11,
+"who": "k",
+"en": "BlackRay, you cut the kimbap. Serena, you stir the tteokbokki.",
+"ko": "블랙레이는 김밥 썰고, 세리나는 떡볶이 저어.",
+"cam": "meet"
+},
+{
+"n": 12,
+"who": "r",
+"en": "And what do you do, Kay?",
+"ko": "그럼 케이는 뭐 해?",
+"cam": "c:r"
+},
+{
+"n": 13,
+"who": "k",
+"en": "I'm the boss. I supervise.",
+"ko": "난 사장이잖아. 감독해.",
+"cam": "c:k"
+},
+{
+"n": 14,
+"who": "r",
+"en": "So, nothing.",
+"ko": "아무것도 안 하네.",
+"cam": "meet",
+"cap": "사장 = 감독"
+},
+{
+"n": 15,
+"who": "k",
+"en": "I supervise!",
+"ko": "감독한다고!",
+"fx": {
+"k": "hop"
+}
+},
+{
+"n": 16,
+"who": "k",
+"en": "Okay! Doors open! Ten a.m.!",
+"ko": "좋아! 문 연다! 오전 10시!",
+"cam": "front",
+"pos": {
+"s": [
+-1.0,
+0.08,
+10
+],
+"r": [
+0.55,
+0.02,
+-8
+],
+"k": [
+2.25,
+1.0,
+-65
+]
+},
+"arm": {
+"s": "stir",
+"r": "chop"
+},
+"set": {
+"st": 1
+},
+"cap": "영업 시작",
+"sfx": "jingle"
+},
+{
+"n": 17,
+"act": "조용",
+"dur": 2.4,
+"cam": "room",
+"cap": "(조용)",
+"capd": 0.6,
+"sfx": "tick"
+},
+{
+"n": 18,
+"who": "r",
+"en": "It's been ten seconds. Are we bankrupt?",
+"ko": "10초 지났어. 우리 망했어?",
+"cam": "frontR",
+"cap": "개업 10초 차"
+},
+{
+"n": 19,
+"who": "k",
+"en": "Nobody goes bankrupt in ten seconds.",
+"ko": "10초 만에 망하는 가게는 없어.",
+"cam": "c:k"
+},
+{
+"n": 20,
+"who": "s",
+"en": "Give it a minute.",
+"ko": "1분만 기다려 봐.",
+"cam": "c:s",
+"cap": "1분이면 가능"
+},
+{
+"n": 21,
+"act": "문 종",
+"dur": 0.9,
+"cam": "front",
+"sfx": "bell",
+"look": {
+"k": [
+-2.85,
+1.5,
+6.6
+],
+"r": [
+-2.85,
+1.5,
+6.6
+],
+"s": [
+-2.85,
+1.5,
+6.6
+]
+}
+},
+{
+"n": 22,
+"who": "krs",
+"en": "Welcome!",
+"ko": "어서 오세요!",
+"cam": "front",
+"look": {
+"k": [
+-2.85,
+1.5,
+6.6
+],
+"r": [
+-2.85,
+1.5,
+6.6
+],
+"s": [
+-2.85,
+1.5,
+6.6
+]
+},
+"cap": "첫 손님?!"
+},
+{
+"n": 23,
+"act": "빈 문",
+"dur": 1.7,
+"cam": "door",
+"sfx": "whoosh",
+"cap": "…",
+"capd": 0.5
+},
+{
+"n": 24,
+"who": "s",
+"en": "It was the wind.",
+"ko": "바람이었어.",
+"cam": "side",
+"cap": "첫 손님: 바람"
+},
+{
+"n": 25,
+"who": "r",
+"en": "Does the wind have money?",
+"ko": "바람은 돈 있어?",
+"cam": "c:r"
+},
+{
+"n": 26,
+"who": "k",
+"en": "No.",
+"ko": "없어.",
+"cam": "c:k"
+},
+{
+"n": 27,
+"who": "r",
+"en": "Then the wind can leave.",
+"ko": "그럼 바람은 나가 주세요.",
+"cam": "front",
+"cap": "바람 출입 금지"
+},
+{
+"n": 28,
+"who": "k",
+"en": "Let's practice. A customer walks in. What do you say?",
+"ko": "연습하자. 손님이 들어왔어. 뭐라고 해?",
+"cam": "front"
+},
+{
+"n": 29,
+"who": "r",
+"en": "Welcome. I've been watching you since the corner.",
+"ko": "어서 오세요. 저 모퉁이부터 지켜봤습니다.",
+"cam": "t:r,k",
+"pos": {
+"r": [
+3.1,
+1.8,
+-115
+]
+},
+"arm": {
+"r": "cross"
+},
+"puff": [
+3.1,
+1.8
+],
+"fx": {
+"k": "jump"
+},
+"sfx": "whoosh",
+"cap": "무서운 가게"
+},
+{
+"n": 30,
+"who": "k",
+"en": "Too creepy!",
+"ko": "너무 무섭잖아!",
+"cam": "c:k"
+},
+{
+"n": 31,
+"who": "s",
+"en": "You came. Sit.",
+"ko": "왔네. 앉아.",
+"cam": "c:s",
+"cap": "명령형 환대"
+},
+{
+"n": 32,
+"who": "k",
+"en": "That's a threat.",
+"ko": "그건 협박이야.",
+"cam": "side"
+},
+{
+"n": 33,
+"who": "s",
+"en": "It's efficient.",
+"ko": "효율적이지.",
+"cam": "c:s"
+},
+{
+"n": 34,
+"who": "r",
+"en": "Okay, Kay. You show us.",
+"ko": "그럼 케이가 시범 보여 줘.",
+"cam": "t:r,k"
+},
+{
+"n": 35,
+"who": "k",
+"en": "...Hey. Welcome.",
+"ko": "…어. 어서 와.",
+"cam": "c:k",
+"look": {
+"k": "cam"
+},
+"cap": "쿨한 환대"
+},
+{
+"n": 36,
+"who": "r",
+"en": "That's it?",
+"ko": "그게 다야?",
+"cam": "side"
+},
+{
+"n": 37,
+"who": "s",
+"en": "I would buy everything.",
+"ko": "난 전부 살 것 같은데.",
+"cam": "c:s",
+"cap": "세리나 구매 확정"
+},
+{
+"n": 38,
+"who": "r",
+"en": "Honestly? Me too.",
+"ko": "솔직히? 나도.",
+"cam": "c:r",
+"cap": "직원 2명 구매 의사"
+},
+{
+"n": 39,
+"who": "k",
+"en": "You two are not customers!",
+"ko": "너네는 손님이 아니야!",
+"cam": "front",
+"fx": {
+"k": "hop"
+}
+},
+{
+"n": 40,
+"act": "문 종",
+"dur": 0.9,
+"cam": "front",
+"sfx": "bell",
+"pos": {
+"r": [
+0.55,
+0.02,
+-8
+]
+},
+"arm": {
+"r": "chop"
+},
+"look": {
+"k": [
+-2.85,
+1.5,
+6.6
+],
+"r": [
+-2.85,
+1.5,
+6.6
+],
+"s": [
+-2.85,
+1.5,
+6.6
+]
+}
+},
+{
+"n": 41,
+"who": "krs",
+"en": "Welcome!",
+"ko": "어서 오세요!",
+"cam": "front",
+"look": {
+"k": [
+-2.85,
+1.5,
+6.6
+],
+"r": [
+-2.85,
+1.5,
+6.6
+],
+"s": [
+-2.85,
+1.5,
+6.6
+]
+}
+},
+{
+"n": 42,
+"act": "화환",
+"dur": 1.8,
+"cam": "wr_read",
+"set": {
+"wreath": 1
+},
+"pos": {
+"s": [
+-2.35,
+4.85,
+28
+],
+"k": [
+-0.35,
+4.35,
+-22
+],
+"r": [
+0.55,
+4.1,
+-32
+]
+},
+"arm": {
+"s": "none",
+"r": "none",
+"k": "hip"
+},
+"cap": "화환 도착",
+"sfx": "drum"
+},
+{
+"n": 43,
+"who": "k",
+"en": "A flower wreath? Who sent this?",
+"ko": "화환? 누가 보냈어?",
+"cam": "wr_front"
+},
+{
+"n": 44,
+"who": "s",
+"en": "The ribbon says, 'Go, Young Master.'",
+"ko": "리본에 '도련님 화이팅'이래.",
+"cam": "wr_read",
+"cap": "도련님?!"
+},
+{
+"n": 45,
+"who": "k",
+"en": "Young Master?",
+"ko": "도련님?",
+"cam": "wr_front",
+"to": "r"
+},
+{
+"n": 46,
+"who": "r",
+"en": "I have never seen this wreath in my life.",
+"ko": "난 이 화환 처음 봐.",
+"cam": "c:r:-25",
+"cap": "모르는 화환",
+"hard": 1
+},
+{
+"n": 47,
+"who": "s",
+"en": "There's a card. 'Eat your vegetables. From Tanaka.'",
+"ko": "카드도 있어. '채소도 드십시오. 타나카 올림.'",
+"cam": "c:s:25",
+"cap": "집사의 사랑"
+},
+{
+"n": 48,
+"who": "r",
+"en": "Tanaka!",
+"ko": "타나카!",
+"cam": "wr_front",
+"fx": {
+"r": "cheer"
+},
+"cap": "타나카아아!"
+},
+{
+"n": 49,
+"who": "k",
+"en": "It's bigger than our sign.",
+"ko": "우리 간판보다 커.",
+"cam": "wr_read"
+},
+{
+"n": 50,
+"who": "s",
+"en": "It's bigger than our sales.",
+"ko": "우리 매출보다도 크지.",
+"cam": "wr_front",
+"cap": "매출 0달러"
+},
+{
+"n": 51,
+"who": "k",
+"en": "Young Master. Go cut the kimbap.",
+"ko": "도련님. 가서 김밥 써세요.",
+"cam": "c:k:-25",
+"to": "r"
+},
+{
+"n": 52,
+"who": "r",
+"en": "...Yes, Boss.",
+"ko": "…네, 사장님.",
+"cam": "c:r:-25",
+"cap": "드디어 사장님"
+},
+{
+"n": 53,
+"who": "k",
+"en": "He said it!",
+"ko": "방금 사장님이랬어!",
+"cam": "wr_front",
+"fx": {
+"k": "hop"
+}
+},
+{
+"n": 54,
+"who": "s",
+"en": "He was blackmailed.",
+"ko": "협박당한 거잖아.",
+"cam": "c:s:25",
+"cap": "협박으로 얻은 호칭"
+},
+{
+"sec": 2,
+"title": "첫 손님",
+"time": "오전 11:30",
+"cam": "front",
+"on": "krs",
+"pos": {
+"s": [
+-1.0,
+0.08,
+10
+],
+"r": [
+0.5,
+-0.5,
+-15
+],
+"k": [
+1.65,
+0,
+-10
+]
+},
+"arm": {
+"s": "stir",
+"r": "cross",
+"k": "none"
+},
+"set": {
+"clock": [
+11,
+30
+]
+}
+},
+{
+"n": 55,
+"act": "문 종",
+"dur": 0.9,
+"cam": "frontR",
+"sfx": "bell"
+},
+{
+"n": 56,
+"who": "r",
+"en": "Wind again.",
+"ko": "또 바람이네.",
+"cam": "c:r",
+"look": {
+"r": "cam"
+},
+"cap": "이젠 안 속음"
+},
+{
+"n": 57,
+"who": "p",
+"en": "Hiii! Are you open?",
+"ko": "안녀엉! 문 열었어?",
+"cam": "door",
+"on": "krsp",
+"pos": {
+"p": [
+-2.85,
+7.4,
+180
+]
+},
+"mv": {
+"p": [
+-2.3,
+5.1,
+160,
+1.7
+]
+},
+"cap": "진짜 손님!"
+},
+{
+"n": 58,
+"who": "krs",
+"en": "Welcome!",
+"ko": "어서 오세요!",
+"cam": "front",
+"pos": {
+"p": [
+-0.25,
+1.5,
+172
+]
+},
+"cap": "환영 3인분",
+"gain": 1.25
+},
+{
+"n": 59,
+"who": "p",
+"en": "Why are you yelling?",
+"ko": "왜 소리 질러?",
+"cam": "c:p",
+"fx": {
+"p": "jump"
+}
+},
+{
+"n": 60,
+"who": "k",
+"en": "Sorry. You're our first customer. Ever.",
+"ko": "미안. 네가 우리 첫 손님이라서.",
+"cam": "side"
+},
+{
+"n": 61,
+"who": "p",
+"en": "First? Do I get a prize?",
+"ko": "첫 손님? 그럼 상 줘?",
+"cam": "c:p"
+},
+{
+"n": 62,
+"who": "r",
+"en": "You get to pay.",
+"ko": "돈 낼 기회를 드립니다.",
+"cam": "c:r",
+"cap": "1등 상품: 결제"
+},
+{
+"n": 63,
+"who": "p",
+"en": "Okay! One cupcake, please!",
+"ko": "좋아! 컵케이크 하나!",
+"cam": "o:k>p"
+},
+{
+"n": 64,
+"who": "k",
+"en": "This is a snack shop.",
+"ko": "여긴 분식집이야.",
+"cam": "c:k",
+"cap": "분식집입니다 (1회차)"
+},
+{
+"n": 65,
+"who": "p",
+"en": "So... no cupcakes?",
+"ko": "그럼… 컵케이크 없어?",
+"cam": "o:s>p:-"
+},
+{
+"n": 66,
+"who": "k",
+"en": "No cupcakes.",
+"ko": "없어."
+},
+{
+"n": 67,
+"who": "p",
+"en": "What kind of shop has no cupcakes?",
+"ko": "컵케이크 없는 가게가 어딨어?",
+"cam": "c:p"
+},
+{
+"n": 68,
+"who": "s",
+"en": "Every shop. Except a cupcake shop.",
+"ko": "컵케이크 가게 빼고 전부.",
+"cam": "c:s",
+"cap": "정답",
+"sfx": "ding"
+},
+{
+"n": 69,
+"who": "k",
+"en": "We have tteokbokki. Spicy rice cakes.",
+"ko": "떡볶이 있어. 매콤한 떡.",
+"cam": "side"
+},
+{
+"n": 70,
+"who": "p",
+"en": "Cakes! I knew it!",
+"ko": "케이크! 그럴 줄 알았어!",
+"cam": "c:p",
+"fx": {
+"p": "hop"
+},
+"cap": "떡 = 케이크?"
+},
+{
+"n": 71,
+"who": "k",
+"en": "Rice cakes. It's not that kind of...",
+"ko": "떡이야. 그 케이크가 아니…",
+"cam": "c:k"
+},
+{
+"n": 72,
+"who": "p",
+"en": "One rice cake! With sprinkles!",
+"ko": "떡 케이크 하나! 스프링클 뿌려서!",
+"cam": "o:k>p",
+"cut": 0.3,
+"cap": "말 끊기"
+},
+{
+"n": 73,
+"who": "s",
+"en": "We don't have sprinkles.",
+"ko": "스프링클 없어.",
+"cam": "c:s"
+},
+{
+"n": 74,
+"who": "r",
+"en": "We have sesame seeds.",
+"ko": "깨는 있는데.",
+"cam": "c:r"
+},
+{
+"n": 75,
+"who": "p",
+"en": "Tiny sprinkles! Perfect!",
+"ko": "꼬마 스프링클! 완벽해!",
+"cam": "c:p",
+"cap": "깨 = 스프링클"
+},
+{
+"n": 76,
+"who": "k",
+"en": "Serena. One tteokbokki. With... sprinkles.",
+"ko": "세리나. 떡볶이 하나. 스프링클… 뿌려서.",
+"cam": "side"
+},
+{
+"n": 77,
+"who": "s",
+"en": "This goes against everything I believe in.",
+"ko": "내 신념에 어긋나는 주문이야.",
+"cam": "c:s"
+},
+{
+"n": 78,
+"who": "s",
+"en": "...Done.",
+"ko": "…다 됐어.",
+"say": "Done!",
+"gap": 0.5,
+"cap": "신념 3초 컷"
+},
+{
+"n": 79,
+"act": "맛보기",
+"dur": 1.6,
+"cam": "c:p",
+"sfx": "drum",
+"cap": "두근두근",
+"capd": 0.3
+},
+{
+"n": 80,
+"who": "p",
+"en": "It's spicy! And sweet! And chewy! I love it!",
+"ko": "매워! 달아! 쫄깃해! 맛있어!",
+"cam": "c:p",
+"fx": {
+"p": "jump"
+},
+"cap": "첫 손님 합격",
+"sfx": "ding"
+},
+{
+"n": 81,
+"who": "r",
+"en": "She loves it! We're geniuses!",
+"ko": "맛있대! 우린 천재야!",
+"cam": "front",
+"fx": {
+"r": "cheer"
+}
+},
+{
+"n": 82,
+"who": "k",
+"en": "I'm the genius. I supervised.",
+"ko": "천재는 나지. 내가 감독했어.",
+"cam": "c:k",
+"cap": "감독의 공"
+},
+{
+"n": 83,
+"who": "k",
+"en": "That'll be four dollars.",
+"ko": "4달러야.",
+"cam": "side"
+},
+{
+"n": 84,
+"who": "p",
+"en": "Dollars? I pay in pebbles.",
+"ko": "달러? 난 조약돌로 내는데.",
+"cam": "c:p",
+"cap": "조약돌 결제",
+"hard": 1
+},
+{
+"n": 85,
+"who": "p",
+"en": "Three pebbles. The shiny ones.",
+"ko": "조약돌 세 개. 반짝이는 걸로.",
+"cam": "counterTop",
+"set": {
+"pebble": 1
+}
+},
+{
+"n": 86,
+"who": "k",
+"en": "Pixie. These are rocks.",
+"ko": "픽시. 이건 돌이야.",
+"cam": "c:k"
+},
+{
+"n": 87,
+"who": "p",
+"en": "Pretty rocks.",
+"ko": "예쁜 돌이지.",
+"cam": "c:p"
+},
+{
+"n": 88,
+"who": "s",
+"en": "...They are pretty.",
+"ko": "…예쁘긴 하네.",
+"cam": "c:s",
+"cap": "예쁘긴 함"
+},
+{
+"n": 89,
+"who": "k",
+"en": "Serena!",
+"ko": "세리나!",
+"cam": "side"
+},
+{
+"n": 90,
+"who": "r",
+"en": "Boss, the register has no button for rocks.",
+"ko": "사장님, 계산대에 '돌' 버튼이 없어.",
+"cam": "c:r"
+},
+{
+"n": 91,
+"who": "k",
+"en": "...Put them in the tip jar.",
+"ko": "…팁 통에 넣어.",
+"cam": "counterTop",
+"cap": "첫 매출: 돌 3개",
+"sfx": "kaching"
+},
+{
+"n": 92,
+"who": "p",
+"en": "I'll tell everyone how good it is!",
+"ko": "다들한테 맛있다고 소문낼게!",
+"cam": "o:s>p:-"
+},
+{
+"n": 93,
+"who": "k",
+"en": "Tell them we take money. Real money.",
+"ko": "돈 받는다고도 전해. 진짜 돈.",
+"cam": "c:k"
+},
+{
+"n": 94,
+"who": "p",
+"en": "Got it! Free food for everyone!",
+"ko": "알았어! 다들 공짜래!",
+"cam": "door",
+"pos": {
+"p": [
+-2.0,
+4.4,
+-20
+]
+},
+"mv": {
+"p": [
+-2.85,
+7.6,
+0,
+1.8
+]
+},
+"cap": "홍보 사고",
+"sfx": "boing"
+},
+{
+"n": 95,
+"who": "k",
+"en": "That is not what I said!",
+"ko": "그 말이 아니잖아!",
+"cam": "c:k",
+"on": "krs"
+},
+{
+"n": 96,
+"who": "s",
+"en": "We earned three rocks.",
+"ko": "돌 세 개 벌었네.",
+"cam": "front"
+},
+{
+"n": 97,
+"who": "r",
+"en": "That's three more than yesterday.",
+"ko": "어제보다 세 개 늘었어.",
+"cam": "c:r",
+"cap": "전일 대비 돌 3개 증가"
+},
+{
+"sec": 3,
+"title": "점심 몰림",
+"time": "오후 12:30",
+"cam": "room2",
+"on": "krsp",
+"pos": {
+"s": [
+-1.0,
+0.08,
+10
+],
+"r": [
+0.5,
+-0.5,
+-15
+],
+"k": [
+1.65,
+0,
+-10
+],
+"p": [
+-1.35,
+1.5,
+165
+]
+},
+"arm": {
+"s": "stir",
+"r": "cross",
+"k": "none"
+},
+"set": {
+"clock": [
+12,
+30
+]
+}
+},
+{
+"n": 98,
+"who": "k",
+"en": "Why is there a line outside?",
+"ko": "밖에 왜 줄이 서 있어?",
+"cam": "front",
+"look": {
+"k": [
+-2.85,
+1.5,
+6.6
+]
+}
+},
+{
+"n": 99,
+"who": "r",
+"en": "Pixie told the whole city it's free.",
+"ko": "픽시가 온 동네에 공짜라고 했대.",
+"cam": "c:r",
+"cap": "'공짜' 소문"
+},
+{
+"n": 100,
+"who": "p",
+"en": "You're welcome!",
+"ko": "천만에!",
+"cam": "c:p",
+"fx": {
+"p": "hop"
+},
+"cap": "뿌듯"
+},
+{
+"n": 101,
+"act": "문 종",
+"dur": 0.9,
+"cam": "door",
+"sfx": "bell",
+"on": "krspb",
+"pos": {
+"b": [
+-2.85,
+7.5,
+180
+]
+},
+"mv": {
+"b": [
+-2.4,
+5.3,
+165,
+0.9
+]
+}
+},
+{
+"n": 102,
+"who": "b",
+"en": "Good afternoon. I have a reservation.",
+"ko": "안녕하세요. 예약했는데요.",
+"cam": "c:b",
+"cap": "공주 입장",
+"hard": 1
+},
+{
+"n": 103,
+"who": "k",
+"en": "We don't take reservations.",
+"ko": "우린 예약 안 받아.",
+"cam": "c:k"
+},
+{
+"n": 104,
+"who": "b",
+"en": "Then I'd like to make one. For right now.",
+"ko": "그럼 지금 예약할게요. 지금으로.",
+"cam": "c:b",
+"cap": "예약: 지금"
+},
+{
+"n": 105,
+"who": "r",
+"en": "Your table is ready, Your Highness.",
+"ko": "자리 준비됐습니다, 공주님.",
+"cam": "tables",
+"pos": {
+"b": [
+3.3,
+3.0,
+-90
+],
+"r": [
+2.15,
+1.85,
+25
+],
+"k": [
+2.1,
+4.2,
+152
+]
+},
+"arm": {
+"r": "carry",
+"k": "hip"
+}
+},
+{
+"n": 106,
+"who": "b",
+"en": "How efficient!",
+"ko": "어머, 빠르기도 해라!",
+"cam": "c:b"
+},
+{
+"n": 107,
+"who": "b",
+"en": "The menu, please.",
+"ko": "메뉴판 주세요.",
+"cam": "tables"
+},
+{
+"n": 108,
+"who": "k",
+"en": "It's on the wall.",
+"ko": "벽에 있어.",
+"cam": "c:k"
+},
+{
+"n": 109,
+"who": "b",
+"en": "How rustic. And who is the chef?",
+"ko": "소박하네요. 주방장은 누구죠?",
+"cam": "c:b"
+},
+{
+"n": 110,
+"who": "s",
+"en": "Me.",
+"ko": "나.",
+"say": "Me!",
+"cam": "c:s"
+},
+{
+"n": 111,
+"who": "b",
+"en": "And your experience?",
+"ko": "경력은요?",
+"cam": "tables"
+},
+{
+"n": 112,
+"who": "s",
+"en": "I've been stirring since ten a.m.",
+"ko": "오전 10시부터 저었어.",
+"cam": "c:s",
+"cap": "경력 2시간 30분"
+},
+{
+"n": 113,
+"who": "b",
+"en": "I'll have the tasting course.",
+"ko": "코스 요리로 주세요.",
+"cam": "t:r,b"
+},
+{
+"n": 114,
+"who": "k",
+"en": "This is a snack shop!",
+"ko": "여긴 분식집이야!",
+"cam": "c:k",
+"cap": "분식집입니다 (2회차)"
+},
+{
+"n": 115,
+"who": "r",
+"en": "One tasting course! Fish cake soup to start. Tteokbokki for the main.",
+"ko": "코스 하나! 전채는 어묵 국물. 메인은 떡볶이.",
+"cam": "c:r"
+},
+{
+"n": 116,
+"who": "k",
+"en": "Don't encourage her.",
+"ko": "맞장구치지 마.",
+"cam": "tables"
+},
+{
+"n": 117,
+"who": "r",
+"en": "And for dessert, a single piece of kimbap. On a very big plate.",
+"ko": "디저트는 김밥 한 알. 아주 큰 접시에.",
+"cam": "tables2",
+"set": {
+"course": 1
+},
+"cap": "분식 코스 요리"
+},
+{
+"n": 118,
+"who": "b",
+"en": "Finally. Someone who understands service.",
+"ko": "드디어 서비스를 아는 분이 있네요.",
+"cam": "c:b"
+},
+{
+"n": 119,
+"who": "b",
+"en": "Excuse me. That sign says, 'Water is Self.' Who is Self?",
+"ko": "저기요. 저기 '물은 셀프'라는데, 셀프가 누구죠?",
+"cam": "c:b",
+"look": {
+"b": [
+4.2,
+2.0,
+1.4
+]
+}
+},
+{
+"n": 120,
+"act": "물은 셀프",
+"dur": 1.5,
+"cam": "self",
+"cap": "셀프 씨를 찾습니다",
+"capd": 0.2
+},
+{
+"n": 121,
+"who": "k",
+"en": "It means you get it yourself.",
+"ko": "네가 직접 떠 오라는 뜻이야.",
+"cam": "c:k"
+},
+{
+"n": 122,
+"who": "b",
+"en": "I see. So Self is on a break.",
+"ko": "아하. 셀프 씨가 쉬는 시간이군요.",
+"cam": "c:b",
+"cap": "셀프 씨는 휴식 중"
+},
+{
+"n": 123,
+"who": "s",
+"en": "Self is always on a break.",
+"ko": "셀프는 맨날 쉬어.",
+"cam": "c:s"
+},
+{
+"n": 124,
+"who": "b",
+"en": "You should fire Self.",
+"ko": "셀프 씨를 해고하세요.",
+"cam": "tables"
+},
+{
+"n": 125,
+"who": "r",
+"en": "We can't. Self is the only one who works for free.",
+"ko": "안 돼요. 공짜로 일하는 건 셀프뿐이라.",
+"cam": "c:r",
+"cap": "무급 직원 셀프"
+},
+{
+"n": 126,
+"act": "문 종",
+"dur": 0.9,
+"cam": "door",
+"sfx": "bell",
+"on": "krspbd",
+"pos": {
+"d": [
+-2.85,
+7.5,
+180
+],
+"k": [
+1.65,
+0,
+-10
+]
+},
+"arm": {
+"k": "none"
+},
+"mv": {
+"d": [
+-2.4,
+5.3,
+165,
+0.9
+]
+},
+"cap": "딥다크 입장",
+"capd": 0.3
+},
+{
+"n": 127,
+"who": "d",
+"en": "One fish cake soup. Hot.",
+"ko": "어묵 국물 하나. 뜨겁게.",
+"cam": "c:d",
+"pos": {
+"d": [
+-0.2,
+1.5,
+174
+],
+"r": [
+0.55,
+0.02,
+-8
+]
+},
+"arm": {
+"r": "chop"
+},
+"hard": 1
+},
+{
+"n": 128,
+"who": "k",
+"en": "Welcome! Just soup?",
+"ko": "어서 와! 국물만?",
+"cam": "side2"
+},
+{
+"n": 129,
+"who": "d",
+"en": "I am one hundred and fifty years old. Soup is enough.",
+"ko": "나 백쉰 살이야. 국물이면 돼.",
+"cam": "c:d",
+"cap": "150세 손님"
+},
+{
+"n": 130,
+"who": "p",
+"en": "Hello, Deepdark. I was just leaving.",
+"ko": "안녕, 딥다크. 나 막 가려던 참이야.",
+"cam": "rear2",
+"fx": {
+"p": "shake"
+},
+"cap": "얼음"
+},
+{
+"n": 131,
+"who": "d",
+"en": "Stay.",
+"ko": "있어.",
+"cam": "c:d",
+"to": "p",
+"hard": 1
+},
+{
+"n": 132,
+"who": "p",
+"en": "Staying!",
+"ko": "있을게!",
+"cam": "c:p",
+"fx": {
+"p": "shake"
+},
+"cap": "즉시 복종",
+"hard": 1
+},
+{
+"n": 133,
+"who": "d",
+"en": "One more thing. Do you have cinnamon rolls?",
+"ko": "하나 더. 시나몬 롤 있어?",
+"cam": "c:d"
+},
+{
+"n": 134,
+"who": "k",
+"en": "This! Is! A snack shop!",
+"ko": "여긴! 분식! 집이야!",
+"cam": "c:k",
+"fx": {
+"k": "hop"
+},
+"cap": "분식집입니다 (3회차)"
+},
+{
+"n": 135,
+"who": "s",
+"en": "Do we have bagels?",
+"ko": "우리 베이글은 있어?",
+"cam": "c:s"
+},
+{
+"n": 136,
+"who": "k",
+"en": "You work here!",
+"ko": "넌 여기 직원이잖아!",
+"cam": "side2",
+"cap": "직원도 모름"
+},
+{
+"n": 137,
+"who": "p",
+"en": "One more sprinkle rice cake!",
+"ko": "스프링클 떡 케이크 하나 더!",
+"cam": "rear2"
+},
+{
+"n": 138,
+"who": "b",
+"en": "Excuse me. I'll have what the fairy is having.",
+"ko": "저기요. 저도 요정이 먹는 걸로요.",
+"cam": "c:b"
+},
+{
+"n": 139,
+"who": "d",
+"en": "As will I.",
+"ko": "나도.",
+"cam": "c:d",
+"cap": "주문 통일"
+},
+{
+"n": 140,
+"who": "k",
+"en": "That's not on the menu!",
+"ko": "그건 메뉴에 없어!",
+"cam": "c:k"
+},
+{
+"n": 141,
+"who": "s",
+"en": "It is now.",
+"ko": "이제 있어.",
+"cam": "menu",
+"set": {
+"menu": 1
+},
+"off": 1,
+"cap": "신메뉴: 요정떡볶이",
+"sfx": "ding"
+},
+{
+"n": 142,
+"who": "k",
+"en": "Who wrote that?",
+"ko": "저거 누가 썼어?",
+"cam": "side2"
+},
+{
+"n": 143,
+"who": "s",
+"en": "Self.",
+"ko": "셀프가.",
+"cam": "c:s",
+"cap": "셀프의 첫 업무"
+},
+{
+"n": 144,
+"who": "r",
+"en": "Scalpel.",
+"ko": "메스.",
+"cam": "c:r",
+"pos": {
+"k": [
+1.5,
+-0.05,
+-35
+]
+},
+"arm": {
+"r": "none"
+},
+"to": "k"
+},
+{
+"n": 145,
+"who": "k",
+"en": "It's a kitchen knife.",
+"ko": "그건 부엌칼이야.",
+"cam": "t:r,k"
+},
+{
+"n": 146,
+"who": "r",
+"en": "Scalpel.",
+"ko": "메스.",
+"cam": "c:r"
+},
+{
+"n": 147,
+"who": "k",
+"en": "...Scalpel.",
+"ko": "…메스.",
+"cam": "t:r,k",
+"cap": "집도의 블랙레이"
+},
+{
+"n": 148,
+"who": "r",
+"en": "The patient is stable. Beginning the first cut.",
+"ko": "환자 상태 안정적. 절개 시작합니다.",
+"cam": "front",
+"arm": {
+"r": "chop"
+}
+},
+{
+"n": 149,
+"who": "s",
+"en": "It's kimbap.",
+"ko": "그거 김밥이야.",
+"cam": "c:s"
+},
+{
+"n": 150,
+"who": "r",
+"en": "It was kimbap. After me, it's art.",
+"ko": "지금까진 김밥이었지. 내 손을 거치면 예술이야.",
+"cam": "c:r",
+"fx": {
+"r": "chopfast"
+},
+"sfx": "chop"
+},
+{
+"n": 151,
+"who": "k",
+"en": "BlackRay. Why are there two hundred slices?",
+"ko": "블랙레이. 김밥이 왜 200조각이야?",
+"cam": "boardTop",
+"set": {
+"slices": 1,
+"gimbap": 0
+},
+"arm": {
+"r": "none"
+},
+"cap": "김밥 한 줄 = 200조각"
+},
+{
+"n": 152,
+"who": "r",
+"en": "A ninja never rounds down.",
+"ko": "닌자는 반올림 안 해.",
+"cam": "c:r"
+},
+{
+"n": 153,
+"who": "d",
+"en": "I can see through mine.",
+"ko": "내 건 건너편이 비쳐.",
+"cam": "c:d",
+"cap": "투명 김밥"
+},
+{
+"n": 154,
+"who": "b",
+"en": "Oh! It's like confetti!",
+"ko": "어머! 색종이 가루 같아요!",
+"cam": "c:b"
+},
+{
+"n": 155,
+"who": "r",
+"en": "Boss. After closing. You, me, dinner?",
+"ko": "사장님. 마감하고, 우리 둘이 저녁 어때?",
+"cam": "t:r,k",
+"to": "k"
+},
+{
+"n": 156,
+"who": "k",
+"en": "After closing, I count the money.",
+"ko": "마감하면 난 정산해야 돼.",
+"cam": "c:k"
+},
+{
+"n": 157,
+"who": "r",
+"en": "I'll count with you.",
+"ko": "같이 세 줄게.",
+"cam": "t:r,k"
+},
+{
+"n": 158,
+"who": "s",
+"en": "I'll count.",
+"ko": "내가 셀게.",
+"cam": "c:s",
+"cut": 0.2,
+"cap": "정산 경쟁률 2:1"
+},
+{
+"n": 159,
+"who": "r",
+"en": "Three is a crowd.",
+"ko": "셋은 너무 많은데.",
+"cam": "front"
+},
+{
+"n": 160,
+"who": "s",
+"en": "Then leave.",
+"ko": "그럼 네가 빠져.",
+"cam": "c:s",
+"cap": "단호"
+},
+{
+"n": 161,
+"who": "d",
+"en": "This soup.",
+"ko": "이 국물.",
+"cam": "c:d"
+},
+{
+"n": 162,
+"who": "k",
+"en": "Yes?",
+"ko": "응?",
+"cam": "c:k"
+},
+{
+"n": 163,
+"who": "d",
+"en": "In one hundred and fifty years, I have tasted better.",
+"ko": "백오십 년 사는 동안, 더 맛있는 걸 먹어 봤어.",
+"cam": "c:d"
+},
+{
+"n": 164,
+"who": "k",
+"en": "Oh.",
+"ko": "아.",
+"cam": "c:k",
+"fx": {
+"k": "slump"
+}
+},
+{
+"n": 165,
+"who": "d",
+"en": "Twice.",
+"ko": "두 번.",
+"cam": "c:d",
+"gap": 0.35,
+"cap": "역대 3위",
+"sfx": "ding",
+"hard": 1
+},
+{
+"n": 166,
+"who": "s",
+"en": "I win.",
+"ko": "내가 이겼네.",
+"cam": "c:s"
+},
+{
+"n": 167,
+"who": "k",
+"en": "You came third.",
+"ko": "3등이잖아.",
+"cam": "side2"
+},
+{
+"n": 168,
+"who": "s",
+"en": "Third in a hundred and fifty years. I win.",
+"ko": "백오십 년 중에 3등이야. 이긴 거지.",
+"cam": "c:s",
+"cap": "세리나 승"
+},
+{
+"sec": 4,
+"title": "재료 떨어짐",
+"time": "오후 2:00",
+"cam": "crisis",
+"on": "krspbd",
+"pos": {
+"s": [
+-3.55,
+0.2,
+75
+],
+"k": [
+-2.45,
+-0.5,
+30
+],
+"r": [
+-1.4,
+-0.35,
+-12
+],
+"p": [
+-0.5,
+1.5,
+170
+],
+"d": [
+0.7,
+1.5,
+176
+],
+"b": [
+3.3,
+3.0,
+-90
+]
+},
+"arm": {
+"s": "none",
+"r": "none",
+"k": "hip"
+},
+"set": {
+"clock": [
+14,
+0
+]
+}
+},
+{
+"n": 169,
+"who": "s",
+"en": "Kay. Problem.",
+"ko": "케이. 문제 생겼어.",
+"cam": "crisis"
+},
+{
+"n": 170,
+"who": "k",
+"en": "Boss.",
+"ko": "사장님.",
+"cam": "c:k:-25"
+},
+{
+"n": 171,
+"who": "s",
+"en": "Boss. Problem. We're out of rice cakes.",
+"ko": "사장님. 문제 생겼어. 떡이 떨어졌어.",
+"cam": "c:s:-35",
+"set": {
+"tteok": 0
+},
+"cap": "떡 소진",
+"sfx": "fail"
+},
+{
+"n": 172,
+"who": "k",
+"en": "How? We had a mountain of them!",
+"ko": "어떻게? 산더미였잖아!",
+"cam": "crisis"
+},
+{
+"n": 173,
+"who": "s",
+"en": "The fairy ate eleven bowls.",
+"ko": "요정이 열한 그릇 먹었어.",
+"cam": "c:s:-35"
+},
+{
+"n": 174,
+"who": "p",
+"en": "Twelve!",
+"ko": "열두 그릇!",
+"cam": "c:p",
+"fx": {
+"p": "hop"
+},
+"cap": "12그릇 (진행 중)",
+"hard": 1
+},
+{
+"n": 175,
+"who": "k",
+"en": "Okay. Don't panic. What do we have left?",
+"ko": "좋아. 침착해. 뭐 남았어?",
+"cam": "crisis"
+},
+{
+"n": 176,
+"who": "s",
+"en": "The sauce.",
+"ko": "양념.",
+"cam": "c:s:-35"
+},
+{
+"n": 177,
+"who": "k",
+"en": "And?",
+"ko": "그리고?",
+"cam": "c:k:-25"
+},
+{
+"n": 178,
+"who": "s",
+"en": "More sauce.",
+"ko": "양념 더.",
+"cam": "c:s:-35",
+"cap": "양념 부자"
+},
+{
+"n": 179,
+"who": "r",
+"en": "Simple. We sell tteokbokki without the tteok.",
+"ko": "간단해. 떡볶이에서 떡을 빼고 팔자.",
+"cam": "c:r"
+},
+{
+"n": 180,
+"who": "k",
+"en": "That's just... bokki.",
+"ko": "그럼 그냥… '볶이'잖아.",
+"cam": "c:k:-25"
+},
+{
+"n": 181,
+"who": "r",
+"en": "Bokki. Two dollars. Half the name, half the price.",
+"ko": "'볶이'. 2달러. 이름이 반이니까 값도 반.",
+"cam": "crisis2",
+"cap": "신메뉴: 볶이"
+},
+{
+"n": 182,
+"who": "k",
+"en": "And the kimbap?",
+"ko": "김밥은?",
+"cam": "crisis"
+},
+{
+"n": 183,
+"who": "r",
+"en": "We have rice. We have no seaweed.",
+"ko": "밥은 있어. 김이 없어.",
+"cam": "c:r"
+},
+{
+"n": 184,
+"who": "k",
+"en": "Why not?",
+"ko": "김은 왜 없어?",
+"cam": "c:k:-25"
+},
+{
+"n": 185,
+"who": "r",
+"en": "It was very thin. I may have sliced it out of existence.",
+"ko": "너무 얇게 썰었더니… 세상에서 사라졌어.",
+"cam": "c:r",
+"cap": "김 실종 (과실)"
+},
+{
+"n": 186,
+"who": "s",
+"en": "So it's just bap. One dollar.",
+"ko": "그럼 그냥 '밥'이네. 1달러.",
+"cam": "c:s:-35",
+"cap": "신메뉴: 밥"
+},
+{
+"n": 187,
+"who": "k",
+"en": "And the fish cake?",
+"ko": "어묵은?",
+"cam": "crisis"
+},
+{
+"n": 188,
+"who": "s",
+"en": "Gone. Only the sticks are left.",
+"ko": "다 나갔어. 꼬치만 남았어.",
+"cam": "c:s:-35",
+"set": {
+"fish": 0
+}
+},
+{
+"n": 189,
+"who": "r",
+"en": "Stick. Free.",
+"ko": "'꼬치'. 무료.",
+"cam": "menu",
+"set": {
+"menu": 2
+},
+"off": 1,
+"cap": "신메뉴: 꼬치 (나무)",
+"sfx": "ding"
+},
+{
+"n": 190,
+"who": "k",
+"en": "We are not selling sticks!",
+"ko": "나무 꼬치를 어떻게 팔아!",
+"cam": "c:k:-25",
+"fx": {
+"k": "hop"
+}
+},
+{
+"n": 191,
+"who": "d",
+"en": "I'll take a stick.",
+"ko": "꼬치 하나 줘.",
+"cam": "c:d",
+"cap": "팔림",
+"sfx": "kaching"
+},
+{
+"n": 192,
+"who": "k",
+"en": "...Why?",
+"ko": "…왜?",
+"cam": "crisis2"
+},
+{
+"n": 193,
+"who": "d",
+"en": "I'm a witch. A witch can always use a stick.",
+"ko": "난 마녀야. 마녀한텐 막대기가 늘 쓸모 있어.",
+"cam": "c:d"
+},
+{
+"n": 194,
+"who": "k",
+"en": "BlackRay. Go buy rice cakes. Fast.",
+"ko": "블랙레이. 가서 떡 사 와. 빨리.",
+"cam": "crisis",
+"to": "r"
+},
+{
+"n": 195,
+"who": "r",
+"en": "Ninja fast?",
+"ko": "닌자 속도로?",
+"cam": "c:r"
+},
+{
+"n": 196,
+"who": "k",
+"en": "Ninja fast.",
+"ko": "닌자 속도로.",
+"cam": "crisis"
+},
+{
+"n": 197,
+"act": "휙",
+"dur": 1.0,
+"cam": "crisis",
+"on": "kspbd",
+"puff": [
+-1.4,
+-0.35
+],
+"sfx": "whoosh",
+"cap": "휙",
+"capd": 0.1
+},
+{
+"n": 198,
+"who": "s",
+"en": "He forgot the money.",
+"ko": "돈 안 가져갔는데.",
+"cam": "c:s:-35"
+},
+{
+"n": 199,
+"who": "k",
+"en": "He is the money.",
+"ko": "쟤가 돈이야.",
+"cam": "c:k:-25",
+"cap": "걸어 다니는 지갑"
+},
+{
+"n": 200,
+"act": "4초 뒤",
+"dur": 1.1,
+"cam": "crisis",
+"on": "krspbd",
+"puff": [
+-1.4,
+-0.35
+],
+"sfx": "whoosh",
+"cap": "4초 뒤",
+"capd": 0.1
+},
+{
+"n": 201,
+"who": "r",
+"en": "I'm back!",
+"ko": "다녀왔어!",
+"cam": "c:r",
+"fx": {
+"r": "cheer"
+}
+},
+{
+"n": 202,
+"who": "k",
+"en": "That was four seconds!",
+"ko": "4초밖에 안 걸렸어?",
+"cam": "crisis"
+},
+{
+"n": 203,
+"who": "r",
+"en": "Sorry. There was a line.",
+"ko": "미안. 줄이 있더라고.",
+"cam": "c:r",
+"cap": "줄 서느라 4초",
+"hard": 1
+},
+{
+"n": 204,
+"who": "k",
+"en": "Where are the rice cakes?",
+"ko": "떡은?",
+"cam": "c:k:-25"
+},
+{
+"n": 205,
+"who": "r",
+"en": "Sold out. But! I bought everything for onigiri. My mom's recipe.",
+"ko": "다 팔렸대. 대신! 주먹밥 재료를 사 왔어. 우리 엄마 레시피.",
+"cam": "c:r",
+"set": {
+"onigiri": 1
+}
+},
+{
+"n": 206,
+"who": "k",
+"en": "That is not tteokbokki.",
+"ko": "그건 떡볶이가 아니잖아.",
+"cam": "crisis"
+},
+{
+"n": 207,
+"who": "r",
+"en": "It's rice. It has a shape. They're basically cousins.",
+"ko": "쌀이고, 모양도 있어. 거의 사촌이야.",
+"cam": "c:r",
+"cap": "떡의 사촌"
+},
+{
+"n": 208,
+"who": "s",
+"en": "I also went shopping.",
+"ko": "나도 장 봐 왔어.",
+"cam": "c:s:-35"
+},
+{
+"n": 209,
+"who": "k",
+"en": "When?",
+"ko": "언제?",
+"cam": "c:k:-25"
+},
+{
+"n": 210,
+"who": "s",
+"en": "While you were yelling. I bought bagels.",
+"ko": "네가 소리 지를 때. 베이글 샀어.",
+"cam": "c:s:-35",
+"set": {
+"bagel": 1
+}
+},
+{
+"n": 211,
+"who": "k",
+"en": "Why?",
+"ko": "왜?",
+"cam": "crisis2"
+},
+{
+"n": 212,
+"who": "s",
+"en": "A bagel is just a rice cake with ambition.",
+"ko": "베이글은 야망 있는 떡이야.",
+"cam": "c:s:-35",
+"cap": "야망 있는 떡"
+},
+{
+"n": 213,
+"who": "k",
+"en": "So we have onigiri, bagels, and sauce.",
+"ko": "그럼 주먹밥, 베이글, 양념이 있네.",
+"cam": "crisis"
+},
+{
+"n": 214,
+"who": "p",
+"en": "I'll take all of it! With sprinkles!",
+"ko": "전부 줘! 스프링클 뿌려서!",
+"cam": "c:p",
+"fx": {
+"p": "jump"
+},
+"cap": "13그릇째",
+"hard": 1
+},
+{
+"n": 215,
+"who": "b",
+"en": "The course has a second chapter? Marvelous.",
+"ko": "코스에 2부가 있어요? 훌륭해요.",
+"cam": "c:b",
+"hard": 1
+},
+{
+"n": 216,
+"who": "d",
+"en": "...I'll allow it.",
+"ko": "…허락할게.",
+"cam": "c:d"
+},
+{
+"n": 217,
+"who": "k",
+"en": "Fine. New menu.",
+"ko": "…좋아. 새 메뉴 간다.",
+"cam": "crisis"
+},
+{
+"n": 218,
+"who": "s",
+"en": "Self is already writing it.",
+"ko": "셀프가 벌써 쓰고 있어.",
+"cam": "menu",
+"set": {
+"menu": 3,
+"st": 2
+},
+"off": 1,
+"cap": "셀프 과로",
+"sfx": "ding"
+},
+{
+"sec": 5,
+"title": "역할 바꾸기",
+"time": "오후 3:30 · 브레이크 타임",
+"cam": "room",
+"on": "krspbd",
+"pos": {
+"b": [
+-0.1,
+0.05,
+5
+],
+"d": [
+1.65,
+0,
+-8
+],
+"p": [
+-1.2,
+0.0,
+15
+],
+"k": [
+3.3,
+3.0,
+-90
+],
+"r": [
+0.75,
+1.5,
+178
+],
+"s": [
+2.0,
+2.2,
+-160
+]
+},
+"arm": {
+"b": "hold",
+"d": "cross",
+"k": "hip",
+"r": "none",
+"s": "cross",
+"p": "none"
+},
+"set": {
+"clock": [
+15,
+30
+]
+}
+},
+{
+"n": 219,
+"who": "k",
+"en": "Break time. I'm tired. You three, run the shop.",
+"ko": "브레이크 타임. 나 지쳤어. 너희 셋이 가게 좀 봐.",
+"cam": "c:k",
+"to": "b"
+},
+{
+"n": 220,
+"who": "b",
+"en": "Me? I've never had a job. Does it hurt?",
+"ko": "제가요? 일은 처음인데. 아픈가요?",
+"cam": "c:b",
+"cap": "첫 취업"
+},
+{
+"n": 221,
+"who": "k",
+"en": "Only me.",
+"ko": "나만 아파.",
+"cam": "c:k"
+},
+{
+"n": 222,
+"who": "p",
+"en": "What do we get paid?",
+"ko": "우리 월급은?",
+"cam": "c:p"
+},
+{
+"n": 223,
+"who": "k",
+"en": "Rocks.",
+"ko": "돌.",
+"cam": "c:k"
+},
+{
+"n": 224,
+"who": "p",
+"en": "Deal!",
+"ko": "콜!",
+"cam": "c:p",
+"fx": {
+"p": "jump"
+},
+"cap": "시급: 돌"
+},
+{
+"n": 225,
+"who": "d",
+"en": "And me?",
+"ko": "나는?",
+"cam": "c:d"
+},
+{
+"n": 226,
+"who": "k",
+"en": "What do you want?",
+"ko": "넌 뭐 받고 싶어?",
+"cam": "c:k"
+},
+{
+"n": 227,
+"who": "d",
+"en": "The stick was enough.",
+"ko": "꼬치면 충분했어.",
+"cam": "c:d",
+"cap": "선불 완료"
+},
+{
+"n": 228,
+"who": "k",
+"en": "Good. Starting now, I'm a customer.",
+"ko": "좋아. 지금부터 난 손님이야.",
+"cam": "c:k",
+"cap": "사장 → 손님"
+},
+{
+"n": 229,
+"who": "b",
+"en": "Welcome to my kingdom. Kneel. I mean, sit.",
+"ko": "제 왕국에 오신 걸 환영해요. 무릎 꿇… 아니, 앉으세요.",
+"cam": "c:b",
+"cap": "왕국 분식"
+},
+{
+"n": 230,
+"who": "r",
+"en": "I'll have the most expensive thing you've got.",
+"ko": "여기서 제일 비싼 걸로 주세요.",
+"cam": "o:b>r",
+"to": "b"
+},
+{
+"n": 231,
+"who": "b",
+"en": "That would be me.",
+"ko": "그건 저예요.",
+"cam": "c:b",
+"cap": "최고가 메뉴: 공주",
+"hard": 1
+},
+{
+"n": 232,
+"who": "r",
+"en": "...I'll have the bokki.",
+"ko": "…'볶이'로 할게요.",
+"cam": "c:r",
+"cap": "정중한 거절"
+},
+{
+"n": 233,
+"who": "s",
+"en": "Onigiri-bokki. Extra spicy. And faster than his.",
+"ko": "주먹밥볶이. 아주 맵게. 쟤 것보다 빨리.",
+"cam": "c:s",
+"cap": "까다로운 손님"
+},
+{
+"n": 234,
+"who": "b",
+"en": "A princess carries one thing at a time.",
+"ko": "공주는 한 번에 하나만 들어요.",
+"cam": "c:b"
+},
+{
+"n": 235,
+"who": "b",
+"en": "Presenting... the stick.",
+"ko": "대령합니다… 꼬치.",
+"cam": "front",
+"fx": {
+"b": "bow"
+},
+"set": {
+"stick": 1
+},
+"cap": "10분에 꼬치 하나"
+},
+{
+"n": 236,
+"who": "s",
+"en": "I ordered onigiri-bokki.",
+"ko": "난 주먹밥볶이 시켰는데.",
+"cam": "c:s"
+},
+{
+"n": 237,
+"who": "b",
+"en": "And I brought a stick. We both did something.",
+"ko": "그리고 저는 꼬치를 가져왔죠. 서로 할 일은 했네요.",
+"cam": "c:b",
+"cap": "서빙 완료 (?)"
+},
+{
+"n": 238,
+"who": "p",
+"en": "Come in! Free food!",
+"ko": "들어오세요! 공짜예요!",
+"cam": "c:p:0:1.7",
+"pos": {
+"p": [
+-2.85,
+5.9,
+0
+]
+},
+"fx": {
+"p": "wave"
+},
+"look": {
+"p": "cam"
+},
+"hard": 1
+},
+{
+"n": 239,
+"who": "k",
+"en": "Not free!",
+"ko": "공짜 아니야!",
+"cam": "c:k"
+},
+{
+"n": 240,
+"who": "p",
+"en": "Come in! Expensive food!",
+"ko": "들어오세요! 비싸요!",
+"cam": "c:p:0:1.7",
+"fx": {
+"p": "wave"
+},
+"look": {
+"p": "cam"
+},
+"cap": "정직한 호객",
+"hard": 1
+},
+{
+"n": 241,
+"who": "k",
+"en": "Don't say that either!",
+"ko": "그렇게도 말하지 마!",
+"cam": "c:k"
+},
+{
+"n": 242,
+"who": "p",
+"en": "Come in, or I'll prank you!",
+"ko": "안 들어오면 장난칠 거야!",
+"cam": "c:p:0:1.7",
+"fx": {
+"p": "wave"
+},
+"look": {
+"p": "cam"
+},
+"cap": "협박 호객",
+"hard": 1
+},
+{
+"n": 243,
+"who": "r",
+"en": "So. How much do I owe?",
+"ko": "그래서, 얼마죠?",
+"cam": "t:r,d:-",
+"pos": {
+"r": [
+1.5,
+1.5,
+176
+]
+},
+"to": "d"
+},
+{
+"n": 244,
+"act": "쳐다봄",
+"dur": 1.6,
+"cam": "c:d",
+"look": {
+"d": "cam"
+},
+"sfx": "drum",
+"cap": "(쳐다봄)",
+"capd": 0.2
+},
+{
+"n": 245,
+"who": "r",
+"en": "I'll pay double.",
+"ko": "두 배로 낼게요.",
+"cam": "c:r"
+},
+{
+"n": 246,
+"act": "계속 쳐다봄",
+"dur": 1.3,
+"cam": "c:d:0:1.2",
+"look": {
+"d": "cam"
+},
+"sfx": "drum",
+"cap": "(계속 쳐다봄)",
+"capd": 0.1
+},
+{
+"n": 247,
+"who": "r",
+"en": "Triple. Plus a tip. Keep the wallet.",
+"ko": "세 배. 팁도. 지갑째 가지세요.",
+"cam": "c:r",
+"cap": "공포 마케팅",
+"sfx": "kaching"
+},
+{
+"n": 248,
+"who": "d",
+"en": "I said nothing.",
+"ko": "난 아무 말도 안 했는데.",
+"cam": "c:d",
+"cap": "말 0마디, 매출 3배",
+"hard": 1
+},
+{
+"n": 249,
+"who": "p",
+"en": "Hey, table two! Your order!",
+"ko": "저기, 2번 손님! 주문하신 거요!",
+"cam": "tables",
+"pos": {
+"p": [
+2.25,
+4.15,
+150
+]
+},
+"to": "k"
+},
+{
+"n": 250,
+"who": "k",
+"en": "I'm the boss.",
+"ko": "나 사장인데.",
+"cam": "c:k"
+},
+{
+"n": 251,
+"who": "p",
+"en": "Not right now! Right now, you're table two!",
+"ko": "지금은 아니지! 지금은 2번 손님!",
+"cam": "c:p",
+"cap": "사장 → 2번 손님"
+},
+{
+"n": 252,
+"who": "k",
+"en": "So this is what being a customer feels like.",
+"ko": "손님 기분이 이런 거구나.",
+"cam": "c:k"
+},
+{
+"n": 253,
+"who": "s",
+"en": "Terrible service. I'd come back.",
+"ko": "서비스 엉망이야. 또 올 것 같아.",
+"cam": "c:s",
+"cap": "별점 1개, 재방문 의사 있음"
+},
+{
+"sec": 6,
+"title": "마감 정산",
+"time": "오후 8:00",
+"cam": "room",
+"on": "krspbd",
+"pos": {
+"r": [
+2.0,
+1.55,
+20
+],
+"k": [
+3.05,
+1.95,
+-55
+],
+"d": [
+3.45,
+3.0,
+-90
+],
+"b": [
+3.45,
+4.3,
+-110
+],
+"p": [
+2.45,
+4.6,
+-160
+],
+"s": [
+1.5,
+4.3,
+170
+]
+},
+"arm": {
+"d": "count",
+"k": "hip",
+"s": "none",
+"r": "none",
+"p": "none",
+"b": "hold"
+},
+"set": {
+"clock": [
+20,
+0
+],
+"night": 1,
+"st": 3,
+"stick": 0,
+"course": 0,
+"cashbox": 1,
+"tpebble": 1
+}
+},
+{
+"n": 254,
+"who": "k",
+"en": "Okay. Closing time. Let's count the money.",
+"ko": "좋아. 마감이다. 정산하자.",
+"cam": "closingL",
+"cap": "마감 정산"
+},
+{
+"n": 255,
+"who": "d",
+"en": "The register contains: three pebbles.",
+"ko": "계산대 안: 조약돌 세 개.",
+"cam": "c:d"
+},
+{
+"n": 256,
+"who": "p",
+"en": "Mine!",
+"ko": "내 거!",
+"cam": "c:p",
+"fx": {
+"p": "hop"
+}
+},
+{
+"n": 257,
+"who": "d",
+"en": "One royal earring.",
+"ko": "왕실 귀걸이 하나.",
+"cam": "tableTop",
+"set": {
+"tjewel": 1
+}
+},
+{
+"n": 258,
+"who": "b",
+"en": "My tip. Keep the change.",
+"ko": "제 팁이에요. 거스름돈은 됐어요.",
+"cam": "c:b"
+},
+{
+"n": 259,
+"who": "k",
+"en": "Is that a real diamond?",
+"ko": "저거 진짜 다이아야?",
+"cam": "c:k"
+},
+{
+"n": 260,
+"who": "b",
+"en": "I wouldn't know. I've never seen a fake one.",
+"ko": "글쎄요. 가짜를 본 적이 없어서요.",
+"cam": "c:b",
+"cap": "진짜만 봄"
+},
+{
+"n": 261,
+"who": "d",
+"en": "One wooden stick.",
+"ko": "나무 꼬치 하나.",
+"cam": "tableTop",
+"set": {
+"tstick": 1
+}
+},
+{
+"n": 262,
+"who": "k",
+"en": "That's yours.",
+"ko": "그건 네 거잖아.",
+"cam": "c:k"
+},
+{
+"n": 263,
+"who": "d",
+"en": "I'm returning it. It didn't fly.",
+"ko": "반품할게. 안 날더라.",
+"cam": "c:d",
+"cap": "꼬치 반품 (비행 불가)",
+"hard": 1
+},
+{
+"n": 264,
+"who": "d",
+"en": "And cash. Zero dollars.",
+"ko": "그리고 현금. 0달러.",
+"cam": "c:d",
+"cap": "현금 0달러",
+"sfx": "fail"
+},
+{
+"n": 265,
+"who": "k",
+"en": "Zero? We were full all day!",
+"ko": "0달러? 하루 종일 꽉 찼잖아!",
+"cam": "c:k"
+},
+{
+"n": 266,
+"who": "s",
+"en": "Pixie told everyone it was free.",
+"ko": "픽시가 공짜라고 소문냈잖아.",
+"cam": "c:s"
+},
+{
+"n": 267,
+"who": "p",
+"en": "And everyone came! You're welcome!",
+"ko": "그래서 다들 왔잖아! 천만에!",
+"cam": "c:p"
+},
+{
+"n": 268,
+"who": "r",
+"en": "Relax. I covered it.",
+"ko": "걱정 마. 내가 다 냈어.",
+"cam": "c:r"
+},
+{
+"n": 269,
+"who": "k",
+"en": "Covered what?",
+"ko": "뭘 내?",
+"cam": "closingR"
+},
+{
+"n": 270,
+"who": "r",
+"en": "Everyone's lunch. I left Tanaka's card in the register this morning.",
+"ko": "손님들 밥값 전부. 아침에 타나카 카드를 계산대에 꽂아 놨어.",
+"cam": "c:r",
+"cap": "매출 전액 = 알바 카드"
+},
+{
+"n": 271,
+"who": "k",
+"en": "So all of our sales came from our own part-timer?",
+"ko": "그럼 우리 매출이 전부 우리 알바 돈이야?",
+"cam": "c:k"
+},
+{
+"n": 272,
+"who": "r",
+"en": "Technically, from Tanaka.",
+"ko": "정확히는 타나카 돈이지.",
+"cam": "closing"
+},
+{
+"n": 273,
+"who": "r",
+"en": "He just texted. 'Eat your vegetables.'",
+"ko": "방금 문자 왔어. '채소도 드십시오.'",
+"cam": "c:r",
+"cap": "타나카 올림",
+"sfx": "ding"
+},
+{
+"n": 274,
+"who": "b",
+"en": "I worked today. For ten whole minutes. I'm exhausted. How do people do this?",
+"ko": "저 오늘 일했어요. 10분이나요. 녹초예요. 다들 이걸 어떻게 해요?",
+"cam": "c:b",
+"cap": "노동 10분 차"
+},
+{
+"n": 275,
+"who": "d",
+"en": "I have not stayed in one place this long in fifty years.",
+"ko": "한곳에 이렇게 오래 있었던 건 50년 만이야.",
+"cam": "c:d",
+"gap": 0.4,
+"cap": "(잠깐 훈훈)"
+},
+{
+"n": 276,
+"who": "k",
+"en": "...It wasn't a bad day.",
+"ko": "…나쁘지 않은 하루였어.",
+"cam": "c:k",
+"gap": 0.5
+},
+{
+"n": 277,
+"who": "r",
+"en": "Was that a smile?",
+"ko": "방금 웃었어?",
+"cam": "closingL"
+},
+{
+"n": 278,
+"who": "k",
+"en": "No.",
+"ko": "아니.",
+"cam": "c:k"
+},
+{
+"n": 279,
+"who": "s",
+"en": "It was. I saw it first. I win.",
+"ko": "웃었어. 내가 먼저 봤어. 내가 이겼어.",
+"cam": "c:s",
+"cap": "미소 목격 1등"
+},
+{
+"n": 280,
+"who": "k",
+"en": "Now. Employee of the day.",
+"ko": "자. 오늘의 직원상.",
+"cam": "closingR",
+"cap": "오늘의 직원상"
+},
+{
+"n": 281,
+"who": "r",
+"en": "Me.",
+"ko": "나.",
+"cam": "c:r"
+},
+{
+"n": 282,
+"who": "s",
+"en": "Me.",
+"ko": "나.",
+"say": "Me!",
+"cam": "c:s"
+},
+{
+"n": 283,
+"who": "b",
+"en": "Obviously me.",
+"ko": "당연히 저죠.",
+"cam": "c:b"
+},
+{
+"n": 284,
+"who": "k",
+"en": "Self.",
+"ko": "셀프.",
+"cam": "c:k",
+"gap": 0.3,
+"cap": "수상자: 셀프",
+"sfx": "jingle",
+"hard": 1
+},
+{
+"n": 285,
+"who": "rsbp",
+"en": "Self?",
+"ko": "셀프?",
+"cam": "closing"
+},
+{
+"n": 286,
+"who": "k",
+"en": "Self poured all the water, wrote three menus, and never asked for money.",
+"ko": "셀프는 물 다 따르고, 메뉴 세 번 쓰고, 돈 달란 말도 안 했어.",
+"cam": "c:k"
+},
+{
+"n": 287,
+"who": "r",
+"en": "...Fair.",
+"ko": "…인정.",
+"cam": "c:r",
+"cap": "인정"
+},
+{
+"n": 288,
+"who": "p",
+"en": "So, are we open tomorrow?",
+"ko": "그럼 내일도 열어?",
+"cam": "c:p"
+},
+{
+"n": 289,
+"who": "k",
+"en": "It's a one-day snack shop.",
+"ko": "하루 분식집이라니까.",
+"cam": "closingL"
+},
+{
+"n": 290,
+"who": "p",
+"en": "But tomorrow is also one day.",
+"ko": "근데 내일도 하루잖아.",
+"cam": "c:p",
+"cap": "요정 논리",
+"hard": 1
+},
+{
+"n": 291,
+"who": "s",
+"en": "She's right.",
+"ko": "맞는 말이네.",
+"cam": "c:s"
+},
+{
+"n": 292,
+"who": "r",
+"en": "Every day is one day, Boss.",
+"ko": "매일매일이 하루예요, 사장님.",
+"cam": "c:r"
+},
+{
+"n": 293,
+"who": "k",
+"en": "Fine. Tomorrow. But tomorrow, we open a bakery.",
+"ko": "…좋아. 내일도 한다. 대신 내일은 빵집이야.",
+"cam": "c:k",
+"cap": "내일은 빵집"
+},
+{
+"n": 294,
+"who": "k",
+"en": "I'm done saying, 'This is a snack shop.'",
+"ko": "'여긴 분식집이야' 그만 말하고 싶어.",
+"cam": "closingR"
+},
+{
+"n": 295,
+"who": "p",
+"en": "Cupcakes!",
+"ko": "컵케이크!",
+"cam": "c:p",
+"fx": {
+"p": "jump"
+}
+},
+{
+"n": 296,
+"who": "d",
+"en": "Cinnamon rolls.",
+"ko": "시나몬 롤.",
+"cam": "c:d"
+},
+{
+"n": 297,
+"who": "s",
+"en": "Bagels.",
+"ko": "베이글.",
+"cam": "c:s"
+},
+{
+"n": 298,
+"who": "b",
+"en": "Macarons.",
+"ko": "마카롱.",
+"cam": "c:b"
+},
+{
+"n": 299,
+"who": "r",
+"en": "Onigiri.",
+"ko": "주먹밥.",
+"cam": "c:r"
+},
+{
+"n": 300,
+"who": "k",
+"en": "That's not a bakery thing!",
+"ko": "주먹밥은 빵이 아니잖아!",
+"cam": "closing"
+},
+{
+"n": 301,
+"who": "r",
+"en": "It is now. Self wrote it.",
+"ko": "이제 빵이야. 셀프가 썼어.",
+"cam": "menu",
+"set": {
+"menu": 4
+},
+"off": 1,
+"cap": "셀프 야근",
+"sfx": "ding"
+},
+{
+"n": 302,
+"who": "k",
+"en": "If you liked it, subscribe. That's not a request. That's the bill.",
+"ko": "재밌었으면 구독해. 부탁 아니야. 계산서야.",
+"cam": "c:k:0",
+"look": {
+"k": "cam"
+},
+"cap": "구독 = 계산서",
+"hard": 1
+},
+{
+"n": 303,
+"who": "rsbpd",
+"en": "Thank you, Boss!",
+"ko": "감사합니다, 사장님!",
+"cam": "closingL",
+"cap": "드디어 사장님 (진짜)",
+"gain": 1.2
+},
+{
+"n": 304,
+"who": "k",
+"en": "...Say it again.",
+"ko": "…한 번만 더 해 봐.",
+"cam": "c:k",
+"look": {
+"k": "cam"
+},
+"hard": 1
+}
+]
