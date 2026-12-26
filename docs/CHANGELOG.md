@@ -2107,3 +2107,4 @@
 - 배포 0.681: claude/sweet-shannon-x2s4oj d40e751f (카지노 휴대폰 3인칭 블랙잭 손님 카드 높이·딜러 카드 가운데, 케이가 사람 몸에 막힘). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
 - 2026-12-27 스킬 antialgorithm(안티알고리즘) 설치: .claude/skills/antialgorithm, 원본 github.com/mankidev/antialgorithm 71e13cd(MIT). 그림·번역 README는 뺌
 - 2026-12-27 음성 대화 페이지 talk/(사용자 "토크 폴더로"): 미도리 상반신(정장)이 말을 듣고 영어로 답함·한국어 자막, 글 모음에 맞춘 입·표정·깜빡임(talk/face.js), 아이라인은 이 페이지에서만 옅게. 답변·목소리는 claude.ai에서 열 때만 되고 실제 주소에서는 답변 서버 연결이 필요
+- 2026-12-27 talk/ 고침(사용자 요청): 미도리 원래 목소리(Kokoro af_jessica 0.9)를 브라우저에서 생성(talk/voice.js, 소리에 맞춘 입), 옷은 브라탑, 얼굴 빛·머리색은 카지노와 같게, 제목 Talk with Midori, 자막은 기본 숨김+버튼, 한 번 허용한 뒤에는 열면 바로 듣기, 성격은 WORLD.md 핵심만. 생성은 시험 컴퓨터에서 소리 길이의 약 3배 걸림
