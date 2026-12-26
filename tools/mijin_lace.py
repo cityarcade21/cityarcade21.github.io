@@ -2,7 +2,7 @@
 # 저장소 뿌리에서: python3 tools/mijin_lace.py [저장.json]   (기본 chars/mijin/outfits/lace.json)
 #  메이·미진 몸은 살 그림 자리(uv)가 같다 → 옷 점마다 가장 가까운 메이 몸 삼각형 위 자리와 살에서 뜬 높이를 재고, 미진 몸의 같은 자리에 같은 높이로 놓는다.
 #  살에서 멀리 뜬 점(컵 사이 이음·리본)은 이웃과 이동량을 고르게. 살에서 뜨는 높이는 메이에서 재던 값에 맞춘다(가장 낮게는 LOW). 뼈 무게는 미진 몸의 그 자리 것.
-#  그림은 메이 것을 그대로 씀(tex = ../mayparker/uni/lace_top.png — 색은 불러올 때 _white 등으로 바꿔 끼움)
+#  그림: 윗옷은 미진용(chars/mijin/lace_top_<색>.png — 컵 아래 와이어 선을 미진 몸에 맞춰 다시 그은 것, tools/mijin_lace_fit.sh), 아랫옷 흰색은 메이 것을 같이 씀
 import json,sys,os,numpy as np
 from scipy.spatial import cKDTree
 OUT=sys.argv[1] if len(sys.argv)>1 else 'chars/mijin/outfits/lace.json';LOW=float(os.environ.get('LOW',.03));STRAP=float(os.environ.get('STRAP',.04));SM=int(os.environ.get('SM',30))
@@ -46,5 +46,5 @@ for m in O['meshes']:
   dq,q=tq.query(y);h=((y-Q[q])*QN[q]).sum(1);print(m['name'],'점',len(y),'살에서 높이 최소 %.3f 중간 %.3f 최대 %.3f'%(h.min(),np.median(h),h.max()),'(메이에서 중간 %.3f)'%np.median(sd))
   W=mix(mW);k4=np.argsort(-W,1)[:,:4];w4=np.take_along_axis(W,k4,1);w4/=w4.sum(1,keepdims=True)
   if os.environ.get('DBG'):np.savez(os.environ['DBG']+m['name'],x=x,y=y,sd=sd,h=h,far=far,dom=np.argmax(W,1),idx=np.array(m['idx']))
-  m['pos']=y.round(4).tolist();m['skinIndex']=k4.ravel().tolist();m['skinWeight']=w4.round(4).ravel().tolist();m['tex']='../mayparker/uni/lace_'+('top' if m['name']=='lacetop' else 'bot')+'.png'
+  m['pos']=y.round(4).tolist();m['skinIndex']=k4.ravel().tolist();m['skinWeight']=w4.round(4).ravel().tolist();m['tex']='lace_top_white.png' if m['name']=='lacetop' else '../mayparker/uni/lace_bot_white.png'
 O['base']='mijin_game.json';O['hide']=[];os.makedirs(os.path.dirname(OUT),exist_ok=True);json.dump(O,open(OUT,'w'),separators=(',',':'))
