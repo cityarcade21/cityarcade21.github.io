@@ -2,7 +2,7 @@
 # 메이 회색 레이스 속옷 다시 만들기(2026-12-26 메이11). 저장소 뿌리에서: bash tools/may_lace_fit.sh
 #  원본 = tools/characters/makehuman/mayparker/lace_src.json (자료실 2805 Satin Underware Top + 2806 Bottom, CC0, cloth_lib/mh2outfit.py로 Room1009 케이 몸에 맞춘 것)
 #  ① 면을 SUB번 잘게 나눔(거친 옷 면이 둥근 살을 가로질러 살이 뚫고 나옴) ② ROOM=1 fit_other.py로 메이 몸에 옮김(MIN 살에서 띄우는 높이, HEMR 가장자리 둘레 살은 숨기지 않음: 물결 사이로 살이 보여야 함)
-#  ③ tools/may_lace.py로 레이스 그림(chars/mayparker/uni/lace_top.png·lace_bot.png)
+#  ③ tools/may_lace_shape.py로 모양 다듬기(브라 밑띠·팬티 옆 천) ④ tools/may_lace.py로 레이스 그림(chars/mayparker/uni/lace_top.png·lace_bot.png)
 set -e
 python3 - <<'P'
 import json,os,numpy as np
@@ -58,5 +58,6 @@ for m in d['meshes']:
     if m['name'].startswith('lace'):m['sheer']=True   # 시스루: 반투명으로 그림(구멍 사이로 살이 비침). 살을 숨기지 않으므로(HEMR 99) 옷 뒷면이 비칠 일 없음
 json.dump(d,open(p,'w'),separators=(',',':'))"
 for n in lacetop lacebot; do python3 tools/snug.py chars/mayparker/maybare_game.json chars/mayparker/outfits/lace.json $n ${MAXH:-.1}; done   # 가장자리가 살에서 뜨는 곳을 살 가까이로
+python3 tools/may_lace_shape.py   # 가로 끈 지우고 브라 밑띠·팬티 옆 천을 새로 짬, 컵·팬티 고르게 폄
 T=$(mktemp -d); python3 tools/may_lace.py chars/mayparker/outfits/lace.json $T | tail -2
 mv $T/lace_lacetop.png chars/mayparker/uni/lace_top.png; mv $T/lace_lacebot.png chars/mayparker/uni/lace_bot.png; rmdir $T
