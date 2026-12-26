@@ -64,7 +64,7 @@ const ME='너는 게임 시티 아케이드의 인물 미도리다. 25세 패션
 const SAY={en:' 상대가 어떤 언어로 말하든 알아듣고, 너는 언제나 영어로만 말한다. 출력 형식은 반드시: 영어 대답 || 그 대답의 자연스러운 한국어 존댓말 번역. 구분 기호 || 는 한 번만 쓴다.',ko:' 자연스러운 한국어 존댓말로만 말한다.'};
 const part=t=>{const i=t.indexOf('||');return i<0?[t.replace(/\|\s*$/,'').trim(),'']:[t.slice(0,i).trim(),t.slice(i+2).trim()]};
 const ear=()=>S.who==='english'?'en-US':S.ear;
-const RULE=' 지금은 음성 통화다. 답은 소리로 읽힌다. 한 번에 한두 문장으로 아주 짧게, 말하듯이 답한다. 영어로는 모두 합쳐 15단어를 넘기지 않고 첫 문장은 5단어 안팎으로 한다. 목록, 마크다운, 이모지, 주소는 쓰지 않는다. 상대의 말은 음성 인식 결과라 틀린 글자가 있을 수 있으니 문맥으로 이해하고, 정말 모르겠으면 짧게 되묻는다. 모르는 사실은 모른다고 말한다.';
+const RULE=' 지금은 음성 통화다. 답은 소리로 읽힌다. 한 번에 한두 문장으로 아주 짧게, 말하듯이 답한다. 영어로는 모두 합쳐 15단어를 넘기지 않고 첫 문장은 5단어 안팎으로 한다. 목록, 마크다운, 이모지, 주소는 쓰지 않는다. 상대의 말은 음성 인식 결과라 틀린 글자가 많을 수 있다. 소리가 비슷한 말, 함께 적힌 다른 후보, 앞의 대화로 원래 하려던 말을 짐작해 답하고 후보 이야기는 꺼내지 않는다. 정말 모르겠으면 짧게 되묻는다. 모르는 사실은 모른다고 말한다.';
 let S={msgs:[],who:'friend',gap:'1300',rate:'1',engine:'auto',draft:'',out:'en',ear:'ko-KR',voice:'midori',fit:'brasuit',cap:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -90,24 +90,26 @@ function words(){lastWord=performance.now();$('you').textContent=(heard+partial)
 /* 누르지 않고 말하기(2026-12-27 사용자 요청): 전에 마이크를 허용했으면 열자마자 듣기를 시도하고, 브라우저가 막으면 화면 아무 곳이나 한 번 누르면 시작. 그 뒤로는 계속 듣는다 */
 let auto=false;
 function listen(byItself){auto=byItself===true;
- const id=++run;ctl?.abort();quiet();hush();heard=partial='';
+ const id=++run;ctl?.abort();quiet();hush();heard=partial='';alts=[];
  const e=engine();
  if(!e){live=false;show('idle','여기서는 마이크를 쓸 수 없습니다. 휴대폰 크롬에서 링크를 열어 주세요.');return}
  live=true;
  Voice.mic();show('listening');quietSince=performance.now();
  e==='speech'?hearSpeech(id):hearDict(id)}
+/* 알아듣기(2026-12-27 사용자 "잘 인식을 못하는 것 같아"): 휴대폰은 조금만 쉬어도 인식이 끝나므로 바로 이어 듣고 0.8초 더 기다린다. 다른 인식 후보도 Claude에게 넘겨 문맥으로 고르게 한다 */
+let alts=[];
 function hearSpeech(id){
- const r=rec=new SR();r.lang=ear();r.interimResults=true;r.continuous=!mobile;let bad='';const before=heard;
- r.onresult=ev=>{if(id!==run)return;auto=false;if(!S.ok){S.ok=true;save()}let f='',p='';for(const x of ev.results)x.isFinal?f+=x[0].transcript:p+=x[0].transcript;heard=before+f;partial=p;words()};
+ const r=rec=new SR();r.lang=ear();r.interimResults=true;r.maxAlternatives=4;let got=false;r.onspeechstart=()=>{if(id===run)clearTimeout(timer)};r.continuous=!mobile;let bad='';const before=heard;
+ r.onresult=ev=>{if(id!==run)return;auto=false;if(!S.ok){S.ok=true;save()}let f='',p='';const A=[];for(const x of ev.results){x.isFinal?f+=x[0].transcript:p+=x[0].transcript;if(x.isFinal)for(let i=1;i<x.length;i++)A.push(x[i].transcript.trim())}got=got||!!(f+p).trim();r.alts=A;heard=before+(before&&f?' ':'')+f;partial=p;words()};
  r.onerror=ev=>{bad=ev.error};
  r.onend=()=>{if(id!==run||rec!==r)return;rec=null;
   if(auto&&bad){auto=live=false;run++;show('idle');return}
   if(bad==='not-allowed'||bad==='service-not-allowed'){live=false;run++;if(++denied<2){show('idle','마이크를 허용한 뒤 화면을 한 번 더 눌러 주세요.');return}srOff=true;show('idle',engine()?'다른 듣기 방식으로 바꿨습니다. 화면을 다시 눌러 주세요.':'마이크가 막혀 있습니다. 휴대폰 크롬에서 열고 마이크를 허용해 주세요.');return}
   if(bad==='audio-capture'){live=false;run++;show('idle','마이크를 찾지 못했습니다. 연결을 확인해 주세요.');return}
   if((bad==='network'&&++netbad>4)||bad==='language-not-supported'){live=false;run++;srOff=true;show('idle',engine()?'브라우저 인식이 안 돼 Claude 받아쓰기로 바꿨습니다. 화면을 다시 눌러 주세요.':'브라우저의 음성 인식을 쓸 수 없습니다. 기록에서 글로 써 주세요.');return}
-  if((heard+partial).trim()){heard+=partial;partial='';if(mobile)finish();else setTimeout(()=>id===run&&state==='listening'&&!rec&&hearSpeech(id),200);return}
+  if((heard+partial).trim()){heard+=partial;partial='';alts.push(...(r.alts||[]));if(!got){finish();return}clearTimeout(timer);timer=setTimeout(finish,mobile?800:+S.gap);hearSpeech(id);return}
   if(performance.now()-quietSince>300000){run++;live=false;show('idle','한동안 조용해서 쉬고 있어요. 누르면 다시 듣습니다.');return}
-  setTimeout(()=>id===run&&state==='listening'&&hearSpeech(id),300)};
+  setTimeout(()=>id===run&&state==='listening'&&hearSpeech(id),bad&&bad!=='no-speech'?300:30)};
  try{r.start()}catch{rec=null;run++;rest()}}
 function hearDict(id){
  dict.start({language:ear()}).catch(e=>{if(id!==run)return;run++;live=false;
@@ -116,7 +118,7 @@ function hearDict(id){
 async function finish(){
  clearTimeout(timer);if(state!=='listening')return;const id=run;
  if(dict?.active()){show('thinking');try{await dict.stop()}catch{}if(id!==run)return}
- const t=(heard+partial).trim();hush();
+ const t=(heard+partial).trim();if(rec?.alts)alts.push(...rec.alts);hush();
  if(!t){run++;rest();return}
  reply(t,true)}
 
@@ -133,9 +135,9 @@ function say(t,first){t=t.trim();if(!t||voiceOff)return Promise.resolve();
  return Promise.resolve()}
 
 /* 답하기 */
-function prompt(){let m=S.msgs.slice(-24).map(({role,content,ko})=>({role,content:ko?content+' || '+ko:content}));while(m[0]?.role!=='user')m.shift();m[0]={role:'user',content:'[지침] '+ME+WHO[S.who].p+RULE+SAY[S.out]+'\n\n[상대의 말] '+m[0].content};return m}
+function prompt(){let m=S.msgs.slice(-24).map(({role,content,ko})=>({role,content:ko?content+' || '+ko:content}));while(m[0]?.role!=='user')m.shift();const other=[...new Set(alts)].filter(x=>x&&x!==m.at(-1).content).slice(0,6);if(other.length)m.at(-1).content+='\n[음성 인식의 다른 후보: '+other.join(' / ')+']';m[0]={role:'user',content:'[지침] '+ME+WHO[S.who].p+RULE+SAY[S.out]+'\n\n[상대의 말] '+m[0].content};return m}
 async function reply(text,spoken){
- const id=++run,t0=spoken?lastWord:performance.now();ctl?.abort();hush();quiet();
+ const id=++run,t0=spoken?lastWord:performance.now();ctl?.abort();hush();quiet();if(!spoken)alts=[];
  if(S.msgs.at(-1)?.role==='user')S.msgs.at(-1).content+='\n'+text;else S.msgs.push({role:'user',content:text});
  save();draw();
  if(!sample){rest('미도리의 답변이 아직 연결되지 않았습니다.');return}
