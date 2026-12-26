@@ -2105,3 +2105,4 @@
 - 2026-12-27 카지노 휴대폰 3인칭 블랙잭(3인칭만): 양옆 손님 카드를 의자 아래 바닥 높이로(사용자 시안 C, 높이는 casino/index.html GCY, 시험 ?gcy=), 딜러 카드·점수를 가운데 딜러 머리 위로(body:not(.fp) #table #dLbl·#dHand). 1인칭은 그대로
 - 2026-12-27 카지노: 케이가 사람(딜러·손님·바텐더·VIP)을 뚫고 지나가지 않고 사물처럼 막힘(사용자 요청, casino/index.html moveKay의 PBODY 반지름)
 - 배포 0.681: claude/sweet-shannon-x2s4oj d40e751f (카지노 휴대폰 3인칭 블랙잭 손님 카드 높이·딜러 카드 가운데, 케이가 사람 몸에 막힘). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
+- 2026-12-27 스킬 antialgorithm(안티알고리즘) 설치: .claude/skills/antialgorithm, 원본 github.com/mankidev/antialgorithm 71e13cd(MIT). 그림·번역 README는 뺌
