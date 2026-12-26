@@ -556,9 +556,9 @@ const NOTCH_IN=1.05;const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;/
 // Each role picks evenly at random from its old person + the friends who have no role yet: dealer seats (bj·bac·hold: the table's old dealer), bartender (MIA),
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
 // CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=hold:navis,bar:jack,vip:deepdark
-// 고정(FIXED, 2026-12-26 사용자): 블랙잭 딜러 미도리·바카라 딜러 오크·VIP 블랙잭 딜러 유진. 이 셋은 다른 역할·손님으로 안 나오고 ?cast=로도 안 바뀜
+// 고정(FIXED, 2026-12-26 사용자): 블랙잭 딜러 미도리·바카라 딜러 오크(유진은 같은 날 다시 손님으로만). 이 둘은 다른 역할·손님으로 안 나오고 ?cast=로도 안 바뀜
 // (old people: hold:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene','mijin'],GUEST_ONLY=['mayparker','mijin','ember','bess'];/* 세리나(ember)·베스는 손님으로만(2026-12-26 사용자 "세리나 베스는 손님으로만"). */const FIXED={bj:'midori',bac:'oak',vbj:'eugene'};/* mijin 미진(유진 동생): 손님으로만, (예전: 자기 대사·목소리 없이 보통 손님 것) 2026-12-25부터 자기 대사·목소리(2026-12-25 사용자 "카지노에 손님으로 투입") */// eugene 유진: VIP 블랙잭 딜러 고정(2026-12-26 사용자, 전에는 손님으로만), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene','mijin'],GUEST_ONLY=['mayparker','mijin','ember','bess','eugene'];/* 세리나(ember)·베스는 손님으로만(2026-12-26 사용자 "세리나 베스는 손님으로만"). */const FIXED={bj:'midori',bac:'oak'};/* mijin 미진(유진 동생): 손님으로만, (예전: 자기 대사·목소리 없이 보통 손님 것) 2026-12-25부터 자기 대사·목소리(2026-12-25 사용자 "카지노에 손님으로 투입") */// eugene 유진: 손님으로만(2026-12-26 사용자 "유진은 카지노 손님으로 변경", 그날 잠깐 VIP 블랙잭 딜러 고정이었음), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
 // midori 미도리: 블랙잭 딜러 고정(2026-12-26 사용자)
 // oldking 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
 const NO_GUEST=['pixie'];// 픽시: 손님 자리에는 안 앉음(2026-12-20 사용자 "카지노손님에서 픽시제외"), 바텐더 자리는 그대로
@@ -847,7 +847,7 @@ const vc=(lx,y,lz)=>{const p=VW(lx,lz);return[p.x,y,p.z]};
  VB(3.2,.45,1,sm,sx,.225,sz);VB(3.2,.9,.25,sm,sx,.75,sz-.5);for(const s of[-1,1])VB(.25,.65,1,sm,sx+s*1.6,.33,sz);VB(3.3,.06,1.04,goldM,sx,.03,sz);
  const ct=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,20),goldM);VP(ct,sx,.42,sz+1.5);scene.add(ct);
  const cl=new THREE.Mesh(new THREE.CylinderGeometry(.06,.12,.4,8),L(0x2a1a0c));VP(cl,sx,.2,sz+1.5);scene.add(cl)}
-table(VT.x,VT.z,'VIP BLACKJACK',true,{ch:CAST.vbj},[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
+table(VT.x,VT.z,'VIP BLACKJACK',true,CAST.vbj?{ch:CAST.vbj}:null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
 // 2026-12-15: the VIP may be the friend picked for it this visit (CAST.vip, vip.js CAST_VIPS, a kay.js model; stays all visit), else an old VIP as before
 Object.values(CAST_VIPS).forEach(v=>v.cast=1);
 let VIP=CAST.vip?CAST_VIPS[CAST.vip]:(CAST.vipOld&&VIPS.find(v=>v.id===CAST.vipOld))||VIPS[Math.random()*VIPS.length|0],vipWasIn=false;let vipF;if(CAST.vip){vipF=makeKay(scene,{ch:CAST.vip});FIGS.push(vipF)}else{vipF=figure(VIP.file,VIP.sex);vipF.ready.then(()=>vipTint(vipF.model,VIP.skin))}
