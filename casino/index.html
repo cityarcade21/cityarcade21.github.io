@@ -402,15 +402,16 @@ body.fp #bHands{top:38%}
 
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
-<script src="../chars/mayparker/uni.js?v=3"></script>
+<script src="../chars/mayparker/uni.js?v=6"></script>
 <script src="../chars/face_expr.js?v=1"></script>
 <script src="../dance/dance.js"></script><script src="../dance/hips.js"></script><script src="../dance/moves.js"></script>
 <script src="../tools/characters/mouth.js?v=5"></script>
-<script src="kay.js?v=39"></script>
+<script src="kay.js?v=41"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
 <script src="sound.js?v=6"></script>
+<script src="slot_sound.js?v=4"></script>
 <script>
 'use strict';
 // ---------- chips (saved in this browser) ----------
@@ -554,23 +555,23 @@ const NOTCH_IN=1.05;const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;/
 // then "roles are random together with the old people") ----------
 // Each role picks evenly at random from its old person + the friends who have no role yet: dealer seats (bj·bac·hold: the table's old dealer), bartender (MIA),
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
-// CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
-// (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene','mijin'],GUEST_ONLY=['midori','mayparker','eugene','mijin'];/* mijin 미진(유진 동생): 손님으로만, (예전: 자기 대사·목소리 없이 보통 손님 것) 2026-12-25부터 자기 대사·목소리(2026-12-25 사용자 "카지노에 손님으로 투입") */// eugene 유진: 손님으로만(2026-12-18 유진5), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
-// midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
+// CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=hold:navis,bar:jack,vip:deepdark
+// 고정(FIXED, 2026-12-26 사용자): 블랙잭 딜러 미도리·바카라 딜러 오크(유진은 같은 날 다시 손님으로만). 이 둘은 다른 역할·손님으로 안 나오고 ?cast=로도 안 바뀜
+// (old people: hold:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene','mijin'],GUEST_ONLY=['mayparker','mijin','ember','bess','eugene'];/* 세리나(ember)·베스는 손님으로만(2026-12-26 사용자 "세리나 베스는 손님으로만"). */const FIXED={bj:'midori',bac:'oak'};/* mijin 미진(유진 동생): 손님으로만, (예전: 자기 대사·목소리 없이 보통 손님 것) 2026-12-25부터 자기 대사·목소리(2026-12-25 사용자 "카지노에 손님으로 투입") */// eugene 유진: 손님으로만(2026-12-26 사용자 "유진은 카지노 손님으로 변경", 그날 잠깐 VIP 블랙잭 딜러 고정이었음), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
+// midori 미도리: 블랙잭 딜러 고정(2026-12-26 사용자)
 // oldking 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
 const NO_GUEST=['pixie'];// 픽시: 손님 자리에는 안 앉음(2026-12-20 사용자 "카지노손님에서 픽시제외"), 바텐더 자리는 그대로
-const VIP_OK=['deepdark','oak','navis','oldking'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
-const BJ_DEAL=['mayparker','midori'],DEAL_OK=['ember','bess','navis',...BJ_DEAL],DEAL_SL=['bj','bac','hold'];// 딜러 자리(블랙잭·바카라·홀덤)에는 세리나·베스·네이비스만(2026-12-15 사용자 요청), 남은 사람이 없을 때만 예전 딜러
-const CAST={guest:[],bj:null,bac:null,hold:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={},taken=new Set(),SL=['bj','bac','hold','bar','vip'];
+const VIP_OK=['deepdark','navis','oldking'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청, 오크는 2026-12-26 바카라 딜러 고정으로 빠짐)
+const DEAL_OK=['navis'],DEAL_SL=['hold'];// 홀덤 딜러: 네이비스(VIP로 뽑히지 않았을 때), 아니면 예전 딜러. 세리나·베스는 손님으로만(2026-12-26 사용자)
+const CAST={guest:[],bj:null,bac:null,hold:null,vbj:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={...FIXED},taken=new Set(Object.values(FIXED)),SL=['bj','bac','vbj','hold','bar','vip'];
  (Q.get('cast')||'').split(',').forEach(s=>{const[r,c]=s.split(':');if(!c)return;if(r==='guest'||r==='g'){if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}return}
   if(!SL.includes(r)||r in fix)return;if(r==='vip'&&!VIP_OK.includes(c))return;if(DEAL_SL.includes(r)&&!DEAL_OK.includes(c))return;if(CAST_IDS.includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
  (Q.get('special')||'').split(',').forEach(c=>{if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}});
- if(!('bj' in fix)){const f=BJ_DEAL.filter(c=>!taken.has(c));if(f.length){fix.bj=f[Math.random()*f.length|0];taken.add(fix.bj)}}   // 블랙잭 딜러: 메이·미도리 중 무작위, 남은 쪽은 손님(2026-12-19 카지노대사수정 사용자 "블랙잭딜러를 메이와 미도리가 랜덤으로 하고 손님일때도 있음")
  if(!('bar' in fix)){fix.bar='laura';taken.add('laura')}   // 로라: 음료 바텐더 전담, 일단 맨몸(2026-12-20 사용자 "일단 맨몸으로 카지노 음료바텐더 전담으로 캐스팅", docs/CASTING.md). 목소리 casino/voice/laura(바텐더 대사만). ?cast=bar:mia면 예전 MIA
  for(const r of SL)if(r in fix)CAST[r]=fix[r];
  if(!('vip' in fix)){const free=VIP_OK.filter(c=>!taken.has(c));if(free.length){CAST.vip=free[Math.random()*free.length|0];taken.add(CAST.vip)}fix.vip=CAST.vip}
- for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c)&&!BJ_DEAL.includes(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
+ for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
  for(const r of SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=CAST_IDS.filter(c=>!taken.has(c)&&!GUEST_ONLY.includes(c)),k=Math.random()*(free.length+1)|0;
   if(k<free.length){CAST[r]=free[k];taken.add(free[k])}}
  for(const c of CAST_IDS.filter(c=>!taken.has(c)&&!NO_GUEST.includes(c)).sort(()=>Math.random()-.5)){taken.add(c);CAST.guest.push(c)}window.__CAST=CAST}// 손님 자리(8)보다 많으면 뒤가 빠지므로 섞음(미도리 2026-12-17)
@@ -690,9 +691,11 @@ function seatGuest(i,g){seats[i]=g;g.seat=i;const a=SEAT_A[i],f=g.fig;f.visible=
 // drink bar seats (left, right of Kay's middle stool)
 const BAR={x:0,z:-17.2},BAR_X=[-1.2,1.2];let barSeats=[null,null];
 function seatBar(i,g){barSeats[i]=g;g.seat='bar'+i;const f=g.fig;f.visible=true;f.position.set(BAR.x+BAR_X[i],-.05,BAR.z);f.rotation.y=Math.PI;f.play('sit',1)}
-function pickRoam(ok){const c=ok?roam.filter(ok):roam;return c[Math.random()*c.length|0]}
-// 블랙잭 손님은 이 9명만(미도리는 같은 날 사용자 "미도리 추가", 딜러가 아닐 때. 2026-12-19 카지노대사수정 사용자 "블랙잭손님으로 올수있는인물 블랙레이, 세리나, 딥다크, 베스, 오크, 픽시, 유진, 네이비스 그외 손님이나 다른 캐릭터는 불가")
-const BJ_GUEST=['blackred','ember','deepdark','bess','oak','pixie','eugene','navis','midori'],bjOK=g=>BJ_GUEST.includes(g.ch);
+// 로비를 걷던 손님이 눈앞에서 사라져 의자에 나타나지 않게, 화면에 안 보이는 손님을 부름(any면 보이는 손님이라도)
+const _rv=new THREE.Vector3();function onScreen(f){return[.2,1,1.7].some(y=>{_rv.set(f.position.x,y,f.position.z).project(cam);return _rv.z<1&&Math.abs(_rv.x)<1.15&&Math.abs(_rv.y)<1.1})}
+function pickRoam(ok,any){const a=ok?roam.filter(ok):roam,h=a.filter(g=>!onScreen(g.fig)),c=h.length||!any?h:a;return c[Math.random()*c.length|0]}
+// 블랙잭 손님은 이 6명만(2026-12-19 카지노대사수정 사용자가 정한 명단에서, 2026-12-26 딜러로 고정된 미도리·오크·유진이 빠짐)
+const BJ_GUEST=['blackred','ember','deepdark','bess','pixie','navis'],bjOK=g=>BJ_GUEST.includes(g.ch);
 function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null).filter(g=>!roam.includes(g))}
 // first seating: 0-2 guests
 {const n=Math.random()<.5?1:2;let pool=GUESTS.filter(bjOK).sort(()=>Math.random()-.5);
@@ -705,7 +708,29 @@ function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null)
 // the rest walk around or stand at slot machines
 const WP=[[-6,1],[-6,-4],[-6,-10],[6,1],[6,-4],[6,-10],[0,-11],[-3,2],[3,2],[0,-15.6]];
 const SLOT_SPOTS=[];for(const side of[-1,1])for(let i=0;i<7;i++)if(!(side<0&&(i===2||i===3)))SLOT_SPOTS.push([side*(X1-1.7),3-i*3.1,side]);
-function startRoam(g){g.seat=null;const f=g.fig;f.visible=true;f.position.y=0;f.play('idle',1);
+// 로비 길 찾기: 테이블·의자·기둥·음료바·슬롯을 피해 걸어감(전에는 슬롯 앞으로 순간이동하고 테이블 옆에서 최대 3m씩 튀어 손님이 사라져 보였음). 치한·경비(crime.js)도 같이 씀
+const PG=.5,PW=Math.round((X1-X0)/PG)+1,PH=Math.round((Z1-Z0)/PG)+1;let PGRID=null;
+function pBlock(x,z){if(Math.abs(x)>8.55||z>6.3||z<Z0+.8||(Math.abs(x)<3.7&&z<-16.3))return true;
+ for(const t of tables){if(t.vip)continue;const dx=x-t.x,dz=z-t.z,e=Math.hypot(dx,dz);if(dz>=0?e<3.75:e<1.1||(Math.abs(dx)<2.95&&dz>-.45))return true}
+ return PILLARS.some(c=>Math.hypot(x-c.position.x,z-c.position.z)<.65)}
+function pClear(ax,az,bx,bz){const n=Math.ceil(Math.hypot(bx-ax,bz-az)/.15);for(let i=0;i<=n;i++){const k=n?i/n:0;if(pBlock(ax+(bx-ax)*k,az+(bz-az)*k))return false}return true}
+function pNear(x,z){let b=-1,bd=1e9;for(let i=0;i<PGRID.length;i++)if(!PGRID[i]){const d=Math.hypot(X0+i%PW*PG-x,Z0+(i/PW|0)*PG-z);if(d<bd){bd=d;b=i}}return b}
+function findPath(ax,az,bx,bz){if(!PGRID){PGRID=new Uint8Array(PW*PH);for(let i=0;i<PGRID.length;i++)PGRID[i]=pBlock(X0+i%PW*PG,Z0+(i/PW|0)*PG)?1:0}
+ if(pClear(ax,az,bx,bz))return[[bx,bz]];
+ const P=i=>[X0+i%PW*PG,Z0+(i/PW|0)*PG],s=pNear(ax,az),e=pNear(bx,bz),D=new Float32Array(PW*PH).fill(1e9),F=new Int32Array(PW*PH).fill(-1),N=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.42],[1,-1,1.42],[-1,1,1.42],[-1,-1,1.42]];
+ D[e]=0;let q=[e];while(q.length){const nq=[];for(const i of q){const x=i%PW,z=i/PW|0;for(const[a,b,w]of N){const u=x+a,v=z+b;if(u<0||v<0||u>=PW||v>=PH)continue;const j=v*PW+u;if(PGRID[j]||(a&&b&&(PGRID[z*PW+u]||PGRID[v*PW+x])))continue;if(D[i]+w<D[j]-1e-4){D[j]=D[i]+w;F[j]=i;nq.push(j)}}}q=nq}
+ const raw=[];for(let i=s;i>=0;i=F[i])raw.push(P(i));if(!pBlock(bx,bz))raw.push([bx,bz]);
+ const out=[];let c=[ax,az],k=0;if(pBlock(ax,az)){out.push(raw[0]);c=raw[0]}
+ while(k<raw.length){let j=raw.length-1;while(j>k&&!pClear(c[0],c[1],raw[j][0],raw[j][1]))j--;out.push(raw[j]);c=raw[j];k=j+1}
+ return out}
+// 다음에 밟을 자리 {x,z,dx,dz,end}. 목적지가 .5m 넘게 바뀔 때만 길을 다시 찾음
+function pathStep(f,tx,tz,len){let p=f.__path;if(!p||Math.hypot(p.tx-tx,p.tz-tz)>.5||Math.hypot(p.x-f.position.x,p.z-f.position.z)>.3)p=f.__path={tx,tz,pts:findPath(f.position.x,f.position.z,tx,tz)};
+ let x=f.position.x,z=f.position.z,dx=0,dz=0;while(p.pts.length&&len>1e-6){const[a,b]=p.pts[0],ex=a-x,ez=b-z,d=Math.hypot(ex,ez);if(d>1e-6){dx=ex;dz=ez}if(d<=len){x=a;z=b;len-=d;p.pts.shift()}else{x+=ex/d*len;z+=ez/d*len;len=0}}
+ return{x,z,dx,dz,end:!p.pts.length,go(){f.position.x=p.x=x;f.position.z=p.z=z;if(p.pts.length===0)f.__path=null;if(dx||dz)f.rotation.y=Math.atan2(dx,dz)}}}
+// 걸어갈 슬롯 자리: 테이블에 앉아 있을 때는 pickWP처럼 카메라 밖 벽 쪽만
+function pickSlot(g){const k=tableOpen?CUR.kind:'',sd=g.fig.position.x<0?-1:1,c=SLOT_SPOTS.filter(s=>k==='bac'?s[2]>0:k==='hold'?s[2]<0:k==='bar'?s[1]>-12:k?s[2]===sd:true);return c[Math.random()*c.length|0]}
+function startRoam(g){const sat=g.seat!=null;g.seat=null;const f=g.fig;f.visible=true;f.position.y=0;f.__path=null;f.play('idle',1);
+ if(sat){g.mode='walk';g.to=Math.random()<.5?pickSlot(g):pickWP(g);g.wait=0;g.talk=0;if(!roam.includes(g))roam.push(g);return}// 의자에서 일어난 손님은 그 자리에서 걸어 나감
  const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];
  if(Math.random()<.5){g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=4+Math.random()*10}
  else{g.mode='walk';const w=pickWP(g);f.position.set(w[0],0,w[1]);g.to=pickWP(g);g.wait=0}
@@ -720,7 +745,7 @@ const DANCERS=['ember','mayparker','midori','eugene'],DANCE_P=/[?&]dance=1/.test
 // 딜러 춤(2026-12-19 카지노10 사용자 선택 1 "딜러 메이도 카드를 돌리지 않을 때 가끔 춤"): 춤추는 4명이 딜러면 케이가 그 테이블에 앉아 있지 않을 때 15~40초마다 한 번
 function dealerDance(dt){for(const t of tables){const d=t.g.dealer;if(!d||!DANCERS.includes(d.ch)||!d.dance)continue;
  if(d.iH&&!d.dUp&&!d.dancing()){d.iH=0;d.rdY=d.rdBase}   // 뒤돌아 춘 골반춤이 끝나면 다시 앞으로
- if(tableOpen&&CUR.kind===d.kind){if(d.dancing()&&!d.rd)d.stopDance();d.dT=8+Math.random()*10;continue}
+ if(t.vip?vipMode==='comp':tableOpen&&CUR.kind===d.kind){if(d.dancing()&&!d.rd)d.stopDance();d.dT=8+Math.random()*10;continue}
  if(d.dT==null)d.dT=DANCE_P>=1?1:5+Math.random()*20;if(d.dancing()||d.iH||d.dUp||d.rise>0)continue;d.dT-=dt;if(d.dT<0){const hp=Math.random()<.5;if(hp){if(d.rdBase==null)d.rdBase=d.rotation.y;d.rdY=d.rdBase+Math.PI;d.iH=1}d.dance(hp?'hips':'shimmy',8+Math.random()*4);d.dT=15+Math.random()*25}}}   // 반은 어깨 털기, 반은 뒤돌아서 골반춤(일어서는 동안 돎). 2026-12-25 사용자 "골반춤과 반반", "골반춤은 뒤돌아서"
 // 길 막기(2026-12-19 카지노12 사용자 "손님이 케이 길을 막아서면 대사가 나오거나, 춤추는 사람이면 춤추기", "손님말고 캐릭터들만"): 로비에서 돌아다니는 캐릭터(g.ch 있음, 일반 손님 제외)가
 // 케이와 BLOCK_R 안으로 붙으면 케이 쪽을 보고 한마디(BLOCK_LINES, 말풍선 npcBub), DANCERS면 그 자리에서 춤. 손님마다 12~18초에 한 번
@@ -761,15 +786,14 @@ function stepGuests(dt){peopleScale();bjTurn(dt);dealerDance(dt);dealerSit(dt);b
   if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){if(DANCERS.includes(g.ch)&&f.dance&&Math.random()<DANCE_P&&f.dance(null,8+Math.random()*4)){g.mode='dance';f.rotation.y+=Math.PI}else{g.mode='walk';g.to=pickWP(g)}}continue}
   if(g.mode==='dance'){f.play('idle',1);if(!f.dancing||!f.dancing()){g.mode='walk';g.to=pickWP(g)}continue}
   if(g.wait>0){g.wait-=dt;f.play('idle',1);continue}
-  const dx=g.to[0]-f.position.x,dz=g.to[1]-f.position.z,d=Math.hypot(dx,dz);
-  if(d<.2){if(Math.random()<.35){const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=5+Math.random()*10}
+  const d=Math.hypot(g.to[0]-f.position.x,g.to[1]-f.position.z);
+  if(d<.2){if(g.to[2]){g.mode='slot';f.rotation.y=g.to[2]>0?Math.PI/2:-Math.PI/2;g.wait=5+Math.random()*10}
+   else if(Math.random()<.35)g.to=pickSlot(g);// 슬롯 앞까지 걸어가서 섬
    else if(DANCERS.includes(g.ch)&&f.dance&&Math.random()<DANCE_P&&f.dance(null,8+Math.random()*4))g.mode='dance';
    else{g.to=pickWP(g);g.wait=1+Math.random()*3}continue}
-  const sp=Math.min(d,1.5*dt);let nx=f.position.x+dx/d*sp,nz=f.position.z+dz/d*sp;
-  for(const t of tables){const ex=nx-t.x,ez=nz-t.z,e=Math.hypot(ex,ez),r=tBack(t,ex,ez)?1.1:4.2;if(e<r){nx=t.x+ex/e*r;nz=t.z+ez/e*r}}
-  if(Math.abs(nx)<3.6&&nz<-16.4)nz=-16.4;// the bar counter and stools
-  const kx=nx-kay.position.x,kz=nz-kay.position.z,kd=Math.hypot(kx,kz);if(kd<.8){g.wait=.6;continue}
-  f.position.x=nx;f.position.z=nz;f.rotation.y=Math.atan2(dx,dz);f.play('walk',1.1)}
+  const st=pathStep(f,g.to[0],g.to[1],1.5*dt),kd=Math.hypot(st.x-kay.position.x,st.z-kay.position.z);
+  if(kd<.8&&kd<Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)){g.wait=.6;f.__path=null;g.to=pickWP(g);continue}/* 케이가 길을 막으면 다른 곳으로 */
+  st.go();f.play('walk',1.1)}
 }
 // speech bubble over a nearby guest
 let bubG=null,bubTime=0,bubCool=3;const V3=new THREE.Vector3();
@@ -823,7 +847,7 @@ const vc=(lx,y,lz)=>{const p=VW(lx,lz);return[p.x,y,p.z]};
  VB(3.2,.45,1,sm,sx,.225,sz);VB(3.2,.9,.25,sm,sx,.75,sz-.5);for(const s of[-1,1])VB(.25,.65,1,sm,sx+s*1.6,.33,sz);VB(3.3,.06,1.04,goldM,sx,.03,sz);
  const ct=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,20),goldM);VP(ct,sx,.42,sz+1.5);scene.add(ct);
  const cl=new THREE.Mesh(new THREE.CylinderGeometry(.06,.12,.4,8),L(0x2a1a0c));VP(cl,sx,.2,sz+1.5);scene.add(cl)}
-table(VT.x,VT.z,'VIP BLACKJACK',true,null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
+table(VT.x,VT.z,'VIP BLACKJACK',true,CAST.vbj?{ch:CAST.vbj}:null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
 // 2026-12-15: the VIP may be the friend picked for it this visit (CAST.vip, vip.js CAST_VIPS, a kay.js model; stays all visit), else an old VIP as before
 Object.values(CAST_VIPS).forEach(v=>v.cast=1);
 let VIP=CAST.vip?CAST_VIPS[CAST.vip]:(CAST.vipOld&&VIPS.find(v=>v.id===CAST.vipOld))||VIPS[Math.random()*VIPS.length|0],vipWasIn=false;let vipF;if(CAST.vip){vipF=makeKay(scene,{ch:CAST.vip});FIGS.push(vipF)}else{vipF=figure(VIP.file,VIP.sex);vipF.ready.then(()=>vipTint(vipF.model,VIP.skin))}
@@ -1077,7 +1101,7 @@ function soundStart(){if(!soundOn||SND||!window.CasinoSound)return;try{AC=AC||ne
 function soundStop(){if(SND){SND.stop();SND=null}}
 addEventListener('animationstart',e=>{if(SND&&/^deal/.test(e.animationName)){const n=performance.now();if(n-(window._cardT||0)>70){window._cardT=n;SND.card()}}});// card slide sound on every dealt card (2026-12-09)
 addEventListener('pointerdown',soundStart);addEventListener('keydown',soundStart);
-$('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else soundStop()};
+$('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else{soundStop();if(window.SlotSound)SlotSound.stop()}};
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
 // 휴대폰은 화면을 껐다 켜면 누르기 전에는 소리를 다시 못 켜는 일이 있다 → 화면을 누를 때마다 멈춰 있으면 다시 켠다(2026-12-24 사용자 "갑자기 음향이 안 나오는데")
 addEventListener('pointerdown',()=>{if(!soundOn)return;if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}},true);
@@ -1624,15 +1648,15 @@ let hFirst=false;// no one walks off on the first hand after Kay sits down
 function hFill(){const f=hFirst;hFirst=false;for(const i of[0,1,3]){const g=hseats[i];
   if(g&&(g.hstack<BB||!f&&Math.random()<.12)){hgsay(i,pick(g.hstack<BB?GLH.bust:GLH.leave));hseats[i]=null;g.hstack=0;g.hs='';startRoam(g)}
   else if(!g&&Math.random()<.3)hJoin(i)}
- if(!hseats.some(Boolean))hJoin([0,1,3][Math.random()*3|0]);hRenderTags()}
-function hJoin(i){const c=pickRoam();if(!c)return;roam.splice(roam.indexOf(c),1);c.hs='';c.hc='';seatHold(i,c);hgsay(i,pick(GLH.join))}
+ if(!hseats.some(Boolean))hJoin([0,1,3][Math.random()*3|0],1);hRenderTags()}
+function hJoin(i,any){const c=pickRoam(null,any);if(!c)return;roam.splice(roam.indexOf(c),1);c.hs='';c.hc='';seatHold(i,c);hgsay(i,pick(GLH.join))}
 function openHold(){CUR={kind:'hold',T:HOLD_TABLE,ov:'hold'};tableOpen=true;
  roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});const a=HOLD_A[KSEAT];
  kay.position.set(HOLD_TABLE.x+Math.sin(a)*3.1,-.05,HOLD_TABLE.z+Math.cos(a)*3.1);kay.rotation.y=a+Math.PI;kay.play('sit',1);
  if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('hold').style.display='block';holdPillar(false);
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
  // an empty-ish table fills up a little when Kay sits down
- if(hseats.filter(Boolean).length<2){const f=[0,1,3].filter(i=>!hseats[i]);hJoin(f[Math.random()*f.length|0])}
+ if(hseats.filter(Boolean).length<2){const f=[0,1,3].filter(i=>!hseats[i]);hJoin(f[Math.random()*f.length|0],1)}
  hFirst=true;hseats.forEach(g=>{if(g){g.hs='';g.hc=''}});HP=[];hBoard=[];hPot=0;hStreet='';hShow=false;hst='done';$('hResult').style.display='none';hRender();checkBroke()}
 function closeHold(){tableOpen=false;$('hold').style.display='none';holdPillar(true);
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
@@ -1723,23 +1747,23 @@ function slotDraw(m){const g=m.cv.getContext('2d');g.fillStyle='#1a0f08';g.fillR
  g.fillStyle='#ff3d8b';g.fillRect(2,58,164,3);m.m.map.needsUpdate=true}
 function slotWall(dt){for(const m of slots){m.t-=dt;if(m.t>0)continue;m.t=3+Math.random()*7;if(!(tableOpen&&CUR.kind==='slot'&&SLOT_SPOT.m===m))m.r=[slRoll(),slRoll(),slRoll()];slotDraw(m)}}
 let slBet=+(localStorage.getItem('ca-casino-slotbet'))||25,slBusy=false,slRes=[0,1,2],slTm=[];if(!SL_BETS.includes(slBet))slBet=25;
-function slBeep(f,d,type,v,at){if(!soundOn||!AC)return;try{const t=AC.currentTime+(at||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function slSnd(n){if(soundOn&&AC&&window.SlotSound){if(typeof n==='number')SlotSound.win(AC,n);else SlotSound.play(AC,n)}}// casino/slot_sound.js. 숫자면 당첨 배수
 function slotFit(){const k=Math.min(innerWidth/390,innerHeight/844);$('slotS').style.transform='scale('+k+')'}
 addEventListener('resize',slotFit);
 function slotStrip(i,cells){const st=document.querySelectorAll('#slot .slStrip')[i];st.innerHTML=cells.map(c=>'<div>'+slSvg(c)+'</div>').join('');return st}
 function slotUI(){const b=$('slBets');if(!b)return;b.innerHTML=SL_BETS.map((v,i)=>'<button class="'+(v===slBet?'on':'')+'" data-v="'+v+'"'+(slBusy||S.chips<v?' disabled':'')+'>$'+v+'</button>').join('');
- b.querySelectorAll('button').forEach(x=>x.onclick=()=>{slBet=+x.dataset.v;try{localStorage.setItem('ca-casino-slotbet',slBet)}catch(e){}slotUI()});
+ b.querySelectorAll('button').forEach(x=>x.onclick=()=>{slBet=+x.dataset.v;slSnd('bet'+SL_BETS.indexOf(slBet));try{localStorage.setItem('ca-casino-slotbet',slBet)}catch(e){}slotUI()});
  $('slSpin').disabled=slBusy||S.chips<slBet}
 function slotPayTable(){const row=(i,n,txt,x)=>'<div><span>'+Array(n).fill(slSvg(i)).join('')+(txt||'')+'</span><b>×'+x+'</b></div>';
  $('slPay').innerHTML=row(0,3,'',SL_PAY[0])+row(1,3,'',SL_PAY[1])+row(2,3,'',SL_PAY[2])+row(3,3,'',SL_PAY[3])+row(3,2,' &nbsp;ANY TWO',SL_CH2)}
-function openSlot(){const m=SLOT_SPOT.m;if(!m)return;CUR={kind:'slot',T:{x:m.x,z:m.z}};tableOpen=true;
+function openSlot(){const m=SLOT_SPOT.m;if(!m)return;if(soundOn&&window.SlotSound)SlotSound.prep(AC);CUR={kind:'slot',T:{x:m.x,z:m.z}};tableOpen=true;
  kay.position.set(m.side*(X1-1.7),0,m.z);kay.rotation.y=m.side>0?Math.PI/2:-Math.PI/2;kay.play('idle',1);
  bubG=null;$('npcBub').style.display='none';$('slot').style.display='block';slotFit();
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
  slBusy=false;$('slot').classList.remove('win');$('slMsg').textContent='';$('slMsg').style.color='#ffd24a';slRes=m.r.slice();
  for(let i=0;i<3;i++){const st=slotStrip(i,[slRoll(),slRes[i],slRoll()]);st.style.transition='none';st.style.transform='translateY(-1px)'}
  slotPayTable();showChips();slotUI();if(S.chips<SL_BETS[0])checkBroke()}
-function closeSlot(){tableOpen=false;slTm.forEach(clearTimeout);slTm=[];slBusy=false;$('slot').style.display='none';
+function closeSlot(){if(window.SlotSound)SlotSound.stop();slSnd('leave');tableOpen=false;slTm.forEach(clearTimeout);slTm=[];slBusy=false;$('slot').style.display='none';
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
  kay.play('idle',1);yaw=kay.rotation.y;camSnap();resize()}
 $('slLeave').onclick=closeSlot;
@@ -1748,21 +1772,19 @@ function slotSpin(){if(slBusy||!tableOpen||CUR.kind!=='slot')return;if(S.chips<s
  const bet=slBet,r=[slRoll(),slRoll(),slRoll()],prev=slRes;slRes=r;
  for(let i=0;i<3;i++){const n=14+i*7,cells=[slRoll(),r[i],slRoll()];for(let k=0;k<n;k++)cells.push(slRoll());cells.push(slRoll(),prev[i],slRoll());
   const st=slotStrip(i,cells),off=(cells.length-3)*84,d=900+i*450;st.style.transition='none';st.style.transform='translateY('+(-off-1)+'px)';st.offsetHeight;
-  st.style.transition='transform '+d+'ms cubic-bezier(.18,.7,.3,1.04)';st.style.transform='translateY(-1px)';
-  slTm.push(setTimeout(()=>slBeep(180,.09,'square',.08),d-40))}
- for(let k=0;k<16;k++)slBeep(520+(k%4)*60,.03,'triangle',.025,k*.11);
+  st.style.transition='transform '+d+'ms cubic-bezier(.18,.7,.3,1.04)';st.style.transform='translateY(-1px)';}
+ if(window.SlotSound)SlotSound.stop();slSnd('lever');slSnd('spin');/* 릴 소리는 위 멈추는 시간 d에 맞춰 만들어 둠(slot_sound.js REELS) */
  slTm.push(setTimeout(()=>{const x=slPayout(r),win=x*bet;slBusy=false;if(SLOT_SPOT.m){SLOT_SPOT.m.r=r.slice();slotDraw(SLOT_SPOT.m)}
-  if(win){S.chips+=win;save();showChips();$('slot').classList.add('win');$('slMsg').style.color='#ffd24a';$('slMsg').textContent=(x>=50?'JACKPOT!  ':'')+'WIN '+fmt(win);
-   const notes=x>=50?[523,659,784,1047,784,1047,1319]:x>=10?[523,659,784,1047]:[659,784];notes.forEach((f,k)=>slBeep(f,.22,'triangle',.09,k*.12))}
+  if(win){S.chips+=win;save();showChips();$('slot').classList.add('win');$('slMsg').style.color='#ffd24a';$('slMsg').textContent=(x>=50?'JACKPOT!  ':'')+'WIN '+fmt(win);slSnd(x)}
   else{$('slMsg').style.color='#8f84a8';$('slMsg').textContent='TRY AGAIN'}
   slotUI();if(S.chips<SL_BETS[0])slTm.push(setTimeout(checkBroke,700))},900+2*450+120))}
 $('slSpin').onclick=slotSpin;
-function slotKey(e){const k=e.code;if(k==='Escape')closeSlot();else if(k==='Space'||k==='Enter'){e.preventDefault();slotSpin()}else{const n=+k.replace('Digit','');if(n>=1&&n<=3&&!slBusy&&S.chips>=SL_BETS[n-1]){slBet=SL_BETS[n-1];slotUI()}}}
+function slotKey(e){const k=e.code;if(k==='Escape')closeSlot();else if(k==='Space'||k==='Enter'){e.preventDefault();slotSpin()}else{const n=+k.replace('Digit','');if(n>=1&&n<=3&&!slBusy&&S.chips>=SL_BETS[n-1]){slBet=SL_BETS[n-1];slSnd('bet'+(n-1));slotUI()}}}
 
 function barKey(e){const k=e.code,n=+k.replace('Digit','');
  if(k==='Escape')closeBar();else if(n>=1&&n<=DRINKS.length)barOrder(n-1)}
 
 addEventListener('pagehide',save);
 </script>
-<script src="crime.js?v=3"></script>
+<script src="crime.js?v=4"></script>
 </body></html>
