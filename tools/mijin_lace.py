@@ -41,8 +41,10 @@ for m in O['meshes']:
   D=sm(D,SM,((far-.1)/.25).clip(.15,1));y=x+D             # 살에 붙은 점은 조금만, 뜬 점은 많이 고르게(가장자리 톱니·이음 꺾임 막기)
   tg=np.clip(sd,LOW,.35)                                    # 살에서 뜨는 높이는 메이에서 재던 그대로(옆 띠·어깨끈은 메이에서 4~6mm로 붙어 있음. 한꺼번에 MIN으로 띄우면 겨드랑이 아래 띠가 네모나게 떠 보임)
   st=np.zeros(len(x),bool);st[m.get('laceSatin',[])]=True;tg[st]=np.minimum(tg[st],STRAP)   # 새틴 끈(어깨끈)은 살에 더 붙임: 메이에서 어깨 위 1cm까지 떠 있어, 미진 어깨 위로 끈이 고리처럼 솟아 보임
+  hug=np.zeros(len(x),bool)
+  if m['name']=='lacebot' and os.environ.get('HUG'):hug[:]=True;tg=np.minimum(tg,float(os.environ['HUG']))   # 아랫옷을 살에 붙임(마른 몸에서 가랑이 끝·앞판이 떠 틈이 보이는 것 막기, 2026-12-27 미진6)
   for _ in range(10):                                      # 그보다 살에 가까우면 밖으로, 2mm 넘게 더 뜨면(살에 붙던 점만) 안으로
-    dq,q=tq.query(y);h=((y-Q[q])*QN[q]).sum(1);need=(tg-h)*(dq<.8);need=np.where(need>0,need,np.where((need<-.02)&(far<.2),need+.02,0));need=np.where(st&(tg-h<0),tg-h,need);v=need[:,None]*QN[q];y=y+.5*v+.5*sm(v,1)
+    dq,q=tq.query(y);h=((y-Q[q])*QN[q]).sum(1);need=(tg-h)*(dq<.8);need=np.where(need>0,need,np.where((need<-.02)&(far<.2),need+.02,0));need=np.where((st|hug)&(tg-h<0),tg-h,need);v=need[:,None]*QN[q];y=y+.5*v+.5*sm(v,1)
   dq,q=tq.query(y);h=((y-Q[q])*QN[q]).sum(1);print(m['name'],'점',len(y),'살에서 높이 최소 %.3f 중간 %.3f 최대 %.3f'%(h.min(),np.median(h),h.max()),'(메이에서 중간 %.3f)'%np.median(sd))
   W=mix(mW);k4=np.argsort(-W,1)[:,:4];w4=np.take_along_axis(W,k4,1);w4/=w4.sum(1,keepdims=True)
   if os.environ.get('DBG'):np.savez(os.environ['DBG']+m['name'],x=x,y=y,sd=sd,h=h,far=far,dom=np.argmax(W,1),idx=np.array(m['idx']))
