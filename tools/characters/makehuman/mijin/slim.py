@@ -39,12 +39,26 @@ def pm(n,v):return (T(n+('-incr' if v>0 else '-decr'))*abs(v))
 R=json.load(open(MP+'/rigs/standard/rig.game_engine.json'));R=R.get('bones',R)
 bn={x['name']:x for x in d['bones']};ny=np.array(bn['head']['head'])[1];nb=np.array(bn['neck_01']['head'])[1]
 sm=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1))
+hipy=np.array(bn['thigh_l']['head'])[1]
+_,INV=np.unique(P[:N0].round(4),axis=0,return_inverse=True);INV=INV.ravel();NU=INV.max()+1;CN=np.bincount(INV,minlength=NU).astype(float)
+ED=set();g=None   # 원래 네모 면의 모서리
+for l in open(MP+'/3dobjs/base.obj'):
+    if l[:2]=='g ':g=l.split()[1]
+    elif l[:2]=='f ' and g=='body':
+        c=[INV[key[tuple(x.split('/')[:2])]] for x in l.split()[1:]]
+        for i in range(len(c)):ED|={(c[i],c[i-1]),(c[i-1],c[i])}
+ED=np.array([e for e in ED if e[0]!=e[1]]);DG=np.maximum(np.bincount(ED[:,0],minlength=NU),1).astype(float)
 def build(x):
     D=q.get('macro',0)*(T(U+'minweight')-T(U+'averageweight'))+x[0]*T(BR)+pm('torso/measure-underbust-circ',x[1])+pm('torso/measure-waist-circ',x[2])+pm('torso/measure-hips-circ',x[3])+pm('legs/measure-thigh-circ',x[3]*.5)
     for n,w in q.get('t',{}).items():D=D+w*T(n)
     D=D*s;DB=D[SRC];p0=P[:N0]
     ring=(abs(p0[:,1]-(nb+ny)/2)<.25)&(abs(p0[:,0])<.8);Dn=DB[ring].mean(0);Dn[0]=0
     m=sm((p0[:,1]-nb)/(ny-nb))*(abs(p0[:,0])<1.3);DB=DB*(1-m[:,None])+Dn*m[:,None]
+    if q.get('soft'):   # 이동량을 허리~엉덩이에서 이웃과 고르게(골반 옆이 각지지 않게), soft = 횟수
+        w=(sm((p0[:,1]-hipy+.6)/.8)*sm((hipy+3.4-p0[:,1])/.8)*(abs(p0[:,0])<2.2))[:,None];u=np.zeros((NU,3));np.add.at(u,INV,DB);u/=CN[:,None];wu=np.zeros((NU,1));wu[INV]=w
+        for _ in range(q['soft']):
+            a=np.zeros_like(u);np.add.at(a,ED[:,0],u[ED[:,1]]);u=u+wu*.6*(a/DG[:,None]-u)
+        DB=u[INV]
     if len(P)>N0:DB=np.vstack([DB,(DB[PA]+DB[PB])/2])
     N=json.loads(json.dumps(d)) if x is None else {**d,'meshes':[dict(z) for z in d['meshes']],'bones':[dict(z) for z in d['bones']]}
     J={}
@@ -74,7 +88,7 @@ def meas(x):
 x=np.array(q.get('x',[0,0,0,0]),float)
 if q.get('goal'):
     go=np.array(q['goal'],float);Jm=None;best=(9,x)
-    for it in range(5):
+    for it in range(int(q.get("it",5))):
         r=meas(x);e=go-r;print(it,np.round(x,3),np.round(r,1),flush=True)
         if abs(e).max()<best[0]:best=(abs(e).max(),x)
         if best[0]<.12:break
