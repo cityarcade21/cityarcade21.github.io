@@ -36,6 +36,11 @@
 - 아직 없는 것: 표정 목록, Room1009. 세계관(직업·사는 곳·자매 관계)은 이 브랜치 커밋 d1722344·27d96fce에 있고 main에는 아직 없음. 만드는 법은 `tools/characters/makehuman/mijin/README.md`
 - 유진 파일(chars/eugene, tools/…/eugene)은 리아 세션 것이라 고치지 않는다
 
+### 유진 — 유진9, 브랜치 `claude/friendly-pascal-1z1eid` (자세한 값: `tools/characters/makehuman/eugene/README.md` 맨 아래 "CHICAGO 맨투맨 시안")
+- 지금 모습(얼굴 43번·일자 단발·두 손 모음)은 0.665, 카지노는 손님으로만(초록 CHICAGO 맨투맨), 배포 버전은 CHANGELOG 맨 아래
+- 하던 일: 초록 CHICAGO 맨투맨 옷 시안(게임에는 아직 안 넣음). 사용자 마지막 결정 = 짧게, 허리에서 밴딩, 하체는 드러나게. 짧은 시안은 아직 못 보냄
+- 답 못 받은 질문: 표정 14개를 새 얼굴로 다시 볼지, 댄스에 유진을 다시 넣을지, Room1009 무작위 등장, 다른 인물과의 관계
+
 ### 어려운 일 — 페이블38 (보관: "페이블37 → 페이블38", "페이블37", "페이블36 인수인계")
 - 받는 곳은 CLAUDE.md에 적힌 세션. 브랜치 `claude/dance-poke-fable36`
 - 카지노 배경음악 건은 끝남(0.647, CHANGELOG "페이블38")
