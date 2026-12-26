@@ -63,7 +63,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
     const bodyN=Mo.meshes.find(m=>m.name==='body').pos.length;let bg=null;root.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position.count===bodyN)bg=o.geometry});
     if(bg){try{C[w].mo=Mouth.setup(Mo,bg,K.B.head,{id:CH[w]})}catch(e){(window.__merr=window.__merr||[]).push(w+':'+e.message)}}
   }
-  window.requestAnimationFrame=()=>0;
+  window.__C=C;window.requestAnimationFrame=()=>0;
   const r=window.__R;r.setSize(W,H,false);const cam=new T.PerspectiveCamera(42,W/H,.05,200);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const SM={};for(const x of SCR)if(x.n)SM[x.n]=x;

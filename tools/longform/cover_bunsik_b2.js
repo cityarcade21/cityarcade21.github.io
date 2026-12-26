@@ -1,6 +1,6 @@
 // 분식집 B판 릴스 커버 시안 2차 8가지(1차 D처럼 궁금하게, 한글 아래 영어): COVER=tools/longform/cover_bunsik_b2.js REEL=1 PICK=ABCDEFGH node tools/longform/render5b.js <timeline.json> <글꼴> <저장>
 // 글자는 y 340~740, x 90~990 (프로필 3:4 잘림 안). 작은 줄(흰색) + 큰 줄(색) + 영어
-const setup=S=>{for(const o of S.sign)o.visible=false};
+const setup=S=>{for(const o of S.sign)o.visible=false;const w=window.__C.p.K.wand;if(w)w.visible=false};   // 요술봉 별이 카운터를 뚫고 노랗게 비쳐서 숨김
 const T=(a,b,en,col)=>new Function('g','W','H',`const A=${JSON.stringify([a,b,en,col])};g.textAlign='center';g.lineJoin='round';
 const st=(t,y,z,c,mw)=>{g.font='900 '+z+'px KR';const w=g.measureText(t).width;if(w>mw){z=Math.floor(z*mw/w);g.font='900 '+z+'px KR'}g.lineWidth=Math.max(10,z*.16);g.strokeStyle='#1d0f14';g.strokeText(t,W/2,y);g.fillStyle=c;g.fillText(t,W/2,y)};
 st(A[0],425,96,'#ffffff',860);st(A[1],612,200,A[3],860);st(A[2],708,58,'#ffffff',860);`);

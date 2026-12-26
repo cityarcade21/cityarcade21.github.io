@@ -83,7 +83,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
   Object.assign(CAMS,{open:[[0,1.6,6.0],[0,1.08,.5],58],staff:[[.14,1.6,4.7],[.14,1.26,0],55],enter:[[-3.9,1.65,3.6],[1.6,1.05,1.0],62],main:[[-3.95,1.65,3.75],[.05,1.12,.9],59],guest:[[.08,1.66,-1.12],[.08,1.3,1.8],66]});
   // 걷는 길: 문(x 4.9) → 자리. [시작 초, 도착 초, 시작 x, 시작 z]
   const T_IN=(tl.L.find(e=>e.act&&!e.who)||{t:9}).t,WALK={k:[T_IN-.2,T_IN+4.75,4.75,1.9],r:[T_IN-.2,T_IN+4.9,5.7,1.95]};
-  const wAt=(w,t)=>{const q=WALK[w];if(!q)return null;const [px,pz]=POS[w],D=Math.hypot(px-q[2],pz-q[3]),T1=q[1]-q[0],a=.5,v=D/(T1-a/2),u=t-q[0];if(u<=0)return {x:q[2],z:q[3],v:0,in:false};let sd=u<T1-a?v*u:u<T1?v*(T1-a)+v*(u-T1+a)-v*(u-T1+a)**2/(2*a):D;const f=Math.min(1,sd/D),sp=u<T1-a?v:u<T1?v*(1-(u-T1+a)/a):0;return {x:q[2]+(px-q[2])*f,z:q[3]+(pz-q[3])*f,v:sp,in:true,dir:Math.atan2(px-q[2],pz-q[3]),u:u-T1}};
+  const wAt=(w,t)=>{const q=WALK[w];if(!q)return null;const [px,pz]=POS[w],D=Math.hypot(px-q[2],pz-q[3]),T1=q[1]-q[0],a=.5,v=D/(T1-a/2),u=t-q[0];if(u<=0)return {x:q[2],z:q[3],v:0,d:0,in:false};let sd=u<T1-a?v*u:u<T1?v*(T1-a)+v*(u-T1+a)-v*(u-T1+a)**2/(2*a):D;const f=Math.min(1,sd/D),sp=u<T1-a?v:u<T1?v*(1-(u-T1+a)/a):0;return {x:q[2]+(px-q[2])*f,z:q[3]+(pz-q[3])*f,v:sp,d:sd,in:true,dir:Math.atan2(px-q[2],pz-q[3]),u:u-T1}};
   const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
   const wp=(w,bn)=>{const v=new T.Vector3();C[w].K.B[bn].getWorldPosition(v);return v};
   for(const w of WS){C[w].root.updateMatrixWorld(true);C[w].hp0=wp(w,'head')}
@@ -100,7 +100,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
     WS.forEach((w,i)=>{const c=C[w];const staffOnly=cur.cam==='open'||cur.cam==='staff',wk0=wAt(w,t);c.root.visible=vis.includes(w)&&!(staffOnly&&!'bpn'.includes(w))&&!(cur.cam==='guest'&&'bpn'.includes(w))&&!(wk0&&!wk0.in);if(!vis.includes(w))return;
       if(c.py0===undefined){c.py0=c.K.B.pelvis.position.y;c.m=0}
       if(wk0){c.root.position.x=wk0.x;c.root.position.z=wk0.z;const y1=POS[w][2]*Math.PI/180,f=sm(-.45,.35,wk0.u??-9),d0=Math.atan2(Math.sin(y1-wk0.dir),Math.cos(y1-wk0.dir));if(wk0.in){c.yaw=wk0.dir+d0*f;c.root.rotation.y=c.yaw}
-        c.m=Math.min(1,wk0.v/.7);for(const n in c.base)c.K.B[n].quaternion.copy(c.base[n]);kayModel.ch=CH[w];kayWalk(c.K,dt,wk0.v)}
+        c.m=Math.min(1,wk0.v/.7);for(const n in c.base)c.K.B[n].quaternion.copy(c.base[n]);kayModel.ch=CH[w];c.K.ph=wk0.d/1.5*6.2832;kayWalk(c.K,dt,wk0.v)}
       const wq={},wy=c.K.B.pelvis.position.y;if(c.m>0)for(const n in c.base)wq[n]=c.K.B[n].quaternion.clone();
       for(const n in c.base)c.K.B[n].quaternion.copy(c.base[n]);if(c.m>0)for(const n in wq)c.K.B[n].quaternion.slerp(wq[n],c.m);if(wk0)c.K.B.pelvis.position.y=c.py0+(wy-c.py0)*c.m;
       c.root.updateMatrixWorld(true);if(wk0)c.hp0=wp(w,'head');
