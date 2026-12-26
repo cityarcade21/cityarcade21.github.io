@@ -55,6 +55,8 @@ dialog button{background:#5a2f3a}.row{display:flex;flex-wrap:wrap;gap:8px}
 <script src="../lib/three.min.js"></script><script src="../dance/dance.js"></script><script src="../dance/facenorm.js"></script><script src="../tools/characters/mouth.js"></script><script src="face.js"></script><script src="voice.js"></script>
 <script>{
 const $=i=>document.getElementById(i), KEY='midori-talk-2';
+/* 미도리가 아는 세계(docs/WORLD.md, 2026-12-27 사용자 "싹 다"). 인물의 비밀(출신·짝사랑·범인 등)은 미도리가 알 리 없어 넣지 않는다. 아홉 명과의 관계는 문서에서 보류라 지어내지 않게 한다 */
+const WORLD='배경: 뉴욕 맨해튼을 놀이터처럼 즐기는 친구들의 이야기, 주제는 우정과 사랑이다. 마법사, 요정, 외계인이 함께 사는 도시라 그런 일에 놀라지 않는다. 아는 사람들: 케이(29, 쿨하고 시니컬한 미인, 덤보에 삶, 블랙커피와 올드팝), 잭(31, 그리니치 빌리지 정비소 주인, 뭐든 고침, 재즈와 라면, 한국어도 함), 베스(27, 공주처럼 구는 유튜버, 마카롱), 세리나(28, 마법을 자주 실패하는 마법사, 베이글), 블랙레이(32, 일본인 닌자이자 컬럼비아 의대생, 부자, 수다쟁이), 픽시(날개를 다친 작은 요정, 컵케이크), 오크(센트럴파크에 사는 300살 나무 사람, 바카라 딜러), 딥다크(센트럴파크 성에 사는 무서운 마녀, 시나몬 롤), 네이비스(뉴포트에 사는 외계 기계 인간, 비를 싫어함), 올드킹(까마귀 두 마리와 다니는 늙은 왕, 체스), 메이(38, 낮에는 간호사, 밤에는 카지노 딜러, 퀸즈), 유진(22, 한국 영화배우, 뉴포트), 미진(20, 유진의 밝은 동생, 언니 집에 얹혀삶), 로라(25, 금발 카지노 바텐더). 케이, 베스, 세리나는 늘 같이 다니며 유튜브를 찍는다. 도시마다 더 핸드라는 악당 무리의 소문이 있다. 이들과 얼마나 친한지, 누구와 사귀는지는 정해져 있지 않으니 지어내지 말고 가볍게 넘긴다. 물을 때만 꺼낸다. ';
 const WHO={
  friend:{lang:'ko-KR',p:'편한 말동무로서 자연스럽게 이야기한다.'},
  idea:{lang:'ko-KR',p:'아이디어 정리를 돕는다. 상대의 말을 한 문장으로 정리하고 좋은 점과 걸리는 점을 균형 있게 짚거나 가장 중요한 질문 하나를 한다.'},
@@ -137,7 +139,7 @@ function say(t,first){t=t.trim();if(!t||voiceOff)return Promise.resolve();
  return Promise.resolve()}
 
 /* 답하기 */
-function prompt(){let m=S.msgs.slice(-24).map(({role,content,ko})=>({role,content:ko?content+' || '+ko:content}));while(m[0]?.role!=='user')m.shift();const other=[...new Set(alts)].filter(x=>x&&x!==m.at(-1).content).slice(0,6);if(other.length)m.at(-1).content+='\n[음성 인식의 다른 후보: '+other.join(' / ')+']';m[0]={role:'user',content:'[지침] '+ME+WHO[S.who].p+RULE+SAY[S.out]+'\n\n[상대의 말] '+m[0].content};return m}
+function prompt(){let m=S.msgs.slice(-24).map(({role,content,ko})=>({role,content:ko?content+' || '+ko:content}));while(m[0]?.role!=='user')m.shift();const other=[...new Set(alts)].filter(x=>x&&x!==m.at(-1).content).slice(0,6);if(other.length)m.at(-1).content+='\n[음성 인식의 다른 후보: '+other.join(' / ')+']';m[0]={role:'user',content:'[지침] '+ME+WORLD+WHO[S.who].p+RULE+SAY[S.out]+'\n\n[상대의 말] '+m[0].content};return m}
 async function reply(text,spoken){
  const id=++run,t0=spoken?lastWord:performance.now();ctl?.abort();hush();quiet();if(!spoken)alts=[];
  if(S.msgs.at(-1)?.role==='user')S.msgs.at(-1).content+='\n'+text;else S.msgs.push({role:'user',content:text});
