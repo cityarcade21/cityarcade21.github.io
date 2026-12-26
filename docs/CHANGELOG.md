@@ -2062,3 +2062,4 @@
 - 2026-12-26 카지노 슬롯(LUCKY 7) 소리(사용자 "각 버튼소리 돌아가는소리 당첨된소리"): 새 파일 casino/slot_sound.js — 베팅 3개·SPIN·LEAVE 버튼, 릴은 전자 슬롯 멜로디와 멈출 때 띵(사용자 선택 B), 당첨은 배수(2·5·10·20·50)마다 다름. 예전 삑 소리(slBeep) 뺌. 릴 멈추는 시간을 바꾸면 slot_sound.js REELS도 바꿀 것
 - 배포 0.669: claude/sweet-shannon-x2s4oj (카지노 슬롯 LUCKY 7 버튼·릴·당첨 소리, slot_sound.js?v=2). 사용자 "나머진시안대로다넣어줘 / 직접배포"로 카지노18 세션이 main에 바로 올림
 - 2026-12-26 문서: 어려운 일 받는 세션을 페이블37에서 페이블38(session_01CejgdCCW8beFruXbkVkxjc)로 바꿈(CLAUDE.md·HANDOFF.md). 게임 변경 없음
+- 2026-12-26 카지노 슬롯: 릴 소리를 아주 조용하게(사용자 선택 D) — 도는 동안 무음, 멈출 때만 작게 톡. slot_sound.js?v=3
