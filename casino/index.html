@@ -265,6 +265,9 @@ body.fp #bHands{top:38%}
 #ttl .carpet{position:absolute;bottom:-400px;left:50%;width:140px;margin-left:-70px;height:580px;background:linear-gradient(#b0102a,#e0203a 180px);clip-path:polygon(20% 0,80% 0,100% 31%,100% 100%,0 100%,0 31%)}
 #ttl .rope{position:absolute;bottom:200px;width:60px;height:4px;background:#d02040;border-radius:2px}
 #ttl .post{position:absolute;bottom:170px;width:6px;height:36px;background:#e8c050;border-radius:3px}
+/* 문 앞 미도리(2026-12-27 사용자 시안 A): 빨간 의자에 앉아 하트 A 카드를 두 팔로 껴안음. 그림은 casino/door_midori.webp(정지 그림), 발끝이 무대 y=650에 닿게 */
+#ttl .mid{position:absolute;left:50%;bottom:194px;width:104px;height:278px;margin-left:-52px;pointer-events:none;filter:brightness(.95) saturate(.95) drop-shadow(0 2px 3px #0005)}
+#ttl .midsh{position:absolute;left:50%;bottom:189px;width:110px;height:11px;margin-left:-55px;border-radius:50%;background:#0007;filter:blur(4px)}
 #ttl .tchips{position:absolute;top:54px;left:50%;transform:translateX(-50%);font:800 14px Inter;background:#000a;border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;color:#ffd24a;white-space:nowrap}
 #ttlGo{position:absolute;left:50%;margin-left:-125px;bottom:92px;width:250px;padding:18px 0;border:0;border-radius:16px;font:400 28px Bungee;color:#2a1400;cursor:pointer;
  background:linear-gradient(#ffe680,#ffb800);box-shadow:0 0 0 3px #fff6 inset,0 0 30px #ffb80099,0 6px 0 #a06800;letter-spacing:2px}
@@ -280,6 +283,7 @@ body.fp #bHands{top:38%}
  <div class="street"></div><div class="carpet"></div>
  <div class="post" style="left:100px"></div><div class="rope" style="left:104px"></div><div class="post" style="left:162px"></div>
  <div class="post" style="right:100px"></div><div class="rope" style="right:104px"></div><div class="post" style="right:162px"></div>
+ <div class="midsh"></div><img class="mid" src="door_midori.webp" alt="" draggable="false">
  <div class="tchips" id="ttlChips"></div>
  <button id="ttlGo" type="button">ENTER</button><div class="hint" id="ttlHint">TAP ENTER · FULL SCREEN</div><div class="ios" id="ttlIos" hidden>On iPhone: Share → Add to Home Screen<br>to play in full screen</div>
 </div></div>
