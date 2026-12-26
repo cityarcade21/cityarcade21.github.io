@@ -109,7 +109,7 @@ for m in O['meshes']:
         P0,U0=P.copy(),U.copy()
         for a_,(s_,b_) in mv.items():P[a_]=P0[a_]+s_*(P0[b_]-P0[a_]);U[a_]=U0[a_]+s_*(U0[b_]-U0[a_])
         P,U,F,SI,SW=keep(P,U,F,SI,SW,~ab);big=big[~ab];nold=off=len(P);print('윗선: 가운데 높이 y %.2f(컵 아래 %.2f, 꼭대기 %.2f), 잘라 낸 점 %d'%(yg,cl,ya,ab.sum()))
-        C=P[big];cl=C[:,1].min();ylo=cl-.12;zc=BP[TOR&(BP[:,1]>ylo)&(BP[:,1]<ylo+.6),2].mean();HS=.38*np.ptp(C[:,1])   # HS: 옆 날개 높이(컵 높이의 38%, 사용자가 그은 선: 컵 바깥 아래 모서리 높이에서 평평하게)
+        C=P[big];cl=C[:,1].min();ylo=cl-.15;zc=BP[TOR&(BP[:,1]>ylo)&(BP[:,1]<ylo+.6),2].mean();HS=.38*np.ptp(C[:,1])   # HS: 옆 날개 높이(컵 높이의 38%, 사용자가 그은 선: 컵 바깥 아래 모서리 높이에서 평평하게)
         th=np.degrees(np.arctan2(C[:,0],C[:,2]-zc));bins=np.arange(-180,181,3.);cm_=np.full(len(bins),np.nan);to=np.percentile(np.abs(th),99)   # to: 컵 바깥 끝 각도
         for k,b in enumerate(bins):   # 위 가장자리: 컵 아래 테두리를 따라가다 컵 바깥쪽에서는 컵 옆선을 타고 올라감(옆을 채움) → 등으로 가며 낮아짐
             s=np.abs(th-b)<2.5;a=abs(b)
@@ -119,7 +119,7 @@ for m in O['meshes']:
             elif a>=165:cm_[k]=ylo+.5
         yb=ylo+.5
         ok=~np.isnan(cm_);topy=np.interp(bins,bins[ok],cm_[ok]);topy=np.convolve(np.pad(topy,4,mode='edge'),np.ones(9)/9,'valid');topy=np.maximum(topy,ylo+.16)
-        rf,Rm=radius(zc,ylo,topy.max());nu,nv=96,12;KS=min(1,.88/(np.pi*Rm/SC),.178/((topy.max()-ylo)/SC));m['laceBandK']=round(float(KS),4)   # 띠 그림은 KS배로 줄여 빈 자리(v 0~.19, .81~1)에 넣음
+        rf,Rm=radius(zc,ylo,topy.max());nu,nv=96,12;KS=min(1,.88/(np.pi*Rm/SC),.178/((topy.max()-ylo)/SC));m['laceBandK']=round(float(KS),4);m['laceBandInfo']={'v0':[.006,.816],'s':round(float(SC/KS),5),'zc':round(float(zc),4),'to':round(float(to),2),'ylo':round(float(ylo),4),'bins':bins.tolist(),'topy':[round(float(x),4) for x in topy]}   # laceBandInfo: 그림 그릴 때 띠 아래 물결·컵 아래 와이어 선·리본 자리를 찾는 값. 띠 그림은 KS배로 줄여 빈 자리(v 0~.19, .81~1)에 넣음
         for sg,v0 in((1,.006),(-1,.816)):
             t=np.linspace(0,np.pi,nu+1);ty=np.interp(np.degrees(t)*sg,bins,topy);pp=[];uu=[]
             for i in range(nu+1):

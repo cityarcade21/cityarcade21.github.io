@@ -9,7 +9,7 @@ import json,sys,math,numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 from scipy import ndimage
 from scipy.spatial import cKDTree
-SRC,OUT=sys.argv[1:3];N=2048;L0=1.25;A=.32;TW=5.6;AV=.17;AL=.46   # AV 비치는 곳 천 불투명도, AL 안감 댄 곳(컵 가운데·팬티 가운데와 가랑이)
+SRC,OUT=sys.argv[1:3];N=2048;L0=1.25;A=.32;TW=5.6;AV=.17;AL=.46;WK=.5   # AV 비치는 곳 천 불투명도, AL 안감 댄 곳(컵 가운데·팬티 가운데와 가랑이)
 BASE=np.array([112,110,117.]);CORD=np.array([178,176,184.]);SATIN=np.array([138,136,144.])
 def tile(T=384,k=3):   # 무늬 한 칸: 높이(0 바탕, .45 채움, .6 잔줄, 1 굵은 테두리 실)
     t=Image.new('L',(T*k,T*k),0);d=ImageDraw.Draw(t);FILL,HAT,CD=110,160,255;W=max(2,int(k*1.3))
@@ -78,8 +78,9 @@ def bow(col,al,H,cx,cy,s):   # 작은 새틴 리본(가로 약 3.2s)
     d.ellipse([c-u*.36,c-u*.36,c+u*.36,c+u*.36],fill=255);h.ellipse([c-u*.36,c-u*.36,c+u*.36,c+u*.36],fill=255,outline=40,width=2*k)
     m=np.array(im.resize((2*R,2*R),Image.LANCZOS))>128;hh=np.array(hm.resize((2*R,2*R),Image.LANCZOS))/255.
     y0,x0=int(cy)-R,int(cx)-R
-    if y0<0 or x0<0 or y0+2*R>N or x0+2*R>N:return
-    sl=(slice(y0,y0+2*R),slice(x0,x0+2*R));H[sl][m]=hh[m];BW[sl]|=m;al[sl]|=m
+    a0,b0=max(0,-y0),max(0,-x0);a1,b1=min(2*R,N-y0),min(2*R,N-x0)   # 그림 가장자리에 걸치면 잘라서
+    if a1<=a0 or b1<=b0:return
+    m=m[a0:a1,b0:b1];hh=hh[a0:a1,b0:b1];sl=(slice(y0+a0,y0+a1),slice(x0+b0,x0+b1));H[sl][m]=hh[m];BW[sl]|=m;al[sl]|=m
 D=json.load(open(SRC))
 for m in D['meshes']:
     if m['name'] in('skin','heels'):continue
@@ -120,19 +121,22 @@ for m in D['meshes']:
         yi=Image.new('F',(N,N),1e9);dy=ImageDraw.Draw(yi)   # 그림 칸마다 실제 높이: 면마다 칠함(가까운 점으로 찾으면 그림에서 맞닿은 앞 조각 허리와 뒤 조각 가랑이 끝이 섞여 가랑이 끝에 허리 물결 띠가 그려짐)
         for f in F:v_=float(P[f,1].mean());dy.polygon([tuple(px[i]) for i in f],fill=v_,outline=v_)
         yq0=np.array(yi);TH&=yq0>P[:,1].min()+.6
-    SP=[];ST=[];SA=[]
+    SP=[];ST=[];SA=[];SQ=[]
     for ch in loops:
         seg=[(px[a],px[b]) for a,b in ch];ln=[np.linalg.norm(q-p) for p,q in seg];tot=sum(ln)
         if tot<Lp*2:continue
         n=max(1,round(tot/Lp));Lq=tot/n;s=0
-        for (p,q),l in zip(seg,ln):
+        for (p,q),l,(a_,b_) in zip(seg,ln,ch):
             k_=max(1,int(l/1.5))
-            for j in range(k_):u=j/k_;SP.append(p+(q-p)*u);ST.append(((s+l*u)/Lq)%1);SA.append(s+l*u)
+            for j in range(k_):u=j/k_;SP.append(p+(q-p)*u);ST.append(((s+l*u)/Lq)%1);SA.append(s+l*u);SQ.append(P[a_]+(P[b_]-P[a_])*u)
             s+=l
     SP=np.array(SP);ST=np.array(ST);SA=np.array(SA);tr=cKDTree(SP)
     yy,xx=np.nonzero(M);dd,ii=tr.query(np.stack([xx+.5,yy+.5],1))
     Dm=np.full((N,N),1e9);Dm[yy,xx]=dd;Tm=np.zeros((N,N));Tm[yy,xx]=ST[ii];Sa=np.zeros((N,N));Sa[yy,xx]=SA[ii]
-    cut=Ap*(1-np.sin(np.pi*Tm));band=Lp*.62;v=Dm;vc=Dm-cut;uu=(Tm-.5)*Lp
+    BI=m.get('laceBandInfo');Wm=np.zeros((N,N),bool)   # Wm: 가장 가까운 가장자리가 컵 아래(밑띠와 맞닿은 와이어 자리)인 칸
+    if BI:
+        SQ=np.array(SQ);thq=np.degrees(np.arctan2(SQ[:,0],SQ[:,2]-BI['zc']));wq=(SQ[:,1]<np.interp(thq,BI['bins'],BI['topy'])+.04)&(np.abs(thq)<BI['to']+4);Wm[yy,xx]=wq[ii]
+    cut=Ap*(1-np.sin(np.pi*Tm));cut[Wm]=0;band=Lp*.62;v=Dm;vc=Dm-cut;uu=(Tm-.5)*Lp
     Y,X=np.mgrid[0:N,0:N].astype(float)
     # ── 안쪽: 육각 그물 + 무늬 (높이 H)
     H=np.where(hexnet(X,Y,C(.2),C(.028)),.3,0.)
@@ -145,25 +149,44 @@ for m in D['meshes']:
         eb=ed/KB;hb_[eb<C(.07)]=1;hb_[np.abs(eb-C(.17))<C(.025)]=.8;hb_[(np.abs(eb-C(.3))<C(.02))&(((X+Y)/KB%C(.16))<C(.09))]=.9
         H[BM]=hb_[BM]
     # ── 가장자리 띠(뚫린 레이스)
-    r=np.hypot(uu,v-band);ang=np.arctan2(band-v,uu)   # 부채꼴 중심 = 띠 안쪽 줄 위, 칸 가운데
-    solid=np.zeros((N,N),bool);hb=np.zeros((N,N))
-    def put(msk,h):
-        solid[msk]=True;hb[msk]=np.maximum(hb[msk],h)
-    put((vc>=0)&(vc<C(.055)),1)                                             # 물결 테두리 굵은 실
-    put((vc>=C(.15))&(vc<C(.19)),.8)                                        # 그 안 둘째 줄
-    put((vc>=C(.05))&(vc<C(.15))&((Sa%C(.11))<C(.045)),.7)                  # 두 줄 사이 사다리 살
-    put(((r%C(.21))<C(.075))&(r>C(.1))&(vc>=C(.19)),.75)                    # 부채꼴 고리
-    put((np.abs(((ang/math.pi*8)%1)-.5)*(math.pi/8)*r<C(.032))&(r>C(.1))&(vc>=C(.19)),.75)   # 부채꼴 살
-    put(r<C(.13),1);                                                         # 부채꼴 가운데 단추
-    put(np.abs(v-band)<C(.035),1);put(np.abs(v-band-C(.075))<C(.022),.8)    # 띠 안쪽 두 줄
-    bd=(v>band+C(.1))&(v<band+C(.32))                                       # 구멍 줄(비딩)
-    bh=np.hypot((Sa%C(.24))-C(.12),v-band-C(.21))<C(.062)
-    put(bd&~bh,.55);put(bd&(np.abs(np.hypot((Sa%C(.24))-C(.12),v-band-C(.21))-C(.075))<C(.016)),.9)
-    put(np.abs(v-band-C(.34))<C(.022),.9)
-    st=(np.abs(v-band-C(.44))<C(.018))&((Sa%C(.2))<C(.12));                 # 바느질 땀
-    inb=TH&(v<band+C(.33))
-    H[inb]=hb[inb];H[TH&st]=1
+    def edgepat(v,vc,uu,Sa):   # 물결 가장자리 띠 무늬(v 가장자리에서 거리, vc 물결 깎은 뒤 거리, uu 물결 칸 안 가로 자리, Sa 가장자리 따라 간 길이) → 실 있는 곳·실 높이·바느질 땀
+        r=np.hypot(uu,v-band);ang=np.arctan2(band-v,uu)   # 부채꼴 중심 = 띠 안쪽 줄 위, 칸 가운데
+        solid=np.zeros((N,N),bool);hb=np.zeros((N,N))
+        def put(msk,h):
+            solid[msk]=True;hb[msk]=np.maximum(hb[msk],h)
+        put((vc>=0)&(vc<C(.055)),1)                                             # 물결 테두리 굵은 실
+        put((vc>=C(.15))&(vc<C(.19)),.8)                                        # 그 안 둘째 줄
+        put((vc>=C(.05))&(vc<C(.15))&((Sa%C(.11))<C(.045)),.7)                  # 두 줄 사이 사다리 살
+        put(((r%C(.21))<C(.075))&(r>C(.1))&(vc>=C(.19)),.75)                    # 부채꼴 고리
+        put((np.abs(((ang/math.pi*8)%1)-.5)*(math.pi/8)*r<C(.032))&(r>C(.1))&(vc>=C(.19)),.75)   # 부채꼴 살
+        put(r<C(.13),1);                                                         # 부채꼴 가운데 단추
+        put(np.abs(v-band)<C(.035),1);put(np.abs(v-band-C(.075))<C(.022),.8)    # 띠 안쪽 두 줄
+        bd=(v>band+C(.1))&(v<band+C(.32))                                       # 구멍 줄(비딩)
+        bh=np.hypot((Sa%C(.24))-C(.12),v-band-C(.21))<C(.062)
+        put(bd&~bh,.55);put(bd&(np.abs(np.hypot((Sa%C(.24))-C(.12),v-band-C(.21))-C(.075))<C(.016)),.9)
+        put(np.abs(v-band-C(.34))<C(.022),.9)
+        st=(np.abs(v-band-C(.44))<C(.018))&((Sa%C(.2))<C(.12));                 # 바느질 땀
+        return solid,hb,st
+    solid,hb,st=edgepat(v,vc,uu,Sa)
+    inb=TH&(v<band+C(.33))&~Wm
+    H[inb]=hb[inb];H[TH&st&~Wm]=1
     al&=~(inb&~solid)&((vc>=0)|~TH)
+    WZ=np.zeros((N,N),bool)   # 컵 아래 와이어 선: 가슴 아래 둘레(앞에서 본 윤곽보다 조금 앞쪽)를 따라 안쪽→아래→바깥으로 도는 폭 6mm 도톰한 통. 컵 천의 실제 끝은 가슴 밑 접힌 곳에 숨어 안 보이므로 컵 겉에 그림
+    if BI:
+        from scipy.interpolate import LinearNDInterpolator
+        yw,xw=np.nonzero(M&~BM&~SM);Pq=LinearNDInterpolator(px[:nb0],P[:nb0])(np.stack([xw+.5,yw+.5],1));dw=np.full(len(xw),9.);hw=np.ones(len(xw))
+        for sg in(-1,1):
+            cp=P[:nb0][P[:nb0,0]*sg>0];ph=np.radians(np.linspace(208,332,200));dr=np.stack([sg*np.cos(ph),np.sin(ph),np.full(len(ph),WK)],1)
+            ln_=cp[np.argmax(cp@dr.T,0)].copy()
+            for _ in range(30):ln_[1:-1]=(ln_[:-2]+2*ln_[1:-1]+ln_[2:])/4
+            s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(ln_,axis=0),axis=1))];si=np.linspace(0,s_[-1],1500);ln_=np.stack([np.interp(si,s_,ln_[:,k]) for k in range(3)],1)
+            q=(Pq[:,0]*sg>0)&~np.isnan(Pq[:,0]);dq,iq=cKDTree(ln_).query(Pq[q]);dw[q]=dq;hw[q]=.03*np.clip(np.minimum(iq,1499-iq)/270,.02,1)**.6   # 양 끝은 가늘어지며 사라짐(옆으로 올라가는 쪽은 보는 방향마다 자리가 달라 그리지 않음)
+        ws=dw<hw;WZ[yw[ws],xw[ws]]=True;tw=dw[ws]/hw[ws];pw=.4+.55*np.cos(np.pi/2*tw);pw[np.abs(tw-.78)<.07]=.1;H[yw[ws],xw[ws]]=pw;al|=WZ
+    BB=np.zeros((N,N),bool)   # 브라 밑띠 아래 가장자리: 컵 위 가장자리와 같은 물결 레이스(띠는 그림에서 곧은 줄이라 그림 자리로 바로 계산)
+    if BI and BM.any():
+        vv=1-(Y+.5)/N;v0=np.where(vv<.5,BI['v0'][0],BI['v0'][1]);hB=(vv-v0)*BI['s']*10/cm;aB=((X+.5)/N-.02)*BI['s']*10/cm
+        LB=Lp;tB=(aB/LB)%1;vcB=hB-Ap*(1-np.sin(np.pi*tB));sB,hbB,stB=edgepat(hB,vcB,(tB-.5)*LB,aB)
+        BB=BM&(hB<band+C(.33));H[BB]=hbB[BB];H[BM&stB]=1;al&=~(BB&~sB)&((vcB>=0)|~BM);solid=solid|(sB&BB);inb=inb|BB
     H[~THK]=.5
     # ── 색: 실 높이 → 밝기, 빛·그늘(왼쪽 위에서 비춤)
     Hs=ndimage.gaussian_filter(H,.9);sh=1+1.2*(Hs-np.roll(np.roll(ndimage.gaussian_filter(H,1.6),3,0),3,1))
@@ -175,6 +198,8 @@ for m in D['meshes']:
         H[SM]=pr;col[SM]=SATIN*.8+(CORD-SATIN*.8)*pr[:,None]
     # ── 리본
     thick_v=THK[np.clip(px[:,1].astype(int),0,N-1),np.clip(px[:,0].astype(int),0,N-1)]
+    if BI:   # 컵 사이(가운데 이음) 위쪽에 작은 리본: 밑띠 두 쪽이 앞 가운데에서 만나므로 쪽마다 반씩 그림
+        for v0 in BI['v0']:bow(col,al,H,.02*N,(1-(v0+(np.interp(0,BI['bins'],BI['topy'])-.1-BI['ylo'])/BI['s']))*N,C(.5))
     if 'bot' in m['name']:
         c=np.where((P[:,2]>0)&(np.abs(P[:,0])<.12)&thick_v)[0]
         if len(c):i=c[np.argmax(P[c,1])];bow(col,al,H,px[i,0],px[i,1]+C(2.0),C(.75))
@@ -192,7 +217,7 @@ for m in D['meshes']:
     if 'bot' in m['name']:
         g=np.clip((P[:,1].min()+.95-yq0)/.35,0,1);lin=np.maximum(lin,g)
     veil=AV+(AL-AV)*lin;af=veil+(1-veil)*np.clip(ndimage.gaussian_filter(H,.7)*2.2,0,1)
-    af[~THK]=1;af[BW]=1;af[inb&solid]=np.maximum(af[inb&solid],.95);af[~al]=0
+    af[~THK]=1;af[BW]=1;af[WZ]=1;af[inb&solid]=np.maximum(af[inb&solid],.95);af[~al]=0
     ia=ndimage.distance_transform_edt(~al,return_indices=True)[1];arr=col.astype(np.uint8)[ia[0],ia[1]]   # 투명 밖 색 번짐 막기
     Image.fromarray(np.dstack([arr,(af*255).astype(np.uint8)])).quantize(160,method=2,dither=Image.Dither.NONE).save(f'{OUT}/lace_{m["name"]}.png',optimize=True)   # 회색 160색 + 반투명(파일 크기 줄이기)
     print(m['name'],'1px=%.3fcm'%cm,'물결 %.1fpx'%Lp,'고리',len(loops),'띠 채움 %.0f%%'%(100*solid[inb&M].mean()))
