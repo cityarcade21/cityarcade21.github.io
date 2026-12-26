@@ -85,7 +85,7 @@ for m in O['meshes']:
     OS=P[sat];P,U,F,SI,SW=keep(P,U,F,SI,SW,kv);big=big[kv];satn=[];nold=len(P);newP=[];newU=[];newF=[];off=nold
     if top:
         # 브라 윗선을 깊게 팜(사용자 그림): 컵 꼭대기(바깥 위)에서 가운데 아래(컵 높이의 PLG)까지 살짝 처진 곡선 위쪽을 잘라 냄. 잘린 가장자리 점은 곡선 위로 옮겨 매끈하게
-        PLG=float(os.environ.get('PLG',.34));PW=float(os.environ.get('PW',1.3));cl=P[big,1].min();Hc=np.ptp(P[big,1]);d=np.full(len(P),-1.)
+        PLG=float(os.environ.get('PLG',.2));PW=float(os.environ.get('PW',1.45));cl=P[big,1].min();Hc=np.ptp(P[big,1]);d=np.full(len(P),-1.)
         for sg in(-1,1):
             ix=np.where(big&(P[:,0]*sg>0))[0];q=P[ix];ia=np.argmax(q[:,1]);xa,ya=abs(q[ia,0]),q[ia,1];yg=cl+PLG*Hc;xg=np.abs(q[np.abs(q[:,1]-yg)<.06,0]).min()
             dd=q[:,1]-(yg+(ya-yg)*np.clip((np.abs(q[:,0])-xg)/(xa-xg),0,1)**PW);dd[np.abs(q[:,0])>=xa]=-1;d[ix]=dd
@@ -98,15 +98,15 @@ for m in O['meshes']:
         P0,U0=P.copy(),U.copy()
         for a_,(s_,b_) in mv.items():P[a_]=P0[a_]+s_*(P0[b_]-P0[a_]);U[a_]=U0[a_]+s_*(U0[b_]-U0[a_])
         P,U,F,SI,SW=keep(P,U,F,SI,SW,~ab);big=big[~ab];nold=off=len(P);print('윗선: 가운데 높이 y %.2f(컵 아래 %.2f, 꼭대기 %.2f), 잘라 낸 점 %d'%(yg,cl,ya,ab.sum()))
-        C=P[big];cl=C[:,1].min();ylo=cl-.12;zc=BP[TOR&(BP[:,1]>ylo)&(BP[:,1]<ylo+.6),2].mean();HS=.52*np.ptp(C[:,1])   # HS: 옆 날개 높이(컵 높이의 52%)
+        C=P[big];cl=C[:,1].min();ylo=cl-.12;zc=BP[TOR&(BP[:,1]>ylo)&(BP[:,1]<ylo+.6),2].mean();HS=.38*np.ptp(C[:,1])   # HS: 옆 날개 높이(컵 높이의 38%, 사용자가 그은 선: 컵 바깥 아래 모서리 높이에서 평평하게)
         th=np.degrees(np.arctan2(C[:,0],C[:,2]-zc));bins=np.arange(-180,181,3.);cm_=np.full(len(bins),np.nan);to=np.percentile(np.abs(th),99)   # to: 컵 바깥 끝 각도
         for k,b in enumerate(bins):   # 위 가장자리: 컵 아래 테두리를 따라가다 컵 바깥쪽에서는 컵 옆선을 타고 올라감(옆을 채움) → 등으로 가며 낮아짐
             s=np.abs(th-b)<2.5;a=abs(b)
             if s.any() and a<=to:cm_[k]=min(C[s,1].min()+.03,cl+.26+(HS-.26)*np.clip((a-(to-30))/30,0,1))
             elif to<a<=to+12:cm_[k]=cl+HS
-            elif a>=165:cm_[k]=ylo+.45
-            elif abs(a-128)<2:cm_[k]=ylo+.8
-        yb=ylo+.45
+            elif a<=135:cm_[k]=cl+HS
+            elif a>=165:cm_[k]=ylo+.5
+        yb=ylo+.5
         ok=~np.isnan(cm_);topy=np.interp(bins,bins[ok],cm_[ok]);topy=np.convolve(np.pad(topy,4,mode='edge'),np.ones(9)/9,'valid');topy=np.maximum(topy,ylo+.16)
         rf,Rm=radius(zc,ylo,topy.max());nu,nv=96,12;KS=min(1,.88/(np.pi*Rm/SC),.178/((topy.max()-ylo)/SC));m['laceBandK']=round(float(KS),4)   # 띠 그림은 KS배로 줄여 빈 자리(v 0~.19, .81~1)에 넣음
         for sg,v0 in((1,.006),(-1,.816)):
@@ -139,13 +139,13 @@ for m in O['meshes']:
             print('어깨끈 %+d: 길이 %.2f, 컵 꼭대기 y %.2f → 등 y %.2f'%(sg,sl[-1],A[1],Bk[1]))
         print('밑띠: 아래 y %.2f, 등 위 y %.2f, 둘레 반지름 %.2f, 그림 길이 %.2f'%(ylo,yb,Rm,np.pi*Rm/SC))
     else:
-        rt=islands(len(P),F);fr=[r for r in np.unique(rt) if P[rt==r,2].mean()>0][0];W_=.24;w0=.07;nu,nv=40,8
+        rt=islands(len(P),F);fr=[r for r in np.unique(rt) if P[rt==r,2].mean()>0][0];W_=.2;w0=.09;nu,nv=40,8
         ya=P[:,1].max();zc=BP[TOR&(BP[:,1]>ya-.5)&(BP[:,1]<ya+.1),2].mean();rf,Rm=radius(zc,ya-.6,ya+.1)
         for sg,u0 in((1,.015),(-1,.895)):
             a=P[rt==fr];b=P[rt!=fr];pf=a[np.argmax(a[:,0]*sg+a[:,1]*.3)];pb=b[np.argmax(b[:,0]*sg+b[:,1]*.3)]
             tf=np.arctan2(pf[0],pf[2]-zc);tb_=np.arctan2(pb[0],pb[2]-zc);pp=[];uu=[]
             for i in range(nu+1):
-                u=i/nu;t=tf+(tb_-tf)*u;yt=pf[1]+(pb[1]-pf[1])*u+.02;w=w0+(W_-w0)*np.sin(np.pi*u)
+                u=i/nu;t=tf+(tb_-tf)*u;yt=pf[1]+(pb[1]-pf[1])*u+.02;e_=np.clip(min(u,1-u)/.12,0,1);w=w0+(W_-w0)*e_*e_*(3-2*e_)   # 폭 2cm로 고르게(사용자가 그은 두 선), 양 끝 12%만 좁아져 앞뒤 조각 모서리에 붙음
                 for j in range(nv+1):pp.append([t,yt-w*j/nv]);uu.append([u0+w*j/nv/SC,.04+abs(t-tf)*Rm/SC])
             pp=np.array(pp);r=rf(pp[:,0],pp[:,1])+MINB;newP.append(np.stack([r*np.sin(pp[:,0]),pp[:,1],zc+r*np.cos(pp[:,0])],1));newU.append(np.array(uu));newF.append(grid(nu,nv)+off);off+=len(pp)
             print('옆 천 %+d: 앞 모서리 y %.2f → 뒤 모서리 y %.2f, 길이 %.2f'%(sg,pf[1],pb[1],abs(tb_-tf)*Rm))
