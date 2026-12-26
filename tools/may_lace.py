@@ -112,8 +112,8 @@ for m in D['meshes']:
         k_=Image.new('L',(N,N),0);d_=ImageDraw.Draw(k_)
         for f in F[sel]:d_.polygon([tuple(px[i]) for i in f],fill=255,outline=255)
         return np.array(k_)>0
-    nb0=m.get('laceBand',[len(P),0])[0];KB=m.get('laceBandK',1);sv=np.zeros(len(P),bool);sv[m.get('laceSatin',[])]=True
-    BM=fmask((F>=nb0).all(1));SM=fmask(sv[F].all(1))   # BM 새 띠(브라 밑띠·팬티 옆 천, 그림 KB배), SM 새틴 어깨끈
+    nb0,nbn=m.get('laceBand',[len(P),0]);KB=m.get('laceBandK',1);sv=np.zeros(len(P),bool);sv[m.get('laceSatin',[])]=True
+    BM=fmask(((F>=nb0)&(F<nb0+nbn)).all(1));SM=fmask(sv[F].all(1))   # BM 새 띠(브라 밑띠·팬티 옆 천, 그림 KB배), SM 새틴 어깨끈
     THK=(loc>C(.55))&~SM    # 끈이 아닌 곳(무늬 넣음)
     TH=(loc>C(1.3))&~BM&~SM           # 물결 띠를 넣을 만큼 넓은 곳(좁은 목·끈 둘레는 뺌: 양쪽 물결이 맞닿아 조각남)
     if 'bot' in m['name']:   # 가랑이(맨 아래 6cm)는 물결 띠를 넣지 않음: 두 다리 구멍의 띠가 모여 뭉쳐 보임
