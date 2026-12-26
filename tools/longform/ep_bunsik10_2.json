@@ -1,0 +1,2519 @@
+[
+{
+"sec": 1,
+"title": "개업 조회",
+"pos": {
+"b": [
+-1.9,
+1.35,
+62
+],
+"p": [
+0.25,
+0.1,
+-22
+],
+"d": [
+1.55,
+-0.75,
+-48
+],
+"k": [
+-9,
+-4,
+90
+],
+"r": [
+-10,
+-4,
+90
+],
+"s": [
+-11,
+-4,
+90
+]
+},
+"arm": {
+"b": "prim",
+"d": "cross",
+"p": "rest"
+}
+},
+{
+"n": 1,
+"who": "b",
+"en": "The morning assembly will now begin.",
+"ko": "조회를 시작하겠어요.",
+"cam": "a_wide",
+"cap": "개업 조회",
+"to": "p"
+},
+{
+"n": 2,
+"who": "p",
+"en": "What's an assembly? Can I eat it?",
+"ko": "조회가 뭐야? 먹는 거야?",
+"cam": "a_pd",
+"to": "b"
+},
+{
+"n": 3,
+"who": "b",
+"en": "You stand. And you listen to me.",
+"ko": "서서 제 말을 듣는 거예요.",
+"cam": "a_b",
+"to": "p"
+},
+{
+"n": 4,
+"who": "d",
+"en": "So. A punishment.",
+"ko": "…벌이네.",
+"cam": "a_d",
+"cap": "벌",
+"to": "cam"
+},
+{
+"n": 5,
+"who": "b",
+"en": "From today, this is no ordinary snack shop.",
+"ko": "오늘부터 이곳은 그냥 분식집이 아니에요.",
+"cam": "a_wide",
+"to": "cam"
+},
+{
+"n": 6,
+"who": "b",
+"en": "It is a Royal snack shop.",
+"ko": "왕립 분식이에요.",
+"cam": "a_sign",
+"cap": "간판 교체",
+"fx": [
+"sign@.5",
+"ding@.5"
+],
+"to": "cam"
+},
+{
+"n": 7,
+"who": "p",
+"en": "Whoa! The sign changed! When did you do that?!",
+"ko": "우와! 간판 바뀌었어! 언제 했어?!",
+"cam": "a_pd",
+"to": "b"
+},
+{
+"n": 8,
+"who": "d",
+"en": "I did. At four in the morning.",
+"ko": "내가 했어. 새벽 네 시에.",
+"cam": "a_d",
+"to": "p"
+},
+{
+"n": 9,
+"who": "b",
+"en": "There is no overtime pay.",
+"ko": "수당은 없어요.",
+"cam": "a_b",
+"cap": "무급",
+"to": "d"
+},
+{
+"n": 10,
+"who": "d",
+"en": "Should I curse her.",
+"ko": "…저주할까.",
+"cam": "a_pd",
+"cap": "저주할까",
+"to": "p"
+},
+{
+"n": 11,
+"who": "p",
+"en": "Not yet! It's only day one!",
+"ko": "아직! 첫날이잖아!",
+"cam": "a_pd",
+"cap": "아직(?)",
+"to": "d"
+},
+{
+"n": 12,
+"who": "b",
+"en": "Rule one. They are not customers. They are honored guests.",
+"ko": "첫째. 손님은 손님이 아니에요. 귀빈이에요.",
+"cam": "a_side",
+"to": "p"
+},
+{
+"n": 13,
+"who": "p",
+"en": "Honored guests! Got it! What's honored?",
+"ko": "귀빈! 알았어! …귀빈이 뭐야?",
+"cam": "a_p",
+"to": "d"
+},
+{
+"n": 14,
+"who": "d",
+"en": "People who pay.",
+"ko": "돈 내는 사람.",
+"cam": "a_d",
+"cap": "돈 내는 사람",
+"to": "p"
+},
+{
+"n": 15,
+"who": "b",
+"en": "Rule two. The greeting. Be most welcome, honored guest.",
+"ko": "둘째. 인사는 이렇게. 어서 오시옵소서, 귀빈님.",
+"cam": "a_b",
+"fx": [
+"bow:b@1.6"
+],
+"to": "cam"
+},
+{
+"n": 16,
+"who": "p",
+"en": "Be most welcome, honored ghost!",
+"ko": "어서 오시옵소서, 귀… 귀신님!",
+"cam": "a_p",
+"cap": "귀신 환영",
+"fx": [
+"bow:p@.3"
+],
+"to": "cam"
+},
+{
+"n": 17,
+"who": "d",
+"en": "If it's a ghost, that one is mine.",
+"ko": "귀신이면 내 손님이야.",
+"cam": "a_d",
+"cap": "담당: 딥다크",
+"to": "p"
+},
+{
+"n": 18,
+"who": "b",
+"en": "Deepdark. Your turn.",
+"ko": "딥다크. 당신도 해 봐요.",
+"cam": "a_rear",
+"to": "d"
+},
+{
+"n": 19,
+"who": "d",
+"en": "Welcome. Leaving, is another matter.",
+"ko": "…어서 와. 나갈 땐 마음대로 안 돼.",
+"cam": "a_d",
+"cap": "무서움",
+"to": "cam"
+},
+{
+"n": 20,
+"who": "b",
+"en": "Warmer, please.",
+"ko": "…따뜻하게요.",
+"cam": "a_rear",
+"to": "d"
+},
+{
+"n": 21,
+"who": "d",
+"en": "Welcome. It's warm in here. Like the inside of a pot.",
+"ko": "어서 와. 여긴 따뜻해. 냄비 속처럼.",
+"cam": "a_d",
+"cap": "더 무서움",
+"to": "cam"
+},
+{
+"n": 22,
+"who": "b",
+"en": "Fine. Pixie does the greeting.",
+"ko": "…됐어요. 인사는 픽시가 해요.",
+"cam": "a_wide",
+"to": "p"
+},
+{
+"n": 23,
+"who": "p",
+"en": "Yes!",
+"ko": "앗싸!",
+"cam": "a_wide",
+"fx": [
+"hop:p"
+],
+"to": "b"
+},
+{
+"n": 24,
+"who": "b",
+"en": "Rule three. The menu. The word tteokbokki, lacks dignity.",
+"ko": "셋째. 메뉴 이름이에요. 떡볶이는 품위가 없어요.",
+"cam": "a_b",
+"to": "p"
+},
+{
+"n": 25,
+"who": "b",
+"en": "From today, it is: Royal rice cakes, bathed in crimson silk.",
+"ko": "오늘부터 붉은 비단에 잠긴 궁중 떡이에요.",
+"cam": "a_menu",
+"cap": "붉은 비단에 잠긴 궁중 떡",
+"fx": [
+"menu1@.6",
+"ding@.6"
+],
+"to": "cam"
+},
+{
+"n": 26,
+"who": "p",
+"en": "Royal rice, bathed in, what?",
+"ko": "붉은 비단에… 잠긴… 뭐?",
+"cam": "a_pd",
+"to": "d"
+},
+{
+"n": 27,
+"who": "d",
+"en": "Tteokbokki.",
+"ko": "떡볶이.",
+"cam": "a_pd",
+"cap": "= 떡볶이",
+"to": "p"
+},
+{
+"n": 28,
+"who": "b",
+"en": "Kimbap is: Rice, in formal black attire.",
+"ko": "김밥은 검은 예복을 입은 쌀.",
+"cam": "a_menu",
+"cap": "검은 예복을 입은 쌀",
+"fx": [
+"menu2@.5",
+"ding@.5"
+],
+"to": "cam"
+},
+{
+"n": 29,
+"who": "b",
+"en": "Fish cake is: The sea, upon a stick.",
+"ko": "어묵은 막대 위의 바다.",
+"cam": "a_menu",
+"cap": "막대 위의 바다",
+"fx": [
+"menu3@.5",
+"ding@.5"
+],
+"to": "cam"
+},
+{
+"n": 30,
+"who": "p",
+"en": "Then what about the pickled radish?!",
+"ko": "그럼 단무지는?!",
+"cam": "a_p",
+"to": "b"
+},
+{
+"n": 31,
+"who": "b",
+"en": "The yellow moon.",
+"ko": "…노란 달.",
+"cam": "a_b",
+"cap": "노란 달",
+"gap": 0.7,
+"fx": [
+"menu4@.9"
+],
+"to": "p"
+},
+{
+"n": 32,
+"who": "d",
+"en": "You just made that up.",
+"ko": "방금 지었지.",
+"cam": "a_d",
+"to": "b"
+},
+{
+"n": 33,
+"who": "b",
+"en": "Royals make things up on the spot. It is called a decree.",
+"ko": "왕족은 즉석에서 지어요. 그걸 선포라고 해요.",
+"cam": "a_side",
+"cap": "선포",
+"to": "d"
+},
+{
+"n": 34,
+"who": "b",
+"en": "Lastly. When an order comes in, I ring this bell.",
+"ko": "마지막. 주문이 들어오면 제가 이 종을 쳐요.",
+"cam": "a_b",
+"cap": "딸랑",
+"arm": {
+"b": "bell"
+},
+"fx": [
+"bell:b@2.6"
+],
+"to": "cam"
+},
+{
+"n": 35,
+"who": "p",
+"en": "Me! Me! Let me ring it!",
+"ko": "나도! 나도 쳐 볼래!",
+"cam": "a_p",
+"fx": [
+"hop:p"
+],
+"to": "b"
+},
+{
+"n": 36,
+"who": "b",
+"en": "Only royalty rings the bell.",
+"ko": "종은 왕족만 쳐요.",
+"cam": "a_wide",
+"to": "p"
+},
+{
+"n": 37,
+"who": "p",
+"en": "Then I'll be the trumpet! Toot toot toot!",
+"ko": "그럼 난 입으로 나팔 불게! 뿌뿌뿌!",
+"cam": "a_p",
+"cap": "입 나팔",
+"to": "cam"
+},
+{
+"n": 38,
+"who": "d",
+"en": "Is it still, not yet?",
+"ko": "…아직도 아직이야?",
+"cam": "a_pd",
+"to": "p"
+},
+{
+"n": 39,
+"who": "p",
+"en": "Not yet!",
+"ko": "아직!",
+"cam": "a_pd",
+"to": "d"
+},
+{
+"n": 40,
+"who": "b",
+"en": "Now. Open the doors. The Royal Snack Shop, is open.",
+"ko": "자, 문을 열어요. 왕립 분식, 개업이에요.",
+"cam": "a_wide",
+"cap": "개업!",
+"fx": [
+"bell:b@2.2"
+],
+"to": "cam"
+},
+{
+"sec": 2,
+"title": "예약하셨습니까",
+"pos": {
+"p": [
+-3.35,
+2.25,
+12
+],
+"b": [
+-1.9,
+3.0,
+-35
+],
+"d": [
+1.2,
+0.05,
+-12
+],
+"k": [
+-9,
+-4,
+90
+],
+"r": [
+-10,
+-4,
+90
+],
+"s": [
+-11,
+-4,
+90
+]
+},
+"arm": {
+"b": "bell",
+"d": "roll",
+"p": "rest"
+}
+},
+{
+"n": 41,
+"who": "p",
+"en": "Toot toot toot! The first honored guest, is entering!",
+"ko": "뿌뿌뿌! 첫 귀빈 입장이오!",
+"cam": "b_wide",
+"cap": "첫 귀빈",
+"mv": {
+"k": [
+-3.25,
+3.85,
+78,
+-5.6,
+3.85
+]
+},
+"to": "cam"
+},
+{
+"n": 42,
+"who": "k",
+"en": "I just came for tteokbokki.",
+"ko": "…나 그냥 떡볶이 먹으러 왔는데.",
+"cam": "b_k",
+"to": "b"
+},
+{
+"n": 43,
+"who": "b",
+"en": "Do you have a reservation?",
+"ko": "예약하셨나요?",
+"cam": "b_b",
+"cap": "예약?",
+"to": "k"
+},
+{
+"n": 44,
+"who": "k",
+"en": "At a snack shop?",
+"ko": "분식집에?",
+"cam": "b_k",
+"to": "b"
+},
+{
+"n": 45,
+"who": "b",
+"en": "A Royal snack shop.",
+"ko": "왕립 분식이에요.",
+"cam": "b_b",
+"to": "k"
+},
+{
+"n": 46,
+"who": "k",
+"en": "Bess. The place is empty.",
+"ko": "베스. 가게 텅 비었잖아.",
+"cam": "b_wide",
+"to": "b"
+},
+{
+"n": 47,
+"who": "b",
+"en": "That is because we are maintaining exclusivity.",
+"ko": "그건 품격을 지키는 중이라 그래요.",
+"cam": "b_bp",
+"cap": "품격(손님 0명)",
+"to": "k"
+},
+{
+"n": 48,
+"who": "p",
+"en": "Let me check the guest book! Oh. It's very clean!",
+"ko": "방명록 볼게! …어, 엄청 깨끗해!",
+"cam": "b_p",
+"cap": "예약 0건",
+"to": "b"
+},
+{
+"n": 49,
+"who": "b",
+"en": "You are in luck. One spot has just opened up.",
+"ko": "운이 좋으시네요. 자리가 딱 하나 났어요.",
+"cam": "b_b",
+"to": "k"
+},
+{
+"n": 50,
+"who": "k",
+"en": "All twenty spots are open.",
+"ko": "스무 자리 다 비었는데.",
+"cam": "b_k",
+"to": "b"
+},
+{
+"n": 51,
+"who": "b",
+"en": "One of those.",
+"ko": "그중 하나요.",
+"cam": "b_wide",
+"cap": "그중 하나",
+"to": "k"
+},
+{
+"n": 52,
+"who": "b",
+"en": "Your name and origin, please. Pixie shall announce you.",
+"ko": "성함과 출신을 알려 주세요. 픽시가 외칠 거예요.",
+"cam": "b_bp",
+"to": "k"
+},
+{
+"n": 53,
+"who": "k",
+"en": "Kay. Brooklyn.",
+"ko": "케이. 브루클린.",
+"cam": "b_k",
+"to": "p"
+},
+{
+"n": 54,
+"who": "p",
+"en": "Announcing! Duchess Kay, of Brooklyn!",
+"ko": "브루클린의 케이 공작 부인 입장이오!",
+"cam": "b_p",
+"cap": "공작 부인(?)",
+"to": "cam"
+},
+{
+"n": 55,
+"who": "k",
+"en": "I'm not married.",
+"ko": "나 결혼 안 했어.",
+"cam": "b_k",
+"to": "p"
+},
+{
+"n": 56,
+"who": "p",
+"en": "Announcing! Single Kay, of Brooklyn!",
+"ko": "브루클린의 싱글 케이 입장이오!",
+"cam": "b_p",
+"cap": "싱글 케이",
+"to": "cam"
+},
+{
+"n": 57,
+"who": "k",
+"en": "Why would you shout that.",
+"ko": "…그걸 왜 외쳐.",
+"cam": "b_k",
+"to": "p"
+},
+{
+"n": 58,
+"who": "b",
+"en": "And there is a dress code.",
+"ko": "그리고 복장 규정이 있어요.",
+"cam": "b_b",
+"to": "k"
+},
+{
+"n": 59,
+"who": "k",
+"en": "I'm wearing shorts.",
+"ko": "나 반바지 입고 왔는데.",
+"cam": "b_wide",
+"to": "b"
+},
+{
+"n": 60,
+"who": "b",
+"en": "Not to worry. The crown provides.",
+"ko": "괜찮아요. 왕실이 빌려 드려요.",
+"cam": "b_bp",
+"to": "p"
+},
+{
+"n": 61,
+"who": "p",
+"en": "Ta-da! A paper crown, for guests!",
+"ko": "짜잔! 손님용 종이 왕관!",
+"cam": "b_wide",
+"cap": "종이 왕관",
+"fx": [
+"crown:k@.5",
+"ding@.5"
+],
+"to": "k"
+},
+{
+"n": 62,
+"who": "k",
+"en": "If I wear this, do I get tteokbokki?",
+"ko": "…이거 쓰면 떡볶이 줘?",
+"cam": "b_k",
+"to": "b"
+},
+{
+"n": 63,
+"who": "b",
+"en": "We have no such dish.",
+"ko": "그런 메뉴는 없어요.",
+"cam": "b_b",
+"cap": "그런 메뉴 없음",
+"to": "k"
+},
+{
+"n": 64,
+"who": "k",
+"en": "What?",
+"ko": "뭐?",
+"cam": "b_k",
+"to": "b"
+},
+{
+"n": 65,
+"who": "p",
+"en": "The royal, bathed in, that thing!",
+"ko": "붉은 비단에… 잠긴… 그거!",
+"cam": "b_p",
+"to": "k"
+},
+{
+"n": 66,
+"who": "k",
+"en": "One of that thing.",
+"ko": "그거 하나.",
+"cam": "b_k",
+"cap": "그거 하나",
+"to": "b"
+},
+{
+"n": 67,
+"who": "b",
+"en": "An order has been placed!",
+"ko": "주문이 들어왔어요!",
+"cam": "b_bp",
+"cap": "딸랑",
+"fx": [
+"bell:b@.1"
+],
+"to": "cam"
+},
+{
+"n": 68,
+"who": "d",
+"en": "I heard. The shop is five steps wide.",
+"ko": "들려. 가게가 다섯 걸음이야.",
+"cam": "b_far",
+"cap": "가게 = 다섯 걸음",
+"to": "cam"
+},
+{
+"n": 69,
+"who": "p",
+"en": "Toot toot toot! Two more honored guests!",
+"ko": "뿌뿌뿌! 귀빈 둘 더 입장이오!",
+"cam": "b_wide",
+"mv": {
+"k": [
+-0.9,
+3.3,
+-50
+],
+"r": [
+-3.1,
+4.0,
+80,
+-5.4,
+3.9
+],
+"s": [
+-3.6,
+4.9,
+100,
+-6.6,
+3.8
+]
+},
+"to": "cam"
+},
+{
+"n": 70,
+"who": "r",
+"en": "Whoa, a red carpet! I love this! Somebody take my picture!",
+"ko": "와, 레드 카펫! 나 이런 거 좋아해! 사진 찍어 줘!",
+"cam": "b_rs",
+"cap": "포토 타임",
+"to": "cam"
+},
+{
+"n": 71,
+"who": "s",
+"en": "I'm hungry. Got bagels?",
+"ko": "배고파. 베이글 있어?",
+"cam": "b_rs",
+"cap": "베이글?",
+"to": "b"
+},
+{
+"n": 72,
+"who": "b",
+"en": "A snack shop does not serve bagels.",
+"ko": "분식집에 베이글은 없어요.",
+"cam": "b_b",
+"to": "s"
+},
+{
+"n": 73,
+"who": "k",
+"en": "A second ago it was Royal.",
+"ko": "방금까진 왕립이라며.",
+"cam": "b_kb",
+"cap": "필요할 때만 분식집",
+"to": "b"
+},
+{
+"n": 74,
+"who": "b",
+"en": "Name and origin, please.",
+"ko": "성함과 출신을요.",
+"cam": "b_wide",
+"to": "r"
+},
+{
+"n": 75,
+"who": "r",
+"en": "Blackray! Columbia med school! Handsome!",
+"ko": "블랙레이! 컬럼비아 의대! 잘생김!",
+"cam": "b_rs",
+"to": "p"
+},
+{
+"n": 76,
+"who": "p",
+"en": "Announcing! Sir Blackray, the Handsome!",
+"ko": "잘생긴 블랙레이 경 입장이오!",
+"cam": "b_p",
+"cap": "잘생긴 블랙레이 경",
+"fx": [
+"crown:r@.6"
+],
+"to": "cam"
+},
+{
+"n": 77,
+"who": "r",
+"en": "Do that one more time.",
+"ko": "한 번 더 해 줘.",
+"cam": "b_rs",
+"cap": "한 번 더",
+"to": "p"
+},
+{
+"n": 78,
+"who": "s",
+"en": "Serena. Origin, I don't remember.",
+"ko": "세리나. 출신은… 기억 안 나.",
+"cam": "b_rs",
+"to": "p"
+},
+{
+"n": 79,
+"who": "p",
+"en": "Announcing! Serena, of the Kingdom of I Don't Remember!",
+"ko": "기억 안 나 왕국의 세리나 입장이오!",
+"cam": "b_wide",
+"cap": "기억 안 나 왕국",
+"fx": [
+"crown:s@.6"
+],
+"to": "cam"
+},
+{
+"n": 80,
+"who": "s",
+"en": "I like it.",
+"ko": "…마음에 들어.",
+"cam": "b_rs",
+"cap": "마음에 듦",
+"to": "p"
+},
+{
+"sec": 3,
+"title": "분식 코스 요리",
+"pos": {
+"k": [
+3.78,
+2.7,
+-78
+],
+"r": [
+3.78,
+3.7,
+-90
+],
+"s": [
+3.78,
+4.7,
+-102
+],
+"b": [
+2.85,
+1.5,
+-42
+],
+"p": [
+2.95,
+5.85,
+-138
+],
+"d": [
+-1.3,
+0.05,
+8
+]
+},
+"arm": {
+"b": "bell",
+"p": "tray",
+"d": "stir",
+"k": "rest",
+"r": "rest",
+"s": "rest"
+}
+},
+{
+"n": 81,
+"who": "b",
+"en": "Today's course, is seven plates.",
+"ko": "오늘의 코스는 일곱 접시예요.",
+"cam": "c_wide",
+"cap": "분식 7코스",
+"to": "r"
+},
+{
+"n": 82,
+"who": "r",
+"en": "Seven plates! Great, I'm starving!",
+"ko": "일곱 접시! 좋아, 나 배고파!",
+"cam": "c_krs",
+"to": "b"
+},
+{
+"n": 83,
+"who": "p",
+"en": "The first course is served!",
+"ko": "첫 번째 접시 나왔습니다!",
+"cam": "c_wide",
+"fx": [
+"cloche@.9",
+"ding@.9"
+],
+"to": "k"
+},
+{
+"n": 84,
+"who": "b",
+"en": "Royal rice cakes, bathed in crimson silk.",
+"ko": "붉은 비단에 잠긴 궁중 떡이에요.",
+"cam": "c_b",
+"to": "k"
+},
+{
+"n": 85,
+"who": "k",
+"en": "It's one rice cake.",
+"ko": "…떡이 한 개야.",
+"cam": "c_plate",
+"cap": "떡 1개",
+"to": "b"
+},
+{
+"n": 86,
+"who": "b",
+"en": "One piece.",
+"ko": "한 점이에요.",
+"cam": "c_b",
+"cap": "한 점",
+"to": "k"
+},
+{
+"n": 87,
+"who": "s",
+"en": "Mine is half a piece.",
+"ko": "내 건 반 개야.",
+"cam": "c_rs",
+"cap": "반 개",
+"to": "p"
+},
+{
+"n": 88,
+"who": "p",
+"en": "Sorry! I got hungry on the way!",
+"ko": "미안! 오다가 배고파서!",
+"cam": "c_p",
+"cap": "배달 사고",
+"to": "s"
+},
+{
+"n": 89,
+"who": "b",
+"en": "Second course. Please use the fork and knife.",
+"ko": "두 번째 접시. 포크와 나이프를 쓰세요.",
+"cam": "c_wide",
+"to": "r"
+},
+{
+"n": 90,
+"who": "r",
+"en": "On kimbap? It's already sliced. I slice the slice?",
+"ko": "김밥을? 썰려 있는 걸 또 썰어?",
+"cam": "c_krs",
+"cap": "썬 걸 또 썰기",
+"to": "b"
+},
+{
+"n": 91,
+"who": "b",
+"en": "Start with the outermost fork.",
+"ko": "바깥쪽 포크부터예요.",
+"cam": "c_b",
+"to": "r"
+},
+{
+"n": 92,
+"who": "k",
+"en": "There are seven forks. They're all toothpicks.",
+"ko": "포크가 일곱 개야. 다 이쑤시개고.",
+"cam": "c_k",
+"cap": "전부 이쑤시개",
+"to": "b"
+},
+{
+"n": 93,
+"who": "b",
+"en": "They are different lengths.",
+"ko": "길이가 다 달라요.",
+"cam": "c_b",
+"to": "k"
+},
+{
+"n": 94,
+"who": "s",
+"en": "Can't I just use my hands?",
+"ko": "그냥 손으로 먹으면 안 돼?",
+"cam": "c_rs",
+"to": "b"
+},
+{
+"n": 95,
+"who": "b",
+"en": "Serena. This is a palace.",
+"ko": "세리나. 여긴 궁이에요.",
+"cam": "c_wide",
+"to": "s"
+},
+{
+"n": 96,
+"who": "s",
+"en": "This is a snack shop.",
+"ko": "여긴 분식집이야.",
+"cam": "c_s",
+"cap": "분식집",
+"to": "b"
+},
+{
+"n": 97,
+"who": "b",
+"en": "A palace-like snack shop.",
+"ko": "…궁 같은 분식집이에요.",
+"cam": "c_b",
+"cap": "궁 같은 분식집",
+"to": "s"
+},
+{
+"n": 98,
+"who": "d",
+"en": "Third course. The sea, upon a stick.",
+"ko": "세 번째. 막대 위의 바다.",
+"cam": "c_wide2",
+"pos": {
+"d": [
+2.95,
+5.85,
+-140
+],
+"p": [
+2.2,
+3.2,
+95
+]
+},
+"arm": {
+"d": "hold",
+"p": "rest"
+},
+"to": "k"
+},
+{
+"n": 99,
+"who": "d",
+"en": "The broth is from this morning. A fine vintage.",
+"ko": "국물은 오늘 아침 거야. 빈티지지.",
+"cam": "c_d",
+"cap": "오늘 아침산",
+"to": "r"
+},
+{
+"n": 100,
+"who": "b",
+"en": "First, take in the aroma.",
+"ko": "먼저 향을 맡으세요.",
+"cam": "c_b",
+"to": "r"
+},
+{
+"n": 101,
+"who": "r",
+"en": "Hmm. Radish. With notes of, radish.",
+"ko": "음… 무. 그리고… 무.",
+"cam": "c_krs",
+"cap": "무 향",
+"to": "cam"
+},
+{
+"n": 102,
+"who": "k",
+"en": "Any coffee? Black.",
+"ko": "커피는 없어? 블랙으로.",
+"cam": "c_k",
+"to": "d"
+},
+{
+"n": 103,
+"who": "d",
+"en": "There's fish cake broth. It's brown.",
+"ko": "어묵 국물 있어. 갈색이야.",
+"cam": "c_d",
+"to": "k"
+},
+{
+"n": 104,
+"who": "k",
+"en": "How is that the same thing.",
+"ko": "…그게 무슨 상관이야.",
+"cam": "c_k",
+"to": "d"
+},
+{
+"n": 105,
+"who": "d",
+"en": "It's hot. It's bitter. People drink it in the morning.",
+"ko": "뜨겁고, 쓰고, 아침에 마셔.",
+"cam": "c_d",
+"cap": "설득 중",
+"to": "k"
+},
+{
+"n": 106,
+"who": "k",
+"en": "Give me a cup.",
+"ko": "…한 잔 줘.",
+"cam": "c_k",
+"cap": "설득됨",
+"to": "d"
+},
+{
+"n": 107,
+"who": "r",
+"en": "Auntie! More pickled radish over here!",
+"ko": "이모! 여기 단무지 좀 더요!",
+"cam": "c_krs",
+"cap": "이모?!",
+"to": "b"
+},
+{
+"n": 108,
+"who": "b",
+"en": "What did you just call me?",
+"ko": "…방금 뭐라고 했어요?",
+"cam": "c_b",
+"gap": 0.6,
+"to": "r"
+},
+{
+"n": 109,
+"who": "r",
+"en": "Auntie. That's what you call the lady at a snack shop.",
+"ko": "이모. 분식집에선 다 그렇게 불러.",
+"cam": "c_krs",
+"to": "b"
+},
+{
+"n": 110,
+"who": "b",
+"en": "I am twenty-seven. And it is, Your Highness.",
+"ko": "저는 스물일곱 살이에요. 그리고 전하예요.",
+"cam": "c_b",
+"cap": "전하(27세)",
+"to": "r"
+},
+{
+"n": 111,
+"who": "r",
+"en": "Your Highness Auntie! Radish!",
+"ko": "전하 이모! 단무지!",
+"cam": "c_krs",
+"cap": "전하 이모",
+"to": "b"
+},
+{
+"n": 112,
+"who": "p",
+"en": "It's called the yellow moon!",
+"ko": "노란 달이라니까!",
+"cam": "c_p2",
+"to": "r"
+},
+{
+"n": 113,
+"who": "s",
+"en": "Refill on the yellow moon.",
+"ko": "노란 달 리필.",
+"cam": "c_s",
+"cap": "리필",
+"to": "b"
+},
+{
+"n": 114,
+"who": "b",
+"en": "Refills are, under palace protocol,",
+"ko": "리필은… 궁중 법도에…",
+"cam": "c_b",
+"to": "s"
+},
+{
+"n": 115,
+"who": "d",
+"en": "Snack shop radish is unlimited. That is the law.",
+"ko": "분식집 단무지는 무한 리필이야. 그게 법이야.",
+"cam": "c_d",
+"cap": "분식집의 법",
+"to": "b"
+},
+{
+"n": 116,
+"who": "b",
+"en": "Then I decree it. The yellow moon, is unlimited.",
+"ko": "…그럼 선포할게요. 노란 달은 무한이에요.",
+"cam": "c_b",
+"cap": "선포",
+"fx": [
+"bell:b@2.4"
+],
+"to": "cam"
+},
+{
+"n": 117,
+"who": "r",
+"en": "Long live Your Highness Auntie!",
+"ko": "전하 이모 만세!",
+"cam": "c_krs",
+"cap": "만세",
+"fx": [
+"hop:r"
+],
+"to": "b"
+},
+{
+"n": 118,
+"who": "b",
+"en": "Drop the Auntie.",
+"ko": "이모는 빼요.",
+"cam": "c_b",
+"cap": "이모는 빼요",
+"to": "r"
+},
+{
+"sec": 4,
+"title": "주방은 전쟁",
+"pos": {
+"d": [
+-2.45,
+-0.62,
+180
+],
+"b": [
+-0.55,
+-0.55,
+172
+],
+"p": [
+1.25,
+-0.35,
+-150
+],
+"r": [
+1.15,
+1.55,
+176
+],
+"k": [
+-0.25,
+1.6,
+172
+],
+"s": [
+-1.55,
+1.6,
+-172
+]
+},
+"arm": {
+"b": "bell",
+"d": "stir",
+"p": "rest",
+"k": "lean",
+"r": "lean",
+"s": "lean"
+}
+},
+{
+"n": 119,
+"who": "p",
+"en": "Orders are piling up! Three silks! Two formals! Four seas!",
+"ko": "주문 밀렸어! 비단 셋! 예복 둘! 바다 넷!",
+"cam": "d_rear",
+"cap": "주문 폭주",
+"fx": [
+"tick1"
+],
+"to": "d"
+},
+{
+"n": 120,
+"who": "d",
+"en": "Say it in human.",
+"ko": "사람 말로 해.",
+"cam": "d_d",
+"cap": "사람 말로",
+"to": "p"
+},
+{
+"n": 121,
+"who": "p",
+"en": "Three tteokbokki, two kimbap, four fish cakes!",
+"ko": "떡볶이 셋, 김밥 둘, 어묵 넷!",
+"cam": "d_p",
+"to": "d"
+},
+{
+"n": 122,
+"who": "b",
+"en": "Pixie. Use the proper names.",
+"ko": "픽시. 정식 이름으로 불러요.",
+"cam": "d_b",
+"to": "p"
+},
+{
+"n": 123,
+"who": "p",
+"en": "Three royal rice cakes bathed in crimson silk, two rice in formal black attire,",
+"ko": "붉은 비단에 잠긴 궁중 떡 셋, 검은 예복을 입은 쌀 둘…",
+"cam": "d_p",
+"cap": "숨 참",
+"to": "b"
+},
+{
+"n": 124,
+"who": "d",
+"en": "By the time you finish, the rice cakes go soggy.",
+"ko": "그거 다 말하면 떡이 불어.",
+"cam": "d_d",
+"cap": "떡 붇는 중",
+"gap": -0.12,
+"to": "b"
+},
+{
+"n": 125,
+"who": "b",
+"en": "Each plate gets a gold leaf. One per plate.",
+"ko": "접시마다 금박을 올려요. 한 장씩.",
+"cam": "d_bd",
+"cap": "금박",
+"to": "d"
+},
+{
+"n": 126,
+"who": "d",
+"en": "One gold leaf costs more than the tteokbokki.",
+"ko": "금박 한 장이 떡볶이보다 비싸.",
+"cam": "d_bd",
+"cap": "금박 > 떡볶이",
+"to": "b"
+},
+{
+"n": 127,
+"who": "b",
+"en": "Dignity has no price.",
+"ko": "품격에는 값이 없어요.",
+"cam": "d_b",
+"to": "d"
+},
+{
+"n": 128,
+"who": "d",
+"en": "It does. Three thousand won a sheet.",
+"ko": "있어. 한 장에 삼천 원.",
+"cam": "d_d",
+"cap": "한 장 3,000원",
+"to": "b"
+},
+{
+"n": 129,
+"who": "p",
+"en": "The seaweed is on the top shelf! I can't reach!",
+"ko": "김이 맨 위 칸에 있어! 손이 안 닿아!",
+"cam": "d_p",
+"fx": [
+"hop:p",
+"hop:p@.5"
+],
+"to": "b"
+},
+{
+"n": 130,
+"who": "b",
+"en": "I grant you a step stool.",
+"ko": "발판을 하사할게요.",
+"cam": "d_b",
+"cap": "발판 하사",
+"fx": [
+"stool@1.2",
+"ding@1.2"
+],
+"to": "p"
+},
+{
+"n": 131,
+"who": "p",
+"en": "I have been granted! I'm a Knight of the Stool now!",
+"ko": "하사받았다! 나 이제 발판 기사야!",
+"cam": "d_p",
+"cap": "발판 기사",
+"to": "cam"
+},
+{
+"n": 132,
+"who": "r",
+"en": "Auntie! Is the water self-serve?",
+"ko": "이모! 여기 물은 셀프예요?",
+"cam": "d_cnt",
+"cap": "물은 셀프?",
+"to": "b"
+},
+{
+"n": 133,
+"who": "b",
+"en": "Self-serve? At the Royal Snack Shop, everything is served by,",
+"ko": "셀프라니요. 왕립 분식은 모든 것을 시중들어…",
+"cam": "d_b",
+"to": "r"
+},
+{
+"n": 134,
+"who": "d",
+"en": "We have six hands. Total.",
+"ko": "손이 여섯 개밖에 없어.",
+"cam": "d_bd",
+"cap": "손 6개",
+"gap": -0.1,
+"to": "b"
+},
+{
+"n": 135,
+"who": "b",
+"en": "Water is self-serve! I decree it!",
+"ko": "…물은 셀프예요! 선포해요!",
+"cam": "d_rear",
+"cap": "선포(2)",
+"fx": [
+"bell:b@1.5",
+"tick2"
+],
+"to": "cam"
+},
+{
+"n": 136,
+"who": "k",
+"en": "Is my tteokbokki coming or what?",
+"ko": "여기 떡볶이 아직이야?",
+"cam": "d_cnt",
+"to": "b"
+},
+{
+"n": 137,
+"who": "b",
+"en": "We have no such,",
+"ko": "그런 메뉴는—",
+"cam": "d_b",
+"to": "k"
+},
+{
+"n": 138,
+"who": "d",
+"en": "Coming right up.",
+"ko": "나가요.",
+"cam": "d_d",
+"cap": "말 끊김",
+"gap": -0.15,
+"to": "k"
+},
+{
+"n": 139,
+"who": "b",
+"en": "Deepdark. Smile for the guests.",
+"ko": "딥다크. 손님 앞에서는 미소를.",
+"cam": "d_bd",
+"to": "d"
+},
+{
+"n": 140,
+"who": "d",
+"en": "This is the smile.",
+"ko": "…이게 미소야.",
+"cam": "d_d",
+"cap": "미소(본인 주장)",
+"gap": 0.5,
+"to": "cam"
+},
+{
+"n": 141,
+"who": "p",
+"en": "Boss! Nobody is stirring the tteokbokki! It's burning!",
+"ko": "사장님! 떡볶이 젓는 사람이 없어! 탄다!",
+"cam": "d_p",
+"cap": "비상",
+"pos": {
+"d": [
+0.35,
+-0.6,
+174
+]
+},
+"arm": {
+"d": "roll"
+},
+"fx": [
+"tick3"
+],
+"to": "b"
+},
+{
+"n": 142,
+"who": "b",
+"en": "I, shall do it. The ladle. Which end is the handle?",
+"ko": "제가… 할게요. 국자는… 어느 쪽이 손잡이죠?",
+"cam": "d_stove",
+"cap": "국자 처음 봄",
+"mv": {
+"b": [
+-2.45,
+-0.62,
+180
+]
+},
+"arm": {
+"b": "ladle"
+},
+"to": "d"
+},
+{
+"n": 143,
+"who": "d",
+"en": "The long end.",
+"ko": "긴 쪽.",
+"cam": "d_d",
+"cap": "긴 쪽",
+"to": "b"
+},
+{
+"n": 144,
+"who": "b",
+"en": "I am stirring! I am actually stirring!",
+"ko": "젓고 있어요! 제가 젓고 있어요!",
+"cam": "d_pot",
+"cap": "생애 첫 노동",
+"arm": {
+"b": "stir"
+},
+"to": "cam"
+},
+{
+"n": 145,
+"who": "p",
+"en": "Go, boss! Toot toot toot!",
+"ko": "사장님 잘한다! 뿌뿌뿌!",
+"cam": "d_p",
+"fx": [
+"hop:p"
+],
+"to": "b"
+},
+{
+"n": 146,
+"who": "b",
+"en": "This is fun. My arm hurts, yet it is fun.",
+"ko": "…이거 재밌네요. 팔이 아픈데 재밌어요.",
+"cam": "d_pot",
+"to": "d"
+},
+{
+"n": 147,
+"who": "d",
+"en": "That is called work.",
+"ko": "그걸 일이라고 해.",
+"cam": "d_d",
+"cap": "= 일",
+"to": "b"
+},
+{
+"n": 148,
+"who": "s",
+"en": "Can I add a bagel?",
+"ko": "여기 베이글 추가돼?",
+"cam": "d_cnt",
+"cap": "베이글(2차 시도)",
+"to": "b"
+},
+{
+"n": 149,
+"who": "d",
+"en": "No.",
+"ko": "없어.",
+"cam": "d_d",
+"to": "s"
+},
+{
+"n": 150,
+"who": "p",
+"en": "No!",
+"ko": "없어!",
+"cam": "d_p",
+"gap": -0.05,
+"to": "s"
+},
+{
+"n": 151,
+"who": "b",
+"en": "No!",
+"ko": "없어요!",
+"cam": "d_pot",
+"cap": "없어 ×3",
+"gap": -0.05,
+"to": "s"
+},
+{
+"n": 152,
+"who": "s",
+"en": "Just asking.",
+"ko": "…물어본 거야.",
+"cam": "d_cnt",
+"to": "cam"
+},
+{
+"n": 153,
+"who": "r",
+"en": "Auntie! This kimbap is really good!",
+"ko": "이모! 여기 김밥 진짜 맛있어요!",
+"cam": "d_cnt",
+"to": "b"
+},
+{
+"n": 154,
+"who": "b",
+"en": "Thank you.",
+"ko": "…고마워요.",
+"cam": "d_pot",
+"cap": "이모에 대답함",
+"gap": 0.6,
+"to": "r"
+},
+{
+"n": 155,
+"who": "p",
+"en": "She answered! She answered to Auntie!",
+"ko": "방금 대답했어! 이모에 대답했어!",
+"cam": "d_p",
+"cap": "목격",
+"fx": [
+"hop:p"
+],
+"to": "d"
+},
+{
+"n": 156,
+"who": "b",
+"en": "I did not. Go ring the bell.",
+"ko": "안 했어요. 종이나 쳐요.",
+"cam": "d_pot",
+"to": "p"
+},
+{
+"n": 157,
+"who": "p",
+"en": "Me?! Really?!",
+"ko": "내가?! 진짜?!",
+"cam": "d_rear",
+"cap": "종 하사",
+"arm": {
+"p": "bell"
+},
+"fx": [
+"bell:p@.9",
+"bell:p@1.5",
+"bell:p@2.1",
+"bell:p@2.7"
+],
+"to": "b"
+},
+{
+"n": 158,
+"who": "d",
+"en": "Can I curse this one?",
+"ko": "…이건 저주해도 돼?",
+"cam": "d_d",
+"cap": "종소리 한정",
+"gap": 1.3,
+"to": "b"
+},
+{
+"n": 159,
+"who": "b",
+"en": "That one, I am tempted.",
+"ko": "…그건 조금 고민되네요.",
+"cam": "d_pot",
+"cap": "고민 중",
+"to": "d"
+},
+{
+"sec": 5,
+"title": "계산은 금화로",
+"pos": {
+"b": [
+1.5,
+0.05,
+-8
+],
+"p": [
+0.45,
+0.08,
+14
+],
+"r": [
+2.2,
+1.5,
+-150
+],
+"k": [
+0.95,
+1.9,
+-172
+],
+"s": [
+3.15,
+1.0,
+-112
+],
+"d": [
+-2.45,
+-0.62,
+180
+]
+},
+"arm": {
+"b": "bell",
+"p": "rest",
+"d": "stir",
+"k": "rest",
+"r": "rest",
+"s": "cross"
+}
+},
+{
+"n": 160,
+"who": "r",
+"en": "Check, please! It's all on me today!",
+"ko": "계산할게! 오늘은 내가 쏜다!",
+"cam": "e_wide",
+"cap": "지갑 등장",
+"to": "b"
+},
+{
+"n": 161,
+"who": "b",
+"en": "I shall announce the total.",
+"ko": "합계를 선포할게요.",
+"cam": "e_b",
+"to": "r"
+},
+{
+"n": 162,
+"who": "b",
+"en": "Three gold coins.",
+"ko": "금화 세 닢이에요.",
+"cam": "e_b",
+"cap": "금화 3닢",
+"gap": 0.4,
+"to": "r"
+},
+{
+"n": 163,
+"who": "r",
+"en": "You take cards?",
+"ko": "…카드 돼?",
+"cam": "e_r",
+"to": "b"
+},
+{
+"n": 164,
+"who": "b",
+"en": "What is a card?",
+"ko": "카드가 뭐죠?",
+"cam": "e_b",
+"cap": "카드 = ?",
+"to": "r"
+},
+{
+"n": 165,
+"who": "k",
+"en": "She's never seen a cash register.",
+"ko": "얘 계산대 처음 봐.",
+"cam": "e_k",
+"to": "r"
+},
+{
+"n": 166,
+"who": "b",
+"en": "I have seen one. In a museum.",
+"ko": "본 적 있어요. 박물관에서요.",
+"cam": "e_b",
+"cap": "박물관",
+"to": "k"
+},
+{
+"n": 167,
+"who": "p",
+"en": "I'll do it! Tteokbokki four thousand, kimbap three thousand, fish cakes, a lot!",
+"ko": "내가 할게! 떡볶이 사천 원, 김밥 삼천 원, 어묵… 많이!",
+"cam": "e_p",
+"cap": "어묵: 많이",
+"fx": [
+"reg@.3"
+],
+"to": "r"
+},
+{
+"n": 168,
+"who": "s",
+"en": "Eleven fish cakes. All Blackray.",
+"ko": "어묵 열한 개. 전부 블랙레이가.",
+"cam": "e_s",
+"cap": "11개",
+"to": "p"
+},
+{
+"n": 169,
+"who": "r",
+"en": "I hid the sticks. How did you know?",
+"ko": "꼬치 숨겼는데 어떻게 알았어?",
+"cam": "e_r",
+"to": "s"
+},
+{
+"n": 170,
+"who": "s",
+"en": "There are sticks growing out of your back pocket.",
+"ko": "네 뒷주머니에서 막대가 자라고 있어.",
+"cam": "e_back",
+"cap": "뒷주머니",
+"to": "r"
+},
+{
+"n": 171,
+"who": "b",
+"en": "And there is a service charge. For the upkeep of the crown.",
+"ko": "그리고 봉사료가 있어요. 왕실 유지비예요.",
+"cam": "e_bp",
+"cap": "왕실 유지비",
+"to": "k"
+},
+{
+"n": 172,
+"who": "k",
+"en": "How much.",
+"ko": "얼만데.",
+"cam": "e_k",
+"to": "b"
+},
+{
+"n": 173,
+"who": "b",
+"en": "Three claps.",
+"ko": "박수 세 번이에요.",
+"cam": "e_b",
+"cap": "박수 3번",
+"to": "k"
+},
+{
+"n": 174,
+"who": "k",
+"en": "That, I can afford.",
+"ko": "…그건 낼 수 있어.",
+"cam": "e_wide",
+"cap": "납부 완료",
+"fx": [
+"clap:k@1.5",
+"clap:r@1.5",
+"clap:s@1.5"
+],
+"to": "b"
+},
+{
+"n": 175,
+"who": "b",
+"en": "Received, with thanks.",
+"ko": "잘 받았어요.",
+"cam": "e_bp",
+"gap": 1.3,
+"to": "k"
+},
+{
+"n": 176,
+"who": "r",
+"en": "And here's a tip.",
+"ko": "팁도 줄게. 여기.",
+"cam": "e_r",
+"to": "b"
+},
+{
+"n": 177,
+"who": "b",
+"en": "We do not accept tips.",
+"ko": "팁은 받지 않아요.",
+"cam": "e_b",
+"to": "r"
+},
+{
+"n": 178,
+"who": "b",
+"en": "We accept tribute.",
+"ko": "…조공은 받아요.",
+"cam": "e_trib",
+"cap": "조공은 받음",
+"gap": 0.5,
+"fx": [
+"ding@.3"
+],
+"to": "r"
+},
+{
+"n": 179,
+"who": "p",
+"en": "Stamp time! Ten visits, one free!",
+"ko": "도장도 찍어 줄게! 열 번 오면 한 번 공짜!",
+"cam": "e_p",
+"to": "k"
+},
+{
+"n": 180,
+"who": "b",
+"en": "Free? No. Ten visits, and you are knighted.",
+"ko": "공짜라니요. 열 번 오면 기사 작위를 드려요.",
+"cam": "e_bp",
+"cap": "10번 = 기사 작위",
+"to": "p"
+},
+{
+"n": 181,
+"who": "k",
+"en": "And the tteokbokki?",
+"ko": "떡볶이는.",
+"cam": "e_k",
+"to": "b"
+},
+{
+"n": 182,
+"who": "b",
+"en": "A knight pays full price for tteokbokki. Honorably.",
+"ko": "기사는 떡볶이를 제값 내고 먹어요. 명예롭게요.",
+"cam": "e_bp",
+"cap": "명예롭게 제값",
+"to": "k"
+},
+{
+"n": 183,
+"who": "s",
+"en": "I've been in and out three times today. Looking for bagels.",
+"ko": "난 오늘 세 번 들락거렸어. 베이글 찾으러.",
+"cam": "e_s",
+"cap": "베이글(3차)",
+"to": "p"
+},
+{
+"n": 184,
+"who": "p",
+"en": "Then three stamps!",
+"ko": "그럼 도장 세 개!",
+"cam": "e_p",
+"fx": [
+"hop:p"
+],
+"to": "s"
+},
+{
+"n": 185,
+"who": "b",
+"en": "Kay. Bow your head. The first guest receives an honor.",
+"ko": "케이. 고개를 숙여요. 첫 손님 특전이에요.",
+"cam": "e_wide",
+"arm": {
+"b": "ladle"
+},
+"to": "k"
+},
+{
+"n": 186,
+"who": "k",
+"en": "I'm good.",
+"ko": "…난 됐어.",
+"cam": "e_k",
+"cap": "사양",
+"to": "b"
+},
+{
+"n": 187,
+"who": "r",
+"en": "I'll do it! Me! I'm great at bowing!",
+"ko": "내가 할게! 나! 나 고개 잘 숙여!",
+"cam": "e_r",
+"fx": [
+"bow:r@1.2:6"
+],
+"to": "b"
+},
+{
+"n": 188,
+"who": "b",
+"en": "By this ladle, I name thee, Sir Fish Cake.",
+"ko": "이 국자로 명하노니, 그대는 오늘부터 어묵 경이에요.",
+"cam": "e_knight",
+"cap": "어묵 경",
+"fx": [
+"tap:b@2.6",
+"ding@2.7"
+],
+"to": "r"
+},
+{
+"n": 189,
+"who": "r",
+"en": "Sir Fish Cake. I'm putting that on my driver's license.",
+"ko": "어묵 경… 운전면허증에도 쓸 거야.",
+"cam": "e_r",
+"cap": "평생 호칭",
+"to": "cam"
+},
+{
+"n": 190,
+"who": "d",
+"en": "Give the ladle back. The tteokbokki is burning.",
+"ko": "국자 돌려줘. 떡볶이 탄다.",
+"cam": "e_d",
+"cap": "국자 회수",
+"pos": {
+"d": [
+-0.65,
+-0.45,
+22
+]
+},
+"arm": {
+"d": "cross",
+"b": "bell"
+},
+"to": "b"
+},
+{
+"n": 191,
+"who": "k",
+"en": "Okay, so how much. For real.",
+"ko": "저기, 그래서 얼마야. 진짜로.",
+"cam": "e_k",
+"to": "p"
+},
+{
+"n": 192,
+"who": "p",
+"en": "Twenty-nine thousand won!",
+"ko": "이만 구천 원!",
+"cam": "e_p",
+"to": "k"
+},
+{
+"n": 193,
+"who": "r",
+"en": "Here's a hundred thousand. Keep the change.",
+"ko": "여기 십만 원. 잔돈은 됐어.",
+"cam": "e_r",
+"cap": "통 큰 어묵 경",
+"fx": [
+"reg@1.2"
+],
+"to": "b"
+},
+{
+"n": 194,
+"who": "b",
+"en": "What is, change?",
+"ko": "잔돈이 뭐죠?",
+"cam": "e_bp",
+"cap": "잔돈 = ?",
+"to": "d"
+},
+{
+"n": 195,
+"who": "d",
+"en": "Our overtime pay.",
+"ko": "우리 수당.",
+"cam": "e_d",
+"cap": "수당 발견",
+"to": "b"
+},
+{
+"n": 196,
+"who": "b",
+"en": "I decree it. The change, is overtime pay.",
+"ko": "…선포할게요. 잔돈은 수당이에요.",
+"cam": "e_b",
+"cap": "선포(3)",
+"gap": 0.4,
+"fx": [
+"bell:b@2.5"
+],
+"to": "cam"
+},
+{
+"n": 197,
+"who": "p",
+"en": "Yes! Curse cancelled!",
+"ko": "앗싸! 저주 취소!",
+"cam": "e_p",
+"fx": [
+"hop:p"
+],
+"to": "d"
+},
+{
+"n": 198,
+"who": "d",
+"en": "On hold.",
+"ko": "보류.",
+"cam": "e_d",
+"cap": "저주: 보류",
+"to": "p"
+},
+{
+"sec": 6,
+"title": "마감",
+"pos": {
+"b": [
+-1.3,
+0.05,
+4
+],
+"p": [
+-2.25,
+0.12,
+28
+],
+"k": [
+-2.85,
+1.2,
+76
+],
+"s": [
+0.35,
+1.45,
+-110
+],
+"r": [
+1.05,
+0.95,
+-84
+],
+"d": [
+1.6,
+-0.65,
+-40
+]
+},
+"arm": {
+"b": "prim",
+"p": "rest",
+"k": "rest",
+"s": "cross",
+"r": "rest",
+"d": "cross"
+}
+},
+{
+"n": 199,
+"who": "p",
+"en": "The last honored guest, is exiting! Toot,",
+"ko": "마지막 귀빈 퇴장이오! 뿌…",
+"cam": "f_p",
+"cap": "영업 종료",
+"to": "cam"
+},
+{
+"n": 200,
+"who": "p",
+"en": "I'm out of air. Toot.",
+"ko": "…힘이 없어. 뿌.",
+"cam": "f_p",
+"cap": "나팔 방전",
+"gap": 0.5,
+"to": "b"
+},
+{
+"n": 201,
+"who": "b",
+"en": "Close the doors. The Royal Snack Shop, is closed.",
+"ko": "문을 닫아요. 왕립 분식, 폐점이에요.",
+"cam": "f_wide",
+"to": "cam"
+},
+{
+"n": 202,
+"who": "d",
+"en": "Sales report. Earned: one hundred thousand won.",
+"ko": "매출 보고. 번 돈, 십만 원.",
+"cam": "f_d",
+"cap": "+100,000원",
+"to": "b"
+},
+{
+"n": 203,
+"who": "d",
+"en": "Gold leaf: three hundred thousand.",
+"ko": "금박 값, 삼십만 원.",
+"cam": "f_d",
+"cap": "-300,000원",
+"to": "b"
+},
+{
+"n": 204,
+"who": "b",
+"en": "Yet, our dignity remains.",
+"ko": "…그래도 품격은 남았어요.",
+"cam": "f_b",
+"cap": "품격은 남음",
+"gap": 0.5,
+"to": "d"
+},
+{
+"n": 205,
+"who": "k",
+"en": "So does the tteokbokki. A whole pan.",
+"ko": "떡볶이도 남았어. 한 판.",
+"cam": "f_k",
+"cap": "한 판 남음",
+"to": "b"
+},
+{
+"n": 206,
+"who": "r",
+"en": "Then let's eat! Staff meal!",
+"ko": "그럼 먹자! 직원 식사!",
+"cam": "f_r",
+"mv": {
+"d": [
+-0.4,
+-0.05,
+-10
+]
+},
+"arm": {
+"d": "rest"
+},
+"to": "k"
+},
+{
+"n": 207,
+"who": "b",
+"en": "One moment. Plates and forks,",
+"ko": "잠깐만요. 접시와 포크를—",
+"cam": "f_b",
+"to": "r"
+},
+{
+"n": 208,
+"who": "s",
+"en": "A toothpick works.",
+"ko": "이쑤시개면 돼.",
+"cam": "f_s",
+"cap": "이미 먹는 중",
+"gap": -0.1,
+"arm": {
+"s": "eat"
+},
+"to": "b"
+},
+{
+"n": 209,
+"who": "b",
+"en": "Standing up? Straight from the pan?",
+"ko": "서서 먹는다고요? 냄비째로?",
+"cam": "f_wide",
+"arm": {
+"k": "eat"
+},
+"to": "s"
+},
+{
+"n": 210,
+"who": "p",
+"en": "It's the best this way! Try it!",
+"ko": "이게 제일 맛있어! 먹어 봐!",
+"cam": "f_p",
+"arm": {
+"p": "eat"
+},
+"to": "b"
+},
+{
+"n": 211,
+"who": "b",
+"en": "Oh my.",
+"ko": "…어머.",
+"cam": "f_b",
+"cap": "어머",
+"gap": 1.6,
+"arm": {
+"b": "eat"
+},
+"to": "cam"
+},
+{
+"n": 212,
+"who": "b",
+"en": "Why did no one tell me? That it tastes this good, standing up?",
+"ko": "왜 아무도 말 안 해 줬어요? 서서 먹는 게 이렇게 맛있다고?",
+"cam": "f_b",
+"cap": "서서 먹는 맛",
+"to": "k"
+},
+{
+"n": 213,
+"who": "k",
+"en": "We told you all day.",
+"ko": "온종일 말했어.",
+"cam": "f_k",
+"cap": "온종일 말함",
+"to": "b"
+},
+{
+"n": 214,
+"who": "d",
+"en": "So. The royal rice cakes, bathed in crimson silk. Verdict?",
+"ko": "그래서. 붉은 비단에 잠긴 궁중 떡, 어때.",
+"cam": "f_d",
+"to": "b"
+},
+{
+"n": 215,
+"who": "b",
+"en": "The tteokbokki, is delicious.",
+"ko": "…떡볶이 맛있네요.",
+"cam": "f_b",
+"cap": "떡볶이라고 함!",
+"gap": 0.5,
+"to": "d"
+},
+{
+"n": 216,
+"who": "p",
+"en": "She said tteokbokki!",
+"ko": "떡볶이라고 했다!",
+"cam": "f_p",
+"fx": [
+"hop:p"
+],
+"to": "cam"
+},
+{
+"n": 217,
+"who": "r",
+"en": "Auntie! One more bowl!",
+"ko": "이모! 한 그릇 더!",
+"cam": "f_r",
+"arm": {
+"r": "eat"
+},
+"to": "b"
+},
+{
+"n": 218,
+"who": "b",
+"en": "Coming!",
+"ko": "네에—",
+"cam": "f_b",
+"cap": "이모 완성",
+"to": "r"
+},
+{
+"n": 219,
+"who": "b",
+"en": "I decree it. That did not happen.",
+"ko": "…선포해요. 방금 건 없던 일이에요.",
+"cam": "f_wide",
+"cap": "선포(4)",
+"gap": 0.7,
+"arm": {
+"b": "bell"
+},
+"fx": [
+"bell:b@2.2"
+],
+"to": "cam"
+},
+{
+"n": 220,
+"who": "s",
+"en": "But seriously. No bagels?",
+"ko": "근데 진짜 베이글은 없어?",
+"cam": "f_s",
+"cap": "베이글(4차)",
+"to": "p"
+},
+{
+"n": 221,
+"who": "p",
+"en": "There is! I rolled a kimbap into a ring! It even has a hole!",
+"ko": "있어! 김밥을 동그랗게 말았어! 가운데 구멍도 있어!",
+"cam": "f_p",
+"cap": "?!",
+"fx": [
+"kimbagel@1.2",
+"ding@1.2"
+],
+"to": "s"
+},
+{
+"n": 222,
+"who": "s",
+"en": "What's it called.",
+"ko": "…이름이 뭐야.",
+"cam": "f_s",
+"to": "b"
+},
+{
+"n": 223,
+"who": "b",
+"en": "Rice in formal black attire, in the shape of a,",
+"ko": "검은 예복을 입은, 도넛 모양의…",
+"cam": "f_b",
+"to": "s"
+},
+{
+"n": 224,
+"who": "d",
+"en": "Kim-bagel.",
+"ko": "김베글.",
+"cam": "f_d",
+"cap": "김베글",
+"gap": -0.1,
+"to": "s"
+},
+{
+"n": 225,
+"who": "s",
+"en": "One kim-bagel.",
+"ko": "김베글 하나.",
+"cam": "f_s",
+"cap": "단골 예약",
+"to": "d"
+},
+{
+"n": 226,
+"who": "k",
+"en": "You doing this again tomorrow?",
+"ko": "내일도 해?",
+"cam": "f_wide",
+"to": "b"
+},
+{
+"n": 227,
+"who": "b",
+"en": "Tomorrow, no gold leaf.",
+"ko": "내일은 금박을 빼요.",
+"cam": "f_b",
+"cap": "금박 퇴출",
+"to": "k"
+},
+{
+"n": 228,
+"who": "d",
+"en": "And overtime?",
+"ko": "수당은.",
+"cam": "f_d",
+"to": "b"
+},
+{
+"n": 229,
+"who": "b",
+"en": "I shall consider a decree.",
+"ko": "…선포를 고민해 볼게요.",
+"cam": "f_b",
+"to": "d"
+},
+{
+"n": 230,
+"who": "d",
+"en": "And I shall consider a curse.",
+"ko": "저주도 고민해 볼게.",
+"cam": "f_d",
+"cap": "내일도 영업(?)",
+"to": "b"
+},
+{
+"n": 231,
+"who": "p",
+"en": "Toot toot toot! Royal Snack Shop, see you tomorrow!",
+"ko": "뿌뿌뿌! 왕립 분식, 내일 또 만나요!",
+"cam": "f_wide",
+"fx": [
+"hop:p"
+],
+"to": "cam"
+},
+{
+"n": 232,
+"who": "b",
+"en": "Subscribing, is your reservation. Do you have a reservation?",
+"ko": "구독은 예약이에요. 예약하셨나요?",
+"cam": "f_b",
+"cap": "예약(구독)하셨나요?",
+"fx": [
+"bell:b@3.2"
+],
+"to": "cam"
+}
+]
