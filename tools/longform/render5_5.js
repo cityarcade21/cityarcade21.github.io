@@ -150,6 +150,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
   const R=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};
   const lerpC=(m,a,b,k)=>m.color.setHex(a).lerp(new T.Color(b),k);
   const dawn0=(E.find(e=>e.fx==='dawn')||{t:1e9}).t;
+  const LUM=.8,ALL=[amb,moon,fill,dawnL,signL,...LAMPS.map(o=>o.l)];
   let last=-1;
   window.__frame=(t)=>{const dt=last<0?1/30:Math.min(.1,Math.max(0,t-last));last=t;
     const cur=E.filter(e=>e.t<=t+.05).pop()||E[0];const vis=cur.vis;
@@ -160,10 +161,11 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     {const c0=HOUR[cur.chap-1],c1=HOUR[cur.chap],ct=CHAP[cur.chap].t,h=c0+(c1-c0)*sm(ct+.3,ct+1.9,t);hH.rotation.z=-h/12*Math.PI*2;hM.rotation.z=-h*Math.PI*2}
     const dk=sm(dawn0+.4,dawn0+5,t),fl=cur.fx==='flicker'?(R(Math.floor(t*14),3)<.45?.15:1):1;
     for(const o of LAMPS){o.l.intensity=o.k*fl*(1-.45*dk);o.bm.emissive.setHex(fl<1?0x332a18:0xffd77a)}
-    amb.intensity=.68+.3*dk;lerpC(amb,0x8492e0,0xffd9c0,dk);moon.intensity=.25*(1-dk);dawnL.intensity=.55*dk;
+    fill.intensity=.25;amb.intensity=.68+.3*dk;lerpC(amb,0x8492e0,0xffd9c0,dk);moon.intensity=.25*(1-dk);dawnL.intensity=.55*dk;
     SKY.forEach((m,i)=>lerpC(m,SKYN[i],SKYD[i],dk));stars.visible=dk<.5;moonM.position.y=25.5-10*dk;moonM.visible=dk<.7;sunM.position.y=6+8.5*dk;for(const m of WIN)m.color.setHex(dk>.6?0x39404f:0xffd46a);
     const sing=cur.fx==='sing';cooker.position.y=13.5+(sing?.5*Math.abs(Math.sin(t*9)):0);cooker.rotation.z=sing?.12*Math.sin(t*9):0;
     STEAM.forEach((m,i)=>{const u=(t*.45+i/7)%1;m.position.set(Math.sin(i*2.4+t)*.5,1.3+u*5,Math.cos(i*1.7)*.5);m.scale.setScalar(.5+u*1.3);m.material.opacity=.32*(1-u)});
+    for(const l of ALL)l.intensity*=LUM;   // 2026-12-26 사용자(D판에서 고름): 눈부시지 않게 모든 빛 0.8배
     // 카메라(줄마다 정한 구도, 컷 뒤 아주 천천히 다가감)
     const [cp0,lp,fv]=CAMS[cur.cam]||CAMS.front,u=Math.min(1,(t-cur.t)/5),push=1-.04*u;
     cam.fov=fv;cam.updateProjectionMatrix();cam.position.set(lp[0]+(cp0[0]-lp[0])*push,cp0[1],lp[2]+(cp0[2]-lp[2])*push);cam.lookAt(...lp);cam.updateMatrixWorld();
