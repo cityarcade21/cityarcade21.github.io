@@ -61,3 +61,4 @@ for n in lacetop lacebot; do python3 tools/snug.py chars/mayparker/maybare_game.
 python3 tools/may_lace_shape.py   # 가로 끈 지우고 브라 밑띠·팬티 옆 천을 새로 짬, 컵·팬티 고르게 폄
 T=$(mktemp -d); python3 tools/may_lace.py chars/mayparker/outfits/lace.json $T | tail -2
 mv $T/lace_lacetop.png chars/mayparker/uni/lace_top.png; mv $T/lace_lacebot.png chars/mayparker/uni/lace_bot.png; rmdir $T
+python3 tools/may_lace_color.py   # 색 바꾼 그림(흰색·베이지·블랙·레드·파스텔 핑크·파스텔 블루)
