@@ -27,7 +27,7 @@ for _ in range(int(os.environ.get('SUB',2))):
         m['pos']=P;m['uv']=U;m['idx']=nf;m['skinIndex']=sum(SI,[]);m['skinWeight']=sum(SW,[])
 json.dump(d,open('room1009/outfits/lace.json','w'),separators=(',',':'));print('나눈 뒤 면',[len(m['idx'])//3 for m in d['meshes']])
 P
-ROOM=1 MIN=${MIN:-.055} HEMR=${HEMR:-.13} python3 tools/fit_other.py mayparker lace | tail -1
+ROOM=1 MIN=${MIN:-.055} HEMR=${HEMR:-.17} python3 tools/fit_other.py mayparker lace | tail -1
 mv chars/mayparker/outfits/r_lace.json chars/mayparker/outfits/lace.json; rm room1009/outfits/lace.json
 python3 -c "
 import json;p='chars/mayparker/outfits/lace.json';d=json.load(open(p))
