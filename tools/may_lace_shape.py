@@ -143,7 +143,8 @@ for m in O['meshes']:
             print('어깨끈 %+d: 길이 %.2f, 컵 꼭대기 y %.2f → 등 y %.2f'%(sg,sl[-1],A[1],Bk[1]))
         print('밑띠: 아래 y %.2f, 등 위 y %.2f, 둘레 반지름 %.2f, 그림 길이 %.2f'%(ylo,yb,Rm,np.pi*Rm/SC))
     else:
-        rt=islands(len(P),F);fr=[r for r in np.unique(rt) if P[rt==r,2].mean()>0][0];W_=.2;nv=8   # 옆 천: 폭 2cm로 끝까지 고르게(사용자가 그은 두 선)
+        rt=islands(len(P),F);fr=[r for r in np.unique(rt) if P[rt==r,2].mean()>0][0];U[rt==fr]=np.stack([(U[rt==fr,0]-.5)*.94+.5,U[rt==fr,1]*.94],1);W_=.2;nv=8   # 앞 조각 그림을 6% 줄여 뒤 조각과 떼어 놓음(그림에서 뒤 조각 가랑이 끝이 앞 조각 허리 물결 레이스와 맞닿아 밝은 색이 번짐)
+          # 옆 천: 폭 2cm로 끝까지 고르게(사용자가 그은 두 선)
         ya=P[:,1].max();zc=BP[TOR&(BP[:,1]>ya-.5)&(BP[:,1]<ya+.1),2].mean();rf,Rm=radius(zc,ya-.7,ya+.1)
         for sg,u0 in((1,.015),(-1,.895)):
             a=P[rt==fr];b=P[rt!=fr];pf=a[np.argmax(a[:,0]*sg+a[:,1]*.3)];pb=b[np.argmax(b[:,0]*sg+b[:,1]*.3)]

@@ -117,7 +117,9 @@ for m in D['meshes']:
     THK=(loc>C(.55))&~SM    # 끈이 아닌 곳(무늬 넣음)
     TH=(loc>C(1.3))&~BM&~SM           # 물결 띠를 넣을 만큼 넓은 곳(좁은 목·끈 둘레는 뺌: 양쪽 물결이 맞닿아 조각남)
     if 'bot' in m['name']:   # 가랑이(맨 아래 6cm)는 물결 띠를 넣지 않음: 두 다리 구멍의 띠가 모여 뭉쳐 보임
-        y_,x_=np.nonzero(M);yq0=np.full((N,N),1e9);yq0[y_,x_]=P[cKDTree(px).query(np.stack([x_+.5,y_+.5],1))[1],1];TH&=yq0>P[:,1].min()+.6
+        yi=Image.new('F',(N,N),1e9);dy=ImageDraw.Draw(yi)   # 그림 칸마다 실제 높이: 면마다 칠함(가까운 점으로 찾으면 그림에서 맞닿은 앞 조각 허리와 뒤 조각 가랑이 끝이 섞여 가랑이 끝에 허리 물결 띠가 그려짐)
+        for f in F:v_=float(P[f,1].mean());dy.polygon([tuple(px[i]) for i in f],fill=v_,outline=v_)
+        yq0=np.array(yi);TH&=yq0>P[:,1].min()+.6
     SP=[];ST=[];SA=[]
     for ch in loops:
         seg=[(px[a],px[b]) for a,b in ch];ln=[np.linalg.norm(q-p) for p,q in seg];tot=sum(ln)
@@ -135,6 +137,8 @@ for m in D['meshes']:
     # ── 안쪽: 육각 그물 + 무늬 (높이 H)
     H=np.where(hexnet(X,Y,C(.2),C(.028)),.3,0.)
     T=TILE.shape[0];sc=C(TW)/T;tv=TILE[((Y/sc).astype(int))%T,((X/sc).astype(int))%T];H=np.maximum(H,tv)
+    GZ=np.clip((P[:,1].min()+.3-yq0)/.15,0,1) if 'bot' in m['name'] else np.zeros((N,N))   # 가랑이 맨 아래(다리 사이로 보이는 곳): 꽃무늬 없이 그물만, 어둡게
+    H=H*(1-GZ)+np.minimum(H,.3)*GZ
     al=M.copy();BW=np.zeros((N,N),bool)   # BW: 리본 자리
     if BM.any():   # 새 띠: 같은 그물·무늬(그림이 KB배라 자리도 KB배), 위아래 가장자리에 굵은 실 두 줄 + 작은 고리(피코)
         Xb,Yb=X/KB,Y/KB;hb_=np.where(hexnet(Xb,Yb,C(.2),C(.028)),.3,0.);hb_=np.maximum(hb_,TILE[((Yb/sc).astype(int))%T,((Xb/sc).astype(int))%T])
@@ -177,13 +181,13 @@ for m in D['meshes']:
             if len(c):i=c[np.argmax(P[c,1])];bow(col,al,H,px[i,0],px[i,1]+C(1.9),C(.55))
     sh=1+1.2*(ndimage.gaussian_filter(H,.9)-np.roll(np.roll(ndimage.gaussian_filter(H,1.6),3,0),3,1))   # 리본까지 넣은 높이로 빛·그늘 다시
     col[BW]=np.array([86,84,92.])+(np.array([226,224,232.])-np.array([86,84,92.]))*np.clip(ndimage.gaussian_filter(H,.9),0,1)[BW][:,None]   # 리본: 밝은 새틴 + 어두운 테두리
-    col=col*np.clip(sh,.68,1.3)[...,None]
+    col=col*np.clip(sh,.68,1.3)[...,None]*(1-.5*GZ)[...,None]
     rng=np.random.default_rng(7);col=np.clip(col+(ndimage.gaussian_filter(rng.normal(0,1,(N,N)),8)*10)[...,None]+rng.normal(0,2.2,(N,N))[...,None],0,255)
     al&=M
     # ── 시스루: 그물 구멍은 반투명(살이 비침), 실은 불투명. 가장자리에서 1.1cm 넘게 들어간 안쪽과 팬티 가랑이는 안감을 댄 것처럼 덜 비침
     lin=np.clip((Dm-C(1.1))/C(.9),0,1);lin=lin*lin*(3-2*lin);lin[BM]=0
     if 'bot' in m['name']:
-        yq=np.zeros((N,N));yq[yy,xx]=P[cKDTree(px).query(np.stack([xx+.5,yy+.5],1))[1],1];g=np.clip((P[:,1].min()+.95-yq)/.35,0,1);lin=np.maximum(lin,g)
+        g=np.clip((P[:,1].min()+.95-yq0)/.35,0,1);lin=np.maximum(lin,g)
     veil=AV+(AL-AV)*lin;af=veil+(1-veil)*np.clip(ndimage.gaussian_filter(H,.7)*2.2,0,1)
     af[~THK]=1;af[BW]=1;af[inb&solid]=np.maximum(af[inb&solid],.95);af[~al]=0
     ia=ndimage.distance_transform_edt(~al,return_indices=True)[1];arr=col.astype(np.uint8)[ia[0],ia[1]]   # 투명 밖 색 번짐 막기
