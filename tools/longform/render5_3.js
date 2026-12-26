@@ -184,6 +184,20 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const T=THREE,sc=window.__sc
     else if(!inShot&&!(e.d<1.6&&!punch&&ids(eff).length>=2))want=(lastG&&[...spk].every(w=>ids(lastG).includes(w)))?lastG:scr;
     else if(e.newCam&&e.t-tc>=6&&ids(scr).length>=2)want=scr;
     const cut=forced||(want&&want!==eff);if(cut){eff=want;tc=e.t}if(ids(eff).length>=2)lastG=eff;e.cam=eff;e.newCam=!!cut;e.camT0=tc;pl=e.lay;po=e.on}}
+  // 컷 두 배(2026-12-27 사용자 "컷수 두배로"): 위에서 정한 컷 사이를 더 잘게 나눔. 줄이 바뀌거나 긴 줄 가운데에서 말하는 사람 단독·얼굴 가까이·둘·듣는 사람 반응·여럿을 돌아가며 씀
+  const SHOTS=[];{const DOUBLE=+(window.__cutx||2),bases=EV.filter(e=>e.newCam),END=tl.end,AZ={};
+    for(const x of SCR)if(x.n&&SM[x.n].cam){const m=SM[x.n],i=m.cam.split('@');(AZ[m.lay]=AZ[m.lay]||{})[i[0]]=+(i[1]||'0').split(',')[0]}
+    const az=(lay,w)=>{const a=(AZ[lay]||{})[w];if(a!==undefined)return a;const y=LAY[lay][w][2];return Math.round(Math.abs(y)>90?y:y*.6)};
+    const near=(lay,on,w)=>on.split('').filter(v=>v!==w&&LAY[lay][v]).sort((a,b)=>{const d=v=>Math.hypot(LAY[lay][v][0]-LAY[lay][w][0],LAY[lay][v][1]-LAY[lay][w][1]);return d(a)-d(b)});
+    let k=0;bases.forEach((e0,i)=>{const a=e0.t,b=i+1<bases.length?bases[i+1].t:END;SHOTS.push({t:a,cam:e0.cam});
+      const pts=[];for(const e of EV){if(e.isSec||e.t+e.d<=a||e.t>=b)continue;const nx=EV.find(q=>q.t>e.t),en=Math.min(b,nx?nx.t:END);if(e.t>a+.05)pts.push([e.t,e,0]);const st0=Math.max(a,e.t),ln=en-st0;if(ln>2.4)for(let q=1,n=Math.round(ln/2);q<n;q++)pts.push([st0+ln*q/n,e,1])}
+      let lt=a;for(const [t,e,mid] of pts.sort((x,y)=>x[0]-y[0])){const prev=SHOTS[SHOTS.length-1].cam,w=(e.who||'-')[0]==='-'?e0.cam[0]:e.who[0],miss=!mid&&!prev.split('@')[0].includes(w);if(t-lt<(miss?.4:1.15)||b-t<(miss?.4:1.05))continue;if(!LAY[e.lay][w])continue;
+        const z=az(e.lay,w),nb=near(e.lay,e.on,w),op=[`${w}@${z}`,`${w}@${z},4,.8`,nb[0]?`${w}${nb[0]}@${Math.round((z+az(e.lay,nb[0]))/2)}`:null,e0.cam.split('@')[0].includes(w)?e0.cam:null].filter(o=>o&&!/^(t4c-p|p2a-b)@/.test(e.lay+'-'+o));   // 옆 사람 머리가 잘리거나 자막 자리가 없는 단독 구도는 뺌
+       
+        if(mid&&nb[0]&&k%3===2)op.unshift(`${nb[k%2&&nb[1]?1:0]}@${az(e.lay,nb[k%2&&nb[1]?1:0])}`);   // 듣는 사람 반응
+        let c=null;for(let q=0;q<op.length;q++){const o=op[(mid&&k%3===2?q:q+k)%op.length];if(o!==prev&&!(o.split('@')[0]===prev.split('@')[0]&&!/,\.8|,0\.8/.test(o+prev))){c=o;break}}
+        if(!c)continue;k++;lt=t;SHOTS.push({t,cam:c})}})}
+  const shotAt=t=>{let r0=SHOTS[0];for(const q of SHOTS){if(q.t<=t+.05)r0=q;else break}return r0};
   const NAME={k:['케이','#3ad6a8'],s:['세리나','#ff4a4a'],b:['베스','#ff8ad8'],p:['픽시','#bfeaff'],r:['블랙레이','#ff7a3a'],d:['딥다크','#b98aff']};
   const JUDGE={1:'케이',2:'딥다크',3:'베스',4:'픽시',5:'세리나',6:'블랙레이'};
   const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -211,7 +225,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const T=THREE,sc=window.__sc
     try{kayWalk(C.p.K,dt,0)}catch(e){}
     hatsNow=!!fl.hats;
     // 카메라
-    const cs=camOf(cur.cam),u=Math.min(1,(t-cur.camT0)/6),push=1-.035*u;
+    const sh=shotAt(t),cs=camOf(sh.cam),u=Math.min(1,(t-sh.t)/6),push=1-.035*u;
     cam.fov=36;cam.updateProjectionMatrix();cam.position.set(cs.look[0]+(cs.pos[0]-cs.look[0])*push,cs.pos[1],cs.look[2]+(cs.pos[2]-cs.look[2])*push);cam.lookAt(...cs.look);cam.updateMatrixWorld();
     const spk=cur.who&&cur.who!=='-'?cur.who[0]:null,look={};for(const pr of (cur.look||'').split(',').filter(Boolean)){const [a,b2]=pr.split('>');look[a]=b2}
     const hatsOn=fl.hats,hatT=hatsOn?(EV.find(e=>e.flags&&e.flags.hats).t):0;
@@ -254,7 +268,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const T=THREE,sc=window.__sc
     const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;const mw=g.measureText(txt).width;if(mw>W-140){sz=Math.floor(sz*(W-140)/mw);g.font=`900 ${sz}px KR`}g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y);return g.measureText(txt).width};
     // 머리 자리(화면)
     const heads=WS.filter(w=>C[w].root.visible).map(w=>{const a=wp(w,'head');a.y+=.1;const d=a.distanceTo(cam.position);a.project(cam);return {w,x:(a.x+1)/2*W,y:(1-a.y)/2*H,r:.15/(d*Math.tan(18*Math.PI/180))*H/2,z:a.z}}).filter(h=>h.z<1);
-    info.heads=heads;info.cap=null;info.sub=null;info.n=cur.n||0;info.cam=cur.cam;
+    info.heads=heads;info.cap=null;info.sub=null;info.n=cur.n||0;info.cam=sh.cam;
     if(cur.flash){const u2=t-cur.t-cur.d+.25;if(u2>0&&u2<.7){g.fillStyle=`rgba(255,240,250,${.9*(1-u2/.7)})`;g.fillRect(0,0,W,H)}}
     // 제목: 처음엔 큰 제목, 장이 바뀔 때는 장 이름
     if(t<3.3){const a=sm(0,.4,t)*(1-sm(2.8,3.3,t));g.fillStyle=`rgba(20,10,10,${.55*(1-sm(2.8,3.3,t))})`;g.fillRect(0,0,W,H);g.globalAlpha=a;stroke('하루 분식집',W/2,150,60,'#ffd34a',10);stroke('떡볶이 대결',W/2,268,112,'#fff',16);stroke('분홍팀 케이 · 픽시 · 베스   vs   검정팀 블랙레이 · 세리나 · 딥다크',W/2,338,36,'#ff9fc8',9);g.globalAlpha=1}
@@ -264,7 +278,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const T=THREE,sc=window.__sc
       const w1=stroke(la.ko,W/2,H-128,58,'#ffffff',10),w2=stroke(la.en,W/2,H-66,34,'#fff200',7);info.sub=[W/2-Math.max(w1,w2,nw+36)/2,H-262,W/2+Math.max(w1,w2,nw+36)/2,H-40]}
     // 분홍 예능 자막(사람 몸을 피해 놓음)
     {const act=EV.filter(e=>e.cap&&!e.isSec&&t>=3.3&&t-e.t-.15>=0&&t-e.t-.15<=2.3).pop();for(const e of act?[act]:[]){const cap=e.cap,u2=t-e.t-.15;const s=u2<.18?.6+.4*u2/.18*1.15:u2<.3?1.15-(u2-.18)/.12*.15:1;
-      const key=e.n+'|'+cur.camT0;let best=capPos[key];
+      const key=e.n+'|'+sh.t;let best=capPos[key];
       if(!best){   // 자리는 컷마다 한 번만 정함(머리 상자 + 어깨~골반 상자를 피함). 자리가 없으면 글자를 줄여 다시 찾음
         const bodies=[];for(const h of heads){const pv=wp(h.w,'pelvis');pv.project(cam);const py=(1-pv.y)/2*H;bodies.push([h.x-1.3*h.r,h.x+1.3*h.r,h.y-1.6*h.r,h.y+1.4*h.r],[h.x-2.4*h.r,h.x+2.4*h.r,h.y+1.3*h.r,Math.max(py+40,h.y+3*h.r)])}
         bodies.push([0,560,0,110],[W/2-560,W/2+560,H-270,H]);
@@ -281,21 +295,21 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const T=THREE,sc=window.__sc
     return window.__noimg?'':cv.toDataURL('image/jpeg',.9)};
   const HATY={r:.11,s:.12,d:.12},HATZ={};window.__HAT=[HATY,HATZ];window.__info=info;
   window.__lines=EV.map(e=>({n:e.n||0,sec:e.isSec?e.sec:0,t:e.t,d:e.d,who:e.who||'',cam:e.cam,on:e.on,cap:e.cap||'',newCam:!!e.newCam}));
-  window.__dbg={lt:window.__lt,merr:window.__merr,mo:Object.fromEntries(WS.map(w=>[w,!!C[w].mo])),hh:Object.fromEntries(WS.map(w=>[w,+C[w].hh.toFixed(2)]))};
+  window.__shots=SHOTS;window.__dbg={lt:window.__lt,merr:window.__merr,mo:Object.fromEntries(WS.map(w=>[w,!!C[w].mo])),hh:Object.fromEntries(WS.map(w=>[w,+C[w].hh.toFixed(2)]))};
 },[POSE,tl,SCR,W,H,+(process.env.LUM||.8),+(process.env.STG||.85)]);
 
 if(process.env.DBG){console.log(JSON.stringify(await p.evaluate(()=>window.__dbg)),errs.slice(0,3));await b.close();process.exit(0)}
-if(process.env.STILLS){const TS=process.env.STILLS==='shots'?(await p.evaluate(()=>window.__lines)).filter(e=>e.newCam||e.sec).map(e=>+(e.t+(e.sec?1.3:Math.min(.9,e.d*.6))).toFixed(2)):process.env.STILLS.split(',').map(Number);for(const t of TS){let d;for(let u=t-1.0;u<=t+1e-6;u+=.2)d=await p.evaluate(t=>window.__frame(t),u);fs.writeFileSync(OUT+'_'+t.toFixed(1).padStart(5,'0')+'.jpg',Buffer.from(d.split(',')[1],'base64'))}console.log(errs.slice(0,3));await b.close();process.exit(0)}
+if(process.env.STILLS){const TS=process.env.STILLS==='shots'?(await p.evaluate(()=>window.__shots)).filter(q=>q.t>=t0&&q.t<t1).map(q=>+(q.t+.6).toFixed(2)):process.env.STILLS.split(',').map(Number);for(const t of TS){let d;for(let u=t-1.0;u<=t+1e-6;u+=.2)d=await p.evaluate(t=>window.__frame(t),u);fs.writeFileSync(OUT+'_'+t.toFixed(1).padStart(5,'0')+'.jpg',Buffer.from(d.split(',')[1],'base64'))}console.log(errs.slice(0,3));await b.close();process.exit(0)}
 if(process.env.CHECK){   // 줄마다 가운데 시각에서: 말하는 사람 얼굴이 화면 안인지, 얼굴이 자막·분홍 자막에 가리는지, 화면 안 얼굴 수
   const LN=await p.evaluate(()=>{window.__noimg=1;return window.__lines});const bad=[];let off=0;const cnt={};let nShot=0,shots=[],prev=null;
-  for(const e of LN){if(prev===null||e.newCam||e.sec){shots.push({t:e.t,cam:e.cam,n:e.n});}prev=e}
+  shots=(await p.evaluate(()=>window.__shots)).map(q=>({...q,n:Math.round(q.t)}));const LC=[...LN,...shots.map((q,i)=>({n:'컷'+i,t:q.t,d:1,who:'-',sm:1}))].sort((x,y)=>x.t-y.t);
   for(let i=0;i<shots.length;i++)shots[i].d=(i+1<shots.length?shots[i+1].t:tl.end)-shots[i].t;
-  for(const e of LN){if(e.sec)continue;const tm=e.t+Math.min(e.d*.6,.7);for(let u=tm-.4;u<tm;u+=.2)await p.evaluate(t=>window.__frame(t),u);await p.evaluate(t=>window.__frame(t),tm);const I=await p.evaluate(()=>window.__info);
-    const inF=I.heads.filter(h=>h.x>h.r*.6&&h.x<W-h.r*.6&&h.y>h.r*.7&&h.y<H);cnt[inF.length]=(cnt[inF.length]||0)+1;
-    for(const w of e.who.replace('-','').slice(0,1)){const h=I.heads.find(h=>h.w===w);if((!h||h.x<h.r||h.x>W-h.r||h.y<h.r*.8||h.y>H-262-h.r)&&e.d<1.6&&!e.cap)off++;else if(!h||h.x<h.r||h.x>W-h.r||h.y<h.r*.8||h.y>H-262-h.r)bad.push(`${e.n} 말하는 사람 ${w} 얼굴이 화면 밖/자막 자리 (${h?Math.round(h.x)+','+Math.round(h.y):'안 보임'}) ${e.cam}`)}
-    if(I.sub)for(const h of inF){if(h.y+h.r>I.sub[1]&&h.x+h.r>I.sub[0]&&h.x-h.r<I.sub[2])bad.push(`${e.n} 자막이 ${h.w} 얼굴을 가림 ${e.cam}`)}
-    if(I.cap){for(const h of inF){if(h.x+h.r>I.cap[0]&&h.x-h.r<I.cap[2]&&h.y+h.r>I.cap[1]&&h.y-h.r<I.cap[3])bad.push(`${e.n} 분홍 자막이 ${h.w} 얼굴을 가림 ${e.cam}`)}if(I.cap[4]<0)bad.push(`${e.n} 분홍 자막이 몸에 걸침(${I.cap[4]}) ${e.cam}`)}
-    if(inF.length>5)bad.push(`${e.n} 화면에 ${inF.length}명 ${e.cam}`)}
+  for(const e of LC){if(e.sec)continue;const tm=e.t+(e.sm?.5:Math.min(e.d*.6,.7));for(let u=tm-.4;u<tm;u+=.2)await p.evaluate(t=>window.__frame(t),u);await p.evaluate(t=>window.__frame(t),tm);const I=await p.evaluate(()=>window.__info);
+    const inF=(I.heads||[]).filter(h=>h.x>h.r*.6&&h.x<W-h.r*.6&&h.y>h.r*.7&&h.y<H);if(!e.sm)cnt[inF.length]=(cnt[inF.length]||0)+1;
+    for(const w of e.who.replace('-','').slice(0,1)){const h=I.heads.find(h=>h.w===w);if((!h||h.x<h.r||h.x>W-h.r||h.y<h.r*.8||h.y>H-262-h.r)&&e.d<1.6&&!e.cap)off++;else if(!h||h.x<h.r||h.x>W-h.r||h.y<h.r*.8||h.y>H-262-h.r)bad.push(`${e.n} 말하는 사람 ${w} 얼굴이 화면 밖/자막 자리 (${h?Math.round(h.x)+','+Math.round(h.y):'안 보임'}) ${I.cam}`)}
+    if(I.sub)for(const h of inF){if(h.y+h.r>I.sub[1]&&h.x+h.r>I.sub[0]&&h.x-h.r<I.sub[2])bad.push(`${e.n} 자막이 ${h.w} 얼굴을 가림 ${I.cam}`)}
+    if(I.cap){for(const h of inF){if(h.x+h.r>I.cap[0]&&h.x-h.r<I.cap[2]&&h.y+h.r>I.cap[1]&&h.y-h.r<I.cap[3])bad.push(`${e.n} 분홍 자막이 ${h.w} 얼굴을 가림 ${I.cam}`)}if(I.cap[4]<0)bad.push(`${e.n} 분홍 자막이 몸에 걸침(${I.cap[4]}) ${I.cam}`)}
+    if(inF.length>5)bad.push(`${e.n} 화면에 ${inF.length}명 ${I.cam}`)}
   console.log('줄',LN.filter(e=>!e.sec).length,'화면 안 얼굴 수별 줄 수',JSON.stringify(cnt));console.log('구도 수',shots.length,'평균',(tl.end/shots.length).toFixed(1)+'초','2초 미만',shots.filter(s=>s.d<2).length,'4초 이상',shots.filter(s=>s.d>=4).length,'9초 초과',shots.filter(s=>s.d>9).map(s=>s.n+':'+s.d.toFixed(1)).join(' '));
   console.log('화면 밖 목소리(짧은 대답)',off);console.log('문제',bad.length);bad.forEach(x=>console.log(' ',x));console.log(errs.slice(0,3));await b.close();process.exit(0)}
 const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','veryfast','-crf','14','-pix_fmt','yuv420p',OUT]);
