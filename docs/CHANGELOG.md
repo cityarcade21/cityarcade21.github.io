@@ -2106,3 +2106,4 @@
 - 2026-12-27 카지노: 케이가 사람(딜러·손님·바텐더·VIP)을 뚫고 지나가지 않고 사물처럼 막힘(사용자 요청, casino/index.html moveKay의 PBODY 반지름)
 - 배포 0.681: claude/sweet-shannon-x2s4oj d40e751f (카지노 휴대폰 3인칭 블랙잭 손님 카드 높이·딜러 카드 가운데, 케이가 사람 몸에 막힘). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
 - 2026-12-27 스킬 antialgorithm(안티알고리즘) 설치: .claude/skills/antialgorithm, 원본 github.com/mankidev/antialgorithm 71e13cd(MIT). 그림·번역 README는 뺌
+- 2026-12-27 음성 대화 페이지 talk/(사용자 "토크 폴더로"): 미도리 상반신(정장)이 말을 듣고 영어로 답함·한국어 자막, 글 모음에 맞춘 입·표정·깜빡임(talk/face.js), 아이라인은 이 페이지에서만 옅게. 답변·목소리는 claude.ai에서 열 때만 되고 실제 주소에서는 답변 서버 연결이 필요
