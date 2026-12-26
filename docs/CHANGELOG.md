@@ -2072,3 +2072,4 @@
 - 2026-12-26 유진9: 카지노 유진에 초록 CHICAGO 맨투맨(chars/eugene/sweat_game.json·sweat_01.jpg, casino/kay.js 파일 이름 eugene→sweat, kay.js?v=40). 카지노에만, 시험 서버에서 오류 0·옷 보임 확인. 배포 요청은 아직
 - 배포 0.673: claude/friendly-pascal-1z1eid 3db2e03 (카지노 유진 초록 CHICAGO 맨투맨). dance_check 문제 없음, 시험 서버에서 옷 파일 200·오류 0
 - 배포 0.674 (유진9 직접 배포, 사용자 "유진은 카지노 손님으로 변경하고 직접배포"): 카지노 유진을 손님으로만(GUEST_ONLY에 eugene, FIXED에서 vbj 뺌 — VIP 블랙잭 딜러는 다시 무작위). 시험 서버 4번 열어 손님 유진·오류 0, ?special=eugene에서 맨투맨 보임
+- 배포 0.675: 메이 머리 무작위에서 헝클 올림머리(up2) 뺌, 긴 머리·포니테일만(uni.js?v=4). claude/cool-cray-tt6nl8 63dcb34 중 머리 변경만, 레이스 속옷·카지노 맨몸 무작위는 올리지 않음
