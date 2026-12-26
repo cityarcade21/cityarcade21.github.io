@@ -1,7 +1,7 @@
 [
 {
 "sec": 1,
-"title": "Princess Snack Shop"
+"title": "공주님의 분식집"
 },
 {
 "n": 1,
@@ -11,7 +11,7 @@
 "act": "",
 "cam": "front",
 "on": "bpn",
-"cap": "Never?"
+"cap": "평생 처음?"
 },
 {
 "n": 2,
@@ -20,7 +20,7 @@
 "ko": "사장님. 오늘 아침에 꼬치 아홉 개 드셨다.",
 "act": "",
 "cam": "trio",
-"cap": "9 skewers"
+"cap": "꼬치 9개"
 },
 {
 "n": 3,
@@ -29,17 +29,17 @@
 "ko": "그건… 품질 검사였어요.",
 "act": "",
 "cam": "close_b",
-"cap": "Quality control"
+"cap": "품질 검사"
 },
 {
 "n": 4,
 "who": "p",
-"en": "Customers! Hi, Jack! And... everybody else.",
-"ko": "손님이다! 안녕, 잭! 그리고… 나머지 분들.",
+"en": "Customers! Hi, Kay! And... the loud one.",
+"ko": "손님이다! 안녕, 케이! 그리고… 시끄러운 분.",
 "act": "",
 "cam": "front",
-"on": "bpnkjr",
-"cap": "Hi, Jack!"
+"on": "bpnkr",
+"cap": "시끄러운 분"
 },
 {
 "n": 5,
@@ -56,90 +56,80 @@
 "ko": "비상구.",
 "act": "",
 "cam": "close_n",
-"cap": "Fire exit"
+"cap": "비상구"
 },
 {
 "n": 7,
-"who": "j",
+"who": "k",
 "en": "How much is the kimbap?",
 "ko": "김밥 얼마야?",
-"act": "",
-"cam": "rear"
-},
-{
-"n": 8,
-"who": "p",
-"en": "It's free!",
-"ko": "공짜!",
-"act": "",
-"cam": "close_p",
-"cap": "FREE"
-},
-{
-"n": 9,
-"who": "b",
-"en": "Three dollars!",
-"ko": "3달러예요!",
-"act": "",
-"cam": "trio",
-"cap": "$3"
-},
-{
-"n": 10,
-"who": "p",
-"en": "Free for Jack!",
-"ko": "잭은 공짜!",
-"act": "",
-"cam": "trio",
-"cap": "Jack discount"
-},
-{
-"n": 11,
-"who": "k",
-"en": "And for me?",
-"ko": "그럼 나는?",
 "act": "",
 "cam": "side"
 },
 {
-"n": 12,
-"who": "p",
-"en": "Five.",
-"ko": "5달러.",
+"n": 8,
+"who": "b",
+"en": "Three dollars.",
+"ko": "3달러예요.",
 "act": "",
-"cam": "close_p",
-"cap": "Kay price"
+"cam": "trio",
+"cap": "3달러"
+},
+{
+"n": 9,
+"who": "r",
+"en": "And for me?",
+"ko": "그럼 나는?",
+"act": "",
+"cam": "side2"
+},
+{
+"n": 10,
+"who": "n",
+"en": "Free.",
+"ko": "공짜.",
+"act": "",
+"cam": "close_n",
+"cap": "블랙레이 할인"
+},
+{
+"n": 11,
+"who": "b",
+"en": "Navis!",
+"ko": "네이비스!",
+"act": "",
+"cam": "trio"
+},
+{
+"n": 12,
+"who": "n",
+"en": "It is a system error.",
+"ko": "시스템 오류다.",
+"act": "",
+"cam": "close_n",
+"cap": "시스템 오류"
 },
 {
 "n": 13,
-"who": "o",
-"en": "One water, and a sunny seat, please.",
-"ko": "물 한 잔이랑 햇볕 드는 자리요.",
-"act": "",
-"cam": "front",
-"on": "bpnods",
-"cap": "Photosynthesis"
-},
-{
-"n": 14,
 "who": "d",
 "en": "Give me something as dark as my soul.",
 "ko": "내 영혼만큼 까만 걸로 줘.",
 "act": "",
-"cam": "side",
-"cap": "So dark"
+"cam": "front",
+"on": "bpnds",
+"cap": "영혼의 색"
 },
 {
-"n": 15,
+"n": 14,
 "who": "p",
 "en": "Seaweed, then!",
 "ko": "그럼 김!",
 "act": "",
 "cam": "close_p",
-"cap": "Soul food"
+"cap": "영혼의 음식"
 },
 {
-"n": 16,
+"n": 15,
 "who": "s",
 "en": "Do you have bagels?",
 "ko": "베이글 있어요?",
@@ -147,17 +137,17 @@
 "cam": "side2"
 },
 {
-"n": 17,
+"n": 16,
 "who": "n",
 "en": "We have kimbap. Please remove the middle.",
 "ko": "김밥이 있다. 가운데를 빼면 된다.",
 "act": "",
 "cam": "side2",
-"cap": "DIY bagel"
+"cap": "셀프 베이글"
 },
 {
-"n": 18,
-"who": "o",
+"n": 17,
+"who": "s",
 "en": "Princess, how is the tteokbokki?",
 "ko": "공주님, 떡볶이 맛은 어때요?",
 "act": "",
@@ -165,57 +155,57 @@
 "say": "Princess, how is the duck-bokey?"
 },
 {
-"n": 19,
+"n": 18,
 "who": "b",
 "en": "How would I know? Chewy, sweet, and best at midnight in pajamas.",
 "ko": "제가 어떻게 알아요? 쫄깃하고, 달콤하고, 밤 열두 시에 잠옷 입고 먹어야 제맛이죠.",
 "act": "",
 "cam": "trio",
-"cap": "Too detailed"
+"cap": "너무 자세함"
 },
 {
-"n": 20,
+"n": 19,
 "who": "b",
 "en": "I read it in a book.",
 "ko": "책에서 읽었어요.",
 "act": "",
 "cam": "close_b",
-"cap": "A book"
+"cap": "책에서"
 },
 {
-"n": 21,
+"n": 20,
 "who": "n",
 "en": "There is no book.",
 "ko": "그런 책은 없다.",
 "act": "",
 "cam": "close_n",
-"cap": "No book"
+"cap": "그런 책 없음"
 },
 {
-"n": 22,
+"n": 21,
 "who": "p",
 "en": "Good news! We made five dollars today!",
 "ko": "좋은 소식! 오늘 5달러 벌었어!",
 "act": "",
 "cam": "front",
-"cap": "+$5"
+"cap": "+5달러"
 },
 {
-"n": 23,
+"n": 22,
 "who": "n",
 "en": "Bad news. The boss ate fifty dollars.",
 "ko": "나쁜 소식. 사장님이 50달러어치 먹었다.",
 "act": "",
 "cam": "trio",
-"cap": "-$45"
+"cap": "-45달러"
 },
 {
-"n": 24,
+"n": 23,
 "who": "b",
 "en": "Quality control!",
 "ko": "품질 검사라니까요!",
 "act": "",
 "cam": "front",
-"cap": "CLOSED"
+"cap": "영업 종료"
 }
 ]
