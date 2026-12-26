@@ -14,7 +14,8 @@ await p.route(/cityarcade21\.(github\.io|com)\/(index\.html)?(\?.*)?$/,async r=>
 await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}});
 await p.goto('https://cityarcade21.com/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
-await p.waitForFunction(()=>window.__TA&&window.__TA.ENV.hs!==undefined,null,{timeout:90000}).catch(()=>console.log('낮밤 적용 안 됨'));await p.waitForTimeout(2500);
+await p.waitForFunction(()=>window.__TA&&window.__TA.ENV.hs!==undefined,null,{timeout:400000}).catch(()=>{console.log('낮밤 적용 안 됨: 멈춤');process.exit(3)});   // 조각마다 밝기가 달라지지 않게, 적용될 때까지 기다림
+await p.waitForTimeout(2500);
 await p.addScriptTag({path:__dirname+'/../characters/mouth.js'});
 await p.evaluate(async([POSE,tl,W,H,POSES])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,KW=window.__KW,wk=window.__walker,DEG=Math.PI/180;
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
@@ -292,7 +293,7 @@ await p.evaluate(async([POSE,tl,W,H,POSES])=>{const T=THREE,sc=window.__scene,{Q
     return cv};
   window.__jpg=(t,sc2)=>{const c=window.__frame(t);if(!sc2||sc2===1)return c.toDataURL('image/jpeg',.9);const c2=document.createElement('canvas');c2.width=Math.round(W*sc2);c2.height=Math.round(H*sc2);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);return c2.toDataURL('image/jpeg',.85)};
   window.__lines=L.map(e=>({n:e.n,t:e.t,d:e.d,who:e.who,cam:e.cam,sec:e.sec,ct:e.ct}));
-  window.__dbg={merr:window.__merr,mo:Object.fromEntries(WS.map(w=>[w,!!C[w].mo])),bones:Object.keys(C.k.K.B).join(' '),KW:KW?KW.len:null,hh:Object.fromEntries(WS.map(w=>[w,+C[w].hh.toFixed(2)]))};
+  window.__dbg={li:LIGHTS.map(([o,i])=>o.type[0]+o.color.getHexString()+':'+i.toFixed(3)).join(' '),merr:window.__merr,mo:Object.fromEntries(WS.map(w=>[w,!!C[w].mo])),bones:Object.keys(C.k.K.B).join(' '),KW:KW?KW.len:null,hh:Object.fromEntries(WS.map(w=>[w,+C[w].hh.toFixed(2)]))};
   if(POSES){const names=POSES.split(',');window.__pose=()=>{WS.forEach((w,i)=>{PK[w]=[{t:-1,to:[-2.2+i*.88,1.7,i%2?30:-30],tp:1}];AK[w]=[{t:-1,a:names[i%names.length],cut:1}]});CAMS.a_wide=[[0,1.7,6.3],[0,1.2,1.7],34];for(const e of L)e.cam='a_wide';GR.back.visible=false}}
 },[POSE,tl,W,H,process.env.POSES||'']);
 const shot=async(t,pre=[.9,.6,.3])=>{for(const d of pre)await p.evaluate(t=>{window.__frame(t)},Math.max(0,t-d));return Buffer.from((await p.evaluate(([t,s])=>window.__jpg(t,s),[t,SCALE])).split(',')[1],'base64')};
@@ -312,6 +313,7 @@ if(process.env.CHECK||process.env.SHEET){const lines=await p.evaluate(()=>window
     if(pr.length)bad.push(e.n+' '+e.who+' '+e.cam+': '+pr.join(', '));n++}
   console.log('줄',n,'문제',bad.length);console.log(bad.join('\n'));console.log(errs.slice(0,3));await b.close();process.exit(0)}
 const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',OUT]);
+console.log('빛',await p.evaluate(()=>window.__dbg.li));
 const N=Math.round((t1-t0)*fps),st=Date.now();
 for(let u=Math.max(0,t0-1.5);u<t0;u+=1/fps)await p.evaluate(t=>{window.__frame(t)},u);   // 조각 이음매에서 고개·입이 튀지 않게 미리 돌림
 for(let i=0;i<N;i++){const t=t0+i/fps;const d=await p.evaluate(t=>window.__jpg(t,1),t);if(!ff.stdin.write(Buffer.from(d.split(',')[1],'base64')))await new Promise(r=>ff.stdin.once('drain',r));
