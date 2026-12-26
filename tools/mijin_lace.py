@@ -1,11 +1,11 @@
 # 메이 레이스 속옷(chars/mayparker/outfits/lace.json)을 미진 몸에 옮겨 입히기 (2026-12-26 미진5, 사용자 "메이의 레이스속옷 흰색 입어보기")
 # 저장소 뿌리에서: python3 tools/mijin_lace.py [저장.json]   (기본 chars/mijin/outfits/lace.json)
 #  메이·미진 몸은 살 그림 자리(uv)가 같다 → 옷 점마다 가장 가까운 메이 몸 삼각형 위 자리와 살에서 뜬 높이를 재고, 미진 몸의 같은 자리에 같은 높이로 놓는다.
-#  살에서 멀리 뜬 점(컵 사이 이음·리본)은 이웃과 이동량을 고르게. 마지막에 살에서 MIN보다 가까운 점은 밖으로 민다. 뼈 무게는 미진 몸의 그 자리 것.
+#  살에서 멀리 뜬 점(컵 사이 이음·리본)은 이웃과 이동량을 고르게. 살에서 뜨는 높이는 메이에서 재던 값에 맞춘다(가장 낮게는 LOW). 뼈 무게는 미진 몸의 그 자리 것.
 #  그림은 메이 것을 그대로 씀(tex = ../mayparker/uni/lace_top.png — 색은 불러올 때 _white 등으로 바꿔 끼움)
 import json,sys,os,numpy as np
 from scipy.spatial import cKDTree
-OUT=sys.argv[1] if len(sys.argv)>1 else 'chars/mijin/outfits/lace.json';MIN=float(os.environ.get('MIN',.085));SM=int(os.environ.get('SM',30))
+OUT=sys.argv[1] if len(sys.argv)>1 else 'chars/mijin/outfits/lace.json';LOW=float(os.environ.get('LOW',.03));STRAP=float(os.environ.get('STRAP',.04));SM=int(os.environ.get('SM',30))
 M=json.load(open('chars/mayparker/maybare_game.json'));J=json.load(open('chars/mijin/mijin_game.json'));O=json.load(open('chars/mayparker/outfits/lace.json'))
 assert [b['name'] for b in M['bones']]==[b['name'] for b in J['bones']]
 A=lambda m,k,n:np.array(m[k],float).reshape(-1,n)
@@ -39,9 +39,12 @@ for m in O['meshes']:
       a=np.zeros_like(u);np.add.at(a,E[:,0],u[E[:,1]]);a/=deg[:,None];u=.5*u+.5*a if ww is None else u+ww*(a-u)
     return u[inv]
   D=sm(D,SM,((far-.1)/.25).clip(.15,1));y=x+D             # 살에 붙은 점은 조금만, 뜬 점은 많이 고르게(가장자리 톱니·이음 꺾임 막기)
-  for _ in range(6):                                       # 살에서 MIN보다 가까우면 밖으로
-    dq,q=tq.query(y);h=((y-Q[q])*QN[q]).sum(1);need=(np.minimum(np.maximum(sd,MIN),.2)-h).clip(0)*(dq<.8);y=y+sm(need[:,None]*QN[q],1)+.5*need[:,None]*QN[q]
+  tg=np.clip(sd,LOW,.35)                                    # 살에서 뜨는 높이는 메이에서 재던 그대로(옆 띠·어깨끈은 메이에서 4~6mm로 붙어 있음. 한꺼번에 MIN으로 띄우면 겨드랑이 아래 띠가 네모나게 떠 보임)
+  st=np.zeros(len(x),bool);st[m.get('laceSatin',[])]=True;tg[st]=np.minimum(tg[st],STRAP)   # 새틴 끈(어깨끈)은 살에 더 붙임: 메이에서 어깨 위 1cm까지 떠 있어, 미진 어깨 위로 끈이 고리처럼 솟아 보임
+  for _ in range(10):                                      # 그보다 살에 가까우면 밖으로, 2mm 넘게 더 뜨면(살에 붙던 점만) 안으로
+    dq,q=tq.query(y);h=((y-Q[q])*QN[q]).sum(1);need=(tg-h)*(dq<.8);need=np.where(need>0,need,np.where((need<-.02)&(far<.2),need+.02,0));need=np.where(st&(tg-h<0),tg-h,need);v=need[:,None]*QN[q];y=y+.5*v+.5*sm(v,1)
   dq,q=tq.query(y);h=((y-Q[q])*QN[q]).sum(1);print(m['name'],'점',len(y),'살에서 높이 최소 %.3f 중간 %.3f 최대 %.3f'%(h.min(),np.median(h),h.max()),'(메이에서 중간 %.3f)'%np.median(sd))
   W=mix(mW);k4=np.argsort(-W,1)[:,:4];w4=np.take_along_axis(W,k4,1);w4/=w4.sum(1,keepdims=True)
+  if os.environ.get('DBG'):np.savez(os.environ['DBG']+m['name'],x=x,y=y,sd=sd,h=h,far=far,dom=np.argmax(W,1),idx=np.array(m['idx']))
   m['pos']=y.round(4).tolist();m['skinIndex']=k4.ravel().tolist();m['skinWeight']=w4.round(4).ravel().tolist();m['tex']='../mayparker/uni/lace_'+('top' if m['name']=='lacetop' else 'bot')+'.png'
 O['base']='mijin_game.json';O['hide']=[];os.makedirs(os.path.dirname(OUT),exist_ok=True);json.dump(O,open(OUT,'w'),separators=(',',':'))
