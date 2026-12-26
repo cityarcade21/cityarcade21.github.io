@@ -100,7 +100,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
     WS.forEach((w,i)=>{const c=C[w];const staffOnly=cur.cam==='open'||cur.cam==='staff',wk0=wAt(w,t);c.root.visible=vis.includes(w)&&!(staffOnly&&!'bpn'.includes(w))&&!(cur.cam==='guest'&&'bpn'.includes(w))&&!(wk0&&!wk0.in);if(!vis.includes(w))return;
       if(c.py0===undefined){c.py0=c.K.B.pelvis.position.y;c.m=0}
       if(wk0){c.root.position.x=wk0.x;c.root.position.z=wk0.z;const y1=POS[w][2]*Math.PI/180,f=sm(-.45,.35,wk0.u??-9),d0=Math.atan2(Math.sin(y1-wk0.dir),Math.cos(y1-wk0.dir));if(wk0.in){c.yaw=wk0.dir+d0*f;c.root.rotation.y=c.yaw}
-        c.m=Math.min(1,wk0.v/.7);kayModel.ch=CH[w];kayWalk(c.K,dt,wk0.v)}
+        c.m=Math.min(1,wk0.v/.7);for(const n in c.base)c.K.B[n].quaternion.copy(c.base[n]);kayModel.ch=CH[w];kayWalk(c.K,dt,wk0.v)}
       const wq={},wy=c.K.B.pelvis.position.y;if(c.m>0)for(const n in c.base)wq[n]=c.K.B[n].quaternion.clone();
       for(const n in c.base)c.K.B[n].quaternion.copy(c.base[n]);if(c.m>0)for(const n in wq)c.K.B[n].quaternion.slerp(wq[n],c.m);if(wk0)c.K.B.pelvis.position.y=c.py0+(wy-c.py0)*c.m;
       c.root.updateMatrixWorld(true);if(wk0)c.hp0=wp(w,'head');
