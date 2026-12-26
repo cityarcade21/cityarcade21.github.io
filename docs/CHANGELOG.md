@@ -2097,3 +2097,6 @@
 - 2026-12-26 카지노 휴대폰 3인칭 블랙잭·바카라 카메라를 덜 내려다보게(사용자 "지금과 1 중간"): 값은 casino/index.html BJC
 - 배포 0.678: claude/sweet-shannon-x2s4oj f1d064f (카지노 휴대폰 3인칭 블랙잭·바카라 카메라를 덜 내려다보게). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
 - 2026-12-27 배포 세션을 시티배포5에서 시티배포6(session_01CejgdCMZc1JP4SjLnQ3bbQ)으로 바꿈(CLAUDE.md·decisions.md·room1009.md·HANDOFF.md). 게임 변경 없음
+- 2026-12-21 댄스: 녹음 곡 비율을 곡 수에 맞춰 자동으로(합성 50%, 녹음 50%를 곡 수대로 나눔, FSONGS에 넣기만 하면 됨)
+- 2026-12-26 댄스: 녹음 곡 5개 추가(GROOVE STRUT·II 92, RHODES RHYTHM·II 92, ARCADE RACER 112 BPM, dance/music/), 소리 세기를 FLASHBURN에 맞춤. 곡 비율 녹음 곡 70%(7곡 같은 확률)·합성 곡 30%, 바로 앞과 같은 묶음(f) 안 나옴, 다음 녹음 곡 하나만 미리 받음(nextF, 휴대폰 메모리), 못 받아 대신한 횟수(owe)는 다음에 채움
+- 배포 0.679: pensive-ptolemy-3untrg 9dbe4b4d (댄스 녹음 곡 5개 추가, 녹음 70%·합성 30%, 다음 녹음 곡 하나만 미리 받기)
