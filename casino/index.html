@@ -992,6 +992,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyV')setView(!FP)});
  c.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;if(tableOpen)return;
   if(FP){yaw-=dx*.006;pitch=Math.max(-.9,Math.min(.75,pitch-dy*.005))}else{orb-=dx*.006;orbP=Math.max(-.6,Math.min(.9,orbP+dy*.005))}});
  const up=e=>{if(e.pointerId===lid)lid=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
+const _pb=new THREE.Vector3(),PBODY=.45;
 function moveKay(nx,nz){const DW=DOOR-.35,inDoor=Math.abs(kay.position.z-VZC)<=DW+1e-6,cl=v=>Math.max(VZC-DW,Math.min(VZC+DW,v));
  const nearDoor=Math.abs(nx-X0)<1.6&&Math.abs(nz-VZC)<DW+.8&&(nx-kay.position.x)*(X0-kay.position.x)>0;if(nearDoor)nz+=(cl(nz)-nz)*.25;// funnel into the doorway
  if(kay.position.x<X0){nz=Math.max(VZC-VX+.6,Math.min(VZC+VX-.6,nz));nx=Math.max(X0-(Z0-ZV)+.6,nx);if(nx>X0-.5){if(inDoor)nz=cl(nz);else nx=X0-.5}
@@ -1004,9 +1005,13 @@ function moveKay(nx,nz){const DW=DOOR-.35,inDoor=Math.abs(kay.position.z-VZC)<=D
   if(!tBack(t,dx,dz)&&d>NOTCH_IN&&d<3.5){const px=kay.position.x-t.x,pz=kay.position.z-t.z,pd=Math.hypot(px,pz);
    if(tBack(t,px,pz)){const lz=dx*sr+dz*cr+.001;nx-=sr*lz;nz-=cr*lz}   // 뒤에서 왔으면 테이블 뒷선에서 멈춤
    else{const r=pd<=NOTCH_IN+.02?NOTCH_IN:3.5;nx=t.x+dx/d*r;nz=t.z+dz/d*r}}
-  }// 딜러·바텐더 몸은 막지 않고 그냥 지나감(2026-12-25 카지노16 사용자 "딜러 바로 앞으로 가도 안 튕기게 그냥 지나가게")
+  }// (예전 2026-12-25: 딜러·바텐더 몸은 그냥 지나감 → 2026-12-27부터 아래 PBODY로 사람 몸에 막힘)
  // 음료 바: 카운터·의자 자리(|x|<3.5, z -18.65~-16.6)만 막고, 양 끝으로 돌아 카운터 뒤 바텐더 옆까지 갈 수 있음
  if(Math.abs(nx)<3.5&&nz<-16.6&&nz>-18.65){const pz=kay.position.z,px=kay.position.x;if(pz>=-16.6)nz=-16.6;else if(pz<=-18.65)nz=-18.65;else nx=px<0?-3.5:3.5}
+ // 사람 몸: 뚫고 지나가지 않고 사물처럼 막힘(2026-12-27 사용자 "사람이 뚫리지않고 사물처럼막히게", 전에는 딜러·바텐더 몸을 그냥 지나감). 반지름 PBODY 원 밖으로 밀어 옆으로 미끄러짐.
+ // 이미 겹쳐 있으면(손님이 걸어와 겹침) 더 파고들지만 못 하게 해서 빠져나올 수 있음
+ for(const f of FIGS){if(f===kay||!f.visible||(f.parent&&!f.parent.visible))continue;f.getWorldPosition(_pb);const dx=nx-_pb.x,dz=nz-_pb.z,d=Math.hypot(dx,dz)||1e-6;if(d>=PBODY)continue;
+  const pd=Math.hypot(kay.position.x-_pb.x,kay.position.z-_pb.z),r=pd<PBODY?Math.max(pd,d):PBODY;if(d<r){nx=_pb.x+dx/d*r;nz=_pb.z+dz/d*r}}
  kay.position.x=nx;kay.position.z=nz}
 function stepFP(dt){
  let mx=jx,mz=jz;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;

@@ -2103,3 +2103,4 @@
 - 2026-12-27 카지노 입장 화면: 문 앞에 미도리가 빨간 의자에 앉아 하트 A 카드를 두 팔로 껴안고 기다림(사용자 시안 A, 정지 그림 casino/door_midori.webp, 자리는 casino/index.html #ttl .mid)
 - 배포 0.680: claude/sweet-shannon-x2s4oj 225ad257 (카지노 입장 화면 문 앞 미도리). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
 - 2026-12-27 카지노 휴대폰 3인칭 블랙잭(3인칭만): 양옆 손님 카드를 초록 테이블 높이로 올림(높이는 casino/index.html GCY, 시험 ?gcy=), 딜러 카드·점수를 가운데 딜러 머리 위로(body:not(.fp) #table #dLbl·#dHand). 1인칭은 그대로
+- 2026-12-27 카지노: 케이가 사람(딜러·손님·바텐더·VIP)을 뚫고 지나가지 않고 사물처럼 막힘(사용자 요청, casino/index.html moveKay의 PBODY 반지름)
