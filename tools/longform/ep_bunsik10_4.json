@@ -1,0 +1,2238 @@
+[
+{
+"sec": 1,
+"title": "전화 한 통"
+},
+{
+"n": 1,
+"who": "d",
+"en": "Kay. Today's sales report.",
+"ko": "케이. 오늘 매출 보고.",
+"lay": "a1",
+"cam": "w",
+"set": {
+"clock": "2:00"
+},
+"gap": 2.2
+},
+{
+"n": 2,
+"who": "k",
+"en": "One fish cake. I ate it.",
+"ko": "어묵 한 개. 내가 먹었어.",
+"cam": "ms:k",
+"cap": "매출 = 알바 입"
+},
+{
+"n": 3,
+"who": "d",
+"en": "That is a pay cut.",
+"ko": "그건 월급 삭감이야.",
+"cam": "ms:d",
+"cap": "월급 삭감 1"
+},
+{
+"n": 4,
+"who": "k",
+"en": "You don't pay me.",
+"ko": "나 월급 안 받잖아.",
+"cam": "two:dk"
+},
+{
+"n": 5,
+"who": "d",
+"en": "Then you owe me.",
+"ko": "그럼 네가 나한테 빚진 거지.",
+"cap": "마이너스 알바"
+},
+{
+"n": 6,
+"who": "b",
+"en": "Boss. I have finished polishing the spoon.",
+"ko": "사장님. 숟가락 다 닦았어요.",
+"cam": "ms:b"
+},
+{
+"n": 7,
+"who": "k",
+"en": "The spoon? One spoon?",
+"ko": "숟가락? 한 개?",
+"cam": "two:kb"
+},
+{
+"n": 8,
+"who": "b",
+"en": "It took an hour. It is a very good spoon now.",
+"ko": "한 시간 걸렸어요. 이제 아주 훌륭한 숟가락이에요.",
+"cap": "한 시간에 한 개"
+},
+{
+"n": 9,
+"who": "d",
+"en": "Promote her.",
+"ko": "쟤 승진시켜.",
+"cam": "cu:d",
+"cap": "초고속 승진"
+},
+{
+"n": 10,
+"who": "k",
+"en": "What? I cooked everything!",
+"ko": "뭐?! 요리는 내가 다 했는데!",
+"cam": "w"
+},
+{
+"n": 11,
+"who": "d",
+"en": "And ate everything. Pay cut.",
+"ko": "먹기도 네가 다 했지. 삭감.",
+"cap": "월급 삭감 2"
+},
+{
+"n": 12,
+"who": "",
+"dur": 2.3,
+"sfx": "ring",
+"cam": "phone",
+"cap": "따르릉!",
+"set": {
+"ring": 1
+}
+},
+{
+"n": 13,
+"who": "k",
+"en": "Is that the phone?",
+"ko": "저거… 전화야?",
+"cam": "two:dk",
+"set": {
+"ring": 0
+}
+},
+{
+"n": 14,
+"who": "d",
+"en": "We have a phone?",
+"ko": "우리 전화가 있었어?",
+"cap": "사장도 몰랐음"
+},
+{
+"n": 15,
+"who": "b",
+"en": "I shall answer. I was born for this.",
+"ko": "제가 받을게요. 전 이걸 위해 태어났어요.",
+"cam": "ms:b",
+"sfx": "ring"
+},
+{
+"n": 16,
+"who": "b",
+"en": "Good afternoon. Royal Snack Palace. Princess speaking.",
+"ko": "좋은 오후예요. 왕립 분식 궁전, 공주입니다.",
+"lay": "a2",
+"cam": "cu:b",
+"cap": "가게 이름 바뀜",
+"gap": 0.5
+},
+{
+"n": 17,
+"who": "k",
+"en": "That is not our name.",
+"ko": "그거 우리 가게 이름 아니야.",
+"cam": "two:kd"
+},
+{
+"n": 18,
+"who": "b",
+"en": "Kimbap? Certainly.",
+"ko": "김밥이요? 물론이죠.",
+"cam": "w"
+},
+{
+"n": 19,
+"who": "b",
+"en": "One hundred? Certainly.",
+"ko": "백 줄이요? 물론이죠.",
+"cap": "물론이죠?!",
+"gap": 0.6
+},
+{
+"n": 20,
+"who": "k",
+"en": "One hundred what?",
+"ko": "백 뭐?",
+"cam": "cu:k",
+"gap": 0.1
+},
+{
+"n": 21,
+"who": "b",
+"en": "By five o'clock? Certainly.",
+"ko": "다섯 시까지요? 물론이죠.",
+"cam": "cu:b",
+"gap": 0.5
+},
+{
+"n": 22,
+"who": "k",
+"en": "Bess. Stop saying certainly.",
+"ko": "베스. 물론이죠 그만해.",
+"cam": "w"
+},
+{
+"n": 23,
+"who": "b",
+"en": "No yellow radish? Certainly. Certainly. Goodbye.",
+"ko": "단무지는 빼고요? 물론이죠. 물론이죠. 안녕히 계세요.",
+"cap": "물론이죠 x5",
+"gap": 0.5
+},
+{
+"n": 24,
+"who": "b",
+"en": "A lovely call. We made a friend.",
+"ko": "좋은 통화였어요. 친구가 생겼어요.",
+"lay": "a2b",
+"cam": "ms:b",
+"gap": 0.7
+},
+{
+"n": 25,
+"who": "k",
+"en": "Bess. What did you just agree to?",
+"ko": "베스. 방금 뭘 승낙한 거야?",
+"cam": "two:kd"
+},
+{
+"n": 26,
+"who": "b",
+"en": "One hundred kimbap. By five. No radish.",
+"ko": "김밥 백 줄. 다섯 시까지. 단무지 빼고.",
+"cam": "board",
+"set": {
+"board": 1
+},
+"cap": "단체 주문 100줄!"
+},
+{
+"n": 27,
+"who": "k",
+"en": "It's two o'clock!",
+"ko": "지금 두 시야!",
+"cam": "cu:k",
+"cap": "남은 시간 3시간"
+},
+{
+"n": 28,
+"who": "d",
+"en": "How many can you roll in an hour, Kay?",
+"ko": "케이, 한 시간에 몇 줄 말 수 있어?",
+"cam": "w"
+},
+{
+"n": 29,
+"who": "k",
+"en": "Like, ten?",
+"ko": "한… 열 줄?"
+},
+{
+"n": 30,
+"who": "d",
+"en": "And Bess?",
+"ko": "베스는?",
+"cam": "cu:d"
+},
+{
+"n": 31,
+"who": "b",
+"en": "I polished a spoon.",
+"ko": "전 숟가락을 닦았어요.",
+"cam": "cu:b",
+"cap": "시간당 숟가락 1개"
+},
+{
+"n": 32,
+"who": "d",
+"en": "So thirty. We need a hundred.",
+"ko": "그럼 서른 줄. 우린 백 줄이 필요하고.",
+"cam": "two:kd"
+},
+{
+"n": 33,
+"who": "k",
+"en": "Who even ordered it?",
+"ko": "근데 누가 주문한 거야?",
+"cam": "w"
+},
+{
+"n": 34,
+"who": "b",
+"en": "I did not ask. It felt rude.",
+"ko": "안 물어봤어요. 실례 같아서요.",
+"cam": "ms:b",
+"cap": "주문자 불명"
+},
+{
+"n": 35,
+"who": "k",
+"en": "Where do we deliver?",
+"ko": "어디로 배달하는데?",
+"cam": "cu:k"
+},
+{
+"n": 36,
+"who": "b",
+"en": "Also rude.",
+"ko": "…그것도 실례 같아서요.",
+"cam": "cu:b",
+"cap": "주소도 불명",
+"gap": 0.9
+},
+{
+"n": 37,
+"who": "d",
+"en": "Kay. Call for help.",
+"ko": "케이. 지원 불러.",
+"cam": "w"
+},
+{
+"n": 38,
+"who": "k",
+"en": "Already texting. Three people owe me.",
+"ko": "벌써 문자 보내는 중. 나한테 빚진 사람 셋 있어."
+},
+{
+"n": 39,
+"who": "d",
+"en": "And Kay. That call came on your shift.",
+"ko": "그리고 케이. 그 전화, 네 근무 시간에 왔어.",
+"cam": "two:dk"
+},
+{
+"n": 40,
+"who": "k",
+"en": "Don't say it.",
+"ko": "말하지 마.",
+"gap": 0.15
+},
+{
+"n": 41,
+"who": "d",
+"en": "Pay cut.",
+"ko": "삭감.",
+"cam": "cu:d",
+"cap": "월급 삭감 3",
+"gap": 0.5
+},
+{
+"sec": 2,
+"title": "지원군 도착"
+},
+{
+"n": 42,
+"who": "r",
+"en": "I'm here! Who are we fighting?",
+"ko": "나 왔어! 누구랑 싸우면 돼?",
+"lay": "c1",
+"cam": "w",
+"sfx": "bell",
+"cap": "지원군 1호",
+"set": {
+"clock": "2:20"
+},
+"gap": 2.0
+},
+{
+"n": 43,
+"who": "k",
+"en": "Nobody. Why did you bring swords?",
+"ko": "아무도 없어. 칼은 왜 들고 왔어?",
+"cam": "ms:k"
+},
+{
+"n": 44,
+"who": "r",
+"en": "You texted: Help. One hundred. Now.",
+"ko": "네가 문자 보냈잖아. 도와줘. 백. 지금.",
+"cam": "ms:r"
+},
+{
+"n": 45,
+"who": "r",
+"en": "I assumed a hundred enemies.",
+"ko": "적이 백 명인 줄 알았지.",
+"cap": "적 100명 (아님)"
+},
+{
+"n": 46,
+"who": "k",
+"en": "A hundred kimbap.",
+"ko": "김밥 백 줄이야.",
+"cam": "two:rk"
+},
+{
+"n": 47,
+"who": "r",
+"en": "Can I still use the swords?",
+"ko": "…그래도 칼은 써도 돼?",
+"gap": 0.7
+},
+{
+"n": 48,
+"who": "s",
+"en": "I'm here. Where is the fire?",
+"ko": "나 왔어. 불 어디 났어?",
+"lay": "c2",
+"cam": "ms:s",
+"sfx": "bell",
+"cap": "지원군 2호",
+"gap": 0.6
+},
+{
+"n": 49,
+"who": "k",
+"en": "There is no fire.",
+"ko": "불 안 났어.",
+"cam": "g:srk"
+},
+{
+"n": 50,
+"who": "s",
+"en": "You said help. I only know one kind of help.",
+"ko": "도와 달라며. 난 돕는 방법을 하나밖에 몰라.",
+"cap": "불 전문"
+},
+{
+"n": 51,
+"who": "p",
+"en": "I'm here! I brought a hundred!",
+"ko": "나 왔어! 백 개 가져왔어!",
+"lay": "c3",
+"cam": "ms:p",
+"sfx": "bell",
+"cap": "지원군 3호",
+"gap": 0.6
+},
+{
+"n": 52,
+"who": "k",
+"en": "A hundred what?",
+"ko": "백 개 뭘?",
+"cam": "cu:k"
+},
+{
+"n": 53,
+"who": "p",
+"en": "Stickers! You didn't say a hundred of what!",
+"ko": "스티커! 뭐가 백 개인지 말 안 했잖아!",
+"cam": "g:psr",
+"cap": "스티커 100장"
+},
+{
+"n": 54,
+"who": "k",
+"en": "I need to text better.",
+"ko": "…문자를 좀 잘 써야겠다.",
+"cam": "ms:k",
+"gap": 0.6
+},
+{
+"n": 55,
+"who": "d",
+"en": "You three. Over here.",
+"ko": "너희 셋. 이리 와.",
+"cam": "ms:d"
+},
+{
+"n": 56,
+"who": "p",
+"en": "Nobody said she was the boss.",
+"ko": "…쟤가 사장이란 말은 없었잖아.",
+"lay": "c3h",
+"cam": "two:rp",
+"cap": "픽시 얼음",
+"gap": 0.8
+},
+{
+"n": 57,
+"who": "d",
+"en": "Hello, little one.",
+"ko": "안녕, 꼬맹아.",
+"cam": "cu:d"
+},
+{
+"n": 58,
+"who": "p",
+"en": "I'm fine. I'm calm. I'm leaving.",
+"ko": "난 괜찮아. 난 침착해. 난 갈래.",
+"cam": "cu:p",
+"cap": "침착 (도망)"
+},
+{
+"n": 59,
+"who": "r",
+"en": "No, no. If I stay, you stay.",
+"ko": "안 돼, 안 돼. 내가 남으면 너도 남는 거야.",
+"cam": "two:rp"
+},
+{
+"n": 60,
+"who": "d",
+"en": "Roles. Kay, read the board.",
+"ko": "역할 정한다. 케이, 판 읽어.",
+"cam": "w"
+},
+{
+"n": 61,
+"who": "k",
+"en": "Rice. Filling. Rolling. Cutting. Packing.",
+"ko": "밥. 속 재료. 말기. 썰기. 포장.",
+"lay": "b0",
+"cam": "roles",
+"set": {
+"clock": "2:30"
+},
+"gap": 0.8
+},
+{
+"n": 62,
+"who": "r",
+"en": "And tasting.",
+"ko": "그리고 맛보기.",
+"cam": "ms:r"
+},
+{
+"n": 63,
+"who": "k",
+"en": "There is no tasting.",
+"ko": "맛보기는 없어.",
+"cam": "two:dk"
+},
+{
+"n": 64,
+"who": "r",
+"en": "There is now. I wrote it.",
+"ko": "이제 있어. 내가 썼어.",
+"cam": "roles",
+"set": {
+"taste": 1
+},
+"cap": "직책 추가됨"
+},
+{
+"n": 65,
+"who": "d",
+"en": "Serena. Rice.",
+"ko": "세리나. 밥.",
+"cam": "two:dk"
+},
+{
+"n": 66,
+"who": "s",
+"en": "I can cook rice in four seconds.",
+"ko": "나 밥 4초 만에 지을 수 있어.",
+"cam": "ms:s"
+},
+{
+"n": 67,
+"who": "d",
+"en": "Use the rice cooker.",
+"ko": "밥솥 써.",
+"cam": "cu:d"
+},
+{
+"n": 68,
+"who": "s",
+"en": "That takes forty minutes.",
+"ko": "…그건 40분 걸리잖아.",
+"cam": "two:sb"
+},
+{
+"n": 69,
+"who": "d",
+"en": "And nobody dies.",
+"ko": "대신 아무도 안 죽지.",
+"cam": "cu:d",
+"cap": "안전 제일"
+},
+{
+"n": 70,
+"who": "d",
+"en": "Blackray. Cutting.",
+"ko": "블랙레이. 썰기.",
+"cam": "w"
+},
+{
+"n": 71,
+"who": "r",
+"en": "Yes! Finally! The swords have a purpose!",
+"ko": "좋았어! 드디어! 칼이 취직했다!",
+"cam": "ms:r",
+"cap": "칼의 취업",
+"act": "jump"
+},
+{
+"n": 72,
+"who": "d",
+"en": "With the kitchen knife.",
+"ko": "식칼로.",
+"cam": "cu:d"
+},
+{
+"n": 73,
+"who": "r",
+"en": "The swords are unemployed again.",
+"ko": "…칼이 다시 백수 됐네.",
+"cam": "cu:r",
+"cap": "칼의 실업",
+"gap": 0.7
+},
+{
+"n": 74,
+"who": "d",
+"en": "Bess. Packing.",
+"ko": "베스. 포장.",
+"cam": "w"
+},
+{
+"n": 75,
+"who": "b",
+"en": "I have never closed a box. People close them for me.",
+"ko": "전 상자를 닫아 본 적이 없어요. 늘 누가 닫아 줬거든요.",
+"cam": "ms:b"
+},
+{
+"n": 76,
+"who": "k",
+"en": "Today, you are the people.",
+"ko": "오늘은 네가 그 '누가'야.",
+"cam": "cu:k",
+"cap": "오늘의 '누가'"
+},
+{
+"n": 77,
+"who": "d",
+"en": "Pixie. Sesame seeds. On top. Three each.",
+"ko": "픽시. 깨. 위에. 세 알씩.",
+"cam": "ms:d"
+},
+{
+"n": 78,
+"who": "p",
+"en": "Yes, boss. Three. Not four. Never four.",
+"ko": "네, 사장님. 세 알. 네 알 아님. 절대 네 알 아님.",
+"cam": "ms:p",
+"cap": "군기 바짝"
+},
+{
+"n": 79,
+"who": "k",
+"en": "And me?",
+"ko": "나는?",
+"cam": "two:dk"
+},
+{
+"n": 80,
+"who": "d",
+"en": "You roll. All one hundred.",
+"ko": "넌 말아. 백 줄 전부."
+},
+{
+"n": 81,
+"who": "k",
+"en": "All of them?",
+"ko": "전부?!",
+"cam": "cu:k"
+},
+{
+"n": 82,
+"who": "d",
+"en": "I will supervise.",
+"ko": "난 감독할게.",
+"cam": "cu:d"
+},
+{
+"n": 83,
+"who": "k",
+"en": "That's not a job!",
+"ko": "그건 일이 아니잖아!",
+"cam": "two:dk"
+},
+{
+"n": 84,
+"who": "d",
+"en": "It pays better than yours.",
+"ko": "네 일보다 돈은 더 받아.",
+"cap": "사장의 맛"
+},
+{
+"n": 85,
+"who": "r",
+"en": "Wait. So who is tasting?",
+"ko": "잠깐. 그럼 맛보기는 누가 해?",
+"cam": "ms:r"
+},
+{
+"n": 86,
+"who": "ksd",
+"en": "Nobody!",
+"ko": "아무도!",
+"cam": "w",
+"cap": "아무도!!",
+"gap": 0.1
+},
+{
+"sec": 3,
+"title": "김밥 말기 소동"
+},
+{
+"n": 87,
+"who": "k",
+"en": "Okay. Seaweed, rice, filling, roll. Easy.",
+"ko": "자. 김, 밥, 속, 말기. 쉬워.",
+"lay": "b1",
+"cam": "w",
+"set": {
+"clock": "2:40",
+"tally": 0
+},
+"gap": 2.0
+},
+{
+"n": 88,
+"who": "k",
+"en": "One done. Ninety-nine to go.",
+"ko": "한 줄 끝. 아흔아홉 줄 남았어.",
+"cam": "ms:k",
+"set": {
+"tally": 1
+},
+"cap": "1 / 100"
+},
+{
+"n": 89,
+"who": "d",
+"en": "Let me see it.",
+"ko": "어디 보자.",
+"cam": "ms:d"
+},
+{
+"n": 90,
+"who": "k",
+"en": "It's perfect.",
+"ko": "완벽해.",
+"cam": "two:kd"
+},
+{
+"n": 91,
+"who": "d",
+"en": "It is crooked.",
+"ko": "삐뚤어.",
+"cap": "김밥 품평회"
+},
+{
+"n": 92,
+"who": "k",
+"en": "It's handmade.",
+"ko": "수제라서 그래.",
+"cam": "cu:k"
+},
+{
+"n": 93,
+"who": "d",
+"en": "It leans left. Like your attitude.",
+"ko": "왼쪽으로 기울었어. 네 태도처럼.",
+"cam": "cu:d",
+"cap": "태도 불량 김밥"
+},
+{
+"n": 94,
+"who": "k",
+"en": "My attitude is fine!",
+"ko": "내 태도는 멀쩡해!",
+"cam": "two:kd"
+},
+{
+"n": 95,
+"who": "d",
+"en": "Pay,",
+"ko": "삭—",
+"gap": 0.1
+},
+{
+"n": 96,
+"who": "k",
+"en": "Okay! I'll fix it!",
+"ko": "알았어! 고칠게!",
+"cam": "cu:k",
+"cap": "삭감 방어 성공",
+"gap": -0.1
+},
+{
+"n": 97,
+"who": "s",
+"en": "The rice is ready.",
+"ko": "밥 다 됐어.",
+"cam": "ms:s"
+},
+{
+"n": 98,
+"who": "k",
+"en": "Already? It's been two minutes.",
+"ko": "벌써? 2분밖에 안 됐는데.",
+"cam": "two:sk"
+},
+{
+"n": 99,
+"who": "s",
+"en": "I helped the rice cooker. A little.",
+"ko": "밥솥을 좀 도와줬어. 아주 조금.",
+"cap": "아주 조금 (마법)"
+},
+{
+"n": 100,
+"who": "",
+"dur": 1.6,
+"sfx": "magic",
+"cam": "rice",
+"set": {
+"rice": 1
+},
+"cap": "부글부글"
+},
+{
+"n": 101,
+"who": "k",
+"en": "Serena. The rice is moving.",
+"ko": "세리나. 밥이 움직여.",
+"cam": "two:sk"
+},
+{
+"n": 102,
+"who": "s",
+"en": "It's growing. That's normal. Rice grows.",
+"ko": "불어나는 거야. 정상이야. 밥은 원래 불어.",
+"cam": "cu:s",
+"cap": "밥은 원래 분다"
+},
+{
+"n": 103,
+"who": "b",
+"en": "It is touching my shoe.",
+"ko": "제 구두에 닿았어요.",
+"cam": "ms:b",
+"set": {
+"rice": 2
+}
+},
+{
+"n": 104,
+"who": "s",
+"en": "I doubled it. Once.",
+"ko": "두 배로 늘렸어. 한 번.",
+"cam": "ms:s"
+},
+{
+"n": 105,
+"who": "d",
+"en": "You doubled it eleven times.",
+"ko": "열한 번 늘렸잖아.",
+"cam": "cu:d",
+"cap": "2배 x 11번"
+},
+{
+"n": 106,
+"who": "s",
+"en": "The spell has an echo.",
+"ko": "…주문에 메아리가 좀 있어.",
+"cam": "cu:s",
+"cap": "메아리 탓",
+"gap": 0.7
+},
+{
+"n": 107,
+"who": "r",
+"en": "Good news! We have rice for two thousand kimbap!",
+"ko": "좋은 소식! 김밥 이천 줄 만들 밥이 생겼어!",
+"cam": "ms:r"
+},
+{
+"n": 108,
+"who": "k",
+"en": "We need a hundred!",
+"ko": "백 줄만 필요하다고!",
+"cam": "rice"
+},
+{
+"n": 109,
+"who": "r",
+"en": "Then we're ahead of schedule.",
+"ko": "그럼 일정보다 앞선 거네.",
+"cam": "cu:r",
+"cap": "초긍정"
+},
+{
+"n": 110,
+"who": "k",
+"en": "Blackray. What is that?",
+"ko": "블랙레이. 그거 뭐야?",
+"cam": "two:kr",
+"set": {
+"oni": 1
+},
+"gap": 0.8
+},
+{
+"n": 111,
+"who": "r",
+"en": "Kimbap.",
+"ko": "김밥."
+},
+{
+"n": 112,
+"who": "k",
+"en": "It's a triangle.",
+"ko": "삼각형이잖아.",
+"cam": "oni",
+"cap": "삼각형"
+},
+{
+"n": 113,
+"who": "r",
+"en": "It's kimbap with ambition.",
+"ko": "야망이 있는 김밥이야.",
+"cam": "cu:r",
+"cap": "야망 김밥"
+},
+{
+"n": 114,
+"who": "d",
+"en": "That is a rice ball. Your mother's recipe.",
+"ko": "그건 주먹밥이야. 네 엄마 레시피.",
+"cam": "ms:d"
+},
+{
+"n": 115,
+"who": "r",
+"en": "How do you know that?",
+"ko": "…그걸 어떻게 알아?",
+"cam": "two:kr",
+"gap": 0.6
+},
+{
+"n": 116,
+"who": "d",
+"en": "You hum when you make it.",
+"ko": "너 그거 만들 때 콧노래 부르거든.",
+"cam": "cu:d",
+"cap": "콧노래 들킴"
+},
+{
+"n": 117,
+"who": "r",
+"en": "I'm supposed to be cutting anyway.",
+"ko": "…어차피 난 써는 담당이야.",
+"cam": "ms:r",
+"gap": 0.6
+},
+{
+"n": 118,
+"who": "p",
+"en": "One. Two. Three. Next. One. Two. Three. Next.",
+"ko": "하나. 둘. 셋. 다음. 하나. 둘. 셋. 다음.",
+"cam": "ms:p",
+"cap": "깨 장인"
+},
+{
+"n": 119,
+"who": "k",
+"en": "Pixie, you can just sprinkle them.",
+"ko": "픽시, 그냥 뿌려도 돼.",
+"cam": "two:pk"
+},
+{
+"n": 120,
+"who": "p",
+"en": "She said three. I counted. She is watching.",
+"ko": "사장님이 세 알이랬어. 내가 셌어. 지금 보고 있어.",
+"cam": "cu:p"
+},
+{
+"n": 121,
+"who": "d",
+"en": "That one has four.",
+"ko": "그건 네 알이네.",
+"cam": "cu:d"
+},
+{
+"n": 122,
+"who": "p",
+"en": "No! No, no, no!",
+"ko": "안 돼! 안 돼, 안 돼, 안 돼!",
+"cam": "ms:p",
+"cap": "네 알 사건",
+"act": "jump",
+"gap": 0.1
+},
+{
+"n": 123,
+"who": "d",
+"en": "I'm joking.",
+"ko": "농담이야.",
+"cam": "cu:d",
+"gap": 0.5
+},
+{
+"n": 124,
+"who": "p",
+"en": "She jokes?",
+"ko": "…쟤 농담도 해?!",
+"cam": "two:pk",
+"cap": "사장님 농담 (무서움)",
+"gap": 0.6
+},
+{
+"n": 125,
+"who": "b",
+"en": "Kay. The box will not close.",
+"ko": "케이. 상자가 안 닫혀요.",
+"cam": "ms:b",
+"set": {
+"ribbon": 1
+}
+},
+{
+"n": 126,
+"who": "k",
+"en": "You put the lid on the bottom.",
+"ko": "뚜껑을 바닥에 깔았잖아.",
+"cam": "two:kb"
+},
+{
+"n": 127,
+"who": "b",
+"en": "I see. And this ribbon?",
+"ko": "그렇군요. 그럼 이 리본은요?",
+"cam": "ms:b"
+},
+{
+"n": 128,
+"who": "k",
+"en": "Where did you get a ribbon?",
+"ko": "리본은 어디서 났어?",
+"cam": "two:kb"
+},
+{
+"n": 129,
+"who": "b",
+"en": "From my hair. A box should feel special.",
+"ko": "제 머리에서요. 상자도 특별한 기분을 느껴야죠.",
+"cam": "cu:b",
+"cap": "상자의 기분"
+},
+{
+"n": 130,
+"who": "k",
+"en": "You have ninety-nine more boxes.",
+"ko": "상자가 아흔아홉 개 더 있어.",
+"cam": "w"
+},
+{
+"n": 131,
+"who": "p",
+"en": "I have a hundred stickers!",
+"ko": "나 스티커 백 장 있어!",
+"cam": "ms:p",
+"cap": "스티커 100장의 쓸모",
+"act": "jump"
+},
+{
+"n": 132,
+"who": "k",
+"en": "Okay, that's actually useful.",
+"ko": "…어, 그건 진짜 쓸모 있네.",
+"cam": "cu:k",
+"gap": 0.6
+},
+{
+"sec": 4,
+"title": "일이 커진다"
+},
+{
+"n": 133,
+"who": "r",
+"en": "Kay. The kitchen knife is slow.",
+"ko": "케이. 식칼은 느려.",
+"lay": "b2",
+"cam": "w",
+"set": {
+"clock": "3:30",
+"tally": 7
+},
+"gap": 2.0
+},
+{
+"n": 134,
+"who": "k",
+"en": "Don't.",
+"ko": "하지 마.",
+"cam": "cu:k"
+},
+{
+"n": 135,
+"who": "r",
+"en": "Just one roll.",
+"ko": "딱 한 줄만.",
+"cam": "cu:r"
+},
+{
+"n": 136,
+"who": "k",
+"en": "Blackray, do not,",
+"ko": "블랙레이, 하지—",
+"cam": "two:rk"
+},
+{
+"n": 137,
+"who": "",
+"dur": 1.1,
+"sfx": "slice",
+"cam": "table",
+"set": {
+"cut": 1
+},
+"cap": "슥삭",
+"gap": -0.25
+},
+{
+"n": 138,
+"who": "r",
+"en": "Ten perfect pieces.",
+"ko": "완벽한 열 조각.",
+"cam": "ms:r",
+"cap": "완벽한 10조각"
+},
+{
+"n": 139,
+"who": "k",
+"en": "And the cutting board.",
+"ko": "도마도 썰렸고.",
+"cam": "table"
+},
+{
+"n": 140,
+"who": "s",
+"en": "And the table.",
+"ko": "탁자도.",
+"cap": "탁자도 2조각",
+"gap": 0.5
+},
+{
+"n": 141,
+"who": "r",
+"en": "The table was already like that.",
+"ko": "…탁자는 원래 그랬어.",
+"cam": "cu:r",
+"gap": 0.6
+},
+{
+"n": 142,
+"who": "d",
+"en": "Pay cut.",
+"ko": "삭감.",
+"cam": "cu:d"
+},
+{
+"n": 143,
+"who": "r",
+"en": "I don't work here!",
+"ko": "나 여기 직원 아니거든!",
+"cam": "two:rk"
+},
+{
+"n": 144,
+"who": "d",
+"en": "Kay's pay.",
+"ko": "케이 월급에서.",
+"cam": "cu:d"
+},
+{
+"n": 145,
+"who": "k",
+"en": "Why?",
+"ko": "왜?!",
+"cam": "cu:k",
+"cap": "월급 삭감 4",
+"gap": 0.1
+},
+{
+"n": 146,
+"who": "d",
+"en": "You invited him.",
+"ko": "네가 불렀잖아.",
+"cam": "w"
+},
+{
+"n": 147,
+"who": "s",
+"en": "Kay. I finished it. One spell, one hundred rolls.",
+"ko": "케이. 내가 끝냈어. 주문 한 번에 백 줄.",
+"cam": "ms:s",
+"gap": 0.8
+},
+{
+"n": 148,
+"who": "k",
+"en": "Really? Where?",
+"ko": "진짜? 어디?",
+"cam": "two:sk"
+},
+{
+"n": 149,
+"who": "",
+"dur": 1.5,
+"sfx": "magic",
+"cam": "giant",
+"set": {
+"giant": 1
+},
+"cap": "쿠궁"
+},
+{
+"n": 150,
+"who": "k",
+"en": "That is one roll.",
+"ko": "저건 한 줄이잖아.",
+"cam": "cu:k"
+},
+{
+"n": 151,
+"who": "s",
+"en": "One hundred rolls long.",
+"ko": "백 줄 길이야.",
+"cam": "cu:s",
+"cap": "백 줄 (길이)"
+},
+{
+"n": 152,
+"who": "s",
+"en": "They are just connected.",
+"ko": "그냥 이어져 있을 뿐이야.",
+"cam": "two:sk"
+},
+{
+"n": 153,
+"who": "b",
+"en": "It has reached the door.",
+"ko": "문까지 닿았는데요.",
+"cam": "ms:b",
+"cap": "김밥 열차"
+},
+{
+"n": 154,
+"who": "r",
+"en": "I can cut it! One hundred cuts!",
+"ko": "내가 썰게! 백 번!",
+"cam": "ms:r",
+"act": "jump"
+},
+{
+"n": 155,
+"who": "kd",
+"en": "No swords!",
+"ko": "칼 금지!",
+"cam": "w",
+"cap": "칼 금지!!",
+"gap": 0.05
+},
+{
+"n": 156,
+"who": "d",
+"en": "Serena. Make it small again.",
+"ko": "세리나. 다시 줄여.",
+"cam": "cu:d"
+},
+{
+"n": 157,
+"who": "s",
+"en": "I only know how to make things bigger.",
+"ko": "난 키우는 것밖에 몰라.",
+"cam": "cu:s",
+"cap": "키우기 전문"
+},
+{
+"n": 158,
+"who": "d",
+"en": "Then that one is our dinner.",
+"ko": "…그럼 저건 우리 저녁이야.",
+"cam": "giant",
+"cap": "직원 저녁 확정",
+"gap": 0.6
+},
+{
+"n": 159,
+"who": "p",
+"en": "Kay, you look tired. I'll make them lighter.",
+"ko": "케이, 힘들어 보여. 내가 가볍게 해 줄게.",
+"cam": "ms:p",
+"gap": 0.8
+},
+{
+"n": 160,
+"who": "k",
+"en": "No dust. Pixie. No dust!",
+"ko": "가루 안 돼. 픽시. 가루 금지!",
+"cam": "two:pk"
+},
+{
+"n": 161,
+"who": "",
+"dur": 1.6,
+"sfx": "magic",
+"cam": "w",
+"set": {
+"float": 1
+},
+"cap": "반짝반짝",
+"gap": -0.2
+},
+{
+"n": 162,
+"who": "p",
+"en": "Now they're lighter.",
+"ko": "…이제 가벼워졌어.",
+"cam": "cu:p",
+"cap": "김밥 공중 부양"
+},
+{
+"n": 163,
+"who": "k",
+"en": "They're flying!",
+"ko": "날아다니잖아!",
+"cam": "w"
+},
+{
+"n": 164,
+"who": "b",
+"en": "Excuse me. Number twelve is leaving.",
+"ko": "실례지만, 12번 김밥이 나가는데요.",
+"cam": "ms:b",
+"cap": "12번 김밥 퇴근"
+},
+{
+"n": 165,
+"who": "r",
+"en": "I've got it! I've got it!",
+"ko": "내가 잡을게! 내가 잡을게!",
+"cam": "ms:r",
+"act": "jump"
+},
+{
+"n": 166,
+"who": "s",
+"en": "I can burn them down.",
+"ko": "내가 태워서 떨어뜨릴게.",
+"cam": "cu:s"
+},
+{
+"n": 167,
+"who": "k",
+"en": "No!",
+"ko": "안 돼!",
+"cam": "cu:k",
+"gap": 0.05
+},
+{
+"n": 168,
+"who": "d",
+"en": "Enough.",
+"ko": "그만.",
+"cam": "cu:d",
+"gap": 0.4
+},
+{
+"n": 169,
+"who": "",
+"dur": 1.2,
+"sfx": "thud",
+"cam": "w",
+"set": {
+"float": 0
+},
+"cap": "사장님 한마디"
+},
+{
+"n": 170,
+"who": "p",
+"en": "Yes, boss.",
+"ko": "…네, 사장님.",
+"cam": "cu:p"
+},
+{
+"n": 171,
+"who": "d",
+"en": "Everyone. Look at the clock.",
+"ko": "다들. 시계 봐.",
+"cam": "ms:d",
+"set": {
+"clock": "4:00"
+}
+},
+{
+"n": 172,
+"who": "k",
+"en": "Four o'clock? How many do we have?",
+"ko": "네 시?! 우리 몇 줄 했어?",
+"cam": "clock",
+"cap": "남은 시간 1시간"
+},
+{
+"n": 173,
+"who": "s",
+"en": "Counting the triangle?",
+"ko": "삼각형도 쳐?",
+"cam": "ms:s"
+},
+{
+"n": 174,
+"who": "k",
+"en": "Not counting the triangle!",
+"ko": "삼각형은 빼고!",
+"cam": "two:sk",
+"gap": 0.1
+},
+{
+"n": 175,
+"who": "s",
+"en": "Twelve.",
+"ko": "…열두 줄.",
+"cam": "cu:s",
+"set": {
+"tally": 12
+},
+"cap": "12 / 100",
+"gap": 0.7
+},
+{
+"n": 176,
+"who": "d",
+"en": "New plan. Everybody rolls.",
+"ko": "계획 변경. 전부 말아.",
+"cam": "w"
+},
+{
+"n": 177,
+"who": "k",
+"en": "Even you, boss?",
+"ko": "사장님도?",
+"cam": "two:dk"
+},
+{
+"n": 178,
+"who": "d",
+"en": "I will supervise faster.",
+"ko": "…난 더 빨리 감독할게.",
+"cam": "cu:d",
+"cap": "빠른 감독",
+"gap": 0.7
+},
+{
+"sec": 5,
+"title": "숫자 세기"
+},
+{
+"n": 179,
+"who": "k",
+"en": "Okay. Four fifty. Nobody talk. I'm counting.",
+"ko": "자. 네 시 오십 분. 아무도 말하지 마. 나 센다.",
+"lay": "a3",
+"cam": "w",
+"set": {
+"clock": "4:50",
+"pile": 97,
+"board": 1
+},
+"cap": "50분 뒤",
+"gap": 2.0
+},
+{
+"n": 180,
+"who": "k",
+"en": "One, two, three, four, five, six, seven,",
+"ko": "하나, 둘, 셋, 넷, 다섯, 여섯, 일곱—",
+"cam": "ms:k",
+"act": "count"
+},
+{
+"n": 181,
+"who": "p",
+"en": "How old is Deepdark?",
+"ko": "딥다크 몇 살이야?",
+"cam": "two:ps",
+"gap": -0.15
+},
+{
+"n": 182,
+"who": "s",
+"en": "A hundred and fifty.",
+"ko": "백오십 살."
+},
+{
+"n": 183,
+"who": "k",
+"en": "A hundred fifty-one, a hundred fifty-two,",
+"ko": "백오십하나, 백오십둘—",
+"cam": "ms:k",
+"act": "count",
+"cap": "???"
+},
+{
+"n": 184,
+"who": "k",
+"en": "Wait.",
+"ko": "…잠깐.",
+"cam": "cu:k",
+"cap": "처음부터 다시 (1)",
+"gap": 0.6
+},
+{
+"n": 185,
+"who": "k",
+"en": "Nobody. Say. Numbers.",
+"ko": "아무도. 숫자. 말하지 마.",
+"cam": "w"
+},
+{
+"n": 186,
+"who": "k",
+"en": "Twenty-eight, twenty-nine, thirty,",
+"ko": "스물여덟, 스물아홉, 서른—",
+"cam": "ms:k",
+"act": "count",
+"cap": "잠시 뒤",
+"gap": 0.9
+},
+{
+"n": 187,
+"who": "b",
+"en": "Kay, what time must we deliver?",
+"ko": "케이, 배달이 몇 시까지였죠?",
+"cam": "two:br",
+"gap": -0.15
+},
+{
+"n": 188,
+"who": "r",
+"en": "Five.",
+"ko": "다섯 시."
+},
+{
+"n": 189,
+"who": "k",
+"en": "Six, seven, eight,",
+"ko": "여섯, 일곱, 여덟—",
+"cam": "ms:k",
+"act": "count",
+"cap": "처음부터 다시 (2)"
+},
+{
+"n": 190,
+"who": "k",
+"en": "Bess!",
+"ko": "베스!",
+"cam": "cu:k",
+"gap": 0.5
+},
+{
+"n": 191,
+"who": "b",
+"en": "I did not say a number. He did.",
+"ko": "전 숫자 말 안 했어요. 저 사람이 했죠.",
+"cam": "two:br"
+},
+{
+"n": 192,
+"who": "r",
+"en": "She asked nicely!",
+"ko": "얘가 예의 바르게 물어봤잖아!"
+},
+{
+"n": 193,
+"who": "k",
+"en": "Hands on your mouths. Everyone.",
+"ko": "다들 손으로 입 막아.",
+"cam": "w",
+"cap": "입 막기"
+},
+{
+"n": 194,
+"who": "k",
+"en": "Sixty-one, sixty-two, sixty-three,",
+"ko": "예순하나, 예순둘, 예순셋—",
+"cam": "ms:k",
+"act": "count",
+"cap": "또 잠시 뒤",
+"gap": 0.9
+},
+{
+"n": 195,
+"who": "d",
+"en": "Kay. You have four pay cuts.",
+"ko": "케이. 너 삭감 네 번이야.",
+"cam": "cu:d",
+"gap": -0.15
+},
+{
+"n": 196,
+"who": "k",
+"en": "Five, six, seven. Boss!",
+"ko": "다섯, 여섯, 일곱— 사장님!",
+"cam": "two:dk",
+"cap": "처음부터 다시 (3)"
+},
+{
+"n": 197,
+"who": "d",
+"en": "I was only reminding you.",
+"ko": "그냥 알려 준 거야.",
+"cam": "cu:d",
+"cap": "사장님도 방해"
+},
+{
+"n": 198,
+"who": "d",
+"en": "Move. I have been counting for a hundred and fifty years.",
+"ko": "비켜. 난 150년 동안 세면서 살았어.",
+"cam": "ms:d"
+},
+{
+"n": 199,
+"who": "d",
+"en": "Ninety-seven.",
+"ko": "아흔일곱 줄.",
+"cam": "pile",
+"cap": "3초 컷",
+"gap": 0.9
+},
+{
+"n": 200,
+"who": "k",
+"en": "How?",
+"ko": "어떻게?!",
+"cam": "two:dk",
+"gap": 0.1
+},
+{
+"n": 201,
+"who": "d",
+"en": "I looked.",
+"ko": "봤어.",
+"cam": "cu:d",
+"cap": "봤음"
+},
+{
+"n": 202,
+"who": "k",
+"en": "Ninety-seven? We made a hundred! I counted while rolling!",
+"ko": "아흔일곱? 백 줄 만들었는데! 말면서 셌단 말이야!",
+"cam": "w"
+},
+{
+"n": 203,
+"who": "d",
+"en": "Three are missing.",
+"ko": "세 줄이 없어.",
+"cam": "cu:d",
+"cap": "사라진 3줄"
+},
+{
+"n": 204,
+"who": "r",
+"en": "Why is everyone looking at me?",
+"ko": "왜 다 나를 봐?",
+"cam": "ms:r",
+"set": {
+"look": "r"
+},
+"gap": 1.0
+},
+{
+"n": 205,
+"who": "s",
+"en": "You're the taster.",
+"ko": "네가 맛보기 담당이잖아.",
+"cam": "cu:s",
+"cap": "맛보기 담당 (회수)"
+},
+{
+"n": 206,
+"who": "r",
+"en": "You said there was no tasting! I respected that!",
+"ko": "맛보기 없다며! 난 그걸 존중했어!",
+"cam": "ms:r"
+},
+{
+"n": 207,
+"who": "s",
+"en": "There is sesame on your mask.",
+"ko": "가면에 깨 붙었어.",
+"cam": "cu:s"
+},
+{
+"n": 208,
+"who": "r",
+"en": "That is decoration.",
+"ko": "그건… 장식이야.",
+"cam": "cu:r",
+"gap": 0.6
+},
+{
+"n": 209,
+"who": "p",
+"en": "Three seeds! That's my work!",
+"ko": "깨 세 알! 내 작품이잖아!",
+"cam": "ms:p",
+"cap": "깨 3알 = 픽시 서명",
+"act": "jump"
+},
+{
+"n": 210,
+"who": "r",
+"en": "Okay! One! I ate one! For quality!",
+"ko": "알았어! 한 줄! 한 줄 먹었어! 품질 검사로!",
+"cam": "ms:r",
+"cap": "자백 1"
+},
+{
+"n": 211,
+"who": "k",
+"en": "Then who ate the other two?",
+"ko": "그럼 나머지 두 줄은 누가 먹었어?",
+"cam": "w",
+"set": {
+"look": ""
+}
+},
+{
+"n": 212,
+"who": "b",
+"en": "A princess does not eat standing up.",
+"ko": "…공주는 서서 먹지 않아요.",
+"cam": "cu:b",
+"set": {
+"look": "b"
+},
+"gap": 1.2
+},
+{
+"n": 213,
+"who": "k",
+"en": "That's not a no.",
+"ko": "그건 안 먹었단 말이 아니잖아.",
+"cam": "cu:k"
+},
+{
+"n": 214,
+"who": "b",
+"en": "I sat down.",
+"ko": "앉아서 먹었어요.",
+"cam": "cu:b",
+"cap": "앉아서 먹음",
+"gap": 0.6
+},
+{
+"n": 215,
+"who": "k",
+"en": "And the last one?",
+"ko": "그럼 마지막 한 줄은?",
+"cam": "w",
+"set": {
+"look": ""
+}
+},
+{
+"n": 216,
+"who": "d",
+"en": "Supervising is hungry work.",
+"ko": "…감독도 배고픈 일이야.",
+"cam": "cu:d",
+"set": {
+"look": "d"
+},
+"cap": "범인은 사장",
+"gap": 1.3
+},
+{
+"n": 217,
+"who": "k",
+"en": "Boss!",
+"ko": "사장님!",
+"cam": "two:dk",
+"gap": 0.1
+},
+{
+"n": 218,
+"who": "d",
+"en": "Pay cut.",
+"ko": "삭감."
+},
+{
+"n": 219,
+"who": "k",
+"en": "You ate it!",
+"ko": "사장님이 먹었잖아!",
+"cam": "cu:k"
+},
+{
+"n": 220,
+"who": "d",
+"en": "From my pay. It's fair.",
+"ko": "내 월급에서. 공평하게.",
+"cam": "cu:d",
+"cap": "사장 월급 삭감 1"
+},
+{
+"n": 221,
+"who": "k",
+"en": "Ten minutes. Three rolls. Everybody move!",
+"ko": "10분. 세 줄. 다들 움직여!",
+"cam": "w",
+"set": {
+"look": ""
+}
+},
+{
+"sec": 6,
+"title": "배달 직전"
+},
+{
+"n": 222,
+"who": "k",
+"en": "One hundred. Boxed. Stickered. Four fifty-nine.",
+"ko": "백 줄. 포장 끝. 스티커 끝. 네 시 오십구 분.",
+"lay": "c4",
+"cam": "w",
+"set": {
+"clock": "4:59",
+"boxes": 1,
+"pile": 0
+},
+"cap": "100줄 완성!",
+"gap": 2.0
+},
+{
+"n": 223,
+"who": "r",
+"en": "We did it! We're amazing!",
+"ko": "해냈어! 우린 대단해!",
+"cam": "ms:r",
+"act": "jump"
+},
+{
+"n": 224,
+"who": "p",
+"en": "Let's go deliver!",
+"ko": "배달 가자!",
+"cam": "ms:p",
+"act": "jump"
+},
+{
+"n": 225,
+"who": "s",
+"en": "Where?",
+"ko": "어디로?",
+"cam": "cu:s",
+"gap": 0.5
+},
+{
+"n": 226,
+"who": "",
+"dur": 1.5,
+"cam": "w",
+"cap": ". . ."
+},
+{
+"n": 227,
+"who": "k",
+"en": "Bess.",
+"ko": "…베스.",
+"cam": "cu:k"
+},
+{
+"n": 228,
+"who": "b",
+"en": "It felt rude.",
+"ko": "실례 같았어요.",
+"cam": "cu:b",
+"cap": "주소 불명 (회수)"
+},
+{
+"n": 229,
+"who": "r",
+"en": "We have a hundred kimbap and no address?",
+"ko": "김밥은 백 줄인데 주소가 없어?!",
+"cam": "g:rpk"
+},
+{
+"n": 230,
+"who": "s",
+"en": "We could open the door and shout.",
+"ko": "그냥 문 열고 소리 지르면 되지.",
+"cam": "ms:s"
+},
+{
+"n": 231,
+"who": "p",
+"en": "Kimbap! Kimbap! Come and get your kimbap!",
+"ko": "김밥! 김밥! 김밥 가져가세요!",
+"cam": "ms:p",
+"cap": "직접 광고",
+"act": "jump"
+},
+{
+"n": 232,
+"who": "",
+"dur": 2.3,
+"sfx": "ring",
+"cam": "w",
+"cap": "따르릉!"
+},
+{
+"n": 233,
+"who": "d",
+"en": "Bess. Answer it. And ask. Questions.",
+"ko": "베스. 받아. 그리고 물어봐. 질문을.",
+"cam": "cu:d"
+},
+{
+"n": 234,
+"who": "b",
+"en": "Royal Snack Palace. Princess speaking.",
+"ko": "왕립 분식 궁전, 공주입니다.",
+"lay": "a5",
+"cam": "cu:b",
+"set": {
+"clock": "5:00",
+"pile": 100
+},
+"gap": 0.8
+},
+{
+"n": 235,
+"who": "k",
+"en": "Still not our name.",
+"ko": "여전히 우리 이름 아니고.",
+"cam": "g:srk"
+},
+{
+"n": 236,
+"who": "b",
+"en": "Yes, it is ready. May I be rude? What is your address?",
+"ko": "네, 준비됐어요. 실례 좀 할게요. 주소가 어떻게 되세요?",
+"cam": "ms:b",
+"cap": "드디어 질문"
+},
+{
+"n": 237,
+"who": "b",
+"en": "Oh. You are outside.",
+"ko": "아. 밖에 계시군요.",
+"cam": "w",
+"gap": 0.7
+},
+{
+"n": 238,
+"who": "b",
+"en": "Oh.",
+"ko": "…아.",
+"cam": "cu:b",
+"gap": 0.8
+},
+{
+"n": 239,
+"who": "b",
+"en": "One?",
+"ko": "…한 줄이요?",
+"cap": "???",
+"gap": 0.8
+},
+{
+"n": 240,
+"who": "k",
+"en": "One what? Bess. One what?",
+"ko": "한 줄 뭐? 베스. 뭐가 한 줄이야?",
+"cam": "two:kr"
+},
+{
+"n": 241,
+"who": "b",
+"en": "He ordered one kimbap. One hundred percent no radish.",
+"ko": "한 줄 주문하셨대요. 단무지는 백 퍼센트 빼고.",
+"lay": "a5b",
+"cam": "ms:b",
+"cap": "100줄 ✕  100% ○",
+"gap": 0.6
+},
+{
+"n": 242,
+"who": "",
+"dur": 2.0,
+"cam": "w",
+"cap": "백 줄이 아니라 백 퍼센트"
+},
+{
+"n": 243,
+"who": "s",
+"en": "A hundred percent.",
+"ko": "백 퍼센트.",
+"cam": "cu:s"
+},
+{
+"n": 244,
+"who": "r",
+"en": "No radish.",
+"ko": "단무지 빼고.",
+"cam": "cu:r"
+},
+{
+"n": 245,
+"who": "p",
+"en": "One?",
+"ko": "한 줄?!",
+"cam": "cu:p",
+"act": "jump"
+},
+{
+"n": 246,
+"who": "b",
+"en": "In my defense, he said hundred very clearly.",
+"ko": "변명하자면, '백'은 아주 또렷하게 말씀하셨어요.",
+"cam": "ms:b",
+"cap": "'백'은 맞음"
+},
+{
+"n": 247,
+"who": "p",
+"en": "So which one is his?",
+"ko": "그럼 어느 게 그 손님 거야?",
+"cam": "ms:p"
+},
+{
+"n": 248,
+"who": "k",
+"en": "Any of them. None of them have radish.",
+"ko": "아무거나. 전부 단무지 없어.",
+"cam": "two:kr"
+},
+{
+"n": 249,
+"who": "r",
+"en": "I ate all the radish. One hundred strips.",
+"ko": "단무지는 내가 다 먹었어. 백 줄 치.",
+"cam": "cu:r",
+"cap": "단무지 100줄 = 블랙레이"
+},
+{
+"n": 250,
+"who": "k",
+"en": "Why?",
+"ko": "왜?!",
+"cam": "cu:k",
+"gap": 0.1
+},
+{
+"n": 251,
+"who": "r",
+"en": "Nobody told me to stop.",
+"ko": "아무도 그만 먹으란 말 안 했잖아.",
+"cam": "two:kr"
+},
+{
+"n": 252,
+"who": "d",
+"en": "Bess. Give the man his kimbap.",
+"ko": "베스. 손님한테 김밥 드려.",
+"cam": "ms:d"
+},
+{
+"n": 253,
+"who": "b",
+"en": "With pleasure. Shall I add a sticker?",
+"ko": "기꺼이요. 스티커도 붙일까요?",
+"cam": "ms:b"
+},
+{
+"n": 254,
+"who": "p",
+"en": "Three!",
+"ko": "세 장!",
+"cam": "cu:p",
+"cap": "스티커도 세 장",
+"act": "jump",
+"gap": 0.1
+},
+{
+"n": 255,
+"who": "d",
+"en": "Kay.",
+"ko": "케이.",
+"cam": "two:dk"
+},
+{
+"n": 256,
+"who": "k",
+"en": "Don't.",
+"ko": "하지 마.",
+"gap": 0.1
+},
+{
+"n": 257,
+"who": "d",
+"en": "No pay cut. I'm too tired.",
+"ko": "…삭감 안 해. 나도 지쳤어.",
+"cam": "cu:d",
+"cap": "사장도 지침",
+"gap": 0.6
+},
+{
+"n": 258,
+"who": "k",
+"en": "So what do we do with ninety-nine kimbap?",
+"ko": "그럼 김밥 아흔아홉 줄은 어떡해?",
+"cam": "w"
+},
+{
+"n": 259,
+"who": "r",
+"en": "How much for all of them?",
+"ko": "…저거 전부 얼마야?",
+"cam": "ms:r",
+"gap": 0.9
+},
+{
+"n": 260,
+"who": "k",
+"en": "What?",
+"ko": "뭐?",
+"cam": "cu:k"
+},
+{
+"n": 261,
+"who": "r",
+"en": "My study group. Forty med students. Exam tonight. They eat anything.",
+"ko": "우리 스터디. 의대생 마흔 명. 오늘 밤 시험. 걔넨 뭐든 먹어.",
+"cam": "ms:r",
+"cap": "지갑 등장"
+},
+{
+"n": 262,
+"who": "d",
+"en": "Three hundred dollars.",
+"ko": "삼백 달러.",
+"cam": "cu:d"
+},
+{
+"n": 263,
+"who": "r",
+"en": "Deal.",
+"ko": "콜.",
+"cam": "cu:r",
+"gap": 0.1
+},
+{
+"n": 264,
+"who": "d",
+"en": "Four hundred.",
+"ko": "사백 달러.",
+"cam": "cu:d",
+"gap": 0.1
+},
+{
+"n": 265,
+"who": "r",
+"en": "I already said deal!",
+"ko": "콜이라고 했잖아!",
+"cam": "two:dr"
+},
+{
+"n": 266,
+"who": "d",
+"en": "Delivery fee.",
+"ko": "배달비.",
+"cap": "장사의 신"
+},
+{
+"n": 267,
+"who": "k",
+"en": "Wait. Boss. Does that mean I get paid?",
+"ko": "잠깐. 사장님. 그럼 나 월급 받아?",
+"cam": "ms:k"
+},
+{
+"n": 268,
+"who": "d",
+"en": "Four pay cuts. One bonus.",
+"ko": "삭감 네 번. 보너스 한 번.",
+"cam": "two:dk"
+},
+{
+"n": 269,
+"who": "d",
+"en": "You are at zero.",
+"ko": "넌 0원이야.",
+"cam": "cu:d",
+"cap": "최종 월급 0원",
+"gap": 0.5
+},
+{
+"n": 270,
+"who": "k",
+"en": "Zero! I'm not in debt! Best day ever!",
+"ko": "0원! 빚이 없어! 인생 최고의 날이야!",
+"cam": "ms:k",
+"cap": "빚 청산!",
+"act": "jump"
+},
+{
+"n": 271,
+"who": "",
+"dur": 2.3,
+"sfx": "ring",
+"cam": "phone",
+"cap": "따르릉!",
+"set": {
+"ring": 1
+}
+},
+{
+"n": 272,
+"who": "b",
+"en": "Royal Snack Palace. Two hundred? Certainly.",
+"ko": "왕립 분식 궁전입니다. 이백 줄이요? 물론이죠.",
+"cam": "cu:b",
+"set": {
+"ring": 0
+},
+"cap": "물론이죠 (또)",
+"gap": 0.4
+},
+{
+"n": 273,
+"who": "ksrpd",
+"en": "Bess!",
+"ko": "베스!",
+"cam": "w",
+"cap": "영업 연장!",
+"gap": 0.15
+},
+{
+"n": 274,
+"who": "",
+"dur": 3.0,
+"cam": "sign",
+"set": {
+"sign2": 1
+},
+"cap": "내일도 영업"
+}
+]

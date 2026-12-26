@@ -1,0 +1,297 @@
+# 하루 분식집 10분 4편 — 단체 주문 100인분
+
+딥다크 사장, 케이·베스 알바. 김밥 100줄 단체 주문 전화 → 블랙레이·세리나·픽시가 도우러 옴 → 일이 더 커짐 → 숫자 세기 → 배달 직전 반전.
+원본은 `tools/longform/ep_bunsik10_4_build.py`(이 파일은 거기서 만든다). 목소리는 영어, 자막은 한국어 크게·영어 작게.
+
+
+## #1 전화 한 통
+
+- 1. **딥다크**: 케이. 오늘 매출 보고. — *Kay. Today's sales report.*
+- 2. **케이**: 어묵 한 개. 내가 먹었어. — *One fish cake. I ate it.*  〔매출 = 알바 입〕
+- 3. **딥다크**: 그건 월급 삭감이야. — *That is a pay cut.*  〔월급 삭감 1〕
+- 4. **케이**: 나 월급 안 받잖아. — *You don't pay me.*
+- 5. **딥다크**: 그럼 네가 나한테 빚진 거지. — *Then you owe me.*  〔마이너스 알바〕
+- 6. **베스**: 사장님. 숟가락 다 닦았어요. — *Boss. I have finished polishing the spoon.*
+- 7. **케이**: 숟가락? 한 개? — *The spoon? One spoon?*
+- 8. **베스**: 한 시간 걸렸어요. 이제 아주 훌륭한 숟가락이에요. — *It took an hour. It is a very good spoon now.*  〔한 시간에 한 개〕
+- 9. **딥다크**: 쟤 승진시켜. — *Promote her.*  〔초고속 승진〕
+- 10. **케이**: 뭐?! 요리는 내가 다 했는데! — *What? I cooked everything!*
+- 11. **딥다크**: 먹기도 네가 다 했지. 삭감. — *And ate everything. Pay cut.*  〔월급 삭감 2〕
+- (ring 2.3초)  〔따르릉!〕
+- 13. **케이**: 저거… 전화야? — *Is that the phone?*
+- 14. **딥다크**: 우리 전화가 있었어? — *We have a phone?*  〔사장도 몰랐음〕
+- 15. **베스**: 제가 받을게요. 전 이걸 위해 태어났어요. — *I shall answer. I was born for this.*
+- 16. **베스**: 좋은 오후예요. 왕립 분식 궁전, 공주입니다. — *Good afternoon. Royal Snack Palace. Princess speaking.*  〔가게 이름 바뀜〕
+- 17. **케이**: 그거 우리 가게 이름 아니야. — *That is not our name.*
+- 18. **베스**: 김밥이요? 물론이죠. — *Kimbap? Certainly.*
+- 19. **베스**: 백 줄이요? 물론이죠. — *One hundred? Certainly.*  〔물론이죠?!〕
+- 20. **케이**: 백 뭐? — *One hundred what?*
+- 21. **베스**: 다섯 시까지요? 물론이죠. — *By five o'clock? Certainly.*
+- 22. **케이**: 베스. 물론이죠 그만해. — *Bess. Stop saying certainly.*
+- 23. **베스**: 단무지는 빼고요? 물론이죠. 물론이죠. 안녕히 계세요. — *No yellow radish? Certainly. Certainly. Goodbye.*  〔물론이죠 x5〕
+- 24. **베스**: 좋은 통화였어요. 친구가 생겼어요. — *A lovely call. We made a friend.*
+- 25. **케이**: 베스. 방금 뭘 승낙한 거야? — *Bess. What did you just agree to?*
+- 26. **베스**: 김밥 백 줄. 다섯 시까지. 단무지 빼고. — *One hundred kimbap. By five. No radish.*  〔단체 주문 100줄!〕
+- 27. **케이**: 지금 두 시야! — *It's two o'clock!*  〔남은 시간 3시간〕
+- 28. **딥다크**: 케이, 한 시간에 몇 줄 말 수 있어? — *How many can you roll in an hour, Kay?*
+- 29. **케이**: 한… 열 줄? — *Like, ten?*
+- 30. **딥다크**: 베스는? — *And Bess?*
+- 31. **베스**: 전 숟가락을 닦았어요. — *I polished a spoon.*  〔시간당 숟가락 1개〕
+- 32. **딥다크**: 그럼 서른 줄. 우린 백 줄이 필요하고. — *So thirty. We need a hundred.*
+- 33. **케이**: 근데 누가 주문한 거야? — *Who even ordered it?*
+- 34. **베스**: 안 물어봤어요. 실례 같아서요. — *I did not ask. It felt rude.*  〔주문자 불명〕
+- 35. **케이**: 어디로 배달하는데? — *Where do we deliver?*
+- 36. **베스**: …그것도 실례 같아서요. — *Also rude.*  〔주소도 불명〕
+- 37. **딥다크**: 케이. 지원 불러. — *Kay. Call for help.*
+- 38. **케이**: 벌써 문자 보내는 중. 나한테 빚진 사람 셋 있어. — *Already texting. Three people owe me.*
+- 39. **딥다크**: 그리고 케이. 그 전화, 네 근무 시간에 왔어. — *And Kay. That call came on your shift.*
+- 40. **케이**: 말하지 마. — *Don't say it.*
+- 41. **딥다크**: 삭감. — *Pay cut.*  〔월급 삭감 3〕
+
+## #2 지원군 도착
+
+- 42. **블랙레이**: 나 왔어! 누구랑 싸우면 돼? — *I'm here! Who are we fighting?*  〔지원군 1호〕
+- 43. **케이**: 아무도 없어. 칼은 왜 들고 왔어? — *Nobody. Why did you bring swords?*
+- 44. **블랙레이**: 네가 문자 보냈잖아. 도와줘. 백. 지금. — *You texted: Help. One hundred. Now.*
+- 45. **블랙레이**: 적이 백 명인 줄 알았지. — *I assumed a hundred enemies.*  〔적 100명 (아님)〕
+- 46. **케이**: 김밥 백 줄이야. — *A hundred kimbap.*
+- 47. **블랙레이**: …그래도 칼은 써도 돼? — *Can I still use the swords?*
+- 48. **세리나**: 나 왔어. 불 어디 났어? — *I'm here. Where is the fire?*  〔지원군 2호〕
+- 49. **케이**: 불 안 났어. — *There is no fire.*
+- 50. **세리나**: 도와 달라며. 난 돕는 방법을 하나밖에 몰라. — *You said help. I only know one kind of help.*  〔불 전문〕
+- 51. **픽시**: 나 왔어! 백 개 가져왔어! — *I'm here! I brought a hundred!*  〔지원군 3호〕
+- 52. **케이**: 백 개 뭘? — *A hundred what?*
+- 53. **픽시**: 스티커! 뭐가 백 개인지 말 안 했잖아! — *Stickers! You didn't say a hundred of what!*  〔스티커 100장〕
+- 54. **케이**: …문자를 좀 잘 써야겠다. — *I need to text better.*
+- 55. **딥다크**: 너희 셋. 이리 와. — *You three. Over here.*
+- 56. **픽시**: …쟤가 사장이란 말은 없었잖아. — *Nobody said she was the boss.*  〔픽시 얼음〕
+- 57. **딥다크**: 안녕, 꼬맹아. — *Hello, little one.*
+- 58. **픽시**: 난 괜찮아. 난 침착해. 난 갈래. — *I'm fine. I'm calm. I'm leaving.*  〔침착 (도망)〕
+- 59. **블랙레이**: 안 돼, 안 돼. 내가 남으면 너도 남는 거야. — *No, no. If I stay, you stay.*
+- 60. **딥다크**: 역할 정한다. 케이, 판 읽어. — *Roles. Kay, read the board.*
+- 61. **케이**: 밥. 속 재료. 말기. 썰기. 포장. — *Rice. Filling. Rolling. Cutting. Packing.*
+- 62. **블랙레이**: 그리고 맛보기. — *And tasting.*
+- 63. **케이**: 맛보기는 없어. — *There is no tasting.*
+- 64. **블랙레이**: 이제 있어. 내가 썼어. — *There is now. I wrote it.*  〔직책 추가됨〕
+- 65. **딥다크**: 세리나. 밥. — *Serena. Rice.*
+- 66. **세리나**: 나 밥 4초 만에 지을 수 있어. — *I can cook rice in four seconds.*
+- 67. **딥다크**: 밥솥 써. — *Use the rice cooker.*
+- 68. **세리나**: …그건 40분 걸리잖아. — *That takes forty minutes.*
+- 69. **딥다크**: 대신 아무도 안 죽지. — *And nobody dies.*  〔안전 제일〕
+- 70. **딥다크**: 블랙레이. 썰기. — *Blackray. Cutting.*
+- 71. **블랙레이**: 좋았어! 드디어! 칼이 취직했다! — *Yes! Finally! The swords have a purpose!*  〔칼의 취업〕
+- 72. **딥다크**: 식칼로. — *With the kitchen knife.*
+- 73. **블랙레이**: …칼이 다시 백수 됐네. — *The swords are unemployed again.*  〔칼의 실업〕
+- 74. **딥다크**: 베스. 포장. — *Bess. Packing.*
+- 75. **베스**: 전 상자를 닫아 본 적이 없어요. 늘 누가 닫아 줬거든요. — *I have never closed a box. People close them for me.*
+- 76. **케이**: 오늘은 네가 그 '누가'야. — *Today, you are the people.*  〔오늘의 '누가'〕
+- 77. **딥다크**: 픽시. 깨. 위에. 세 알씩. — *Pixie. Sesame seeds. On top. Three each.*
+- 78. **픽시**: 네, 사장님. 세 알. 네 알 아님. 절대 네 알 아님. — *Yes, boss. Three. Not four. Never four.*  〔군기 바짝〕
+- 79. **케이**: 나는? — *And me?*
+- 80. **딥다크**: 넌 말아. 백 줄 전부. — *You roll. All one hundred.*
+- 81. **케이**: 전부?! — *All of them?*
+- 82. **딥다크**: 난 감독할게. — *I will supervise.*
+- 83. **케이**: 그건 일이 아니잖아! — *That's not a job!*
+- 84. **딥다크**: 네 일보다 돈은 더 받아. — *It pays better than yours.*  〔사장의 맛〕
+- 85. **블랙레이**: 잠깐. 그럼 맛보기는 누가 해? — *Wait. So who is tasting?*
+- 86. **케이·세리나·딥다크**: 아무도! — *Nobody!*  〔아무도!!〕
+
+## #3 김밥 말기 소동
+
+- 87. **케이**: 자. 김, 밥, 속, 말기. 쉬워. — *Okay. Seaweed, rice, filling, roll. Easy.*
+- 88. **케이**: 한 줄 끝. 아흔아홉 줄 남았어. — *One done. Ninety-nine to go.*  〔1 / 100〕
+- 89. **딥다크**: 어디 보자. — *Let me see it.*
+- 90. **케이**: 완벽해. — *It's perfect.*
+- 91. **딥다크**: 삐뚤어. — *It is crooked.*  〔김밥 품평회〕
+- 92. **케이**: 수제라서 그래. — *It's handmade.*
+- 93. **딥다크**: 왼쪽으로 기울었어. 네 태도처럼. — *It leans left. Like your attitude.*  〔태도 불량 김밥〕
+- 94. **케이**: 내 태도는 멀쩡해! — *My attitude is fine!*
+- 95. **딥다크**: 삭— — *Pay,*
+- 96. **케이**: 알았어! 고칠게! — *Okay! I'll fix it!*  〔삭감 방어 성공〕
+- 97. **세리나**: 밥 다 됐어. — *The rice is ready.*
+- 98. **케이**: 벌써? 2분밖에 안 됐는데. — *Already? It's been two minutes.*
+- 99. **세리나**: 밥솥을 좀 도와줬어. 아주 조금. — *I helped the rice cooker. A little.*  〔아주 조금 (마법)〕
+- (magic 1.6초)  〔부글부글〕
+- 101. **케이**: 세리나. 밥이 움직여. — *Serena. The rice is moving.*
+- 102. **세리나**: 불어나는 거야. 정상이야. 밥은 원래 불어. — *It's growing. That's normal. Rice grows.*  〔밥은 원래 분다〕
+- 103. **베스**: 제 구두에 닿았어요. — *It is touching my shoe.*
+- 104. **세리나**: 두 배로 늘렸어. 한 번. — *I doubled it. Once.*
+- 105. **딥다크**: 열한 번 늘렸잖아. — *You doubled it eleven times.*  〔2배 x 11번〕
+- 106. **세리나**: …주문에 메아리가 좀 있어. — *The spell has an echo.*  〔메아리 탓〕
+- 107. **블랙레이**: 좋은 소식! 김밥 이천 줄 만들 밥이 생겼어! — *Good news! We have rice for two thousand kimbap!*
+- 108. **케이**: 백 줄만 필요하다고! — *We need a hundred!*
+- 109. **블랙레이**: 그럼 일정보다 앞선 거네. — *Then we're ahead of schedule.*  〔초긍정〕
+- 110. **케이**: 블랙레이. 그거 뭐야? — *Blackray. What is that?*
+- 111. **블랙레이**: 김밥. — *Kimbap.*
+- 112. **케이**: 삼각형이잖아. — *It's a triangle.*  〔삼각형〕
+- 113. **블랙레이**: 야망이 있는 김밥이야. — *It's kimbap with ambition.*  〔야망 김밥〕
+- 114. **딥다크**: 그건 주먹밥이야. 네 엄마 레시피. — *That is a rice ball. Your mother's recipe.*
+- 115. **블랙레이**: …그걸 어떻게 알아? — *How do you know that?*
+- 116. **딥다크**: 너 그거 만들 때 콧노래 부르거든. — *You hum when you make it.*  〔콧노래 들킴〕
+- 117. **블랙레이**: …어차피 난 써는 담당이야. — *I'm supposed to be cutting anyway.*
+- 118. **픽시**: 하나. 둘. 셋. 다음. 하나. 둘. 셋. 다음. — *One. Two. Three. Next. One. Two. Three. Next.*  〔깨 장인〕
+- 119. **케이**: 픽시, 그냥 뿌려도 돼. — *Pixie, you can just sprinkle them.*
+- 120. **픽시**: 사장님이 세 알이랬어. 내가 셌어. 지금 보고 있어. — *She said three. I counted. She is watching.*
+- 121. **딥다크**: 그건 네 알이네. — *That one has four.*
+- 122. **픽시**: 안 돼! 안 돼, 안 돼, 안 돼! — *No! No, no, no!*  〔네 알 사건〕
+- 123. **딥다크**: 농담이야. — *I'm joking.*
+- 124. **픽시**: …쟤 농담도 해?! — *She jokes?*  〔사장님 농담 (무서움)〕
+- 125. **베스**: 케이. 상자가 안 닫혀요. — *Kay. The box will not close.*
+- 126. **케이**: 뚜껑을 바닥에 깔았잖아. — *You put the lid on the bottom.*
+- 127. **베스**: 그렇군요. 그럼 이 리본은요? — *I see. And this ribbon?*
+- 128. **케이**: 리본은 어디서 났어? — *Where did you get a ribbon?*
+- 129. **베스**: 제 머리에서요. 상자도 특별한 기분을 느껴야죠. — *From my hair. A box should feel special.*  〔상자의 기분〕
+- 130. **케이**: 상자가 아흔아홉 개 더 있어. — *You have ninety-nine more boxes.*
+- 131. **픽시**: 나 스티커 백 장 있어! — *I have a hundred stickers!*  〔스티커 100장의 쓸모〕
+- 132. **케이**: …어, 그건 진짜 쓸모 있네. — *Okay, that's actually useful.*
+
+## #4 일이 커진다
+
+- 133. **블랙레이**: 케이. 식칼은 느려. — *Kay. The kitchen knife is slow.*
+- 134. **케이**: 하지 마. — *Don't.*
+- 135. **블랙레이**: 딱 한 줄만. — *Just one roll.*
+- 136. **케이**: 블랙레이, 하지— — *Blackray, do not,*
+- (slice 1.1초)  〔슥삭〕
+- 138. **블랙레이**: 완벽한 열 조각. — *Ten perfect pieces.*  〔완벽한 10조각〕
+- 139. **케이**: 도마도 썰렸고. — *And the cutting board.*
+- 140. **세리나**: 탁자도. — *And the table.*  〔탁자도 2조각〕
+- 141. **블랙레이**: …탁자는 원래 그랬어. — *The table was already like that.*
+- 142. **딥다크**: 삭감. — *Pay cut.*
+- 143. **블랙레이**: 나 여기 직원 아니거든! — *I don't work here!*
+- 144. **딥다크**: 케이 월급에서. — *Kay's pay.*
+- 145. **케이**: 왜?! — *Why?*  〔월급 삭감 4〕
+- 146. **딥다크**: 네가 불렀잖아. — *You invited him.*
+- 147. **세리나**: 케이. 내가 끝냈어. 주문 한 번에 백 줄. — *Kay. I finished it. One spell, one hundred rolls.*
+- 148. **케이**: 진짜? 어디? — *Really? Where?*
+- (magic 1.5초)  〔쿠궁〕
+- 150. **케이**: 저건 한 줄이잖아. — *That is one roll.*
+- 151. **세리나**: 백 줄 길이야. — *One hundred rolls long.*  〔백 줄 (길이)〕
+- 152. **세리나**: 그냥 이어져 있을 뿐이야. — *They are just connected.*
+- 153. **베스**: 문까지 닿았는데요. — *It has reached the door.*  〔김밥 열차〕
+- 154. **블랙레이**: 내가 썰게! 백 번! — *I can cut it! One hundred cuts!*
+- 155. **케이·딥다크**: 칼 금지! — *No swords!*  〔칼 금지!!〕
+- 156. **딥다크**: 세리나. 다시 줄여. — *Serena. Make it small again.*
+- 157. **세리나**: 난 키우는 것밖에 몰라. — *I only know how to make things bigger.*  〔키우기 전문〕
+- 158. **딥다크**: …그럼 저건 우리 저녁이야. — *Then that one is our dinner.*  〔직원 저녁 확정〕
+- 159. **픽시**: 케이, 힘들어 보여. 내가 가볍게 해 줄게. — *Kay, you look tired. I'll make them lighter.*
+- 160. **케이**: 가루 안 돼. 픽시. 가루 금지! — *No dust. Pixie. No dust!*
+- (magic 1.6초)  〔반짝반짝〕
+- 162. **픽시**: …이제 가벼워졌어. — *Now they're lighter.*  〔김밥 공중 부양〕
+- 163. **케이**: 날아다니잖아! — *They're flying!*
+- 164. **베스**: 실례지만, 12번 김밥이 나가는데요. — *Excuse me. Number twelve is leaving.*  〔12번 김밥 퇴근〕
+- 165. **블랙레이**: 내가 잡을게! 내가 잡을게! — *I've got it! I've got it!*
+- 166. **세리나**: 내가 태워서 떨어뜨릴게. — *I can burn them down.*
+- 167. **케이**: 안 돼! — *No!*
+- 168. **딥다크**: 그만. — *Enough.*
+- (thud 1.2초)  〔사장님 한마디〕
+- 170. **픽시**: …네, 사장님. — *Yes, boss.*
+- 171. **딥다크**: 다들. 시계 봐. — *Everyone. Look at the clock.*
+- 172. **케이**: 네 시?! 우리 몇 줄 했어? — *Four o'clock? How many do we have?*  〔남은 시간 1시간〕
+- 173. **세리나**: 삼각형도 쳐? — *Counting the triangle?*
+- 174. **케이**: 삼각형은 빼고! — *Not counting the triangle!*
+- 175. **세리나**: …열두 줄. — *Twelve.*  〔12 / 100〕
+- 176. **딥다크**: 계획 변경. 전부 말아. — *New plan. Everybody rolls.*
+- 177. **케이**: 사장님도? — *Even you, boss?*
+- 178. **딥다크**: …난 더 빨리 감독할게. — *I will supervise faster.*  〔빠른 감독〕
+
+## #5 숫자 세기
+
+- 179. **케이**: 자. 네 시 오십 분. 아무도 말하지 마. 나 센다. — *Okay. Four fifty. Nobody talk. I'm counting.*  〔50분 뒤〕
+- 180. **케이**: 하나, 둘, 셋, 넷, 다섯, 여섯, 일곱— — *One, two, three, four, five, six, seven,*
+- 181. **픽시**: 딥다크 몇 살이야? — *How old is Deepdark?*
+- 182. **세리나**: 백오십 살. — *A hundred and fifty.*
+- 183. **케이**: 백오십하나, 백오십둘— — *A hundred fifty-one, a hundred fifty-two,*  〔???〕
+- 184. **케이**: …잠깐. — *Wait.*  〔처음부터 다시 (1)〕
+- 185. **케이**: 아무도. 숫자. 말하지 마. — *Nobody. Say. Numbers.*
+- 186. **케이**: 스물여덟, 스물아홉, 서른— — *Twenty-eight, twenty-nine, thirty,*  〔잠시 뒤〕
+- 187. **베스**: 케이, 배달이 몇 시까지였죠? — *Kay, what time must we deliver?*
+- 188. **블랙레이**: 다섯 시. — *Five.*
+- 189. **케이**: 여섯, 일곱, 여덟— — *Six, seven, eight,*  〔처음부터 다시 (2)〕
+- 190. **케이**: 베스! — *Bess!*
+- 191. **베스**: 전 숫자 말 안 했어요. 저 사람이 했죠. — *I did not say a number. He did.*
+- 192. **블랙레이**: 얘가 예의 바르게 물어봤잖아! — *She asked nicely!*
+- 193. **케이**: 다들 손으로 입 막아. — *Hands on your mouths. Everyone.*  〔입 막기〕
+- 194. **케이**: 예순하나, 예순둘, 예순셋— — *Sixty-one, sixty-two, sixty-three,*  〔또 잠시 뒤〕
+- 195. **딥다크**: 케이. 너 삭감 네 번이야. — *Kay. You have four pay cuts.*
+- 196. **케이**: 다섯, 여섯, 일곱— 사장님! — *Five, six, seven. Boss!*  〔처음부터 다시 (3)〕
+- 197. **딥다크**: 그냥 알려 준 거야. — *I was only reminding you.*  〔사장님도 방해〕
+- 198. **딥다크**: 비켜. 난 150년 동안 세면서 살았어. — *Move. I have been counting for a hundred and fifty years.*
+- 199. **딥다크**: 아흔일곱 줄. — *Ninety-seven.*  〔3초 컷〕
+- 200. **케이**: 어떻게?! — *How?*
+- 201. **딥다크**: 봤어. — *I looked.*  〔봤음〕
+- 202. **케이**: 아흔일곱? 백 줄 만들었는데! 말면서 셌단 말이야! — *Ninety-seven? We made a hundred! I counted while rolling!*
+- 203. **딥다크**: 세 줄이 없어. — *Three are missing.*  〔사라진 3줄〕
+- 204. **블랙레이**: 왜 다 나를 봐? — *Why is everyone looking at me?*
+- 205. **세리나**: 네가 맛보기 담당이잖아. — *You're the taster.*  〔맛보기 담당 (회수)〕
+- 206. **블랙레이**: 맛보기 없다며! 난 그걸 존중했어! — *You said there was no tasting! I respected that!*
+- 207. **세리나**: 가면에 깨 붙었어. — *There is sesame on your mask.*
+- 208. **블랙레이**: 그건… 장식이야. — *That is decoration.*
+- 209. **픽시**: 깨 세 알! 내 작품이잖아! — *Three seeds! That's my work!*  〔깨 3알 = 픽시 서명〕
+- 210. **블랙레이**: 알았어! 한 줄! 한 줄 먹었어! 품질 검사로! — *Okay! One! I ate one! For quality!*  〔자백 1〕
+- 211. **케이**: 그럼 나머지 두 줄은 누가 먹었어? — *Then who ate the other two?*
+- 212. **베스**: …공주는 서서 먹지 않아요. — *A princess does not eat standing up.*
+- 213. **케이**: 그건 안 먹었단 말이 아니잖아. — *That's not a no.*
+- 214. **베스**: 앉아서 먹었어요. — *I sat down.*  〔앉아서 먹음〕
+- 215. **케이**: 그럼 마지막 한 줄은? — *And the last one?*
+- 216. **딥다크**: …감독도 배고픈 일이야. — *Supervising is hungry work.*  〔범인은 사장〕
+- 217. **케이**: 사장님! — *Boss!*
+- 218. **딥다크**: 삭감. — *Pay cut.*
+- 219. **케이**: 사장님이 먹었잖아! — *You ate it!*
+- 220. **딥다크**: 내 월급에서. 공평하게. — *From my pay. It's fair.*  〔사장 월급 삭감 1〕
+- 221. **케이**: 10분. 세 줄. 다들 움직여! — *Ten minutes. Three rolls. Everybody move!*
+
+## #6 배달 직전
+
+- 222. **케이**: 백 줄. 포장 끝. 스티커 끝. 네 시 오십구 분. — *One hundred. Boxed. Stickered. Four fifty-nine.*  〔100줄 완성!〕
+- 223. **블랙레이**: 해냈어! 우린 대단해! — *We did it! We're amazing!*
+- 224. **픽시**: 배달 가자! — *Let's go deliver!*
+- 225. **세리나**: 어디로? — *Where?*
+- (사이 1.5초)  〔. . .〕
+- 227. **케이**: …베스. — *Bess.*
+- 228. **베스**: 실례 같았어요. — *It felt rude.*  〔주소 불명 (회수)〕
+- 229. **블랙레이**: 김밥은 백 줄인데 주소가 없어?! — *We have a hundred kimbap and no address?*
+- 230. **세리나**: 그냥 문 열고 소리 지르면 되지. — *We could open the door and shout.*
+- 231. **픽시**: 김밥! 김밥! 김밥 가져가세요! — *Kimbap! Kimbap! Come and get your kimbap!*  〔직접 광고〕
+- (ring 2.3초)  〔따르릉!〕
+- 233. **딥다크**: 베스. 받아. 그리고 물어봐. 질문을. — *Bess. Answer it. And ask. Questions.*
+- 234. **베스**: 왕립 분식 궁전, 공주입니다. — *Royal Snack Palace. Princess speaking.*
+- 235. **케이**: 여전히 우리 이름 아니고. — *Still not our name.*
+- 236. **베스**: 네, 준비됐어요. 실례 좀 할게요. 주소가 어떻게 되세요? — *Yes, it is ready. May I be rude? What is your address?*  〔드디어 질문〕
+- 237. **베스**: 아. 밖에 계시군요. — *Oh. You are outside.*
+- 238. **베스**: …아. — *Oh.*
+- 239. **베스**: …한 줄이요? — *One?*  〔???〕
+- 240. **케이**: 한 줄 뭐? 베스. 뭐가 한 줄이야? — *One what? Bess. One what?*
+- 241. **베스**: 한 줄 주문하셨대요. 단무지는 백 퍼센트 빼고. — *He ordered one kimbap. One hundred percent no radish.*  〔100줄 ✕  100% ○〕
+- (사이 2.0초)  〔백 줄이 아니라 백 퍼센트〕
+- 243. **세리나**: 백 퍼센트. — *A hundred percent.*
+- 244. **블랙레이**: 단무지 빼고. — *No radish.*
+- 245. **픽시**: 한 줄?! — *One?*
+- 246. **베스**: 변명하자면, '백'은 아주 또렷하게 말씀하셨어요. — *In my defense, he said hundred very clearly.*  〔'백'은 맞음〕
+- 247. **픽시**: 그럼 어느 게 그 손님 거야? — *So which one is his?*
+- 248. **케이**: 아무거나. 전부 단무지 없어. — *Any of them. None of them have radish.*
+- 249. **블랙레이**: 단무지는 내가 다 먹었어. 백 줄 치. — *I ate all the radish. One hundred strips.*  〔단무지 100줄 = 블랙레이〕
+- 250. **케이**: 왜?! — *Why?*
+- 251. **블랙레이**: 아무도 그만 먹으란 말 안 했잖아. — *Nobody told me to stop.*
+- 252. **딥다크**: 베스. 손님한테 김밥 드려. — *Bess. Give the man his kimbap.*
+- 253. **베스**: 기꺼이요. 스티커도 붙일까요? — *With pleasure. Shall I add a sticker?*
+- 254. **픽시**: 세 장! — *Three!*  〔스티커도 세 장〕
+- 255. **딥다크**: 케이. — *Kay.*
+- 256. **케이**: 하지 마. — *Don't.*
+- 257. **딥다크**: …삭감 안 해. 나도 지쳤어. — *No pay cut. I'm too tired.*  〔사장도 지침〕
+- 258. **케이**: 그럼 김밥 아흔아홉 줄은 어떡해? — *So what do we do with ninety-nine kimbap?*
+- 259. **블랙레이**: …저거 전부 얼마야? — *How much for all of them?*
+- 260. **케이**: 뭐? — *What?*
+- 261. **블랙레이**: 우리 스터디. 의대생 마흔 명. 오늘 밤 시험. 걔넨 뭐든 먹어. — *My study group. Forty med students. Exam tonight. They eat anything.*  〔지갑 등장〕
+- 262. **딥다크**: 삼백 달러. — *Three hundred dollars.*
+- 263. **블랙레이**: 콜. — *Deal.*
+- 264. **딥다크**: 사백 달러. — *Four hundred.*
+- 265. **블랙레이**: 콜이라고 했잖아! — *I already said deal!*
+- 266. **딥다크**: 배달비. — *Delivery fee.*  〔장사의 신〕
+- 267. **케이**: 잠깐. 사장님. 그럼 나 월급 받아? — *Wait. Boss. Does that mean I get paid?*
+- 268. **딥다크**: 삭감 네 번. 보너스 한 번. — *Four pay cuts. One bonus.*
+- 269. **딥다크**: 넌 0원이야. — *You are at zero.*  〔최종 월급 0원〕
+- 270. **케이**: 0원! 빚이 없어! 인생 최고의 날이야! — *Zero! I'm not in debt! Best day ever!*  〔빚 청산!〕
+- (ring 2.3초)  〔따르릉!〕
+- 272. **베스**: 왕립 분식 궁전입니다. 이백 줄이요? 물론이죠. — *Royal Snack Palace. Two hundred? Certainly.*  〔물론이죠 (또)〕
+- 273. **케이·세리나·블랙레이·픽시·딥다크**: 베스! — *Bess!*  〔영업 연장!〕
+- (사이 3.0초)  〔내일도 영업〕
