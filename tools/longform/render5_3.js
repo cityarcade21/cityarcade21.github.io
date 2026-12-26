@@ -17,12 +17,12 @@ await p.goto('https://cityarcade21.com/?city=manhattan&hour=15&date=2026-07-01&c
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
 await p.waitForFunction(()=>window.__TA&&window.__TA.ENV.hs!==undefined,null,{timeout:90000}).catch(()=>console.log('낮밤 적용 안 됨'));await p.waitForTimeout(2500);
 await p.addScriptTag({path:__dirname+'/../characters/mouth.js'});
-await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
+await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   for(const o of sc.children)if(!o.isLight)o.visible=false;if(wk.P)wk.P.root.traverse(o=>o.visible=false);
-  const BG_IN=new T.Color(0xf1e2c6),BG_OUT=new T.Color(0xa9d8f2);sc.background=BG_IN;sc.fog=null;
+  const BG_IN=new T.Color(0xf1e2c6).multiplyScalar(STG),BG_OUT=new T.Color(0xa9d8f2).multiplyScalar(STG);sc.background=BG_IN;sc.fog=null;
   const G0=new T.Group();G0.scale.setScalar(.1);sc.add(G0);   // 무대는 0.1m 단위
-  const M=(c,o={})=>new T.MeshLambertMaterial({color:c,...o}),mat=c=>typeof c==='number'?M(c):c;
+  const M=(c,o={})=>{const m=new T.MeshLambertMaterial({color:c,...o});m.color.multiplyScalar(STG);return m},mat=c=>typeof c==='number'?M(c):c;
   const B=(g,w,h,d,c,x,y,z,ry=0)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m};
   const Cy=(g,r1,r2,h,c,x,y,z,s=16)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,s),mat(c));m.position.set(x,y,z);g.add(m);return m};
   const Sp=(g,r,c,x,y,z)=>{const m=new T.Mesh(new T.SphereGeometry(r,14,10),mat(c));m.position.set(x,y,z);g.add(m);return m};
@@ -43,18 +43,18 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
   const plate=(g,x,y,z,r)=>Cy(g,r,r*.8,.35,0xf6f2ea,x,y+.18,z,24);
   const giantTteok=g=>{const q=grp('',g);const body=Cy(q,3.1,3.1,26,0xfaf6ec,0,0,0,18);body.rotation.z=Math.PI/2;Sp(q,3.1,0xfaf6ec,-13,0,0);Sp(q,3.1,0xfaf6ec,13,0,0);return q};
   // ── 홀(가게 앞): 뒤에 간판·차림표·붉은 카운터, 장에 따라 뽑기 탁자(#1)나 긴 시식 탁자(#4) ──
-  {const g=SG.hall=grp();room(g,0xe9cfa0,0xe6dccb,0xcfc3ae,0x9a6a40);
+  {const g=SG.hall=grp();room(g,0xe9cfa0,0xbfb39f,0xa89c88,0x9a6a40);
     B(g,34,5.4,1.6,0xd23a2a,0,32,-15.2);B(g,35,6.2,1,0x7a1a14,0,32,-15.9);vt(g,'떡볶이 · 김밥',300,45,35,0xfff2c8,0,32,-14.4,32,.7);
     B(g,10,12.5,.8,0x6b4a2a,-25,16,-15.9);B(g,9,11.5,1,0x2d2d2d,-25,16,-15.6);vt(g,'메뉴|떡볶이 4|김밥 3|어묵 2',70,76,13,0xffe9a8,-25,16,-15.1,8.2,.35);
     B(g,12,12.5,.8,0x6b4a2a,25,16,-15.9);B(g,11,11.5,1,0x1f6f4a,25,16,-15.6);vt(g,'오늘은|대결',64,70,22,0xffffff,25,16,-15.1,9.6,.45);
     B(g,60,1,5,0xb08a60,0,13.5,-13.5);for(const x of [-20,-8,4,16])Cy(g,2,2,3,0x9aa0a8,x,15.5,-13.5,16);
-    B(g,44,8,5,0xd94a4a,0,4,2);B(g,45,.6,6,0xf4efe6,0,8.3,2);tteokPan(g,-13,8.6,2.3,0xd0331d,0xf06a3a);kimbap(g,9,8.6,2.6,6);
+    B(g,44,8,5,0xd94a4a,0,4,2);B(g,45,.6,6,0xcfc6b8,0,8.3,2);tteokPan(g,-13,8.6,2.3,0xd0331d,0xf06a3a);kimbap(g,9,8.6,2.6,6);
     for(let i=0;i<4;i++){Cy(g,.08,.08,5,0xd9b98a,-20+i*1.3,11,3.4,6);for(let k=0;k<3;k++){const fc=B(g,1,.9,.25,0xe8c47a,-20+i*1.3,9.6+k*1.1,3.4);fc.rotation.z=.3*(k-1)}}
     for(const x of [-16,0,16])lamp(g,x,-2);bunting(g,-40,40,23,-13);
-    for(const x of [-46,46]){Cy(g,4,4,.5,0xf4efe6,x,7.5,6,20);Cy(g,.4,.6,7.5,0x555566,x,3.75,6,8);for(const dz of [-6,6])Cy(g,1.8,1.8,.6,0xf29bb5,x,5,6+dz,16)}
-    const d=PG.draw=grp('',g);B(d,26,8.4,8,0xf7a8c4,0,4.2,29);B(d,27.5,.6,9.4,0xfdf6ee,0,8.7,29);Cy(d,.75,.6,1.8,0x3a6ea5,0,9.9,29,14);for(let i=0;i<6;i++){const m=Cy(d,.05,.05,2.4,0xd9b98a,(rnd()-.5)*.8,11.3,29+(rnd()-.5)*.7,5);m.rotation.z=(rnd()-.5)*.5}
+    for(const x of [-46,46]){Cy(g,4,4,.5,0xcfc6b8,x,7.5,6,20);Cy(g,.4,.6,7.5,0x555566,x,3.75,6,8);for(const dz of [-6,6])Cy(g,1.8,1.8,.6,0xf29bb5,x,5,6+dz,16)}
+    const d=PG.draw=grp('',g);B(d,26,8.4,8,0xf7a8c4,0,4.2,29);B(d,27.5,.6,9.4,0xd2c8b8,0,8.7,29);Cy(d,.75,.6,1.8,0x3a6ea5,0,9.9,29,14);for(let i=0;i<6;i++){const m=Cy(d,.05,.05,2.4,0xd9b98a,(rnd()-.5)*.8,11.3,29+(rnd()-.5)*.7,5);m.rotation.z=(rnd()-.5)*.5}
     vt(d,'팀 뽑기',70,26,22,0xffffff,0,4.4,33.05,12,.3);
-    const t=PG.taste=grp('',g);B(t,46,8,9,0xfdf6ee,0,4,23);B(t,47,.6,10,0xffffff,0,8.3,23);B(t,46,2.2,.3,0xff7fb2,-11.5,6.5,27.6);B(t,46,2.2,.3,0x2b2b33,11.5,6.5,27.6);
+    const t=PG.taste=grp('',g);B(t,46,8,9,0xd2c8b8,0,4,23);B(t,47,.6,10,0xd2c8b8,0,8.3,23);B(t,46,2.2,.3,0xff7fb2,-11.5,6.5,27.6);B(t,46,2.2,.3,0x2b2b33,11.5,6.5,27.6);
     // 오른쪽(검정팀이 먹는 분홍팀 음식): 붉은 떡볶이 + 딸기·생크림 / 왼쪽(분홍팀이 먹는 검정팀 음식): 까만 떡볶이·대왕 떡 조각·세모 김밥
     plate(t,11,8.6,23,5.4);tteokPan(t,11,8.7,23,0xd0331d,0xf06a3a,4.2);for(let i=0;i<7;i++)Sp(t,.55,i&1?0xffffff:0xe8204a,11+(rnd()-.5)*5,10.4,23+(rnd()-.5)*5);
     plate(t,-11,8.6,23,5.4);tteokPan(t,-11,8.7,23,0x16161c,0x3a3a44,4.2);for(let i=0;i<3;i++)Cy(t,1.5,1.5,.5,0xfaf6ec,-12.5+i*1.6,10.2,22+i*.9,16);
@@ -62,7 +62,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     
     B(t,5,2.4,5,0xb08a60,0,1.2,12.5)}   // 픽시 발판(심사위원 키 맞추기)
   // ── 재료 창고 ──
-  {const g=SG.pantry=grp();g.position.x=SETX.pantry;room(g,0xc9b08a,0xb9a58a,0xa4917a,0x6b4a2a);
+  {const g=SG.pantry=grp();g.position.x=SETX.pantry;room(g,0xc9b08a,0xa08d74,0x8c7a65,0x6b4a2a);
     B(g,26,5,1,0x6b4a2a,0,34,-15.6);vt(g,'재료 창고',150,40,30,0xffe9a8,0,34,-15,22,.5);
     const jar=[0xd0331d,0xf2c230,0x3f9b4f,0xf4f0e0,0xe8823a,0x8a5a3a,0xc23b6a];
     for(const y of [8,15.5,23]){B(g,96,.8,6,0x8a6238,0,y,-13);for(let x=-45;x<=45;x+=3.6+rnd()*1.6){const k=Math.floor(rnd()*4),c=jar[Math.floor(rnd()*jar.length)];if(k<2){Cy(g,1.25,1.25,3.6,c,x,y+2.2,-13,10);Cy(g,1.3,1.3,.5,0x333333,x,y+4.2,-13,10)}else if(k<3)B(g,2.6,3.2,3,c,x,y+2,-13);else{Sp(g,1.5,c,x,y+1.9,-13)}}}
@@ -73,19 +73,19 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     for(let i=-3;i<=3;i++){B(g,7.6,8,7,i&1?0xb08450:0xa3773f,i*8,4,28);B(g,7.9,.5,7.3,0x7a5530,i*8,8.2,28)}
     for(let i=0;i<7;i++){const m=Cy(g,.3,.3,6,0x5fae4f,-24+(rnd()-.5)*3,9,28+(rnd()-.5)*3,6);m.rotation.z=Math.PI/2+(rnd()-.5)*.4;m.rotation.y=(rnd()-.5)}
     for(let i=0;i<5;i++){const m=new T.Mesh(new T.ConeGeometry(.6,3.4,8),M(0xf08a2a));m.position.set(24+(rnd()-.5)*4,9,28+(rnd()-.5)*3);m.rotation.z=Math.PI/2;g.add(m)}
-    for(const [x,c] of [[-8,0xff7fb2],[8,0x2b2b33]]){Cy(g,2.1,1.7,2,c,x,9.5,28,16);Cy(g,2.25,2.25,.3,0xfdf6ee,x,10.6,28,16)}
+    for(const [x,c] of [[-8,0xff7fb2],[8,0x2b2b33]]){Cy(g,2.1,1.7,2,c,x,9.5,28,16);Cy(g,2.25,2.25,.3,0xd2c8b8,x,10.6,28,16)}
     Sp(g,1.5,0xb7dd8a,-16,10,28);Sp(g,1.3,0xb7dd8a,-14,9.8,29.5);for(let i=0;i<4;i++)Sp(g,.75,0xf7f1dc,15+i*1.3,9.3,27+(i&1));
     B(g,7,12.5,5,0x4a2f6a,16,6.25,17.5);B(g,7.6,.6,5.6,0x2a1a40,16,12.8,17.5);vt(g,'심사',40,22,18,0xffe9a8,16,7,20.05,5,.25);   // 심사대(딥다크 앞)
     const k=PG.ink=grp('',g);Cy(k,.75,.65,1.6,0x8fa3ad,13.6,13.9,17.5,12);PG.blob=Sp(k,.68,0x0c0c10,13.6,15,17.5);
     for(const x of [-30,0,30])lamp(g,x,4)}
   // ── 주방: 분홍팀 조리대(왼쪽)·검정팀 조리대(오른쪽) ──
-  {const g=SG.kitchen=grp();g.position.x=SETX.kitchen;room(g,0xa9cdc4,0xd9d4c8,0xbfb9aa,0x5f7f78);
+  {const g=SG.kitchen=grp();g.position.x=SETX.kitchen;room(g,0xa9cdc4,0xb9b3a6,0xa29c8f,0x5f7f78);
     for(let i=-8;i<=8;i++)B(g,.25,40,.3,0x8fb8ae,i*8,22,-15.9);for(const y of [10,18,26,34])B(g,150,.25,.3,0x8fb8ae,0,y,-15.9);
     for(const [x,c,nm,tc] of [[-21,0xff7fb2,'분홍팀',0xffffff],[21,0x2b2b33,'검정팀',0xffe9a8]]){
       B(g,26,3.4,6,0xb9c0c6,x,27.5,-12.5);B(g,20,2,4,0x8d979e,x,30,-13.5);   // 후드
       B(g,14,4.6,.6,c,x,21.5,-15.4);vt(g,nm,60,24,20,tc,x,21.5,-15.05,11,.3);
       B(g,26,.4,.4,0x666666,x,17.5,-15.2);for(let i=-4;i<=4;i+=2){Cy(g,.12,.12,4,0x999999,x+i*2.4,15.4,-15,6);Cy(g,1.2,1.2,.3,0x777777,x+i*2.4,13,-15,12).rotation.x=Math.PI/2}
-      B(g,27,9,7.5,c,x,4.5,10.5);B(g,28,.6,8.5,x<0?0xfdf6ee:0xc9ced4,x,9.3,10.5)}
+      B(g,27,9,7.5,c,x,4.5,10.5);B(g,28,.6,8.5,x<0?0xd2c8b8:0xc9ced4,x,9.3,10.5)}
     tteokPan(g,-27,9.6,10.5,0xd0331d,0xf06a3a,4.4);B(g,8,.5,5,0xd9b98a,-14.5,9.85,10.8);kimbap(g,-17,10.1,10.8,3,1.6);Cy(g,1.2,1,2.4,0xe8204a,-21,10.8,12.6,12);
     B(g,9,.5,5.4,0xd9b98a,14,9.85,10.8);kimbap(g,11.2,10.1,10.2,3,1.5);for(let i=0;i<3;i++)onigiri(g,12+i*2.3,10.1,12.2,.9);
     tteokPan(g,23,9.6,10.5,0x16161c,0x3a3a44,3.6);Cy(g,2.6,2.3,4,0x25252c,30.5,11.6,10.5,18);Cy(g,2.4,2.4,.3,0x0c0c10,30.5,13.5,10.5,18);
@@ -93,12 +93,12 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     PG.giant=giantTteok(g);PG.giant.position.set(19,12.7,12.6);PG.giant.visible=false;
     for(const x of [-21,21,0])lamp(g,x,6)}
   // ── 점수판 ──
-  {const g=SG.score=grp();g.position.x=SETX.score;room(g,0xe9cfa0,0xe6dccb,0xcfc3ae,0x9a6a40);
+  {const g=SG.score=grp();g.position.x=SETX.score;room(g,0xe9cfa0,0xbfb39f,0xa89c88,0x9a6a40);
     B(g,64,33,1,0x6b4a2a,0,23,-15.9);B(g,61,30.5,1,0x1f4f3a,0,23,-15.5);vt(g,'떡볶이 대결',170,36,28,0xffe9a8,0,34.5,-14.95,30,.4);
     vt(g,'분홍팀',60,24,20,0xff8fc0,-15,29,-14.95,11,.4);vt(g,'검정팀',60,24,20,0xdfe3ea,15,29,-14.95,11,.4);vt(g,':',14,40,36,0xffffff,0,15,-14.95,3,.4);
     PG.p1=vt(g,'1',34,48,46,0xff8fc0,-15,15,-14.95,9,.5);PG.p3=vt(g,'3',34,48,46,0xff8fc0,-15,15,-14.95,9,.5);PG.b2=vt(g,'2',34,48,46,0xdfe3ea,15,15,-14.95,9,.5);
     bunting(g,-44,44,41,-14);for(const x of [-38,38]){B(g,3,22,3,0x9a6a40,x,11,-12);Sp(g,3,x<0?0xff7fb2:0x2b2b33,x,24.5,-12)}
-    B(g,30,8.4,8,0xd23a2a,0,4.2,26);B(g,31.5,.6,9.4,0xfdf6ee,0,8.7,26);vt(g,'심사',40,22,18,0xffffff,0,4.4,30.05,7,.3);
+    B(g,30,8.4,8,0xd23a2a,0,4.2,26);B(g,31.5,.6,9.4,0xd2c8b8,0,8.7,26);vt(g,'심사',40,22,18,0xffffff,0,4.4,30.05,7,.3);
     plate(g,-8,9,26,4.4);for(let i=0;i<4;i++){for(const [r,c,l] of [[.62,0x1a1a1a,.8],[.47,0xf4f0e0,.86]]){const m=Cy(g,r,r,l,c,-10.2+i*1.5,9.9,26,14);m.rotation.z=Math.PI/2}}
     plate(g,8,9,26,4.4);for(let i=0;i<3;i++)onigiri(g,5.8+i*2.2,9.2,26,.9);
     for(const x of [-24,0,24])lamp(g,x,4)}
@@ -117,6 +117,8 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     {const cols=[0xd9b38c,0x9fb8c8,0xc98f7a,0xb7c79a,0xd8c27a,0xa99ac2];let x=-84,i=0;const wn=new T.InstancedMesh(new T.BoxGeometry(3,4,.4),M(0x35506b),400),o=new T.Object3D();let n=0;while(x<84){const w2=24+rnd()*14,h2=55+rnd()*40;B(g,w2-1,h2,20,cols[i++%6],x+w2/2,h2/2,140);for(let yy=14;yy<h2-5;yy+=9)for(let xx=x+4;xx<x+w2-4;xx+=6)if(n<400){o.position.set(xx,yy,129.9);o.updateMatrix();wn.setMatrixAt(n++,o.matrix)}x+=w2}wn.count=n;g.add(wn)}
     PG.giant2=giantTteok(g);PG.giant2.position.set(27,11.2,33);PG.giant2.rotation.y=.12;PG.giant2.visible=false}
   const amb=new T.AmbientLight(0xffffff,.05),dl=new T.DirectionalLight(0xfff2dc,.25);dl.position.set(-6,10,8);sc.add(amb,dl,dl.target);
+  // 밝기(2026-12-26 사용자가 D판에서 고른 A): LUM=모든 빛 세기 배수 0.8, STG=무대 색 배수 0.85
+  const LT=[];sc.traverse(o=>{if(o.isLight){o.intensity*=LUM;LT.push([o,o.intensity])}});
   // 손에 드는 것·머리에 쓰는 것(미터 단위, 장면에 바로 붙임)
   const mk=(geo,c)=>new T.Mesh(geo,mat(c));
   const ladle=new T.Group();{const gold=M(0xf2c230,{emissive:0x5a4200});const h=mk(new T.CylinderGeometry(.011,.011,.36,8),gold);h.position.y=.12;const bw=mk(new T.SphereGeometry(.055,14,10,0,Math.PI*2,Math.PI/2,Math.PI/2),gold);bw.material.side=T.DoubleSide;bw.position.y=.34;ladle.add(h,bw);sc.add(ladle)}
@@ -159,7 +161,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     if(bg){try{C[w].mo=Mouth.setup(Mo,bg,K.B.head,{id:CH[w]})}catch(e){(window.__merr=window.__merr||[]).push(w+':'+e.message)}}
     stickOf[w]=mkStick(TEAM[w]==='p'?0xff5fa8:0x16161c);hatOf[w]=mkHat(w==='r');
   }
-  window.requestAnimationFrame=()=>0;
+  window.requestAnimationFrame=()=>0;window.__lt=LT.map(([o,v])=>[o.type,+v.toFixed(3),+o.intensity.toFixed(3)]);
   const r=window.__R;r.setSize(W,H,false);const cam=new T.PerspectiveCamera(36,W/H,.05,300);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   // 대본과 시간표를 합치고, 줄마다 이어지는 상태(구도·보이는 사람·자리·무대 효과)를 미리 풂
@@ -276,8 +278,8 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     return window.__noimg?'':cv.toDataURL('image/jpeg',.9)};
   const HATY={r:.11,s:.12,d:.12},HATZ={};window.__HAT=[HATY,HATZ];window.__info=info;
   window.__lines=EV.map(e=>({n:e.n||0,sec:e.isSec?e.sec:0,t:e.t,d:e.d,who:e.who||'',cam:e.cam,on:e.on,cap:e.cap||'',newCam:!!e.newCam}));
-  window.__dbg={merr:window.__merr,mo:Object.fromEntries(WS.map(w=>[w,!!C[w].mo])),hh:Object.fromEntries(WS.map(w=>[w,+C[w].hh.toFixed(2)]))};
-},[POSE,tl,SCR,W,H]);
+  window.__dbg={lt:window.__lt,merr:window.__merr,mo:Object.fromEntries(WS.map(w=>[w,!!C[w].mo])),hh:Object.fromEntries(WS.map(w=>[w,+C[w].hh.toFixed(2)]))};
+},[POSE,tl,SCR,W,H,+(process.env.LUM||.8),+(process.env.STG||.85)]);
 
 if(process.env.DBG){console.log(JSON.stringify(await p.evaluate(()=>window.__dbg)),errs.slice(0,3));await b.close();process.exit(0)}
 if(process.env.STILLS){const TS=process.env.STILLS==='shots'?(await p.evaluate(()=>window.__lines)).filter(e=>e.newCam||e.sec).map(e=>+(e.t+(e.sec?1.3:Math.min(.9,e.d*.6))).toFixed(2)):process.env.STILLS.split(',').map(Number);for(const t of TS){let d;for(let u=t-1.0;u<=t+1e-6;u+=.2)d=await p.evaluate(t=>window.__frame(t),u);fs.writeFileSync(OUT+'_'+t.toFixed(1).padStart(5,'0')+'.jpg',Buffer.from(d.split(',')[1],'base64'))}console.log(errs.slice(0,3));await b.close();process.exit(0)}
