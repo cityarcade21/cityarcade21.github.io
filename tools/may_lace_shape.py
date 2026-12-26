@@ -85,7 +85,7 @@ for m in O['meshes']:
     OS=P[sat];P,U,F,SI,SW=keep(P,U,F,SI,SW,kv);big=big[kv];satn=[];nold=len(P);newP=[];newU=[];newF=[];off=nold
     if top:
         # 브라 윗선을 깊게 팜(사용자 그림): 컵 꼭대기(바깥 위)에서 가운데 아래(컵 높이의 PLG)까지 살짝 처진 곡선 위쪽을 잘라 냄. 잘린 가장자리 점은 곡선 위로 옮겨 매끈하게
-        PLG=float(os.environ.get('PLG',.2));PW=float(os.environ.get('PW',1.45));cl=P[big,1].min();Hc=np.ptp(P[big,1]);d=np.full(len(P),-1.)
+        PLG=float(os.environ.get('PLG',.34));PW=float(os.environ.get('PW',1.3));cl=P[big,1].min();Hc=np.ptp(P[big,1]);d=np.full(len(P),-1.)
         for sg in(-1,1):
             ix=np.where(big&(P[:,0]*sg>0))[0];q=P[ix];ia=np.argmax(q[:,1]);xa,ya=abs(q[ia,0]),q[ia,1];yg=cl+PLG*Hc;xg=np.abs(q[np.abs(q[:,1]-yg)<.06,0]).min()
             dd=q[:,1]-(yg+(ya-yg)*np.clip((np.abs(q[:,0])-xg)/(xa-xg),0,1)**PW);dd[np.abs(q[:,0])>=xa]=-1;d[ix]=dd
@@ -139,16 +139,26 @@ for m in O['meshes']:
             print('어깨끈 %+d: 길이 %.2f, 컵 꼭대기 y %.2f → 등 y %.2f'%(sg,sl[-1],A[1],Bk[1]))
         print('밑띠: 아래 y %.2f, 등 위 y %.2f, 둘레 반지름 %.2f, 그림 길이 %.2f'%(ylo,yb,Rm,np.pi*Rm/SC))
     else:
-        rt=islands(len(P),F);fr=[r for r in np.unique(rt) if P[rt==r,2].mean()>0][0];W_=.2;w0=.09;nu,nv=40,8
-        ya=P[:,1].max();zc=BP[TOR&(BP[:,1]>ya-.5)&(BP[:,1]<ya+.1),2].mean();rf,Rm=radius(zc,ya-.6,ya+.1)
+        rt=islands(len(P),F);fr=[r for r in np.unique(rt) if P[rt==r,2].mean()>0][0];W_=.2;nv=8   # 옆 천: 폭 2cm로 끝까지 고르게(사용자가 그은 두 선)
+        ya=P[:,1].max();zc=BP[TOR&(BP[:,1]>ya-.5)&(BP[:,1]<ya+.1),2].mean();rf,Rm=radius(zc,ya-.7,ya+.1)
         for sg,u0 in((1,.015),(-1,.895)):
             a=P[rt==fr];b=P[rt!=fr];pf=a[np.argmax(a[:,0]*sg+a[:,1]*.3)];pb=b[np.argmax(b[:,0]*sg+b[:,1]*.3)]
-            tf=np.arctan2(pf[0],pf[2]-zc);tb_=np.arctan2(pb[0],pb[2]-zc);pp=[];uu=[]
+            tf=np.arctan2(pf[0],pf[2]-zc);tb_=np.arctan2(pb[0],pb[2]-zc)
+            def ext(X,t0,dr):   # 조각 모서리에서 조각 안쪽으로 위 가장자리를 따라감: 조각 높이가 띠 폭을 넘는 곳까지(띠 아래 선이 다리 구멍 선과 만남)
+                th=np.arctan2(X[:,0],X[:,2]-zc);o_=[]
+                for k in range(1,60):
+                    t=t0+dr*k*.012;q=np.abs(th-t)<.016
+                    if not q.any():break
+                    o_.append((t,X[q,1].max()+.02))
+                    if np.ptp(X[q,1])>W_+.05:break
+                return o_
+            path=ext(a,tf,-sg)[::-1]+[(tf+(tb_-tf)*i/60,pf[1]+(pb[1]-pf[1])*i/60+.02) for i in range(61)]+ext(b,tb_,sg)
+            path=np.array(path);path[1:-1,1]=(path[:-2,1]+2*path[1:-1,1]+path[2:,1])/4;nu=len(path)-1
+            sl=np.r_[0,np.cumsum(np.hypot(np.diff(path[:,0])*Rm,np.diff(path[:,1])))];pp=[];uu=[]
             for i in range(nu+1):
-                u=i/nu;t=tf+(tb_-tf)*u;yt=pf[1]+(pb[1]-pf[1])*u+.02;e_=np.clip(min(u,1-u)/.12,0,1);w=w0+(W_-w0)*e_*e_*(3-2*e_)   # 폭 2cm로 고르게(사용자가 그은 두 선), 양 끝 12%만 좁아져 앞뒤 조각 모서리에 붙음
-                for j in range(nv+1):pp.append([t,yt-w*j/nv]);uu.append([u0+w*j/nv/SC,.04+abs(t-tf)*Rm/SC])
+                for j in range(nv+1):pp.append([path[i,0],path[i,1]-W_*j/nv]);uu.append([u0+W_*j/nv/SC,.04+sl[i]/SC])
             pp=np.array(pp);r=rf(pp[:,0],pp[:,1])+MINB;newP.append(np.stack([r*np.sin(pp[:,0]),pp[:,1],zc+r*np.cos(pp[:,0])],1));newU.append(np.array(uu));newF.append(grid(nu,nv)+off);off+=len(pp)
-            print('옆 천 %+d: 앞 모서리 y %.2f → 뒤 모서리 y %.2f, 길이 %.2f'%(sg,pf[1],pb[1],abs(tb_-tf)*Rm))
+            print('옆 천 %+d: 앞 모서리 y %.2f → 뒤 모서리 y %.2f, 길이 %.2f(앞뒤 조각 안으로 이은 것 포함)'%(sg,pf[1],pb[1],sl[-1]))
     NP=np.concatenate(newP);nb_=nband if top else len(NP);NP[:nb_]=clear(NP[:nb_],MINB,MINB+.015);si,sw=wts(NP,SI.shape[1])
     P=np.concatenate([P,NP]);U=np.concatenate([U,np.concatenate(newU)]);F=np.concatenate([np.concatenate(newF),F]);SI=np.concatenate([SI,si]);SW=np.concatenate([SW,sw])
     assert len(SI)==len(P)==len(U)   # 면은 새 띠를 먼저 넣음(반투명: 컵이 띠 위에 겹쳐 보이게)
