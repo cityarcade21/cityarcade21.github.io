@@ -13,9 +13,13 @@ onmessage=async({data:d})=>{try{
   await tts.generate('Hi.',{voice:'af_jessica',speed:.9});postMessage({ready:1})}
  else{const a=await tts.generate(d.text,{voice:'af_jessica',speed:d.speed}),x=a.audio;postMessage({id:d.id,x,sr:a.sampling_rate},[x.buffer])}
 }catch(e){postMessage({id:d.id,err:String(e&&e.message||e)})}}`;
-let W,ctx,loading,job=0,wait={},run=0,src=null,tail=Promise.resolve(),cut=null;
+let W,el=null,okEl=false,loading,job=0,wait={},run=0,tail=Promise.resolve(),slow=false,heardRun=-1,opening=false;
+/* 소리 기록: 폰에서 무슨 일이 있었는지 설정에서 보고 복사한다. 말한 내용은 남기지 않는다 */
+const T0=performance.now(),LOG=[],log=(...a)=>{LOG.push(((performance.now()-T0)/1000).toFixed(1)+' '+a.join(' '));if(LOG.length>120)LOG.shift()};
 const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};   // 아이폰: 무음 스위치가 켜져 있어도 들리게
-function unlock(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch(e){console.warn('audio',e)}}
+function wav(x,sr){const b=new DataView(new ArrayBuffer(44+x.length*2)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+x.length*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)b.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([b],{type:'audio/wav'})}
+/* 소리는 audio 요소 하나로 낸다: 마이크를 쓴 뒤 끊기면 알 수 있고 다시 틀 수 있다. 처음 누를 때 빈 소리로 열어 둔다 */
+function unlock(){if(okEl||opening)return;el=el||new Audio();if(el.dataset.busy)return;el.src=URL.createObjectURL(wav(new Float32Array(1200),24000));opening=true;el.play().then(()=>{log('소리 열림');okEl=true}).catch(e=>log('소리 못 엶',e.name)).finally(()=>opening=false)}
 async function files(onp){const local=!!window.TALK_LOCAL_VOICE,v='voice/';let got=0;
  /* 한 번 받은 파일은 이 브라우저에 저장해 다음에는 바로 쓴다 */
  const db=await new Promise(k=>{try{const q=indexedDB.open('midori-voice',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>k(q.result);q.onerror=q.onblocked=()=>k(null)}catch{k(null)}});
@@ -32,20 +36,25 @@ function load(onp){return loading=loading||files(onp).then(init=>new Promise((ok
  W.onerror=e=>no(Error('worker '+(e.message||'')));
  W.onmessage=({data:d})=>{if(d.ready){V.ready=true;ok()}else if(d.id){const w=wait[d.id];delete wait[d.id];d.err?w.no(Error(d.err)):w.ok(d)}else no(Error(d.err))};
  W.postMessage({init})}))}
-const make=(text,speed)=>new Promise((ok,no)=>{const id=++job;wait[id]={ok,no};W.postMessage({id,text,speed})});
+const make=(text,speed)=>new Promise((ok,no)=>{const id=++job,a=performance.now();wait[id]={ok:d=>{log('만듦',((performance.now()-a)/1000).toFixed(1)+'초, 소리',(d.x.length/d.sr).toFixed(1)+'초');ok(d)},no};W.postMessage({id,text,speed})});
 const stopped=()=>({code:'stopped'});
-async function awake(){unlock();if(ctx&&ctx.state!=='running')await Promise.race([ctx.resume().catch(()=>{}),new Promise(r=>setTimeout(r,800))]);if(!ctx||ctx.state!=='running')throw {code:'no_gesture'};session('playback')}
-async function play({x,sr,buf},my,onstart){await awake();
+async function play({x,sr,blob},my,onstart){session('playback');el=el||new Audio();
  return new Promise((ok,no)=>{if(my!==run)return no(stopped());
- let b=buf;if(!b){b=ctx.createBuffer(1,x.length,sr);b.copyToChannel(x,0)}const s=src=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);
- const at=ctx.currentTime+.03;s.onended=()=>{if(src===s)src=null;my===run?ok():no(stopped())};s.start(at);
- let tr=null;try{tr={...Mouth.track(Mouth.feats(b.getChannelData(0),b.sampleRate,60),60,.8),at,now:()=>ctx.currentTime}}catch(e){console.warn('mouth',e)}onstart&&onstart(tr)})}
-/* 문장마다 만들어 이어 말한다: 첫 문장이 되는 대로 시작하고, 말하는 동안 다음 문장을 만든다 */
-function say(text,rate,onstart,limit){unlock();const my=run,L=(text.match(/[^.!?]+[.!?]*["')]*\s*/g)||[text]).map(s=>s.trim()).filter(Boolean);
- if(!cut){let no;const p=new Promise((_,r)=>no=r);p.catch(()=>{});cut={p,no}}const c=cut;let last,on=false;
- if(limit)setTimeout(()=>{if(!c.on&&my===run)stop({slow:true})},limit);
- for(const t of L){const m=load().then(()=>my===run?make(t,.9*(rate||1)):Promise.reject(stopped()));m.catch(()=>{});last=tail=tail.catch(()=>{}).then(()=>m).then(d=>play(d,my,tr=>{c.on=true;onstart&&onstart(tr)}));last.catch(()=>{})}
- return last?Promise.race([last,c.p]):Promise.resolve()}
-async function clip(u,onstart){unlock();const my=run,b=await (await fetch(u)).arrayBuffer();return play({buf:await ctx.decodeAudioData(b)},my,onstart)}
-function stop(why){run++;tail=Promise.resolve();const c=cut;cut=null;c&&c.no(why||stopped());if(src){try{src.stop()}catch{}src=null}}
-const V={ready:false,load,unlock,awake,say,clip,stop,mic:()=>session('auto'),get state(){return ctx?ctx.state:'none'}};return V})();
+ const u=URL.createObjectURL(blob||wav(x,sr));let done=false,tries=0,last=-1,still=0,tr=null;el.dataset.busy=1;el.src=u;el.volume=1;el.muted=false;
+ const end=(f,v)=>{if(done)return;done=true;clearInterval(t);el.onended=el.onpause=el.onerror=null;delete el.dataset.busy;URL.revokeObjectURL(u);f(v)};
+ const go=()=>el.play().then(()=>{okEl=true}).catch(e=>{if(my!==run)return end(no,stopped());log('재생 실패',e.name);if(e.name==='NotAllowedError')end(no,{code:'no_gesture'});else if(++tries>3)end(no,Error('play '+e.name));else setTimeout(go,300)});
+ el.onended=()=>{log('재생 끝');my===run?end(ok):end(no,stopped())};el.onerror=()=>end(no,Error('audio error'));
+ el.onpause=()=>{if(done||el.ended)return;if(my!==run)return end(no,stopped());log('소리가 끊겨 다시 틂');if(++tries>3)end(no,Error('paused'));else setTimeout(go,250)};
+ const t=setInterval(()=>{if(my!==run)return end(no,stopped());if(el.currentTime===last){if(++still>12){still=0;log('소리가 멈춰 있음');if(++tries>3)end(no,Error('stuck'));else go()}}else still=0;last=el.currentTime},250);
+ if(x)try{tr={...Mouth.track(Mouth.feats(x,sr,60),60,.8),at:0,now:()=>el.currentTime}}catch(e){console.warn('mouth',e)}
+ el.onplaying=()=>{el.onplaying=null;heardRun=my;onstart&&onstart(tr)};go()})}
+/* 문장마다 만들어 이어 말한다. 차례가 된 뒤 limit(첫 문장)·4초(다음 문장) 안에 소리가 없으면 그 문장부터 alt(휴대폰 목소리)로 */
+function say(text,rate,onstart,limit,alt){const my=run,a0=performance.now(),L=(text.match(/[^.!?]+[.!?]*["')]*\s*/g)||[text]).map(s=>s.trim()).filter(Boolean);let last;
+ for(const t of L){const m=slow&&alt?Promise.reject(Error('slow')):load().then(()=>my===run?make(t,.9*(rate||1)):Promise.reject(stopped()));m.catch(()=>{});
+  last=tail=tail.catch(()=>{}).then(async()=>{if(my!==run)throw stopped();let d;
+   try{if(slow&&alt)throw Error('slow');d=await (alt?Promise.race([m,new Promise((_,r)=>setTimeout(()=>r(Error('slow')),heardRun===my?4000:Math.max(4000,limit-(performance.now()-a0))))]):m);if(my!==run)throw stopped();await play(d,my,onstart)}
+   catch(e){if(e?.code||!alt)throw e;if(my!==run)throw stopped();if(!slow)log('휴대폰 목소리로 바꿈:',e.message);if(e.message==='slow')slow=true;await alt(t)}});last.catch(()=>{})}
+ return last||Promise.resolve()}
+async function clip(u,onstart){const my=run,b=await (await fetch(u)).blob();return play({blob:new Blob([b],{type:'audio/mpeg'})},my,onstart)}
+function stop(){run++;tail=Promise.resolve();if(el?.dataset.busy)el.pause()}
+const V={ready:false,load,unlock,say,clip,stop,log,LOG,mic:()=>session('auto'),get slow(){return slow},get state(){return okEl?'열림':'안 열림'}};return V})();

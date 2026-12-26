@@ -41,7 +41,7 @@ dialog button{background:#5a2f3a}.row{display:flex;flex-wrap:wrap;gap:8px}
 <dialog id="past"><h2>대화 기록</h2><div id="log"></div><form id="form"><textarea id="draft" rows="1" aria-label="글로 말하기" placeholder="글로 쓰기"></textarea><button>보내기</button></form><div class="row"><button id="fresh">새 대화</button><button id="shut">닫기</button></div></dialog>
 <dialog id="set"><h2>설정</h2>
  <label>옷<select id="fit"><option value="cocktail_02">칵테일 드레스, 검정</option><option value="cocktail_01">칵테일 드레스, 에메랄드</option><option value="cocktail_04">칵테일 드레스, 버건디</option><option value="brasuit">브라탑</option><option value="suit">정장</option><option value="turtleneck">목폴라</option></select></label>
- <button id="test" type="button">소리 시험</button><p id="told" role="status"></p>
+ <button id="test" type="button">소리 시험</button><p id="told" role="status"></p><button id="logs" type="button">소리 기록 복사</button>
  <label>이야기 종류<select id="who"><option value="friend">편한 이야기</option><option value="idea">아이디어 정리</option><option value="english">영어 회화 (영어로 듣기)</option></select></label>
  <label>미도리의 말<select id="out"><option value="en">영어, 한국어 자막</option><option value="ko">한국어</option></select></label>
  <label>내가 말하는 언어<select id="ear"><option value="ko-KR">한국어</option><option value="en-US">영어</option></select></label>
@@ -79,7 +79,7 @@ let state='idle',run=0,heard='',partial='',timer=0,rec=null,quietSince=0,lastWor
 
 /* live: 한 번 시작한 뒤에는 오류가 나도 알아서 다시 듣는다(2026-12-27 사용자 "그냥 말하면 알아서 인식"). 화면에는 문제가 있을 때만 짧은 알림 */
 let live=false,again=0,denied=0,netbad=0;const START='화면을 한 번 누르면 시작해요';
-function show(s,note){clearTimeout(again);state=s;document.body.dataset.s=s;TalkFace.mood(s);if(s!=='speaking')TalkFace.hush();if(note)say1(note);else if(s==='idle'&&!live)$('hint').textContent=START;else if(!noteT)$('hint').textContent=''}
+function show(s,note){clearTimeout(again);state=s;document.body.dataset.s=s;TalkFace.mood(s);Voice.log('상태',s);if(s!=='speaking')TalkFace.hush();if(note)say1(note);else if(s==='idle'&&!live)$('hint').textContent=START;else if(!noteT)$('hint').textContent=''}
 let noteT=0;function say1(t){clearTimeout(noteT);$('hint').textContent=t;noteT=setTimeout(()=>{noteT=0;$('hint').textContent=state==='idle'&&!live?START:''},6000)}
 const busy=()=>$('past').open||$('set').open||document.hidden;
 function rest(note){show('idle',note);if(live)again=setTimeout(()=>{if(state==='idle'&&live&&!busy())listen()},900)}
@@ -127,16 +127,22 @@ async function finish(){
  reply(t,true)}
 
 /* 말하기 */
-function voiceStop(){firstSound=null;Voice.stop();if(tts?.active())tts.stop().catch(()=>{});if(window.speechSynthesis)speechSynthesis.cancel()}
+function voiceStop(){firstSound=null;Voice.stop();if(tts?.active())tts.stop().catch(()=>{});if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}
+let utter=null;
 function browserSay(t){return new Promise((ok,no)=>{const u=new SpeechSynthesisUtterance(t),L=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));u.lang=/[가-힣]/.test(t)?'ko-KR':'en-US';
  if(u.lang==='en-US'){const v=L.find(v=>/samantha|ava|allison|zira|jenny|aria|google us english|female/i.test(v.name)&&!/\bmale/i.test(v.name));if(v)u.voice=v}
- u.rate=+S.rate;u.onstart=()=>firstSound?.();u.onend=ok;u.onerror=e=>no({code:e.error==='not-allowed'?'no_gesture':/interrupted|canceled/.test(e.error)?'stopped':'browser_voice'});speechSynthesis.speak(u);setTimeout(ok,5000+t.length*150)})}
+ /* 크롬의 휴대폰 목소리는 가끔 시작도 끝도 알리지 않는다: 3초 안에 시작하지 않으면 한 번 더 */
+ let on=false,again=false;const id=run;utter=u;u.rate=+S.rate;u.onstart=()=>{on=true;Voice.log('휴대폰 목소리 시작');firstSound?.()};u.onend=ok;
+ u.onerror=e=>{if(again&&/interrupted|canceled/.test(e.error)&&!on&&id===run)return;Voice.log('휴대폰 목소리 오류',e.error);no({code:e.error==='not-allowed'?'no_gesture':/interrupted|canceled/.test(e.error)?'stopped':'browser_voice'})};
+ const go=()=>{speechSynthesis.resume();speechSynthesis.speak(u)};go();
+ const w=setInterval(()=>{if(id!==run){clearInterval(w);no({code:'stopped'});return}if(on||speechSynthesis.speaking&&!speechSynthesis.pending&&again)return clearInterval(w);if(speechSynthesis.speaking&&utter!==u)return;if(!again){again=true;Voice.log('휴대폰 목소리 다시 시도');speechSynthesis.cancel();setTimeout(go,150)}else{clearInterval(w);no({code:'browser_voice'})}},3000);
+ setTimeout(ok,9000+t.length*150)})}
 let ownBad=false,why='';const own=()=>S.voice==='midori'&&S.out==='en'&&!ownBad;
 let bad='';const prep=()=>{if(own()&&!Voice.ready)Voice.load(p=>{if(state==='idle'&&!live&&!noteT)$('hint').textContent=START+' · '+(p<1?'목소리를 받는 중 '+Math.round(p*100)+'%':'목소리를 준비하는 중')}).then(()=>{if(state==='idle')show('idle')}).catch(e=>{console.warn('voice',e);ownBad=true;bad=e?.message||'알 수 없음';})};
 function say(t,first){t=t.trim();if(!t||voiceOff)return Promise.resolve();
  /* 미도리 목소리일 때는 Claude 목소리를 쓰지 않는다: 쓰면 claude.ai가 "소리 내어 읽는 중" 표시를 띄운다(2026-12-27 사용자 "안 나오게"). 늦거나 준비 전이면 휴대폰에 든 영어 목소리로 */
  if(S.voice==='midori'&&S.out==='en'){const sub=window.speechSynthesis;
-  if(own()&&(Voice.ready||!sub))return Voice.say(t,+S.rate,tr=>firstSound?.(tr),sub?10000:0).catch(e=>{if(e?.code||!sub)throw e;console.warn('voice',e);ownBad=true;why=e?.slow?'이 기기에서는 원래 목소리를 만드는 데 10초가 넘게 걸려 휴대폰 목소리로 말합니다.':'원래 목소리를 만들지 못해 휴대폰 목소리로 말합니다. ('+(e?.message||'알 수 없음')+')';return browserSay(t)});
+  if(own()&&(Voice.ready||!sub))return Voice.say(t,+S.rate,tr=>firstSound?.(tr),10000,sub&&browserSay);
   if(own()&&!why)why='원래 목소리를 받는 동안은 휴대폰 목소리로 말합니다.';
   return sub?browserSay(t):Promise.resolve()}
  if(tts)return tts[first?'speak':'add'](t.slice(0,2000),{rate:+S.rate,...(S.voice&&{voice:S.voice}),...(S.out==='en'&&{language:'en'})});
@@ -179,6 +185,7 @@ $('full').hidden=!canFull;$('full').onclick=()=>isFull()?(document.exitFullscree
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>$('full').textContent=isFull()?'작게 보기':'전체 화면');
 $('cv').onclick=()=>{Voice.unlock();if(state!=='listening')listen();if(canFull&&!asked&&!isFull())full()};   // 쉬고 있으면 시작, 말하는 중이면 끊고 듣기
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,()=>Voice.unlock(),true);   // 휴대폰은 손을 뗄 때 소리가 허용된다
+$('logs').onclick=async()=>{const t=navigator.userAgent+'\n원래 목소리 '+(Voice.ready?'준비됨':'준비 안 됨')+(Voice.slow?', 느려서 바꿈':'')+(bad?', 실패 '+bad:'')+'\n'+Voice.LOG.join('\n');try{await navigator.clipboard.writeText(t);$('told').textContent='복사했습니다. 대화창에 붙여 넣어 주세요.'}catch{$('told').textContent=t}};
 /* 소리 시험: ① 녹음된 미도리 → 스피커 ② 새로 만든 목소리 → 걸린 시간 */
 $('test').onclick=async()=>{const o=$('told');halt();const say=t=>o.textContent=t;
  try{say('녹음된 목소리를 틀고 있어요. 들리나요?');await Voice.clip('hello.mp3',tr=>TalkFace.track(tr));TalkFace.hush()}catch(e){say('녹음 재생 실패: '+(e?.code||e?.message)+' / 소리 상태 '+Voice.state);return}
