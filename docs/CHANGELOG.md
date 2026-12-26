@@ -2064,3 +2064,4 @@
 - 2026-12-26 문서: 어려운 일 받는 세션을 페이블37에서 페이블38(session_01CejgdCCW8beFruXbkVkxjc)로 바꿈(CLAUDE.md·HANDOFF.md). 게임 변경 없음
 - 2026-12-26 카지노 슬롯: 릴 소리를 아주 조용하게(사용자 선택 D) — 도는 동안 무음, 멈출 때만 작게 톡. slot_sound.js?v=3
 - 배포 0.670: claude/sweet-shannon-x2s4oj (카지노 슬롯 릴 소리를 아주 조용하게, slot_sound.js?v=3). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
+- 2026-12-26 카지노 슬롯: SPIN 버튼 "철컥"도 아주 작게(사용자 요청), 크기는 slot_sound.js lever의 q. slot_sound.js?v=4
