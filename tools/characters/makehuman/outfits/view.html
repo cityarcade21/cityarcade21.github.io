@@ -32,7 +32,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
   if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
   g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
   const t=await new Promise((res,rej)=>{const x=L.load(d+m.tex,()=>res(x),undefined,rej)});t.encoding=T.sRGBEncoding;t.anisotropy=4;
-  const mat=new T.MeshStandardMaterial({map:t,skinning:true,roughness:m.rough??(m.name=='eyes'?0.2:0.75),side:(m.alpha||m.double||['shorts','tee'].includes(m.name))?T.DoubleSide:T.FrontSide,transparent:!!m.alpha,alphaTest:m.alpha?0.35:0,depthWrite:!m.alpha||m.name=='hair'});
+  const mat=new T.MeshStandardMaterial({map:t,skinning:true,roughness:m.rough??(m.name=='eyes'?0.2:0.75),side:(m.alpha||m.double||['shorts','tee'].includes(m.name))?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!m.cut,alphaTest:m.alpha?(m.cut?0.5:0.35):0,depthWrite:!m.alpha||m.name=='hair'||!!m.cut});   // cut: 오려 낸 옷(레이스 물결 가장자리) — 반투명으로 그리면 깊이를 안 써서 옷 뒷면이 앞면 위에 비침(2026-12-26 메이11)
   if(m.name=='tee'){mat.emissive=new T.Color(0x3a3a3a);mat.emissiveMap=t;mat.roughness=0.95}
   if(m.name=='body'||m.skin){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t}
   if(m.name=='body'&&Q.get('clay')){mat.map=null;mat.emissiveMap=null;mat.emissive=new T.Color(0x101010);mat.color=new T.Color(0x9a9aa2);mat.roughness=0.8}

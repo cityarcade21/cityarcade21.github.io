@@ -2067,3 +2067,4 @@
 - 2026-12-26 카지노 슬롯: SPIN 버튼 "철컥"도 아주 작게(사용자 요청), 크기는 slot_sound.js lever의 q. slot_sound.js?v=4
 - 배포 0.671: claude/sweet-shannon-x2s4oj (카지노 슬롯 SPIN 철컥 소리 조용하게, slot_sound.js?v=4). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
 - 2026-12-26 메이11: 메이 헝클 올림머리(up2)를 당분간 무작위에서 뺌(사용자 "2,4번 당분간 안 나오게", 쪽머리 up1은 이미 빠져 있음). 이제 긴 머리·포니테일만 나옴(Room1009·카지노 chars/mayparker/uni.js?v=4, 댄스 dance/index.html mayHair). 파일은 ?mayhair=up2 시험용으로 남김. 되돌리려면 두 곳 목록에 다시 넣음
+- 2026-12-26 메이11: 메이 회색 레이스 속옷(사용자 사진 참고, 후보 B = 자료실 2805+2806 CC0) 모양·그림 만듦 — chars/mayparker/outfits/lace.json + uni/lace_top.png·lace_bot.png. 가장자리 물결(스캘럽)을 투명으로 오려 냄(mesh cut:true, 지금은 옷 보기 view.html만 지원). 다시 만들기 bash tools/may_lace_fit.sh(그림은 tools/may_lace.py). 게임에는 아직 연결 안 함(사용자 확인 기다림). 검은 단발 머리 후보 bobA~D도 선택 기다림(사용자 "머리 패스")
