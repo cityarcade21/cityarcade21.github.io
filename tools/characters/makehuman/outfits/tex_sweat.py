@@ -60,6 +60,10 @@ G_ = np.load(sys.argv[2]); X, V = G_['X'], G_['V']; Rn, Cn = X.shape[:2]
 hem = X[..., 1].min(); vof = lambda y: np.interp(-y, -X[:, Cn // 2, 1], V[:, Cn // 2])
 rib(v <= .02 + .022, 150); rib((v >= vof(hem + .28)) & (v <= .705), 180); rib((v >= .945) & (v <= .965), 60)
 for e in (.043, vof(hem + .28)): img = np.where((np.abs(v - e) < .0014)[:, :, None], img * .72, img)      # 시보리 이음선
+WB, WH = float(os.environ.get('WB', 0)), float(os.environ.get('WH', .16))
+if WB:   # 허리 밴드 시보리
+    a_, b_ = vof(WB + WH), vof(WB - WH); rib((v >= a_) & (v <= b_), 150)
+    for e in (a_, b_): img = np.where((np.abs(v - e) < .0014)[:, :, None], img * .72, img)
 # ---- 글자를 앞 몸판에 비춤
 Xc = np.concatenate([X, X[:, :1]], 1); r = np.interp(vv, V[:, 0], np.arange(Rn)); cc = u[0] * Cn
 RR, CC = np.meshgrid(r, cc, indexing='ij'); px, py, pz = (map_coordinates(Xc[..., k], [RR, CC], order=1) for k in range(3))

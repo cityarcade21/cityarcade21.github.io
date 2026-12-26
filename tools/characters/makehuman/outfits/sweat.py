@@ -13,9 +13,9 @@ HEM = E('HEM', 0.02); OFF = E('OFF', 0.09); NECK = E('NECK', 6.2); FDROP = E('FD
 M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
-ytop = lambda p: NECK - FDROP * np.exp(-(p / E('FW', 1.15)) ** 4)   # 둥근 목선(바닥이 넓은 U)
+ytop = lambda p: NECK - FDROP * np.exp(-(p / E('FW', 1.15)) ** E('FP', 4))   # 둥근 목선(바닥이 넓은 U)
 rib = lambda Y, p: -0.035 * np.clip((HEM + RIB - Y) / RIB, 0, 1)   # 밑단 시보리가 살짝 조여 천이 그 위로 부풂
-T = torso_tube(B, ytop, HEM, OFF, FLARE=0.0, C=64, R=48, top=NECK + 0.1, hem_ease=0.1, hang_from=4.2, hang=0.94,
+T = torso_tube(B, ytop, HEM, OFF, FLARE=0.0, C=int(E('KC', 64)), R=int(E('KR', 48)), top=NECK + 0.1, hem_ease=0.1, hang_from=4.2, hang=0.94,
                sec=shoulder_section(B, 1.6), top_smooth=(4.9, 40), extra_r=rib)
 X = T['X']; R_, C_ = X.shape[:2]; th, phi, Y = T['th'], T['phi'], T['Y']
 # 가슴 아래는 몸 굴곡(허리 들어감·배·골반)을 따라 물결지지 않게: 높이-반지름 곡선의 위 볼록 껍질로 곧게 떨어뜨림
@@ -34,6 +34,25 @@ for c in range(C_):
         k = E('HK', 0.2) - E('HKS', 0.12) * np.sin(phi[c]) ** 2                    # 앞뒤는 많이, 옆은 덜 펴서 통짜가 되지 않게
         rn = r.copy(); rn[m] = r[m] + k * (np.maximum(upper_hull(Y[m, c], r[m]), r[m]) - r[m]); rn -= ribr(Y[:, c])
         X[:, c, 0] = np.sin(a) * rn; X[:, c, 2] = zc + np.cos(a) * rn
+# 허리 밴딩(2026-12-26 사용자 "하의없이 허리에서 밴딩되어 몸에 붙게"): WB=밴드 가운데 높이(0이면 없음). 밴드는 몸에 바짝, 위는 BLU만큼 부풀고 아래는 몸에서 LOW만큼
+WB = E('WB', 0)
+if WB:
+    from garment import hull_radius, smooth_rows
+    WH, BLU, LOW, BG = E('WH', 0.16), E('BLU', 0.2), E('LOW', 0.06), E('BG', 0.035); sm = lambda x: x * x * (3 - 2 * x)
+    ys_ = np.linspace(HEM, 4.6, 90); HR = np.zeros((90, C_))
+    for i, y in enumerate(ys_): HR[i] = hull_radius(B.section(y), np.array([0, np.interp(y, T['ys'], T['cz'])]), th)
+    k5 = np.ones(7) / 7; HR = np.stack([np.convolve(np.pad(HR[:, c], 3, mode='edge'), k5, 'valid') for c in range(C_)], 1)
+    for r in range(R_):
+        for c in range(C_):
+            y = X[r, c, 1]
+            if y > 4.4: continue
+            z = np.interp(y, T['ys'], T['cz']); h = np.interp(y, ys_, HR[:, c]); d = np.array([X[r, c, 0], X[r, c, 2] - z]); r0 = np.hypot(*d)
+            rip = np.cos(E('PLK', 26) * th[c])                                    # 밴드 위아래 잔주름
+            if y > WB + WH: t = sm(np.clip((y - WB - WH) / E('BUP', 0.5), 0, 1)); g = BG + (BLU - BG) * t; rip *= E('PL', .022) * np.exp(-((y - WB - WH - .15) / .22) ** 2)
+            elif y < WB - WH: t = sm(np.clip((WB - WH - y) / 0.5, 0, 1)); g = BG + (LOW - BG) * t; rip *= E('PL', .022) * .7 * np.exp(-((y - WB + WH + .13) / .2) ** 2)
+            else: g = BG; rip = 0
+            u_ = sm(np.clip((4.4 - y) / 0.9, 0, 1)); rt = (h + g) * u_ + r0 * (1 - u_) + rip
+            X[r, c, 0] = d[0] * rt / r0; X[r, c, 2] = z + d[1] * rt / r0
 # 목둘레: 윗선 가까운 줄은 통을 목 굵기로 줄여 목에 붙인다(목 옆 틈으로 뒤가 비치지 않게)
 from garment import hull_radius
 NH = E('NHUG', 0.55); NG = E('NGAP', 0.07)
