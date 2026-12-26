@@ -1,0 +1,296 @@
+# 분식집 10분 5 — 심야 분식집 (읽기용 대본)
+
+밤에만 여는 분식집. 세리나가 사장, 픽시·블랙레이가 알바, 케이·베스·딥다크가 밤손님.
+만든 곳: `tools/longform/ep_bunsik10_5_build.py`(이 문서와 `ep_bunsik10_5.json`을 함께 만듦). 괄호 안은 분홍 자막.
+
+
+## #1 간판 불 켜기 (밤 11시)
+
+- **세리나**: 잘 들어. 밤 11시에 열고, 해 뜨면 닫아.  *(사장님 세리나)* — Listen up. We open at eleven. We close at sunrise.
+- **픽시**: 네, 사장님! 저 완전 말똥말똥해요!  *(말똥말똥)* — Yes, boss! I am so awake!
+- **블랙레이**: 근데 왜 밤에만 열어?  — Why only at night?
+- **세리나**: 밤에는 뭐든 더 맛있으니까.  — Because at night, everything tastes better.
+- **블랙레이**: 주방도 안 보이고.  *(어두워서 다행)* — And nobody can see the kitchen.
+- **세리나**: 그것도 맞아.  — That too.
+- **세리나**: 먼저 간판. 마법으로 켤게.  *(마법 준비)* — First, the sign. I will light it with magic.
+- **블랙레이**: 스위치 있는데.  — We have a switch.
+- **세리나**: 마법사도 있어.  *(자존심)* — We have a wizard.
+- **세리나**: 켜져라!  — Light!
+- **픽시**: 오! 한 글자 켜졌다!  *(한 글자)* — Oh! One letter!
+- **블랙레이**: 그냥 '식'이야. 먹을 식.  — It just says, eat.
+- **세리나**: 됐어. 그게 메뉴 전부야.  *(간판 완성(?))* — Good. That is the whole menu.
+- **픽시**: 사장님, 전 뭐 해요?  — Boss, what do I do?
+- **세리나**: 넌 주문 받아. 블랙레이는 요리.  — You take the orders. Blackray cooks.
+- **블랙레이**: 나 의대생이야. 써는 것만 해.  *(써는 건 자신 있음)* — I am a medical student. I only cut things.
+- **세리나**: 그럼 김밥 썰어.  — Then cut the kimbap.
+- **블랙레이**: 얼마나 얇게?  — How thin?
+- **세리나**: 보통으로.  — Normal.
+- **블랙레이**: 끝. 마흔두 조각. 전부 똑같아.  *(42조각)* — Done. Forty two slices. All the same.
+- **픽시**: 1초 걸렸어!  *(닌자 김밥)* — That took one second!
+- **세리나**: 그 칼로 썰지 마.  — Not with the swords.
+- **블랙레이**: 깨끗해. 거의.  *(거의?)* — They are clean. Mostly.
+- **픽시**: 사장님, 우리 제일 잘 팔리는 게 뭐예요?  — Boss, what is our best seller?
+- **세리나**: 아직 하나도 안 팔았어.  *(매출 0)* — We have not sold anything yet.
+- **픽시**: 그럼 전부 공동 1등이네요!  *(공동 1등)* — So everything is tied for first!
+- **블랙레이**: 쟤 계산법 마음에 들어.  — I like her math.
+- **블랙레이**: 우리 학교에 다 홍보했어.  — I told my whole school we are open.
+- **세리나**: 몇 명 온대?  — How many are coming?
+- **블랙레이**: 시험 기간이야. 0명.  *(홍보 효과 0)* — It is exam week. Zero.
+- **세리나**: 규칙 하나. 공짜는 없다.  — Rule one. Nothing is free.
+- **블랙레이**: 예쁜 손님한테도?  — Not even for pretty customers?
+- **세리나**: 네 알바비에서 깔 거야.  *(알바비 차감 예고)* — It comes out of your pay.
+- **픽시**: 규칙 둘은요?  — And rule two?
+- **세리나**: 규칙 둘. 졸지 않기.  — Rule two. Nobody sleeps.
+- **픽시**: 쉽죠! 요정은 절대 안 졸…  — Easy! Fairies never get sleepy.
+- **블랙레이**: 잔다. 서서.  *(졸음 1회)* — She is asleep. Standing up.
+- **세리나**: 픽시.  — Pixie.
+- **픽시**: 어서 오세요! 뭐 드릴까요!  *(자동 응대)* — Welcome! What can I get you!
+- **블랙레이**: 나야. 여기 직원.  — It is me. I work here.
+- **픽시**: 블랙레이 하나. 금방 나갑니다.  *(주문 접수)* — One Blackray. Coming right up.
+- **세리나**: 긴 밤이 되겠네.  *(밤 11시 3분)* — This is going to be a long night.
+
+## #2 첫 손님은 커피를 찾는다 (자정)
+
+- **케이**: 여기 열었어? 간판에 '식'만 있던데.  — Are you open? The sign just says, eat.
+- **픽시**: 손님이다! 진짜 손님!  *(첫 손님!)* — A customer! A real one!
+- **블랙레이**: 케이! 내 가게에 온 걸 환영해.  — Kay! Welcome to my restaurant.
+- **세리나**: 내 가게야.  *(사장은 나)* — My restaurant.
+- **케이**: 블랙커피 하나.  — One black coffee, please.
+- **픽시**: 커피는 없는데요.  — We do not have coffee.
+- **케이**: 자정이잖아. 커피가 필요해.  — It is midnight. I need coffee.
+- **블랙레이**: 잠깐만.  — One moment.
+- **블랙레이**: 자. 까맣고, 뜨겁고, 종이컵.  *(커피(?))* — Here. Black. Hot. In a paper cup.
+- **케이**: …이거 어묵 국물이잖아.  *(어묵 국물)* — This is fish cake broth.
+- **블랙레이**: 다크 로스트야.  — It is a dark roast.
+- **케이**: …근데 진짜 맛있네.  *(인정)* — Okay. It is really good.
+- **케이**: 커피 한 잔 더.  *(커피 2잔째)* — One more coffee.
+- **블랙레이**: 이건 서비스!  — This one is on the house.
+- **세리나**: 그 서비스, 네 알바비에서 나가.  *(알바비 -1)* — That comes out of your pay.
+- **블랙레이**: 그럴 가치 있어.  — Worth it.
+- **블랙레이**: 그래서 케이. 이 밤에 웬일이야?  — So, Kay. What brings you out at midnight?
+- **케이**: 차가 또 퍼졌어.  *(또)* — My car broke down. Again.
+- **블랙레이**: 내가 집까지 태워다 줄까?  — I could drive you home.
+- **세리나**: 넌 해 뜰 때까지 근무야.  *(퇴근 불가)* — You are working until sunrise.
+- **블랙레이**: 그럼 해 뜨면 태워다 줄게.  — I could drive you home at sunrise.
+- **케이**: 걸어갈래. 밤에 다리 걷는 거 좋아해.  *(산책 선언)* — I will walk. I like the bridge at night.
+- **픽시**: 우와. 차였다.  *(차임 1회)* — Ooh. Rejected.
+- **블랙레이**: 차인 거 아니야. 산책이야.  — That was not a rejection. That was a walk.
+- **케이**: 그래서, 여기 뭐가 맛있어?  — So, what is good here?
+- **픽시**: 전부요! 아마도요! 저도 안 먹어 봤어요!  *(솔직한 알바)* — Everything! I think! I have not tried anything!
+- **세리나**: 떡볶이. 내가 만들었어.  — The spicy rice cakes. I made them.
+- **케이**: 마법으로?  — With magic?
+- **세리나**: 손으로. 마법은 간판용이야.  — With my hands. The magic is for the sign.
+- **케이**: '식'만 켜진 그 간판.  *(간판 얘기 금지)* — The sign that says, eat.
+- **세리나**: 넌 떡 더 줄게.  *(떡 추가)* — Extra rice cakes for you.
+- **블랙레이**: 야! 공짜는 없다며!  — Hey! You said nothing is free!
+- **세리나**: 난 사장이잖아.  *(사장 특권)* — I am the boss.
+- **블랙레이**: 그럼 케이한테 계란 하나. 내가 쏴.  — Then an egg for Kay. From me.
+- **세리나**: 하나 차감.  *(알바비 -2)* — Minus one.
+- **블랙레이**: 계란 두 개.  — Two eggs.
+- **세리나**: 둘 차감.  *(알바비 -4)* — Minus two.
+- **케이**: 둘이 지금 내 밥으로 싸우는 거야?  — Are you two fighting with my food?
+- **픽시**: 그릇이 산이 됐어요.  *(떡볶이 산)* — Her bowl is a mountain now.
+- **케이**: 난 불만 없어.  — I am not complaining.
+- **픽시**: 사장님… 손님이… 산이에요…  *(졸음 2회)* — Boss. The customer is a mountain.
+- **케이**: 쟤 괜찮아?  — Is she okay?
+- **블랙레이**: 자면서 주문 받는 중이야. 우리 가게 에이스.  *(에이스)* — She takes orders in her sleep. Best worker we have.
+
+## #3 공주님의 야식 라이브 (새벽 1시)
+
+- **베스**: 좋은 밤이에요. 전 구경만 하러 왔어요.  *(구경만)* — Good evening. I am only here to look.
+- **케이**: 베스? 지금 새벽 1시야.  — Bess? It is one in the morning.
+- **베스**: 공주는 밤에 안 먹어요.  — A princess never eats at night.
+- **픽시**: 네! 뭐 드릴까요?  — Okay! What can I get you?
+- **베스**: 아무것도요.  — Nothing.
+- **베스**: …떡볶이요. 말랑한 떡으로. 국물 많이.  — Rice cakes. The soft ones. Extra sauce.
+- **베스**: 튀김만두 올려서. 계란도요. 큰 거 말고.  *(처음 치고 너무 자세함)* — Fried dumplings on top. And an egg. Not the big one.
+- **블랙레이**: 해 본 솜씨인데.  — You have done this before.
+- **베스**: 책에서 읽었어요.  — I read about it. In a book.
+- **케이**: 무슨 책?  *(무슨 책?)* — What book?
+- **베스**: 왕실 책이요.  — A royal book.
+- **베스**: 자, 조명 주세요. 라이브 켤게요.  *(새벽 먹방 라이브)* — Now. Lights, please. I am going live.
+- **세리나**: 조명은 내가 할게. 마법으로.  — I will fix the lighting. With magic.
+- **케이·블랙레이**: 안 돼!  *(만장일치)* — No!
+- **세리나**: 켜져라!  — Light!
+- **픽시**: 이제 두 글자예요!  *(두 글자)* — Two letters now!
+- **케이**: '야식'. 오히려 좋은데?  — Late night snack. That is actually better.
+- **세리나**: 의도한 거야.  *(의도(?))* — I meant to do that.
+- **베스**: 안녕하세요, 백성 여러분. 오늘은 길거리 음식을 시식해요. 연구용으로요.  — Hello, my people. Tonight I am tasting street food. For research.
+- **베스**: 딱 한 입만 먹을게요.  — I will take one small bite.
+- **픽시**: 한 그릇 다 드셨는데요.  *(한 입 = 한 그릇)* — That was the whole bowl.
+- **베스**: 왕실 기준 한 입이에요.  — It was a royal bite.
+- **베스**: 하나 더요. 시청자분들을 위해서.  *(시식 2그릇)* — One more. For the viewers.
+- **블랙레이**: 몇 명이 보는데?  — How many viewers?
+- **베스**: 세 명이요.  — Three.
+- **케이**: 그중 하나 나야.  *(시청자 1)* — That is me. I am one of them.
+- **세리나**: 두 번째는 나.  *(시청자 2)* — I am the second.
+- **베스**: 그럼 세 번째는 누구예요?  — Then who is the third?
+- **픽시**: …좋아요… 구독…  *(시청자 3 (수면 중))* — Like, and subscribe.
+- **블랙레이**: 졸음 3회.  *(졸음 3회)* — Sleep number three.
+- **베스**: 댓글이 왔어요! "저 닌자 누구예요?"래요.  *(첫 댓글)* — A comment! Someone wrote, who is the ninja?
+- **블랙레이**: 싱글이라고 전해 줘.  — Tell them I am single.
+- **케이**: 그거 내가 썼어. 장난으로.  *(범인: 시청자 1)* — I wrote that. As a joke.
+- **블랙레이**: 결국 내 생각 했다는 거네.  *(긍정왕)* — So you were thinking about me.
+- **세리나**: 하나 차감. 근무 중 작업 걸기.  *(알바비 -5)* — Minus one. For flirting at work.
+- **베스**: 두 번째 댓글. "그 왕관 진짜예요?"  — Second comment. Is that a real crown?
+- **베스**: 당연히 진짜죠. 차단.  *(차단)* — Of course it is real. Blocked.
+- **세리나**: 그거 나였어.  *(시청자 2 차단됨)* — That one was me.
+- **베스**: 블랙레이. 하나 먹여 줄래요? 카메라용으로.  *(공주님의 부탁)* — Blackray. Would you feed me one? For the camera.
+- **블랙레이**: 물론이죠, 공주님.  — Of course, Your Highness.
+- **블랙레이**: 픽시. 공주님 먹여 드려.  *(하청)* — Pixie. Feed the princess.
+- **픽시**: 아 하세요!  — Open wide!
+- **베스**: 너 말고요!  — Not you!
+- **픽시**: 손 씻었는데요!  — But I washed my hands!
+- **케이**: 커피 한 잔 더.  *(커피 3잔째)* — One more coffee.
+- **베스**: 저도 한 그릇 더요.  *(시식 5그릇)* — And one more bowl for me.
+- **세리나**: '시식'만 다섯 그릇째야.  — That is five tastings.
+- **베스**: 연구는 시간이 걸려요.  — Research takes time.
+- **케이**: 그 연구비는 누가 내?  — Who is paying for the research?
+- **베스**: 지갑을 궁에 두고 왔어요.  *(궁 = 바다 건너)* — I left my purse at the palace.
+- **블랙레이**: 내 앞으로 달아—  — Put it on my
+- **세리나**: 다섯 차감.  *(알바비 -10)* — Minus five.
+
+## #4 마녀는 단것을 좋아해 (새벽 2시)
+
+- **픽시**: 사장님? 전등이 겁먹었어요.  *(오싹)* — Boss? The lights are scared.
+- **세리나**: 이번엔 나 아니야.  — That was not me.
+- **딥다크**: 좋은 밤이야, 자기들.  *(새벽 2시의 손님)* — Good evening, darlings.
+- **픽시**: 저 없어요!  *(픽시 실종)* — I am not here!
+- **딥다크**: 날개 보여, 꼬마야.  — I can see your wings, little one.
+- **픽시**: 이건… 냅킨이에요.  *(냅킨(?))* — Those are napkins.
+- **블랙레이**: 어서 와. 뭐 줄까?  — Welcome. What would you like?
+- **딥다크**: 고통받는 걸로.  *(주문: 고통)* — Something that suffers.
+- **블랙레이**: …매운 거구나.  — Spicy, then.
+- **딥다크**: 얼마나 매운데?  — How spicy?
+- **세리나**: 먹고 우는 사람 있어.  — People cry.
+- **딥다크**: 좋네. 눈물 추가.  *(눈물 추가)* — Lovely. Extra crying.
+- **케이**: 저주처럼 말하는데 그냥 주문이야.  — She says it like a curse. But it is just an order.
+- **베스**: 설마 영혼으로 계산하나요?  *(시식 7그릇째)* — Will she pay with a soul?
+- **딥다크**: 다 들려. 난 현금 내, 공주님.  *(유일한 현금 손님)* — I heard that. I pay with cash, princess.
+- **세리나**: 드디어. 돈 내는 손님.  — Finally. A paying customer.
+- **블랙레이**: 고양이는 뭐 안 먹어?  — Does the cat want anything?
+- **딥다크**: 어묵 달래. 전부 다.  *(어묵 싹쓸이 예고)* — He wants the fish cake. All of it.
+- **블랙레이**: 하나만 줄게.  — He can have one.
+- **딥다크**: "두고 보자"래.  *(두고 보자)* — He says, we will see.
+- **베스**: 케이. 우리 쳐다봐요.  — Kay. She is looking at us.
+- **케이**: 쳐다보지 마. 네 연구나 먹어.  *(연구나 먹어)* — Do not look back. Eat your research.
+- **딥다크**: …흠.  — Interesting.
+- **픽시**: 울어요? 운다고 해 줘요.  — Is she crying? Tell me she is crying.
+- **딥다크**: 안 매워.  *(안 매움)* — It is not spicy.
+- **세리나**: 뭐?  — What?
+- **블랙레이**: 난 만들다가 두 번 울었는데.  *(만들다 2회 울음)* — I cried twice making it.
+- **딥다크**: 난 진짜 어둠을 맛봤어. 이건 케첩이야.  *(케첩 판정)* — I have tasted real darkness. This is ketchup.
+- **세리나**: 케첩?!  — Ketchup?
+- **세리나**: 좋아. 마법이다. 더 맵게!  — Fine. Magic. Make it hotter!
+- **픽시**: 간판 꺼졌어요!  *(간판 꺼짐)* — The sign went out!
+- **케이**: 밥솥이 노래하는데.  *(밥솥 데뷔)* — And now the rice cooker is singing.
+- **세리나**: …원래 그래.  *(원래 그럼(?))* — It does that.
+- **픽시**: 냅킨은 이 노래 좋대요.  *(냅킨의 취향)* — The napkin likes this song.
+- **케이**: 커피 한 잔 더. 노래 끝까지 듣고 갈래.  *(커피 4잔째)* — One more coffee. I am staying for the song.
+- **딥다크**: 단 건 없어?  — Do you have anything sweet?
+- **블랙레이**: 네가? 단 거?  — Sweet? You?
+- **딥다크**: 문제 있어?  — Is that a problem?
+- **블랙레이**: 아닙니다. 호떡 하나. 안에 계피 들었어.  *(문제 없습니다)* — No, ma'am. One sweet pancake. Cinnamon inside.
+- **딥다크**: …계피.  — Cinnamon.
+- **딥다크**: …세 개 더.  *(호떡 3개 추가)* — Three more.
+- **픽시**: 웃었어요! 저 봤어요!  — She smiled! I saw it!
+- **딥다크**: 안 웃었어.  — I did not.
+- **픽시**: 저 없어요!  *(다시 실종)* — I am not here!
+- **딥다크**: 일어나, 냅킨. 호떡 먹어.  *(냅킨에게 호떡을)* — Stand up, napkin. Have a pancake.
+- **픽시**: …냅킨이 고맙대요.  — The napkin says thank you.
+
+## #5 졸음, 그리고 속마음 한 줄 (새벽 3시)
+
+- **블랙레이**: 새벽 3시. 제일 힘든 시간.  — Three in the morning. The hardest hour.
+- **블랙레이**: 픽시는 쓰러졌고.  *(졸음 4회)* — Pixie is down.
+- **세리나**: 난 안 졸려. 눈만 쉬는 거야.  *(눈만 쉬는 중)* — I am not sleepy. I am resting my eyes.
+- **케이**: 사장님. 지금 허공 젓고 있어.  *(허공 젓기)* — Boss. You are stirring the air.
+- **세리나**: 이것도 기술이야.  — It is a technique.
+- **베스**: 공주는 안 졸려요.  — A princess does not get sleepy.
+- **베스**: …천천히 깜빡이는 거예요.  *(깜빡임 8초)* — I am simply blinking slowly.
+- **딥다크**: 애송이들. 밤이 내 아침이야.  — Amateurs. The night is my morning.
+- **블랙레이**: 나 9시에 해부학 시험 있어.  *(시험 6시간 전)* — I have an anatomy exam at nine.
+- **케이**: 근데 왜 여기 있어?  — Then why are you here?
+- **블랙레이**: 김밥한테 내가 필요했어.  *(김밥의 부름)* — The kimbap needed me.
+- **세리나**: 마흔두 조각은 아무도 안 필요했어.  *(42조각 회수)* — Nobody needed forty two slices.
+- **블랙레이**: 라면. 라면이면 다 해결돼.  *(새벽 3시의 라면)* — Ramen. Ramen fixes everything.
+- **케이**: 냄비 하나. 여섯 명. 싸우지 마.  — One pot. Six people. No fighting.
+- **베스**: 저는 시식만 할게요.  — I will just taste it.
+- **케이·세리나·블랙레이**: 안 돼!  *(시식 금지)* — No!
+- **베스**: 그럼 왕실 한 입만요.  — Then I will have a royal bite.
+- **케이**: 그건 냄비째잖아!  *(왕실 한 입 = 한 냄비)* — That is the whole pot!
+- **딥다크**: 새벽 3시엔 그런 말이 있지.  — You know what they say about three in the morning.
+- **딥다크**: 라면 앞에선 거짓말을 못 해.  *(라면의 법칙)* — Nobody can lie over ramen.
+- **블랙레이**: 그거 저주야?  — Is that a curse?
+- **딥다크**: 전통이야. 한 사람씩 진심 하나. 거짓말하면 내가 알아.  *(속마음 한 줄씩)* — It is a tradition. One true thing each. I will know if you lie.
+- **블랙레이**: 나부터. 난 조용한 게 무서워서 떠드는 거야.  *(블랙레이의 속마음)* — Me first. I talk a lot because quiet scares me.
+- **케이**: 알아.  — We know.
+- **베스**: 다 알아요.  *(다 앎)* — We all know.
+- **블랙레이**: 놀란 척이라도 해 주지!  — You could act surprised!
+- **베스**: 제 차례요. 여기선 아무도 저를 공주님이라고 안 불러요.  *(베스의 속마음)* — My turn. Nobody here calls me Your Highness.
+- **베스**: …그게 좋아요. 비밀이에요.  — I like it. Do not tell anyone.
+- **케이**: 베스, 아직 라이브 중이야.  *(시청자 3명 전부 들음)* — You are still live, Bess.
+- **베스**: …인터넷 지워 주세요.  — Delete the internet.
+- **케이**: 나. 난 어디든 오래 안 있어.  *(케이의 속마음)* — Me. I never stay anywhere for long.
+- **케이**: 근데 여기서 커피만 네 잔째야. 그러니까.  — But I had four coffees here. So.
+- **블랙레이**: 그거 국물이야.  — It is broth.
+- **케이**: 그냥 넘어가 줘.  *(커피라고 해 두자)* — Let me have this.
+- **세리나**: 나. 내 마법은 맨날 실패해.  *(세리나의 속마음)* — Mine. My magic fails all the time.
+- **세리나**: 근데 오늘은 아무것도 안 탔어. 뿌듯해.  — But tonight, nothing burned down. I am proud.
+- **케이**: 밥솥도 노래하잖아. 그건 장점이야.  *(장점)* — And the rice cooker sings. That is a feature.
+- **딥다크**: 내 차례.  — Mine.
+- **딥다크**: 우리 엄마가 계피로 빵을 구웠어. 그 냄새를 잊고 있었네.  *(딥다크의 속마음)* — My mother baked with cinnamon. I had forgotten the smell.
+- **블랙레이**: …그래서 호떡이 네 개였구나.  — So that is why four pancakes.
+- **딥다크**: 다섯 개. 하나는 숨겼어.  *(호떡 5개)* — Five. I hid one.
+- **픽시**: …난 못 날지만… 배달은 엄청 빨라…  *(픽시의 속마음 (수면 중))* — I can not fly. But I deliver really fast.
+- **세리나**: 맞아, 빨라.  — She does.
+- **케이**: 이 동네에서 제일 빠른 냅킨이야.  *(제일 빠른 냅킨)* — Fastest napkin in town.
+- **딥다크**: 깨우지 마. 잘 자격 있어.  — Do not wake her. She earned it.
+- **블랙레이**: …아, 너무 조용해. 라면 더 먹을 사람?  *(침묵 4초 컷)* — Okay, it is too quiet. Who wants more ramen?
+- **케이·세리나·베스·딥다크**: 나.  *(전원 손)* — Me.
+
+## #6 마감, 그리고 간판 (새벽 5시)
+
+- **세리나**: 새벽 5시. 정산하자.  *(정산 시간)* — Five in the morning. Let us count the money.
+- **세리나**: 케이. 커피 네 잔, 산 하나.  — Kay. Four coffees and one mountain.
+- **케이**: 갚을게. 다음 도시에서.  *(외상 1)* — I will pay you back. In the next city.
+- **세리나**: 베스. 시식 일곱 그릇.  — Bess. Seven tastings.
+- **베스**: 지갑은 아직 궁에 있어요.  *(외상 2)* — My purse is still at the palace.
+- **세리나**: 딥다크. 호떡 다섯 개.  — Deepdark. Five pancakes.
+- **딥다크**: 현금. 잔돈은 가져, 자기.  *(오늘 매출 전부)* — Cash. Keep the change, darling.
+- **세리나**: 그리고 어묵 하나. 고양이 몫.  — And one fish cake. For the cat.
+- **딥다크**: 여섯 개 먹었어.  *(두고 본 결과)* — He ate six.
+- **세리나**: 어묵 여섯 개.  — Six fish cakes.
+- **딥다크**: "닌자 앞으로 달아"래.  *(고양이도 외상)* — He says, put it on the ninja.
+- **블랙레이**: 왜 나야?  — Why me?
+- **세리나**: 블랙레이. 네 알바비.  — Blackray. Your pay.
+- **블랙레이**: 드디어.  — Here it comes.
+- **세리나**: 마이너스 열. 네가 나한테 줘야 돼.  *(알바비 -10)* — Minus ten. You owe me.
+- **블랙레이**: 밤새 일했는데 내가 돈을 내?  *(돈 내고 일함)* — I worked all night, and I am paying?
+- **세리나**: 픽시. 네 번 잤고, 그때마다 주문 받았어.  — Pixie. Slept four times. Took an order every time.
+- **세리나**: 전액 지급.  *(수면 근무 인정)* — Full pay.
+- **블랙레이**: 쟤는 자고도 받아?!  — She gets paid for sleeping?
+- **블랙레이**: 됐어. 다 내 앞으로 달아.  — Fine. Put everyone on my bill.
+- **케이**: 전부 다?  — Everyone?
+- **블랙레이**: 우리 집사가 울 거야. 늘 그래.  *(결제: 집사 타나카)* — My butler will cry. He always does.
+- **세리나**: 정산 끝. …고마워.  *(오늘의 큰손)* — Paid in full. Thanks.
+- **베스**: 블랙레이, 방금 아주 왕자님 같았어요.  — Blackray. That was very princely.
+- **블랙레이**: 하지 마세요.  *(정중한 거절)* — Please do not.
+- **케이**: 해 뜬다.  *(새벽 5시 반)* — The sun is coming up.
+- *(말 없이 3.2초: 창밖으로 해가 뜬다)*
+- **세리나**: 마지막으로 하나만. 간판.  — One last thing. The sign.
+- **블랙레이**: 사장님, 우리 문 닫는데.  — Boss, we are closing.
+- **세리나**: 켜져라!  — Light!
+- **케이**: 네 글자 다 켜졌어. 됐다!  *(심야분식 점등!)* — All four letters. It works!
+- **딥다크**: 해 뜰 때 켜졌네. 타이밍 완벽해, 자기.  *(영업 종료 1분 전)* — At sunrise. Perfect timing, darling.
+- **세리나**: 켜졌잖아. 그게 중요한 거야.  — It is on. That is what matters.
+- **케이**: 내일 밤에도 열어?  — Same time tomorrow night?
+- **세리나**: 원래 하루만 하는 가게야.  — It was a one night shop.
+- **베스**: 하지만 전 연구가 안 끝났어요.  — But my research is not finished.
+- **딥다크**: 난 호떡을 하나밖에 못 숨겼고.  — And I only hid one pancake.
+- **케이**: 난 여기 커피가 좋고.  — And I like the coffee.
+- **세리나**: …딱 하루만 더. 그게 끝이야.  *(하루만 더)* — One more night. That is all.
+- **블랙레이**: 내일도 저 말 할걸.  *(내일도 엽니다)* — She will say that tomorrow, too.
+- **픽시**: 저 깼어요! 떡볶이 드실 분!  *(이제 깸)* — I am awake! Who wants rice cakes!
+- **케이·세리나·베스·블랙레이·딥다크**: 문 닫았어!  *(영업 종료)* — We are closed!
+- **픽시**: …그럼 안녕히 주무세요.  *(졸음 5회)* — Good night, then.
