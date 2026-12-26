@@ -186,7 +186,10 @@ for m in D['meshes']:
     if BI and BM.any():
         vv=1-(Y+.5)/N;v0=np.where(vv<.5,BI['v0'][0],BI['v0'][1]);hB=(vv-v0)*BI['s']*10/cm;aB=((X+.5)/N-.02)*BI['s']*10/cm
         LB=Lp;tB=(aB/LB)%1;vcB=hB-Ap*(1-np.sin(np.pi*tB));sB,hbB,stB=edgepat(hB,vcB,(tB-.5)*LB,aB)
-        BB=BM&(hB<band+C(.33));H[BB]=hbB[BB];H[BM&stB]=1;al&=~(BB&~sB)&((vcB>=0)|~BM);solid=solid|(sB&BB);inb=inb|BB
+        GX=BI.get('gore');GM=BM&((X+.5)/N>GX[0]-.004)&((X+.5)/N<GX[1]+.004)&(vv<GX[2]+.004) if GX else np.zeros((N,N),bool);Bb=BM&~GM   # GM 가운데 이음 조각(물결 없음), Bb 밑띠
+        BB=Bb&(hB<band+C(.33));H[BB]=hbB[BB];H[Bb&stB]=1;al&=~(BB&~sB)&((vcB>=0)|~Bb);solid=solid|(sB&BB);inb=inb|BB
+        if GX:   # 가운데 이음: 가운데 세로 솔기(굵은 실 + 양옆 박음질 땀)
+            dc=np.abs((X+.5)/N-GX[3])*BI['s']*10/cm;H[GM&(dc<C(.04))]=.95;H[GM&(np.abs(dc-C(.11))<C(.018))&((Y%C(.16))<C(.09))]=.8
     H[~THK]=.5
     # ── 색: 실 높이 → 밝기, 빛·그늘(왼쪽 위에서 비춤)
     Hs=ndimage.gaussian_filter(H,.9);sh=1+1.2*(Hs-np.roll(np.roll(ndimage.gaussian_filter(H,1.6),3,0),3,1))
@@ -198,8 +201,8 @@ for m in D['meshes']:
         H[SM]=pr;col[SM]=SATIN*.8+(CORD-SATIN*.8)*pr[:,None]
     # ── 리본
     thick_v=THK[np.clip(px[:,1].astype(int),0,N-1),np.clip(px[:,0].astype(int),0,N-1)]
-    if BI:   # 컵 사이(가운데 이음) 위쪽에 작은 리본: 밑띠 두 쪽이 앞 가운데에서 만나므로 쪽마다 반씩 그림
-        for v0 in BI['v0']:bow(col,al,H,.02*N,(1-(v0+(np.interp(0,BI['bins'],BI['topy'])-.1-BI['ylo'])/BI['s']))*N,C(.5))
+    if BI:   # 두 컵이 만나는 꼭짓점 앞 리본(tools/may_lace_shape.py가 만든 네모 판에 그림)
+        bow(col,al,H,BI['bow'][0]*N,(1-BI['bow'][1])*N,C(.58));qv=np.zeros(len(P),bool);qv[m['laceBow']]=True;al[fmask(qv[F].all(1))&~BW]=False   # 리본 판: 리본 말고는 투명
     if 'bot' in m['name']:
         c=np.where((P[:,2]>0)&(np.abs(P[:,0])<.12)&thick_v)[0]
         if len(c):i=c[np.argmax(P[c,1])];bow(col,al,H,px[i,0],px[i,1]+C(2.0),C(.75))

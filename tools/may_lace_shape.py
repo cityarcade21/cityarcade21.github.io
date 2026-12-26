@@ -93,7 +93,7 @@ for m in O['meshes']:
     if not top:
         lo=X_[:,1]<X_[:,1].min()+.3;X_[lo]=clear(X_[lo],MINC-.02,MINC)   # 가랑이 맨 아래: 살에 바짝(프릴처럼 벌어지던 곳)
     P[ids]=X_
-    OS=P[sat];P,U,F,SI,SW=keep(P,U,F,SI,SW,kv);big=big[kv];satn=[];nold=len(P);newP=[];newU=[];newF=[];off=nold
+    OS=P[sat];P,U,F,SI,SW=keep(P,U,F,SI,SW,kv);big=big[kv];satn=[];nold=len(P);newP=[];newU=[];newF=[];lastF=[];off=nold
     if top:
         # 브라 윗선을 깊게 팜(사용자 그림): 컵 꼭대기(바깥 위)에서 가운데 아래(컵 높이의 PLG)까지 살짝 처진 곡선 위쪽을 잘라 냄. 잘린 가장자리 점은 곡선 위로 옮겨 매끈하게
         PLG=float(os.environ.get('PLG',.34));PW=float(os.environ.get('PW',1.3));cl=P[big,1].min();Hc=np.ptp(P[big,1]);d=np.full(len(P),-1.)
@@ -127,6 +127,26 @@ for m in O['meshes']:
                     y=ty[i]-(ty[i]-ylo)*j/nv;pp.append([t[i]*sg,y]);uu.append([.02+t[i]*Rm/SC*KS,v0+(y-ylo)/SC*KS])
             pp=np.array(pp);r=rf(pp[:,0],pp[:,1])+MINB;newP.append(np.stack([r*np.sin(pp[:,0]),pp[:,1],zc+r*np.cos(pp[:,0])],1));newU.append(np.array(uu));newF.append(grid(nu,nv)+off);off+=len(pp)
         nband=off-nold
+        # 가운데 이음: 두 컵 안쪽 아래 가장자리 사이(컵이 만나는 꼭짓점 아래 세모꼴로 살이 보이던 구멍)를 메우는 평평한 레이스 조각. 컵 가장자리 밑으로 4mm 넣어 겹침. 살에 붙이지 않고 두 컵 사이에 팽팽히 걸침
+        ec={}
+        for f in F[big[F].all(1)]:
+            for a_,b_ in((f[0],f[1]),(f[1],f[2]),(f[2],f[0])):k_=(min(a_,b_),max(a_,b_));ec[k_]=ec.get(k_,0)+1
+        bq=P[np.unique([v_ for e_,n_ in ec.items() if n_==1 for v_ in e_])];bq=np.stack([np.abs(bq[:,0]),bq[:,1],bq[:,2]],1);ap=bq[np.argmin(bq[:,0]+np.abs(bq[:,1]-yg)*.3)]   # ap: 두 컵이 만나는 꼭짓점
+        ng,nc=18,8;ys=np.linspace(ap[1],cl,ng+1);gx=np.full(ng+1,np.nan);gz=np.full(ng+1,np.nan)
+        for j,y in enumerate(ys):
+            s=(np.abs(bq[:,1]-y)<.035)&(bq[:,0]<.6)&(bq[:,1]<=ap[1]+.005)
+            if s.any():k_=np.where(s)[0][np.argmin(bq[s,0])];gx[j]=bq[k_,0];gz[j]=bq[k_,2]
+        ok=~np.isnan(gx);gx=np.interp(ys,ys[ok][::-1],gx[ok][::-1]);gz=np.interp(ys,ys[ok][::-1],gz[ok][::-1])
+        for _ in range(3):gx[1:-1]=(gx[:-2]+2*gx[1:-1]+gx[2:])/4;gz[1:-1]=(gz[:-2]+2*gz[1:-1]+gz[2:])/4
+        gw=np.clip(gx+.04,.03,.4);s_=SC/KS;UG=(.875,.045);gp=[];gu=[]   # 아래로 갈수록 컵 가장자리를 따라 넓어져 옆 가장자리가 컵 밑에 숨음
+        for j in range(ng+1):
+            for i in range(nc+1):x=gw[j]*(2*i/nc-1);gp.append([x,ys[j],gz[j]-.012]);gu.append([UG[0]+x/s_,UG[1]+(ys[j]-cl)/s_])
+        gp=clear(np.array(gp),MINB);newP.append(gp);newU.append(np.array(gu));newF.append(grid(ng,nc)[:,::-1]+off);off+=len(gp);nbm=off-nold
+        m['laceBandInfo']['gore']=[round(UG[0]-.4/s_,4),round(UG[0]+.4/s_,4),round(UG[1]+(ap[1]-cl)/s_,4),UG[0]]
+        # 리본: 꼭짓점 바로 앞에 세운 작은 네모 판(그림에서 리본만 남기고 투명). 면은 맨 뒤에 넣어 컵 위에 보이게
+        kb=np.array([0,ap[1]-.03,ap[2]+.045]);tu=np.array([0,1,.3]);tu/=np.linalg.norm(tu);UB=(.87,.9)
+        bp=np.array([kb+np.array([sx*.125,0,0])+tu*sy for sx,sy in((-1,-.135),(1,-.135),(1,.075),(-1,.075))]);bu=np.array([[UB[0]+sx*.125/s_,UB[1]+sy/s_] for sx,sy in((-1,-.135),(1,-.135),(1,.075),(-1,.075))])
+        bowo=None;gore_note='가운데 이음: 꼭짓점 y %.2f z %.2f, 아래 y %.2f, 아래 폭 %.2f'%(ap[1],ap[2],cl,2*gw[-1])
         # 어깨끈: 컵 꼭대기에서 어깨를 넘어 등 날개 위까지 팽팽하게 당긴 끈(세로 평면에서 몸 겉을 따라 실을 당기듯 줄임 → 움푹한 곳은 건너 곧게)
         for sg in(-1,1):
             q=C[C[:,0]*sg>0];A=q[np.argmax(q[:,1])].copy();ob=OS[(OS[:,0]*sg>0)&(OS[:,2]<zc)];ob=ob[np.argmin(ob[:,1])];tb=np.arctan2(ob[0],ob[2]-zc);yB=np.interp(np.degrees(tb),bins,topy)-.05
@@ -160,6 +180,7 @@ for m in O['meshes']:
                 pp+=np.repeat(nr*lf[:,None],5,0)
             newP.append(pp);newU.append(np.array([[.944+.037*j/4,.02+.018*i/ns] for i in range(ns) for j in range(5)]));newF.append(grid(ns-1,4)+off);satn+=list(range(off,off+len(pp)));off+=len(pp)   # 그림은 새틴 칸 안쪽(줄무늬가 생기지 않게 한 방향으로만)
             print('어깨끈 %+d: 길이 %.2f, 컵 꼭대기 y %.2f → 등 y %.2f'%(sg,sl[-1],A[1],Bk[1]))
+        newP.append(bp);newU.append(bu);lastF.append(np.array([[0,1,2],[0,2,3]])+off);m['laceBow']=list(range(off,off+4));m['laceBandInfo']['bow']=list(UB);off+=4;print(gore_note)
         print('밑띠: 아래 y %.2f, 등 위 y %.2f, 둘레 반지름 %.2f, 그림 길이 %.2f'%(ylo,yb,Rm,np.pi*Rm/SC))
     else:
         rt=islands(len(P),F);fr=[r for r in np.unique(rt) if P[rt==r,2].mean()>0][0];U[rt==fr]=np.stack([(U[rt==fr,0]-.5)*.94+.5,U[rt==fr,1]*.94],1);W_=.2;nv=8   # 앞 조각 그림을 6% 줄여 뒤 조각과 떼어 놓음(그림에서 뒤 조각 가랑이 끝이 앞 조각 허리 물결 레이스와 맞닿아 밝은 색이 번짐)
@@ -184,10 +205,10 @@ for m in O['meshes']:
                 for j in range(nv+1):y_=y1_-(y1_-y0_)*j/nv;pp.append([path[i,0],y_]);uu.append([u0+(path[i,1]-y_)/SC,.04+sl[i]/SC])
             pp=np.array(pp);r=rf(pp[:,0],pp[:,1])+MINB;newP.append(np.stack([r*np.sin(pp[:,0]),pp[:,1],zc+r*np.cos(pp[:,0])],1));newU.append(np.array(uu));newF.append(grid(nu,nv)+off);off+=len(pp)
             print('옆 천 %+d: 앞 모서리 y %.2f → 뒤 모서리 y %.2f, 길이 %.2f(앞뒤 조각 안으로 이은 것 포함)'%(sg,pf[1],pb[1],sl[-1]))
-    NP=np.concatenate(newP);nb_=nband if top else len(NP);NP[:nb_]=clear(NP[:nb_],MINB,MINB+.015);si,sw=wts(NP,SI.shape[1])
-    P=np.concatenate([P,NP]);U=np.concatenate([U,np.concatenate(newU)]);F=np.concatenate([np.concatenate(newF),F]);SI=np.concatenate([SI,si]);SW=np.concatenate([SW,sw])
+    NP=np.concatenate(newP);nb_=nband if top else len(NP);nbm=nbm if top else nb_;NP[:nb_]=clear(NP[:nb_],MINB,MINB+.015);si,sw=wts(NP,SI.shape[1])
+    P=np.concatenate([P,NP]);U=np.concatenate([U,np.concatenate(newU)]);F=np.concatenate([np.concatenate(newF),F]+lastF);SI=np.concatenate([SI,si]);SW=np.concatenate([SW,sw])
     assert len(SI)==len(P)==len(U)   # 면은 새 띠를 먼저 넣음(반투명: 컵이 띠 위에 겹쳐 보이게)
     m['pos']=P.round(4).tolist();m['uv']=U.round(5).tolist();m['idx']=F.ravel().tolist();m['skinIndex']=SI.ravel().astype(int).tolist();m['skinWeight']=SW.round(4).ravel().tolist()
-    m['laceBand']=[nold,nb_];m['laceSatin']=satn
+    m['laceBand']=[nold,nbm];m['laceSatin']=satn
     print(m['name'],'점',len(P),'면',len(F),'uv',U.min(0).round(3),U.max(0).round(3))
 json.dump(O,open(D+'outfits/lace.json','w'),separators=(',',':'))
