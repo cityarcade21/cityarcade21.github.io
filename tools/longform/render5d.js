@@ -14,13 +14,13 @@ await p.goto('https://cityarcade21.com/?city=manhattan&hour=15&date=2026-07-01&c
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
 await p.waitForFunction(()=>window.__TA&&window.__TA.ENV.hs!==undefined,null,{timeout:90000}).catch(()=>console.log('낮밤 적용 안 됨'));await p.waitForTimeout(2500);   // 낮 15시 하늘이 적용될 때까지 기다림
 await p.addScriptTag({path:__dirname+'/../characters/mouth.js'});
-await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
+await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   // 도시는 숨기고(빛은 그대로) 3D 분식집을 원점에 세움. 단위: 미터(분식집 무대는 0.1m 단위로 짜서 0.1배)
   for(const o of sc.children)if(!o.isLight)o.visible=false;if(wk.P)wk.P.root.traverse(o=>o.visible=false);
-  sc.background=new T.Color(0xf6ead6);sc.fog=null;
+  sc.background=new T.Color(0xf6ead6).multiplyScalar(STG);sc.fog=null;
   const G0=new T.Group();G0.scale.setScalar(.1);sc.add(G0);
-  const M=(c,o={})=>new T.MeshLambertMaterial({color:c,...o}),add=m=>{G0.add(m);return m};
+  const M=(c,o={})=>{const m=new T.MeshLambertMaterial({color:c,...o});m.color.multiplyScalar(STG);return m},add=m=>{G0.add(m);return m};
   const B=(w,h,d,c,x,y,z,ry=0)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),typeof c==='number'?M(c):c);m.position.set(x,y,z);m.rotation.y=ry;return add(m)};
   const Cy=(r1,r2,h,c,x,y,z,s=16)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,s),typeof c==='number'?M(c):c);m.position.set(x,y,z);return add(m)};
   const Sp=(r,c,x,y,z)=>{const m=new T.Mesh(new T.SphereGeometry(r,16,12),typeof c==='number'?M(c):c);m.position.set(x,y,z);return add(m)};
@@ -44,7 +44,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
   for(const x of [-14,0,14]){Cy(.1,.1,6,0x333333,x,34,2,6);const sh=new T.Mesh(new T.ConeGeometry(2.4,2.2,20,1,true),M(0x2f5d50,{side:T.DoubleSide}));sh.position.set(x,30.2,2);add(sh);Sp(.9,M(0xfff2c0,{emissive:0xffd77a}),x,29.4,2)}
   // 손님 쪽 작은 탁자 두 개
   for(const x of [-32,32]){Cy(4,4,.5,0xf4efe6,x,7.5,20,24);Cy(.4,.6,7.5,0x555566,x,3.75,20,8)}
-  const amb=new T.AmbientLight(0xffffff,.05),dl=new T.DirectionalLight(0xfff2dc,.25);dl.position.set(-6,10,8);sc.add(amb,dl,dl.target);
+  const amb=new T.AmbientLight(0xffffff,.05),dl=new T.DirectionalLight(0xfff2dc,.25);dl.position.set(-6,10,8);sc.add(amb,dl,dl.target);sc.traverse(o=>{if(o.isLight)o.intensity*=LUM});   // 밝기: LUM=빛 세기 배수, STG=무대 색 배수
   const WS=['k','s','r','d','p','b','n'];   // 2026-12-26 사용자: 오크·잭은 뺌
   const CH={k:'kay',s:'ember',b:'bess',j:'jack',o:'oak',p:'pixie',r:'blackred',n:'navis',d:'deepdark'},FIT={k:'tee',s:'coat',b:'dress',j:'suit_01'};
   // 자리[x,z,몸 방향 도(0=카메라 쪽 +z)]
@@ -123,7 +123,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     if(t>tl.end-1.2){g.fillStyle=`rgba(0,0,0,${sm(tl.end-1.2,tl.end,t)})`;g.fillRect(0,0,W,H)}
     return cv.toDataURL('image/jpeg',.9)};
   window.__dbg={merr:window.__merr,mo:Object.fromEntries(WS.map(w=>[w,!!C[w].mo]))};
-},[POSE,tl,SCR,W,H]);
+},[POSE,tl,SCR,W,H,+(process.env.LUM||1),+(process.env.STG||1)]);
 
 if(process.env.DBG){console.log(JSON.stringify(await p.evaluate(()=>window.__dbg)),errs.slice(0,3));await b.close();process.exit(0)}
 if(process.env.STILLS){for(const t of process.env.STILLS.split(',').map(Number)){let d;for(let u=t-1.2;u<=t+1e-6;u+=.1)d=await p.evaluate(t=>window.__frame(t),u);fs.writeFileSync(OUT+'_'+t.toFixed(1)+'.jpg',Buffer.from(d.split(',')[1],'base64'))}console.log(errs.slice(0,3));await b.close();process.exit(0)}
