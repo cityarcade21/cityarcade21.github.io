@@ -10,10 +10,10 @@ T=$(mktemp -d); WIRE3D=chars/mijin/outfits/lace.json WIREFIT=5 WIREEND=305 pytho
 python3 - $T <<'P'
 import sys;sys.path.insert(0,'tools')
 from may_lace_color import recolor,COL
-T=sys.argv[1];C=dict(white=COL['white'],lightpink=((240,176,190),(254,218,226)),black=COL['black'],gray=((166,166,172),(222,222,228)))   # 라이트핑크(2026-12-26 사용자 "끝나면 라이트핑크색상 추가"), 검정(2026-12-27 사용자 "란제리는검정으로"), 그레이(같은 날 "란제리는 그레이컬러로")
-for nm,(B,H) in C.items():
-    recolor(T+'/lace_lacetop.png','chars/mijin/lace_top_%s.png'%nm,B,H)
-    if nm!='white':recolor('chars/mayparker/uni/lace_bot.png','chars/mijin/lace_bot_%s.png'%nm,B,H)
+T=sys.argv[1];C=dict(white=COL['white'],lightpink=((240,176,190),(254,218,226)),black=COL['black'],gray=((166,166,172),(198,198,204),0))   # 그레이는 테두리·끈도 그레이(셋째 값 0 = 흰색 쪽으로 안 밝힘, 사용자 "란제리테두리도 흰색아니고 그레이로")   # 라이트핑크(2026-12-26 사용자 "끝나면 라이트핑크색상 추가"), 검정(2026-12-27 사용자 "란제리는검정으로"), 그레이(같은 날 "란제리는 그레이컬러로")
+for nm,(B,H,*K) in C.items():
+    recolor(T+'/lace_lacetop.png','chars/mijin/lace_top_%s.png'%nm,B,H,*K)
+    if nm!='white':recolor('chars/mayparker/uni/lace_bot.png','chars/mijin/lace_bot_%s.png'%nm,B,H,*K)
 print('색',list(C))
 P
 rm -r $T
