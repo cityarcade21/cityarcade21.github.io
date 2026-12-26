@@ -1,0 +1,84 @@
+# 미진 체형을 게임 모델에서 바로 바꾸기(2026-12-27 미진6, 사용자 "날씬한체형으로 변경 키 172 슬랜더")
+# MPFB_DATA=<mpfb/data> python3 slim.py <입력 몸.json> <저장.json> '<값 json>'
+#  값: {"macro":.5(온몸 마른 정도 0~1), "goal":[가슴,밑가슴,허리,엉덩이 인치], "leg":1.08(다리 배수), "head":.95(머리 크기 배수), "cm":172, "t":{"arms/…":.5 그 밖의 조절값}}
+#  goal은 재는 도구(body_size)로 잰 값이 목표에 오도록 조절값 4개(BR·밑가슴·허리·엉덩이)를 거꾸로 찾는다(허벅지는 엉덩이 값의 절반)
+#  bust_dense.py로 가슴 면을 나눈 몸도 받는다(새 점은 양 끝 점의 이동량 평균). 얼굴은 그대로 두고 목 위는 한 덩어리로 옮긴다. 뼈는 MakeHuman 관절 상자가 움직인 만큼 옮긴다
+import json,sys,os,gzip,re,tempfile,numpy as np
+from scipy.spatial import cKDTree
+H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,os.path.join(H,'../../..'));import body_size as B
+MP=os.environ['MPFB_DATA'];f,o,q=sys.argv[1],sys.argv[2],json.loads(sys.argv[3]);d=json.load(open(f));N0=14517
+V=[];G={};key={};SRC=[];g=None
+for l in open(MP+'/3dobjs/base.obj'):
+    t=l.split()
+    if not t:continue
+    if t[0]=='v':V.append([float(x) for x in t[1:4]])
+    elif t[0]=='g':g=t[1]
+    elif t[0]=='f':
+        c=[tuple(x.split('/')[:2]) for x in t[1:]];G.setdefault(g,set()).update(int(x[0])-1 for x in c)
+        if g=='body':
+            for x in c:
+                if x not in key:key[x]=len(SRC);SRC.append(int(x[0])-1)
+V=np.array(V);SRC=np.array(SRC);assert len(SRC)==N0
+b=next(m for m in d['meshes'] if m['name']=='body');P=np.array(b['pos'],float).reshape(-1,3);UV=np.array(b['uv'],float).reshape(-1,2)
+s=(P[:N0,1].max()-P[:N0,1].min())/(V[SRC][:,1].max()-V[SRC][:,1].min())
+if len(P)>N0:   # 나눈 점의 양 끝 점 찾기(살 그림 자리의 가운데)
+    _,k=cKDTree(UV[:N0]).query(UV[N0:],k=16);i,j=np.triu_indices(16,1);e=np.linalg.norm((UV[k[:,i]]+UV[k[:,j]])/2-UV[N0:,None],axis=-1)+.01*np.linalg.norm(P[k[:,i]]-P[k[:,j]],axis=-1)*0
+    c=e.argmin(1);r=np.arange(len(k));PA,PB=k[r,i[c]],k[r,j[c]];print('나눈 점',len(k),'그림 자리 어긋남 최대 %.5f'%e.min(1).max())
+C={}
+def T(n):
+    if n not in C:
+        D=np.zeros_like(V)
+        for l in gzip.open(MP+'/targets/'+n+'.target.gz','rt'):
+            t=l.split()
+            if len(t)==4 and t[0][0]!='#':D[int(t[0])]=[float(x) for x in t[1:]]
+        C[n]=D
+    return C[n]
+U='macrodetails/universal-female-young-averagemuscle-'
+BR='breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness'
+def pm(n,v):return (T(n+('-incr' if v>0 else '-decr'))*abs(v))
+R=json.load(open(MP+'/rigs/standard/rig.game_engine.json'));R=R.get('bones',R)
+bn={x['name']:x for x in d['bones']};ny=np.array(bn['head']['head'])[1];nb=np.array(bn['neck_01']['head'])[1]
+sm=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1))
+def build(x):
+    D=q.get('macro',0)*(T(U+'minweight')-T(U+'averageweight'))+x[0]*T(BR)+pm('torso/measure-underbust-circ',x[1])+pm('torso/measure-waist-circ',x[2])+pm('torso/measure-hips-circ',x[3])+pm('legs/measure-thigh-circ',x[3]*.5)
+    for n,w in q.get('t',{}).items():D=D+w*T(n)
+    D=D*s;DB=D[SRC];p0=P[:N0]
+    ring=(abs(p0[:,1]-(nb+ny)/2)<.25)&(abs(p0[:,0])<.8);Dn=DB[ring].mean(0);Dn[0]=0
+    m=sm((p0[:,1]-nb)/(ny-nb))*(abs(p0[:,0])<1.3);DB=DB*(1-m[:,None])+Dn*m[:,None]
+    if len(P)>N0:DB=np.vstack([DB,(DB[PA]+DB[PB])/2])
+    N=json.loads(json.dumps(d)) if x is None else {**d,'meshes':[dict(z) for z in d['meshes']],'bones':[dict(z) for z in d['bones']]}
+    J={}
+    for z in N['bones']:
+        for t in('head','tail'):
+            c=R[z['name']][t];h=np.array(z[t],float);up=z['name']=='head' or (z['name']=='neck_01' and t=='tail')
+            J[z['name'],t]=h+(Dn if up else D[sorted(G[c['cube_name']])].mean(0) if c.get('strategy')=='CUBE' else D[c['vertex_index']] if c.get('strategy')=='VERTEX' else D[c['vertex_indices']].mean(0) if 'vertex_indices' in c else 1/0) if z['name']!='Root' else h
+    X={z['name']:np.array(z['pos'],float).reshape(-1,3)+(DB if z['name']=='body' else Dn) for z in N['meshes']}
+    # 다리 배수(골반 관절 아래~발목만 세로로) → 머리 크기 → 키
+    k=q.get('leg',1);hy=J['thigh_l','head'][1];ay=J['foot_l','head'][1];g=np.arange(-10,10,.01);r=1+(k-1)*sm((hy+.1-g)/1.)*sm((g-ay)/.5);Y=np.concatenate([[0],np.cumsum((r[1:]+r[:-1])/2*.01)]);Y+=5-np.interp(5,g,Y)
+    def leg(a):a=np.array(a,float).reshape(-1,3).copy();a[:,1]=np.interp(a[:,1],g,Y);return a
+    X={n:leg(a) for n,a in X.items()};J={n:leg(a)[0] for n,a in J.items()}
+    hk=q.get('head',1);pv=J['head','head'].copy();n0=J['neck_01','head'][1]
+    def hd(a,full):w=np.ones(len(a)) if full else sm((a[:,1]-n0)/(pv[1]+.35-n0))*(abs(a[:,0])<1.4);return pv+(a-pv)*(1+(hk-1)*w)[:,None]
+    X={n:hd(a,n!='body') for n,a in X.items()}
+    for n in J:
+        if n[0]=='head':J[n]=hd(J[n][None],True)[0]
+    y=X['body'][:,1];S=q.get('cm',172)/10/(y.max()-y.min())
+    for z in N['meshes']:
+        z['pos']=np.round(X[z['name']]*S,4).tolist();z.pop('nrm',None);z.pop('n',None)
+        if z.get('morph'):z['morph']={n:{**v,'d':np.round(np.array(v['d'],float)*S*hk,5).tolist()} for n,v in z['morph'].items()}
+    for z in N['bones']:
+        for t in('head','tail'):z[t]=np.round(J[z['name'],t]*S,5).tolist()
+    return N
+def meas(x):
+    N=build(x);h=tempfile.mktemp('.json');json.dump({'bones':N['bones'],'meshes':[z for z in N['meshes'] if z['name']=='body']},open(h,'w'));r=B.measure(h,None,1.0);os.remove(h);return np.array([r[k] for k in('bust_in','underbust_in','waist_in','hip_in')])
+x=np.array(q.get('x',[0,0,0,0]),float)
+if q.get('goal'):
+    go=np.array(q['goal'],float);Jm=None;best=(9,x)
+    for it in range(5):
+        r=meas(x);e=go-r;print(it,np.round(x,3),np.round(r,1),flush=True)
+        if abs(e).max()<best[0]:best=(abs(e).max(),x)
+        if best[0]<.12:break
+        if Jm is None:Jm=np.array([(meas(x+.15*np.eye(4)[i])-r)/.15 for i in range(4)]).T
+        x=np.clip(x+np.clip(np.linalg.lstsq(Jm,e,rcond=.05)[0],-.8,.8),[-1.6,-.5,-1.6,-1.6],[1.6,.5,1.6,1.6])   # 밑가슴은 재는 높이가 튀어 값이 달아나므로 ±.5까지만
+    x=best[1]
+json.dump(build(x),open(o,'w'),separators=(',',':'));print(o,'조절값',np.round(x,3).tolist())
