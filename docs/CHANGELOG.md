@@ -2100,3 +2100,5 @@
 - 2026-12-21 댄스: 녹음 곡 비율을 곡 수에 맞춰 자동으로(합성 50%, 녹음 50%를 곡 수대로 나눔, FSONGS에 넣기만 하면 됨)
 - 2026-12-26 댄스: 녹음 곡 5개 추가(GROOVE STRUT·II 92, RHODES RHYTHM·II 92, ARCADE RACER 112 BPM, dance/music/), 소리 세기를 FLASHBURN에 맞춤. 곡 비율 녹음 곡 70%(7곡 같은 확률)·합성 곡 30%, 바로 앞과 같은 묶음(f) 안 나옴, 다음 녹음 곡 하나만 미리 받음(nextF, 휴대폰 메모리), 못 받아 대신한 횟수(owe)는 다음에 채움
 - 배포 0.679: pensive-ptolemy-3untrg 9dbe4b4d (댄스 녹음 곡 5개 추가, 녹음 70%·합성 30%, 다음 녹음 곡 하나만 미리 받기)
+- 2026-12-27 카지노 입장 화면: 문 앞에 미도리가 빨간 의자에 앉아 하트 A 카드를 두 팔로 껴안고 기다림(사용자 시안 A, 정지 그림 casino/door_midori.webp, 자리는 casino/index.html #ttl .mid)
+- 배포 0.680: claude/sweet-shannon-x2s4oj 225ad257 (카지노 입장 화면 문 앞 미도리). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
