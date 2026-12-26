@@ -104,3 +104,5 @@
     - 테두리·끈·리본이 흰색이던 까닭 = `may_lace_color.recolor`가 가장 밝은 곳을 흰색 쪽으로 45% 밝힘. 넷째 인자 K(기본 .45, 메이 그림은 그대로)를 더하고 그레이만 K=0 → 그레이 = 바탕 실 166,166,172 / 도드라진 실·테두리 198,198,204
     - 크롭티: `HANGY=-1 OFF=0.012 SLV=0.015`(몸판 뜨는 높이 2mm → 1.2mm, 소매 3.5mm → 1.5mm), 나머지 값은 위와 같음
     - 댄스: dance/index.html GIRLS.mijin.fits에 `lace_gray`(GRAY LACE, 몸 mijin_game.json + outfits/lace.json, 그림 `../lace_top_gray.png`·`../lace_bot_gray.png`) 더함. 다른 색(흰색·라이트핑크·검정)은 안 넣음. 확인: `?c=mijin&fit=lace_gray&t=2|9` 오류 없음·머리 손 자세에서 옷 깨짐 없음, dance_check·bone_check 문제 없음. 배포 요청 안 함
+  - **남은 확인(2026-12-27 02:35, 사용자 "1")**: ① 케이와 맨몸 나란히(두 팔 위·머리 손·허리 손 × 정면·비스듬히·옆·뒤, 2배) = tools/midori_fit/bare_cmp.js의 줄을 `[['kay',null,'케이'],['mijin','mijin_game.json','미진']]`로 바꾼 복사본(`prep.py make` → 서버 8830 → 끝나면 `clean`) → 어깨 꺼짐·찢어짐 없음 ② 옷 입고 춤의 가장 낮게 앉은 때(drop .92) 크롭티·그레이 레이스 × 두 팔 위·허리 손(·머리 손) → 옷 깨짐 없음 ③ 카지노 `?cast=guest:mijin` ENTER 뒤 안쪽 화면: 오류 없음, mijin_game.json 받음(손님들이 멀어 미진을 가까이서 보지는 못함)
+    - 본 흠·고침: 크롭티를 OFF .012·SLV .015로 붙이니 팔을 들 때 소매 끝·밑단 옆에 살이 점처럼 비침 → **`OFF=0.018 SLV=0.026`으로 고침**(지금 값). 두 팔 위 자세 뒤에서 오른 소매 끝에 아주 작은 점 하나는 남음
