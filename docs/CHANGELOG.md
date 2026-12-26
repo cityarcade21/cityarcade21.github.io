@@ -2066,3 +2066,5 @@
 - 배포 0.670: claude/sweet-shannon-x2s4oj (카지노 슬롯 릴 소리를 아주 조용하게, slot_sound.js?v=3). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
 - 2026-12-26 카지노 슬롯: SPIN 버튼 "철컥"도 아주 작게(사용자 요청), 크기는 slot_sound.js lever의 q. slot_sound.js?v=4
 - 배포 0.671: claude/sweet-shannon-x2s4oj (카지노 슬롯 SPIN 철컥 소리 조용하게, slot_sound.js?v=4). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
+- 2026-12-26 카지노 배역 고정(사용자): 블랙잭 딜러 미도리 · 바카라 딜러 오크 · VIP 블랙잭 딜러 유진(`FIXED`), 세리나·베스는 손님으로만(`GUEST_ONLY`). casino/index.html, docs/CASTING.md
+- 배포 0.672: claude/sweet-shannon-x2s4oj fcb238d (카지노 배역 고정). 시험 서버에서 4번 열어 배역 일치, 오류 0
