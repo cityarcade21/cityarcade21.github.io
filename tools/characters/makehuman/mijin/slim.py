@@ -92,11 +92,12 @@ def build(x):
     for n in J:
         if n[0]=='head':J[n]=hd(J[n][None],True)[0]
     y=X['body'][:,1];S=q.get('cm',172)/10/(y.max()-y.min())
+    FY=np.array([0,q['foot']-y.min()*S,0]) if 'foot' in q else np.zeros(3)   # foot = 발바닥 높이(게임들이 바닥을 이 높이에 맞춰 둠. 미진 -7.8379)
     for z in N['meshes']:
-        z['pos']=np.round(X[z['name']]*S,4).tolist();z.pop('nrm',None);z.pop('n',None)
+        z['pos']=np.round(X[z['name']]*S+FY,4).tolist();z.pop('nrm',None);z.pop('n',None)
         if z.get('morph'):z['morph']={n:{**v,'d':np.round(np.array(v['d'],float)*S*hk,5).tolist()} for n,v in z['morph'].items()}
     for z in N['bones']:
-        for t in('head','tail'):z[t]=np.round(J[z['name'],t]*S,5).tolist()
+        for t in('head','tail'):z[t]=np.round(J[z['name'],t]*S+FY,5).tolist()
     return N
 def meas(x):
     N=build(x);h=tempfile.mktemp('.json');json.dump({'bones':N['bones'],'meshes':[z for z in N['meshes'] if z['name']=='body']},open(h,'w'));r=B.measure(h,None,1.0);os.remove(h);return np.array([r[k] for k in('bust_in','underbust_in','waist_in','hip_in')])
