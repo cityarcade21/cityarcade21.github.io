@@ -62,3 +62,6 @@
   - 허리·밑단 톱니는 bikini.py에 TCLEAN=1을 넣어 없앰(기본 꺼짐). 앞의 긴 바지·7부도 TCLEAN=1로 만들면 됨
   - 고른 뒤 할 일: chars/mijin에 옷 모델·그림 넣기, 댄스(GIRLS.mijin fits)·카지노(kay.js ONE.mijin 파일) 연결, dance_check
 - **미진3 옷 정함·게임 넣기(2026-12-25 19:30, 사용자 "2")**: B = 크롭티 TOPHEM 2.7 + 짧은 바지 TANK=-0.95 TSIDE=0.2. `chars/mijin/tee_game.json`(소수 4자리)·croptee_01.jpg(#2f6fd0)·ypants_01.jpg(#1c1b20). 댄스 = GIRLS.mijin fits 'tee'(BODY 버튼 때만 mijin_game.json), 카지노 = kay.js model()이 mijin은 tee_game.json을 받음. 댄스 점검 문제 없음, 카지노 `?cast=guest:mijin`에서 옷·목소리 파일 받음 확인. 다음 할 일: 배포 요청(사용자가 하라고 할 때만)
+- **미진5 레이스 속옷 입어보기(2026-12-26 21:27, 사용자 "메이의 레이스속옷 흰색 입어보기", 답 기다림)**: `python3 tools/mijin_lace.py` → `chars/mijin/outfits/lace.json`(메이 lace.json을 미진 몸의 같은 살 그림 자리로 옮김, 그림은 `../mayparker/uni/lace_top|bot[_white|_black|_red].png`를 같이 씀). **게임에는 아직 안 넣음**(댄스·카지노 연결 없음). 서 있는 자세 4방향 사진만 스크래치로 보냄
+  - 찍기: 댄스 화면에서 `Dance.load('mijin','mijin_game.json',{id:'lace',shape:'lace',tex:{lacetop:'../../mayparker/uni/lace_top_white.png',lacebot:'../../mayparker/uni/lace_bot_white.png'}})`(fit.tex는 outfits/ 기준 경로)
+  - 본 흠: 브라 옆 띠가 겨드랑이 아래에서 떠서 네모나게 튀어나옴 · 어깨끈 윗부분이 어깨 근처에서 뜸 · 비스듬히 볼 때 오른쪽 컵 아래 와이어 선이 물결침. 움직이는 자세는 아직 안 봄
