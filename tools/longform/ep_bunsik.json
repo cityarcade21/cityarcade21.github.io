@@ -1,0 +1,219 @@
+[
+{
+"sec": 1,
+"title": "One-Day Snack Shop"
+},
+{
+"n": 1,
+"who": "k",
+"en": "Welcome to our one-day snack shop!",
+"ko": "하루 분식집에 오신 걸 환영합니다!",
+"act": "",
+"cam": "front",
+"on": "krj",
+"cap": "OPEN!"
+},
+{
+"n": 2,
+"who": "j",
+"en": "Kay. There is nobody here.",
+"ko": "케이. 여기 아무도 없어.",
+"act": "",
+"cam": "front",
+"cap": "0 customers"
+},
+{
+"n": 3,
+"who": "r",
+"en": "Then I'll eat the tteokbokki.",
+"ko": "그럼 떡볶이는 내가 먹을게.",
+"act": "",
+"cam": "trio",
+"cap": "Staff meal"
+},
+{
+"n": 4,
+"who": "k",
+"en": "No! Customers first!",
+"ko": "안 돼! 손님 먼저!",
+"act": "",
+"cam": "trio"
+},
+{
+"n": 5,
+"who": "p",
+"en": "Hiii! One tteokbokki! Not spicy!",
+"ko": "안녀엉! 떡볶이 하나! 안 맵게!",
+"act": "",
+"cam": "front",
+"on": "krjpb",
+"cap": "First customer!"
+},
+{
+"n": 6,
+"who": "b",
+"en": "And one for me. I am just... curious.",
+"ko": "저도 하나요. 그냥… 궁금해서요.",
+"act": "",
+"cam": "front",
+"cap": "Just curious"
+},
+{
+"n": 7,
+"who": "k",
+"en": "It's only a little spicy.",
+"ko": "아주 조금만 매워.",
+"act": "",
+"cam": "trio"
+},
+{
+"n": 8,
+"who": "r",
+"en": "A little. Like a volcano.",
+"ko": "조금. 화산만큼.",
+"act": "",
+"cam": "close_r",
+"cap": "Volcano"
+},
+{
+"n": 9,
+"who": "b",
+"en": "It's fine. A princess never sweats.",
+"ko": "괜찮아요. 공주는 땀 안 흘려요.",
+"act": "",
+"cam": "side",
+"cap": "Sweating"
+},
+{
+"n": 10,
+"who": "p",
+"en": "Bess, your crown is steaming.",
+"ko": "베스, 왕관에서 김 나.",
+"act": "",
+"cam": "side",
+"cap": "Steam"
+},
+{
+"who": "b",
+"en": "...Can I have more?",
+"ko": "…더 주실래요?",
+"act": "",
+"cam": "side",
+"cap": "One more",
+"n": 11
+},
+{
+"n": 12,
+"who": "n",
+"en": "I do not eat. I will watch you eat.",
+"ko": "나는 안 먹는다. 너희가 먹는 걸 구경하겠다.",
+"act": "",
+"cam": "rear",
+"on": "krjn",
+"cap": "New customer?"
+},
+{
+"n": 13,
+"who": "j",
+"en": "Watching is two dollars.",
+"ko": "구경은 2달러야.",
+"act": "",
+"cam": "rear",
+"cap": "Business!"
+},
+{
+"n": 14,
+"who": "n",
+"en": "Paying. Worth it.",
+"ko": "지불한다. 그럴 가치가 있다.",
+"act": "",
+"cam": "rear"
+},
+{
+"who": "k",
+"en": "Our first sale!",
+"ko": "첫 매출이다!",
+"act": "",
+"cam": "rear",
+"cap": "$2",
+"n": 15
+},
+{
+"n": 16,
+"who": "o",
+"en": "One kimbap, please. No wood inside.",
+"ko": "김밥 하나 주세요. 나무는 빼고요.",
+"act": "",
+"cam": "front",
+"on": "krjods",
+"cap": "No wood"
+},
+{
+"n": 17,
+"who": "d",
+"en": "I brought my own pot. It bubbles purple.",
+"ko": "냄비는 내 거 가져왔어. 보라색으로 끓어.",
+"act": "",
+"cam": "front",
+"cap": "Purple?!"
+},
+{
+"n": 18,
+"who": "s",
+"en": "Can I just warm it up with magic?",
+"ko": "그냥 마법으로 데워도 돼?",
+"act": "",
+"cam": "side2"
+},
+{
+"n": 19,
+"who": "k",
+"en": "No magic!",
+"ko": "마법 금지!",
+"act": "",
+"cam": "side2",
+"cap": "NO MAGIC"
+},
+{
+"who": "s",
+"en": "Just a tiny spark?",
+"ko": "아주 작은 불꽃만?",
+"act": "",
+"cam": "side2",
+"n": 20
+},
+{
+"who": "j",
+"en": "No.",
+"ko": "안 돼.",
+"act": "",
+"cam": "side2",
+"n": 21
+},
+{
+"n": 22,
+"who": "k",
+"en": "Okay! We have one kimbap left!",
+"ko": "좋아! 김밥 하나 남았어!",
+"act": "",
+"cam": "trio"
+},
+{
+"n": 23,
+"who": "r",
+"en": "...Had.",
+"ko": "…남았었지.",
+"act": "",
+"cam": "close_r",
+"cap": "Culprit"
+},
+{
+"who": "k",
+"en": "BLACKRAY!",
+"ko": "블랙레이!",
+"act": "",
+"cam": "front",
+"cap": "CLOSED",
+"n": 24
+}
+]
