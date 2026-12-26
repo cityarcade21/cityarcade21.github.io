@@ -1,0 +1,279 @@
+# 하루 분식집 10분 3편 "떡볶이 대결" 대본
+
+분홍팀 케이·픽시·베스 / 검정팀 블랙레이·세리나·딥다크. 심사 국자는 장마다 다른 사람이 든다(케이→딥다크→베스→픽시→세리나→블랙레이).
+원본은 `tools/longform/ep_bunsik10_3_build.py`(여기를 고친 뒤 다시 만든다). 목소리는 영어, 자막은 한국어 크게·영어 작게.
+
+
+## #1 팀 정하기
+
+- 1. **케이**: 오늘 정한다. 누구 떡볶이가 제일 맛있는지. — Today, we settle it. Whose tteokbokki is the best. 〔떡볶이 대결!〕
+- 2. **블랙레이**: 내 거. 끝. 집에 가자. — Mine. Done. Let's go home.
+- 3. **케이**: 너 만들어 본 적 없잖아. — You've never made it.
+- 4. **블랙레이**: 그래서 아직 무패야. — And yet, I'm undefeated. 〔0전 0승〕
+- 5. **베스**: 잠깐만요. 케이는 왜 금색 국자를 들고 있죠? — Excuse me. Why is Kay holding a golden ladle?
+- 6. **케이**: 국자 든 사람이 심사야. — Whoever holds the ladle is the judge. 〔심사 국자〕
+- 7. **픽시**: 그 규칙 누가 정했어? — Who made that rule?
+- 8. **케이**: 국자가. — The ladle. 〔국자가 법〕
+- 9. **세리나**: …공평한 것 같아. — ...That seems fair.
+- 10. **베스**: 하나도 안 공평해요! — It does not!
+- 11. **케이**: 두 팀. 세 명씩. 젓가락 뽑기로 정해. — Two teams. Three each. We draw chopsticks.
+- 12. **케이**: 끝이 분홍이면 분홍팀. 검정이면 검정팀. — Pink tip, pink team. Black tip, black team.
+- 13. **픽시**: 잠깐. 우리 다섯 명인데. — Wait. There's only five of us.
+- 14. **딥다크**: 여섯. — Six. 〔언제부터?!〕
+- 15. **픽시**: 으악! 언제부터 있었어?! — Ah! How long have you been there?!
+- 16. **딥다크**: 국자 연설 때부터. — Since the ladle speech.
+- 17. **블랙레이**: 좋아, 나 먼저. 난 케이 팀. — Okay, me first. I want Kay's team.
+- 18. **케이**: 고르는 거 아니야. 뽑는 거야. — You don't pick. You draw.
+- 19. **블랙레이**: …검정. — ...Black. 〔검정팀 1호〕
+- 20. **블랙레이**: 다시 뽑자. — Redraw.
+- 21. **케이**: 안 돼. — No.
+- 22. **세리나**: 내 차례. 분홍 나와라. 분홍 나와라. — My turn. Please be pink. Please be pink. 〔간절〕
+- 23. **세리나**: …검정. — ...Black.
+- 24. **블랙레이**: 어이, 우리 팀! — Hey, teammate!
+- 25. **세리나**: 다시 뽑자. — Redraw. 〔다시 뽑자 2호〕
+- 26. **케이**: 안 돼! — No!
+- 27. **베스**: 우아하게 뽑겠어요. — I shall draw with grace.
+- 28. **베스**: …분홍. 아. 저쪽 팀 하고 싶었는데. — ...Pink. Oh. I wanted the other team. 〔속마음 유출〕
+- 29. **케이**: 나 바로 옆에 있거든, 베스. — I'm standing right here, Bess.
+- 30. **픽시**: 마녀만 아니면 돼. 마녀만 아니면 돼. — Anything but the witch. Anything but the witch.
+- 31. **픽시**: 분홍! 아싸! — Pink! Yes! 〔살았다〕
+- 32. **딥다크**: 다 들었어. — I heard that.
+- 33. **픽시**: …안녕. — ...Hello.
+- 34. **딥다크**: 하나 남았군. 내가 뽑는 게 아니야. 운명이 날 뽑는 거지. — One stick left. I do not draw. Fate draws me.
+- 35. **케이**: 검정이야. 하나 남았잖아. — It's black. There's only one left.
+- 36. **딥다크**: 운명. — Fate. 〔운명(재고 1개)〕
+- 37. **케이**: 난 분홍. 그럼 분홍팀은 나, 픽시, 베스. — And I'm pink. So. Pink team: me, Pixie, Bess.
+- 38. **블랙레이**: 검정팀은 나, 세리나, 그리고 파멸의 여인. — Black team: me, Serena, and the lady of doom.
+- 39. **딥다크**: 파멸 팀. 마음에 들어. — Team Doom. I accept. 〔팀 이름 확정〕
+- 40. **케이**: 세리나. 근데 왜 아직 내 옆에 있어? — Serena. Why are you still next to me?
+- 41. **세리나**: …습관. — ...Habit. 〔습관〕
+- 42. **케이**: 저쪽이야. — Other side.
+- 43. **블랙레이**: 지는 팀은 설거지. 그리고 김밥 모자! — Losers do the dishes. And wear the kimbap hat!
+- 44. **베스**: 김밥 모자가 뭐죠? — What is a kimbap hat?
+- 45. **블랙레이**: 곧 알게 돼. 네 머리 위에서. — You'll see. On your head. 〔두고 보자〕
+
+## #2 재료 고르기
+
+- 46. **딥다크**: 이제 국자는 내 거야. 팀마다 재료 세 가지. 통과시키거나, 말거나. — I hold the ladle now. Three ingredients per team. I approve. Or I do not. 〔심사: 딥다크〕
+- 47. **픽시**: 왜 쟤가 심사야? 저쪽 팀이잖아! — Why is she the judge? She's on the other team!
+- 48. **케이**: 다들 한 번씩 국자 들어. 다들 한 번씩 편파 판정. 공평해. — Everyone gets the ladle once. Everyone cheats once. It's fair. 〔공평(?)〕
+- 49. **케이**: 떡. — Rice cakes.
+- 50. **딥다크**: 통과. — Pass.
+- 51. **케이**: 고추장. — Chili paste.
+- 52. **딥다크**: 통과. 복수의 색이군. — Pass. It is the color of revenge.
+- 53. **케이**: 어묵. — Fish cake.
+- 54. **딥다크**: 통과. 재미는 없지만 정확해. — Pass. You are boring, but correct. 〔재미없는 정답〕
+- 55. **케이**: …고맙다? — ...Thank you?
+- 56. **픽시**: 내 차례! 딸기! — My turn! Strawberries!
+- 57. **케이**: 픽시. 안 돼. — Pixie. No.
+- 58. **픽시**: 설탕! 그리고 생크림! — Sugar! And whipped cream!
+- 59. **케이**: 우리 떡볶이 만드는 거야. 컵케이크 아니고. — We are making tteokbokki. Not a cupcake.
+- 60. **픽시**: 믿으면 뭐든 컵케이크야. — Everything is a cupcake if you believe. 〔컵케이크 교〕
+- 61. **딥다크**: 탈락. 너무 명랑해. — Rejected. Too cheerful. 〔탈락 사유: 명랑〕
+- 62. **픽시**: 그게 무슨 이유야! — That's not a real reason!
+- 63. *(딥다크가 말없이 쏘아본다)* 〔(쏘아봄)〕
+- 64. **픽시**: …훌륭한 이유네요. 감사합니다, 마녀님. — ...It's a great reason. Thank you, ma'am. 〔즉시 항복〕
+- 65. **베스**: 저는 최고급만 골라요. 금가루. — I choose only the finest. Gold flakes.
+- 66. **케이**: 분식집에서 금가루를 어디서 찾았어? — Where did you find gold in a snack shop?
+- 67. **베스**: 집에서 가져왔어요. — I brought it from home. 〔개인 소장〕
+- 68. **딥다크**: 통과. — Pass.
+- 69. **케이**: 그건 왜?! — Why?!
+- 70. **딥다크**: 빛나는 건 좋아해. 마녀지, 괴물은 아니거든. — I like shiny things. I am a witch. Not a monster.
+- 71. **블랙레이**: 파멸 팀 차례. 밥. — Team Doom is up. Rice.
+- 72. **딥다크**: 통과. — Pass.
+- 73. **블랙레이**: 김. — Seaweed.
+- 74. **딥다크**: 통과. — Pass.
+- 75. **블랙레이**: 매실 장아찌. — Pickled plum.
+- 76. **딥다크**: …그건 김밥 재료가 아닌데. — ...That is not for kimbap.
+- 77. **블랙레이**: 내 김밥엔 들어가. 세모난 김밥. — It's for my kimbap. The triangle kind. 〔세모난 김밥?〕
+- 78. **세리나**: 블랙레이. 그거 주먹밥이잖아. — Blackray. That's an onigiri.
+- 79. **블랙레이**: 모서리가 있는 김밥이야. — It's a kimbap with corners. 〔모서리 김밥〕
+- 80. **딥다크**: 통과. 우리 팀이니까. — Pass. He is on my team. 〔편파 판정〕
+- 81. **세리나**: 난 케이가 고른 거랑 똑같이. — I'll take whatever Kay took.
+- 82. **블랙레이**: 세리나. 팀 틀렸어. — Serena. Wrong team. 〔소속 혼란〕
+- 83. **세리나**: 알아. 그냥… 영감을 받은 거야. — I know. I'm just... inspired by her.
+- 84. **딥다크**: 그리고 나도 하나 넣지. 내 지하실에서 가져온 것. — And I add one thing. From my cellar.
+- 85. **블랙레이**: 그게 뭐야? 까매. 움직여. — What is that? It's black. It's moving.
+- 86. **딥다크**: 오징어 먹물이야. 대부분은. — Squid ink. Mostly. 〔대부분은?!〕
+- 87. **블랙레이**: 대부분은?! — Mostly?!
+- 88. **딥다크**: 통과. — Pass. 〔셀프 통과〕
+- 89. **딥다크**: 1라운드. 검정팀 승. — Round one. Black team wins.
+- 90. **케이**: 딸기는 탈락시키고 움직이는 건 통과야?! — You rejected a strawberry and passed a moving thing!
+- 91. **딥다크**: 국자가 법이야. — The ladle is the law. 〔분홍 0 : 검정 1〕
+
+## #3 만들기
+
+- 92. **베스**: 이제 국자는 제 거예요. 요리를 품위로 심사하겠어요. — Now I hold the ladle. I will judge your cooking by elegance. 〔심사: 베스〕
+- 93. **케이**: 베스. 너 우리 팀이야. 김밥 말아. — Bess. You're on our team. Roll the kimbap.
+- 94. **베스**: 심사는 말지 않아요. 지켜볼 뿐. — A judge does not roll. A judge observes. 〔일 안 함〕
+- 95. **케이**: 기가 막혀. 픽시, 떡 넣어. — Unbelievable. Pixie, the rice cakes.
+- 96. **픽시**: 넣는다! 하나는 팬에. 하나는 내 입에. — On it! One for the pan. One for me.
+- 97. **케이**: 픽시. — Pixie.
+- 98. **픽시**: 하나는 팬에. 두 개는 내 입에. — One for the pan. Two for me. 〔재료 실종 중〕
+- 99. **케이**: 그냥 좀 만들자, 제발! — Can we just cook?! 〔그냥 좀 만들자〕
+- 100. **베스**: 1점 감점. 요리사가 소리를 질러요. — Minus one point. The chef is shouting.
+- 101. **케이**: 나 너랑 같은 팀이거든! — I'm on your team!
+- 102. **베스**: 2점 감점. — Minus two. 〔아군 저격〕
+- 103. **블랙레이**: 비켜 봐. 전문가 솜씨를 보라고. — Step aside. Watch a professional.
+- 104. **세리나**: 넌 의대생이잖아. — You're a medical student.
+- 105. **블랙레이**: 그러니까. 칼은 잘 다뤄. — Exactly. I'm great with knives. 〔수술 아님〕
+- 106. *(블랙레이가 칼 두 자루로 김밥을 썬다)* 〔쌍검 김밥 썰기〕
+- 107. **베스**: 어머. 10점 추가. 어깨가 멋져요. — Ooh. Plus ten. Lovely shoulders. 〔심사 기준: 어깨〕
+- 108. **케이**: 그게 요리랑 무슨 상관이야! — That's not cooking!
+- 109. **베스**: 3점 감점. — Minus three.
+- 110. **딥다크**: 소스가 너무 느려. 세리나. 불 좀 키워. — The sauce is too slow. Serena. Make the fire bigger.
+- 111. **세리나**: 크게. 알았어. 크게는 할 수 있어. — Bigger. Okay. I can do bigger.
+- 112. **블랙레이**: 잠깐, 잠깐, 쟤한테 시켜도… — Wait, wait, should she really...
+- 113. **세리나**: 커져라! — Grandis! 〔펑!〕
+- 114. *(떡 하나가 엄청나게 커진다)* 〔떡이… 커졌다〕
+- 115. **딥다크**: 불을 키우랬지. — I said the fire.
+- 116. **세리나**: …뭔가 커지긴 했잖아. — ...I made something bigger. 〔뭔가는 커짐〕
+- 117. **블랙레이**: 떡 하나야. 근데 카누만 해. — It's one rice cake. It's the size of a canoe. 〔카누 떡〕
+- 118. **딥다크**: 150년을 살았지만 이런 건 처음 봐. — In a hundred and fifty years, I have never seen this.
+- 119. **세리나**: 고마워. — Thank you.
+- 120. **딥다크**: 칭찬 아니야. — It was not praise. 〔칭찬 아님〕
+- 121. **베스**: 5점 추가. 아주… 웅장해요. — Plus five. It is very... grand.
+- 122. **케이**: 실수했는데 점수를 줘?! — They get points for a mistake?!
+- 123. **베스**: 4점 감점. 질투는 품위가 없어요. — Minus four. Jealousy is not elegant.
+- 124. **픽시**: 케이, 그만 말해! 우리 마이너스 10점이야! — Kay, stop talking! We're at minus ten! 〔분홍팀 −10점〕
+- 125. *(케이가 말을 잃는다)* 〔(말을 잃음)〕
+- 126. **세리나**: 케이, 국물이 부족해. 여기. — Kay, you need more broth. Here.
+- 127. **블랙레이**: 세리나! 팀 틀렸어! — Serena! Wrong team! 〔소속 혼란 2〕
+- 128. **세리나**: 그냥 지나가던 길이야. — I was just passing by.
+- 129. **블랙레이**: 주방이 일자인데 어딜 지나가! — The kitchen is a straight line!
+- 130. **베스**: 2라운드. 검정팀 승. 어깨 차이로. — Round two. Black team wins. By shoulders. 〔분홍 0 : 검정 2〕
+- 131. **케이**: 그 국자 이리 내. — Give me that ladle.
+- 132. **베스**: 국자가 법이에요! — The ladle is the law!
+
+## #4 서로 맛보기
+
+- 133. **픽시**: 국자는 내 거다! 픽시 심사위원님께 절하라! — The ladle is mine! Bow before Judge Pixie! 〔심사: 픽시〕
+- 134. **딥다크**: 싫어. — No.
+- 135. **픽시**: …그래, 절은 생략. 괜찮아. — ...Okay, no bowing. That's fine. 〔권력 3초〕
+- 136. **픽시**: 규칙! 서로 상대 팀 음식을 먹는다. 점수는 컵케이크로 매긴다. — Rule! Each team eats the other team's food. I score in cupcakes.
+- 137. **케이**: 몇 개 만점인데? — Out of how many?
+- 138. **픽시**: 컵케이크 만점. — Out of cupcakes. 〔단위: 컵케이크〕
+- 139. **픽시**: 검정팀 먼저. 분홍팀 떡볶이 시식! — Black team first. Eat the pink tteokbokki!
+- 140. **블랙레이**: 어디. …어? 달아. — Okay. ...Wait. It's sweet.
+- 141. **케이**: 뭐라고? — It's what?
+- 142. **블랙레이**: 딸기잼 맛이 나는데. — It tastes like strawberry jam.
+- 143. **케이**: 픽시. — Pixie.
+- 144. **픽시**: 심사위원에게 질문 금지! — The judge cannot be questioned! 〔범인 = 심사위원〕
+- 145. **세리나**: 난 좋아. 케이가 만들었잖아. — I like it. Kay made it.
+- 146. **블랙레이**: 너 아직 안 먹었잖아. — You haven't tasted it yet. 〔먹기도 전에〕
+- 147. **세리나**: …미리 좋아하는 거야. — ...I like it in advance. 〔선(先) 호평〕
+- 148. *(딥다크가 한 입 먹는다)*
+- 149. **딥다크**: 생일잔치 맛이 나. — It tastes like a birthday party.
+- 150. **픽시**: 그럼… 맛있다는 거지? — So... good?
+- 151. **딥다크**: 아주 싫어. — I despise it.
+- 152. *(딥다크가 계속 먹는다)* 〔근데 계속 먹음〕
+- 153. **케이**: 그럼 왜 계속 먹어? — Then why are you still eating?
+- 154. **딥다크**: 적을 알아야 하니까. — Know your enemy. 〔적을 아는 중(세 접시째)〕
+- 155. **픽시**: 이제 분홍팀이 검정팀… 이… 이게 뭐야? — Now pink team eats the black... the black... what is this?
+- 156. **딥다크**: 한밤의 떡볶이. — Midnight tteokbokki.
+- 157. **베스**: 저를 쳐다보고 있어요. — It's looking at me.
+- 158. **딥다크**: 누구나 쳐다봐. 대부분은. — It looks at everyone. Mostly. 〔대부분은 2〕
+- 159. **픽시**: 심사 결과! 컵케이크 열 개! 안 먹어 봐도 알아! — Judge's ruling! Ten cupcakes! No need to taste! 〔시식 거부〕
+- 160. **딥다크**: 먹어. — Taste it.
+- 161. **픽시**: 네, 마녀님. — Yes, ma'am. 〔네, 마녀님〕
+- 162. *(픽시가 눈을 꼭 감고 먹는다)*
+- 163. **픽시**: …큰일 났다. 맛있어. — ...Oh no. It's good. 〔맛있어서 큰일〕
+- 164. **케이**: 그런 말 하지 마! 우리 지고 있다고! — Don't say that! We're losing!
+- 165. **베스**: 이 대왕 떡 한 조각. 1분째 씹고 있어요. — This slice of the giant rice cake. I have been chewing it for a minute. 〔아직 씹는 중〕
+- 166. **블랙레이**: 세모 김밥은 어때? 케이? — And the triangle kimbap? Kay?
+- 167. **케이**: …맛있네. — ...It's good.
+- 168. **블랙레이**: 맛있대! 다들 들었지?! — She said it's good! You all heard it! 〔심장 폭발〕
+- 169. **케이**: 김밥은 아니야. 근데 맛있어. — It's not kimbap. But it's good.
+- 170. **블랙레이**: 뒤에 말만 들었어. — I only heard the second part. 〔선택적 청취〕
+- 171. **베스**: 블랙레이, 저도 맛있다고 생각해요! — Blackray, I also think it's good!
+- 172. **블랙레이**: 고마워, 베스. — Thanks, Bess. 〔온도 차〕
+- 173. **베스**: …제 이름을 불렀어요. — ...He said my name.
+- 174. **픽시**: 최종 점수! 검정팀 컵케이크 열 개. 분홍팀 열한 개! — Final score! Black team: ten cupcakes. Pink team: eleven!
+- 175. **블랙레이**: 왜 열한 개야?! — Why eleven?!
+- 176. **픽시**: 딸기잼 가산점. — Strawberry jam bonus. 〔자기가 넣고 자기가 가산점〕
+- 177. *(딥다크가 다시 쏘아본다)* 〔(또 쏘아봄)〕
+- 178. **픽시**: 국자가 법이야! …나 이제 케이 뒤에 숨는다. — The ladle is the law! ...I'm hiding behind Kay now. 〔분홍 1 : 검정 2〕
+
+## #5 승부
+
+- 179. **케이**: 점수 확인. 분홍 1. 검정 2. 마지막 한 판 남았어. — Score check. Pink, one. Black, two. One round left.
+- 180. **블랙레이**: 마지막 심사는… 세리나. 우리 팀이지. — And the last judge is... Serena. From my team. 〔심사: 세리나〕
+- 181. **블랙레이**: 끝났네. 설거지 준비해, 케이. — It's over. Start washing, Kay.
+- 182. **세리나**: 마지막은 김밥 대결. 그리고 2점짜리야. — The final round is the kimbap. And it is worth two points.
+- 183. **블랙레이**: 2점?! 언제부터? — Two?! Since when?
+- 184. **세리나**: 내가 국자 든 때부터. — Since I got the ladle. 〔막판 2배〕
+- 185. **블랙레이**: 세리나. 같은 팀. 친구. 한 달 동안 베이글 사 줄게. — Serena. Teammate. Friend. I'll buy you bagels for a month. 〔뇌물 1〕
+- 186. **세리나**: …어떤 베이글? — ...Which bagels?
+- 187. **블랙레이**: 아무 베이글이나. — Any bagels.
+- 188. **세리나**: '아무'라는 베이글은 없어. — 'Any' is not a bagel. 〔뇌물 실패〕
+- 189. **픽시**: 난 컵케이크 줄게! 반 개! …부스러기 하나. — I'll give you a cupcake! Half! ...A crumb. 〔뇌물 2(부스러기)〕
+- 190. **딥다크**: 난 아무것도 안 줘. 얼굴만 기억할 뿐이야. — I offer nothing. I simply remember faces. 〔뇌물 3(협박)〕
+- 191. **세리나**: 심사는 아무것도 안 받아. 김밥 가져와. — The judge accepts nothing. Bring the kimbap.
+- 192. **픽시**: 우리 김밥! 베스가 말았어! …베스? — Our kimbap! Bess rolled it! ...Bess?
+- 193. **베스**: 우아하게 말았어요. — I rolled it with grace.
+- 194. **케이**: 밥밖에 없잖아. 속은 어디 갔어? — It's just rice. Where's the filling?
+- 195. **베스**: 속은 제가 먹었어요. 속이 제일 맛있잖아요. — I ate the filling. The filling was the good part. 〔속 없는 김밥〕
+- 196. **케이**: 넌 도대체 누구 편이야?! — Whose side are you on?!
+- 197. **베스**: 이름도 지었어요. 김밥 엘리자베스 드 룩셈부르크 로열 에디션. — I named it. Kimbap Elisabeth de Luxembourg, Royal Edition. 〔이름만 길다〕
+- 198. **케이**: 그냥 밥 대롱이야. — It's a rice tube. 〔밥 대롱〕
+- 199. **세리나**: 검정팀 김밥. — Black team kimbap.
+- 200. **블랙레이**: 세모. 속은 매실. 쌍검으로 썰었지. — Triangle. Plum inside. Cut with twin swords.
+- 201. **딥다크**: 축복도 걸었어. 대부분은. — And blessed. Mostly. 〔대부분은 3〕
+- 202. **세리나**: 이제 둘 다 맛보겠어. — I will now taste both.
+- 203. *(세리나가 두 김밥을 차례로 먹는다)* 〔두근두근〕
+- 204. **세리나**: 세모가 더 맛있어. — The triangle is better.
+- 205. **블랙레이**: 좋았어! — Yes!
+- 206. **세리나**: 근데 김밥이 아니야. 실격. — But it is not kimbap. Disqualified. 〔실격〕
+- 207. **블랙레이**: 뭐?! — What?!
+- 208. **세리나**: 규칙은 김밥이야. 그건 주먹밥이고. 케이도 그랬어. — The rule says kimbap. That's an onigiri. Kay said so too.
+- 209. **딥다크**: 맞는 말이야. 맞는 말이라서 싫어. — She is right. I hate that she is right.
+- 210. **세리나**: 분홍팀 2점. 분홍팀 승. 3 대 2. — Two points to pink. Pink team wins. Three to two. 〔분홍 3 : 검정 2〕
+- 211. **픽시**: 이겼다! 밥 대롱으로! — We won! With a rice tube! 〔밥 대롱의 기적〕
+- 212. **블랙레이**: 세리나! 너 우리 팀이잖아! — Serena! You're on our team!
+- 213. **세리나**: …팀이 틀렸어. — ...Wrong team. 〔본인 등판〕
+- 214. **케이**: 세리나. 공정했어. 고마워. — Serena. That was fair. Thank you.
+- 215. **세리나**: …별거 아니야. — ...It was nothing. 〔별거임〕
+- 216. **딥다크**: 배신자. 마음에 들어. — Traitor. I respect it.
+- 217. **블랙레이**: 다시 뽑자! — Redraw!
+- 218. **케이·픽시·베스**: 안 돼! — No! 〔다시 뽑자 3호〕
+
+## #6 벌칙
+
+- 219. **블랙레이**: 좋아. 근데 마지막 국자는 내 차례야. — Okay. But the last ladle is mine. 〔심사: 블랙레이〕
+- 220. **블랙레이**: 심사 결과. 모자는 이긴 팀이 쓴다. — Judge's ruling. The winners wear the hats.
+- 221. **케이**: 국자는 벌칙을 정하는 거야. 누가 받을지가 아니라. — The ladle picks the penalty. Not who gets it.
+- 222. **블랙레이**: 그 규칙은 누가 정했는데? — Who made that rule?
+- 223. **케이·픽시·베스·세리나·딥다크**: 국자가. — The ladle. 〔국자가 법〕
+- 224. **블랙레이**: …알았어. 김밥 모자. 우리 팀이 쓴다. — ...Fine. Kimbap hats. For my team.
+- 225. *(검정팀 머리 위에 김밥 모자가 올라간다)* 〔김밥 모자 착용〕
+- 226. **베스**: 아! 저게 김밥 모자군요. — Oh! So that is a kimbap hat.
+- 227. **블랙레이**: 곧 알게 된댔지. 네 머리 위일 줄 알았는데. — I said you'd see it. I thought it would be on your head. 〔내 머리 위였다〕
+- 228. **딥다크**: 150년을 살았는데. 결국 이 꼴이군. — A hundred and fifty years. And it comes to this.
+- 229. **픽시**: 잘 어울려! — It suits you!
+- 230. *(딥다크가 픽시를 쏘아본다)* 〔(세 번째 쏘아봄)〕
+- 231. **픽시**: …진심이야! 저주하지 마! — ...I mean it! Please don't curse me!
+- 232. **딥다크**: …고마워. — ...Thank you. 〔의외로 마음에 듦〕
+- 233. **세리나**: 케이. 내 건 괜찮아 보여? — Kay. Does mine look okay?
+- 234. **케이**: 아주 진지한 초밥 같아. — You look like a very serious sushi.
+- 235. **세리나**: …계속 쓰고 있을래. — ...I'll keep it. 〔평생 소장〕
+- 236. **케이**: 벌칙 둘. 설거지. — Penalty two. The dishes.
+- 237. **블랙레이**: 설거지가 얼마나 된다고. — How many dishes can there be?
+- 238. **픽시**: 그릇 다 썼어. 잼 만드느라. — I used every bowl. For the jam. 〔그릇 전부〕
+- 239. **베스**: 전 숟가락 열한 개요. 심사는 숟가락을 다시 쓰지 않아요. — And I used eleven spoons. A judge never reuses a spoon. 〔숟가락 11개〕
+- 240. **딥다크**: 설거지거리를 사라지게 할 수는 있어. — I can make the dishes disappear.
+- 241. **케이**: 닦으라고. 없애지 말고. — Clean. Not gone.
+- 242. **딥다크**: …재미없군. 하지만 정확해. — ...Boring. But correct. 〔재미없는 정답 2〕
+- 243. **케이**: 벌칙 셋. 문 앞에서 손님 부르기. — Penalty three. Stand at the door and call customers.
+- 244. **블랙레이**: 쉽지. 어서 오세요! 이 도시 최고의 떡볶이! 닌자가 만들었어요! — Easy. Come in! Best tteokbokki in the city! Made by a ninja!
+- 245. **케이**: 픽시가 만들었어. 잼 넣어서. — Pixie made it. With jam.
+- 246. **블랙레이**: 요정이 만들었어요! 잼 넣어서! — Made by a fairy! With jam! 〔정직한 호객〕
+- 247. **세리나**: 들어오세요. …부탁이에요. 괜찮으시다면. — Come in. ...Please. If you want. 〔소심한 호객〕
+- 248. **딥다크**: 들어와. 아니면 말고. 어차피 모든 건 끝나. — Enter. Or do not. Everything ends anyway. 〔파멸의 호객〕
+- 249. **케이**: 손님은 영영 안 오겠다. — We're never getting customers.
+- 250. **베스**: 잠깐만요. 그 대왕 떡은 누가 먹죠? — Wait. Who is going to eat the giant rice cake?
+- 251. *(모두 블랙레이를 본다)* 〔(전원 블랙레이를 봄)〕
+- 252. **블랙레이**: …다시 뽑자? — ...Redraw? 〔다시 뽑자 4호〕
+- 253. **케이**: 씹기 시작해. — Start chewing. 〔다 먹을 때까지 퇴근 금지〕
+- 254. **딥다크**: 봄까지 걸릴 거야. 대부분은. — It will take him until spring. Mostly. 〔대부분은 4〕
+- 255. **픽시**: 다음 대결은 컵케이크! 국자는 내가 든다! — Next battle: cupcakes! And I hold the ladle!
+- 256. **케이**: 다음엔 그냥 시켜 먹자. — Next time, we just order delivery. 〔떡볶이 대결 끝!〕
