@@ -81,7 +81,11 @@ for m in O['meshes']:
             if top and np.ptp(P[ix,1])>.5:sat[ix]=True   # 옛 어깨끈(지우되 등 쪽 끝 자리를 새 끈이 씀)
     SC=scale(P,U,F[big[F].all(1)])
     # 고르게 펴기(큰 조각만)
-    bf=F[big[F].all(1)];ids=np.where(big)[0];mp=-np.ones(len(P),int);mp[ids]=np.arange(len(ids));P[ids]=clear(smooth(clear(smooth(P[ids],mp[bf],10),MINC),mp[bf],3),MINC)
+    bf=F[big[F].all(1)];ids=np.where(big)[0];mp=-np.ones(len(P),int);mp[ids]=np.arange(len(ids));X_=P[ids]
+    for _ in range(6):X_=clear(smooth(X_,mp[bf],4),MINC)   # 조금 펴고 살 위로 올리기를 되풀이: 꼭지 위에 천이 고르게 얹힘(그물 일그러짐 줄임)
+    if not top:
+        lo=X_[:,1]<X_[:,1].min()+.3;X_[lo]=clear(X_[lo],MINC-.02,MINC)   # 가랑이 맨 아래: 살에 바짝(프릴처럼 벌어지던 곳)
+    P[ids]=X_
     OS=P[sat];P,U,F,SI,SW=keep(P,U,F,SI,SW,kv);big=big[kv];satn=[];nold=len(P);newP=[];newU=[];newF=[];off=nold
     if top:
         # 브라 윗선을 깊게 팜(사용자 그림): 컵 꼭대기(바깥 위)에서 가운데 아래(컵 높이의 PLG)까지 살짝 처진 곡선 위쪽을 잘라 냄. 잘린 가장자리 점은 곡선 위로 옮겨 매끈하게
@@ -132,7 +136,7 @@ for m in O['meshes']:
             f=np.linspace(fA,fB,48);pa=np.stack([np.cos(np.radians(f)),np.sin(np.radians(f))],1)*(surf(f%360 if False else f)+MINS)[:,None];pa[0]=[(A-c)@e1,(A-c)@e2];pa[-1]=[(Bk-c)@e1,(Bk-c)@e2]
             for _ in range(6000):
                 md=(pa[:-2]+pa[2:])/2;fm=np.degrees(np.arctan2(md[:,1],md[:,0]));fm=np.where(fm<-90,fm+360,fm);rm=np.hypot(md[:,0],md[:,1]);rn=np.maximum(rm,surf(fm)+MINS);pa[1:-1]=md*(rn/rm)[:,None]
-            fm=np.degrees(np.arctan2(pa[:,1],pa[:,0]));fm=np.where(fm<-90,fm+360,fm);rm=np.hypot(pa[:,0],pa[:,1]);rn=np.minimum(rm,surf(fm)+MINS+.045);rn[1:-1]=(rn[:-2]+2*rn[1:-1]+rn[2:])/4;pa*=(rn/rm)[:,None]   # 당긴 끈이 살에서 0.7cm 넘게 뜨지 않게(등이 움푹한 곳)
+            fm=np.degrees(np.arctan2(pa[:,1],pa[:,0]));fm=np.where(fm<-90,fm+360,fm);rm=np.hypot(pa[:,0],pa[:,1]);rn=np.minimum(rm,surf(fm)+MINS+np.where(pa[:,0]>.15,.006,.045));rn[1:-1]=(rn[:-2]+2*rn[1:-1]+rn[2:])/4;pa*=(rn/rm)[:,None]   # 당긴 끈이 앞·어깨에서는 살에서 0.7cm 넘게 뜨지 않게, 등 쪽은 살에 붙게
             sl=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pa,axis=0),axis=1))];ns=70;si_=np.linspace(0,sl[-1],ns);pa=np.stack([np.interp(si_,sl,pa[:,0]),np.interp(si_,sl,pa[:,1])],1)
             cen=c+pa[:,:1]*e1+pa[:,1:]*e2;pp=np.concatenate([cen+nn*w for w in(-.05,0,.05)]).reshape(3,ns,3).transpose(1,0,2).reshape(-1,3)
             newP.append(pp);newU.append(np.array([[.95+.02*j/2,.022+.012*i/ns] for i in range(ns) for j in range(3)]));newF.append(grid(ns-1,2)+off);satn+=list(range(off,off+len(pp)));off+=len(pp)   # 그림은 새틴 칸 안쪽(줄무늬가 생기지 않게 한 방향으로만)
@@ -149,14 +153,15 @@ for m in O['meshes']:
                 for k in range(1,60):
                     t=t0+dr*k*.012;q=np.abs(th-t)<.016
                     if not q.any():break
-                    o_.append((t,X[q,1].max()+.02))
+                    o_.append((t,X[q,1].max()+.02,X[q,1].min()+.025))
                     if np.ptp(X[q,1])>W_+.05:break
                 return o_
-            path=ext(a,tf,-sg)[::-1]+[(tf+(tb_-tf)*i/60,pf[1]+(pb[1]-pf[1])*i/60+.02) for i in range(61)]+ext(b,tb_,sg)
+            path=ext(a,tf,-sg)[::-1]+[(tf+(tb_-tf)*i/60,pf[1]+(pb[1]-pf[1])*i/60+.02,9.) for i in range(61)]+ext(b,tb_,sg)
             path=np.array(path);path[1:-1,1]=(path[:-2,1]+2*path[1:-1,1]+path[2:,1])/4;nu=len(path)-1
             sl=np.r_[0,np.cumsum(np.hypot(np.diff(path[:,0])*Rm,np.diff(path[:,1])))];pp=[];uu=[]
             for i in range(nu+1):
-                for j in range(nv+1):pp.append([path[i,0],path[i,1]-W_*j/nv]);uu.append([u0+W_*j/nv/SC,.04+sl[i]/SC])
+                y1_=path[i,1];y0_=y1_-W_;y1_=max(y0_,min(y1_,path[i,2]))   # 조각과 겹치는 곳은 다리 구멍 선 아래만(두 겹으로 짙어지지 않게)
+                for j in range(nv+1):y_=y1_-(y1_-y0_)*j/nv;pp.append([path[i,0],y_]);uu.append([u0+(path[i,1]-y_)/SC,.04+sl[i]/SC])
             pp=np.array(pp);r=rf(pp[:,0],pp[:,1])+MINB;newP.append(np.stack([r*np.sin(pp[:,0]),pp[:,1],zc+r*np.cos(pp[:,0])],1));newU.append(np.array(uu));newF.append(grid(nu,nv)+off);off+=len(pp)
             print('옆 천 %+d: 앞 모서리 y %.2f → 뒤 모서리 y %.2f, 길이 %.2f(앞뒤 조각 안으로 이은 것 포함)'%(sg,pf[1],pb[1],sl[-1]))
     NP=np.concatenate(newP);nb_=nband if top else len(NP);NP[:nb_]=clear(NP[:nb_],MINB,MINB+.015);si,sw=wts(NP,SI.shape[1])
