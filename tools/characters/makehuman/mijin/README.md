@@ -62,3 +62,5 @@
   - 허리·밑단 톱니는 bikini.py에 TCLEAN=1을 넣어 없앰(기본 꺼짐). 앞의 긴 바지·7부도 TCLEAN=1로 만들면 됨
   - 고른 뒤 할 일: chars/mijin에 옷 모델·그림 넣기, 댄스(GIRLS.mijin fits)·카지노(kay.js ONE.mijin 파일) 연결, dance_check
 - **미진3 옷 정함·게임 넣기(2026-12-25 19:30, 사용자 "2")**: B = 크롭티 TOPHEM 2.7 + 짧은 바지 TANK=-0.95 TSIDE=0.2. `chars/mijin/tee_game.json`(소수 4자리)·croptee_01.jpg(#2f6fd0)·ypants_01.jpg(#1c1b20). 댄스 = GIRLS.mijin fits 'tee'(BODY 버튼 때만 mijin_game.json), 카지노 = kay.js model()이 mijin은 tee_game.json을 받음. 댄스 점검 문제 없음, 카지노 `?cast=guest:mijin`에서 옷·목소리 파일 받음 확인. 다음 할 일: 배포 요청(사용자가 하라고 할 때만)
+- **미진4 표정 43개 바둑판(2026-12-26, 답 기다림)**: 서버 8811 켜고 `ID=eugene FILE=eugene_game.json TEXDIR=$PWD/chars/mijin CY=0.02 Z=3.9 TITLE=미진 node tools/tests/face_grid_game.js chars/mijin/tee_game.json <저장>`. 번호는 사진 속 1~43 = face_mh.js 순서. 고른 뒤 할 일: chars/mijin/faces.json(유진과 같은 틀) + 댄스 XP.mijin 연결
+  - 입이 안 열리던 것 고침: 미진은 입술이 꼭 맞닿아 mouth.js가 윗입술·아랫입술 줄을 뒤바꿔 잡았음 → 높이 차가 거의 없으면 점이 많은 줄을 윗입술로(다른 인물 모델 값은 그대로)

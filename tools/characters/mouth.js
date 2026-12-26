@@ -26,7 +26,7 @@ function setup(M,geo,head,opt){
   const sv=Object.keys(sa).map(Number);if(sv.length<6)return null;
   let cl=sv[0],cr=sv[0];for(const i of sv){if(P[i][0]<P[cl][0])cl=i;if(P[i][0]>P[cr][0])cr=i}
   const walk=first=>{const ch=[cl];let pv=cl,cu=first;while(cu!==undefined&&cu!==cl&&ch.length<200){ch.push(cu);if(cu===cr)break;const nx=sa[cu].find(j=>j!==pv);pv=cu;cu=nx}return ch};
-  let c1=walk(sa[cl][0]),c2=walk(sa[cl][1]);const my=c=>c.reduce((a,i)=>a+P[i][1],0)/c.length;if(my(c1)<my(c2))[c1,c2]=[c2,c1];   // c1 윗입술 줄, c2 아랫입술 줄(왼쪽 입꼬리 → 오른쪽 입꼬리)
+  let c1=walk(sa[cl][0]),c2=walk(sa[cl][1]);const my=c=>c.reduce((a,i)=>a+P[i][1],0)/c.length;const near=Math.abs(my(c1)-my(c2))<.02*(P[cr][0]-P[cl][0])/2&&c1.length!==c2.length;if(near?c1.length<c2.length:my(c1)<my(c2))[c1,c2]=[c2,c1];   /* near(2026-12-26 미진): 입술이 꼭 맞닿으면 높이로는 위아래가 뒤바뀜 → 점이 많은 줄(윗입술 25칸, 아랫입술 15칸)을 위로 */   // c1 윗입술 줄, c2 아랫입술 줄(왼쪽 입꼬리 → 오른쪽 입꼬리)
   const hw=(P[cr][0]-P[cl][0])/2,line=ch=>{const q=ch.map(i=>[P[i][0],P[i][1]]).sort((a,b)=>a[0]-b[0]);return x=>{if(x<=q[0][0])return q[0][1];for(let k=1;k<q.length;k++)if(x<=q[k][0]){const a=q[k-1],b=q[k];return b[0]-a[0]<1e-6?b[1]:lerp(a[1],b[1],(x-a[0])/(b[0]-a[0]))}return q[q.length-1][1]}};
   const yU=line(c1),yLo=line(c2),yL=(yU(0)+yLo(0))/2;let zF=-1e9;for(const i of sv)zF=Math.max(zF,P[i][2]);
   // 위(1)·아래(-1): 면을 따라 잰 거리로 윗입술 줄과 아랫입술 줄 가운데 가까운 쪽. 높이로 나누면 안 된다(윗입술 아랫면이 입술 선보다 낮게 말려 들어가 있어 아랫입술로 잘못 묶이고, 벌릴 때 입술끼리 붙은 채 늘어난다)
