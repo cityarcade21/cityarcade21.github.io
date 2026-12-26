@@ -30,7 +30,8 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
   for(let i=-6;i<6;i++)for(let j=-3;j<15;j++)B(6.9,.3,6.9,(i+j)&1?0xc4bcae:0xaea596,i*7+3.5,.15,j*7-10);
   B(90,42,1,0xfff3e0,0,21,-16.5);B(1,42,120,0xf6e6cc,-43,21,40);B(1,42,120,0xa89c8a,43,21,40);B(90,1,120,0xeee2cc,0,38,40);B(90,42,1,0xf6e6cc,0,21,98);
   for(let i=-4;i<=12;i++)B(88,.6,.8,0xa57b4f,0,37.3,i*8);B(90,1.6,1.2,0x9a6a40,0,.8,-15.9);B(1.2,1.6,120,0x9a6a40,-42.4,.8,40);B(1.2,1.6,120,0x9a6a40,42.4,.8,40);
-  B(34,5.4,1.6,0xd23a2a,0,24,-15.2);B(35,6.2,1,0x7a1a14,0,24,-15.9);vt('떡볶이 · 김밥',600,90,70,0xfff2c8,0,24,-14.4,32,.7);
+  const _s0=G0.children.length;B(34,5.4,1.6,0xd23a2a,0,24,-15.2);B(35,6.2,1,0x7a1a14,0,24,-15.9);vt('떡볶이 · 김밥',600,90,70,0xfff2c8,0,24,-14.4,32,.7);
+  window.__set={sign:G0.children.slice(_s0),B,vt,G0};   // 커버(COVER=)에서 간판을 바꿀 때 씀
   B(10,12.5,.8,0x6b4a2a,-24,15,-15.9);B(9,11.5,1,0x2d2d2d,-24,15,-15.6);vt('메뉴|떡볶이 4|김밥 3|어묵 2|라면 4',120,140,19,0xffe9a8,-24,15,-15.1,8.4,.35);
   B(10,12.5,.8,0x6b4a2a,24,15,-15.9);B(9,11.5,1,0x1f6f4a,24,15,-15.6);vt('오늘만|영업',100,120,30,0xffffff,24,15,-15.1,8,.45);
   // 뒤쪽 주방 선반·냄비
@@ -81,7 +82,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
   const R=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};
   let last=-1;
   window.__frame=(t)=>{const dt=last<0?1/30:Math.min(.1,Math.max(0,t-last));last=t;
-    const cur=L.filter(e=>e.t<=t+.05).pop()||L[0];const vis=cur.vis;
+    let cur=L.filter(e=>e.t<=t+.05).pop()||L[0];const cov=window.__cov;if(cov){cur={...cur,cam:'cov',vis:cov.vis};CAMS.cov=cov.cam}const vis=cur.vis;
     const speaking=w=>L.some(e=>e.who===w&&t>=e.t&&t<=e.t+e.d);
     try{kayWalk(C.p.K,dt,0)}catch(e){}
     // 카메라(줄마다 정한 구도, 컷 뒤 아주 천천히 다가감)
@@ -111,7 +112,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
       if(c.mo){let o=0,rr=0;for(const e of L){if(e.who===w&&e.op&&t>=e.t&&t<e.t+e.d+.1){const q=Math.round((t-e.t)*60);if(q<e.op.length&&e.op[q]>o){o=e.op[q];rr=e.rd[q]}}}c.mo.set(o,rr)}
       c.root.updateMatrixWorld(true)});
     if(C.p.K.dust)C.p.K.dust.visible=C.p.root.visible;
-    r.render(sc,cam);g.drawImage(r.domElement,0,0,W,H);
+    r.render(sc,cam);g.drawImage(r.domElement,0,0,W,H);if(cov){window.__covdraw(g,W,H);return cv.toDataURL('image/jpeg',.95)}
     const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;const mw=g.measureText(txt).width;if(mw>W-140){sz=Math.floor(sz*(W-140)/mw);g.font=`900 ${sz}px KR`}g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
     // 릴스 자막(2026-12-27 사용자): 한국어 위(크게 흰색), 영어 아래(작게 노랑). 길면 두 줄로 나눔. 글자 안전 영역(y 250~1550, 아래쪽 x 60~890) 안에 둠
     const wrap=(txt,sz,mw)=>{g.font=`900 ${sz}px KR`;if(g.measureText(txt).width<=mw)return [txt];const w=txt.split(' ');let b=null,bd=1e9;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),c=w.slice(i).join(' '),d=Math.max(g.measureText(a).width,g.measureText(c).width);if(d<bd){bd=d;b=[a,c]}}return b||[txt]};
@@ -135,6 +136,10 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
 },[POSE,tl,SCR,W,H,+(process.env.LUM||.8),+(process.env.STG||.85)]);
 
 if(process.env.DBG){console.log(JSON.stringify(await p.evaluate(()=>window.__dbg)),errs.slice(0,3));await b.close();process.exit(0)}
+// 릴스 커버 시안: COVER=<시안 파일.js> REEL=1 (시안 파일은 {이름:{t,vis,cam,setup,draw}}를 내보냄)
+if(process.env.COVER){const CV=require(require('path').resolve(process.env.COVER));for(const k of (process.env.PICK||Object.keys(CV).join('')).split('')){const c=CV[k];
+  await p.evaluate(([c,su,dr])=>{window.__cov=c;const G=window.__set.G0;window.__n0=window.__n0||G.children.length;while(G.children.length>window.__n0)G.remove(G.children[G.children.length-1]);for(const o of window.__set.sign)o.visible=true;(0,eval)('('+su+')')(window.__set);window.__covdraw=(0,eval)('('+dr+')')},[{vis:c.vis,cam:c.cam},String(c.setup||(()=>{})),String(c.draw)]);
+  let d;for(let u=c.t-1.2;u<=c.t+1e-6;u+=.1)d=await p.evaluate(t=>window.__frame(t),u);fs.writeFileSync(OUT+'_'+k+'.jpg',Buffer.from(d.split(',')[1],'base64'))}console.log(errs.slice(0,3));await b.close();process.exit(0)}
 if(process.env.STILLS){for(const t of process.env.STILLS.split(',').map(Number)){let d;for(let u=t-1.2;u<=t+1e-6;u+=.1)d=await p.evaluate(t=>window.__frame(t),u);fs.writeFileSync(OUT+'_'+t.toFixed(1)+'.jpg',Buffer.from(d.split(',')[1],'base64'))}console.log(errs.slice(0,3));await b.close();process.exit(0)}
 if(process.env.MT){const fr=[];for(const w of ['k','s','b','j','o','p','n','r','d'])for(const v of [0,.45]){await p.evaluate(o=>{window.__faceCam=o.w;window.__mt=o},{w,a:0,v});const d=await p.evaluate(t=>window.__frame(t),40);fr.push(Buffer.from(d.split(',')[1],'base64'))}fr.forEach((b,i)=>fs.writeFileSync(OUT+'_'+String(i).padStart(2,'0')+'.jpg',b));await b.close();process.exit(0)}
 const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',OUT]);
