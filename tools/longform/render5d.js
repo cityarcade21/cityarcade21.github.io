@@ -3,7 +3,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');
 const [TL,FONT,OUT,T0='0',T1='',FPS='30']=process.argv.slice(2);const tl=JSON.parse(fs.readFileSync(TL,'utf8'));const SCR=JSON.parse(fs.readFileSync(__dirname+'/ep_bunsik_d.json','utf8'));
 const rd=f=>JSON.parse(fs.readFileSync(__dirname+'/'+f,'utf8')),POSE={...rd('pose_trio.json'),...rd('pose_trio2.json'),...rd('pose_c.json')};
-const W=1920,H=1080,fps=+FPS,t0=+T0,t1=T1?+T1:tl.end;
+const WS0=['k','s','r','d','p','b','n'];const W=1920,H=1080,fps=+FPS,t0=+T0,t1=T1?+T1:tl.end;
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:W,height:H}});const errs=[];p.on('pageerror',x=>errs.push(x.message));
 await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
@@ -25,14 +25,14 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
   const Cy=(r1,r2,h,c,x,y,z,s=16)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,s),typeof c==='number'?M(c):c);m.position.set(x,y,z);return add(m)};
   const Sp=(r,c,x,y,z)=>{const m=new T.Mesh(new T.SphereGeometry(r,16,12),typeof c==='number'?M(c):c);m.position.set(x,y,z);return add(m)};
   let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const vt=(txt,cw,ch,fs,col,cx,cy,cz,Wd,dep)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.fillStyle='#fff';g.font='900 '+fs+'px sans-serif';g.textAlign='center';g.textBaseline='middle';txt.split('|').forEach((t,i,a)=>g.fillText(t,cw/2,ch/2+(i-(a.length-1)/2)*fs*1.2));const d=g.getImageData(0,0,cw,ch).data,px=Wd/cw,pts=[];for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(d[(y*cw+x)*4+3]>110)pts.push([x,y]);const im=new T.InstancedMesh(new T.BoxGeometry(px*1.02,px*1.02,dep),M(col),pts.length),o=new T.Object3D();pts.forEach(([x,y],i)=>{o.position.set(cx+(x-cw/2)*px,cy-(y-ch/2)*px,cz+dep/2);o.updateMatrix();im.setMatrixAt(i,o.matrix)});add(im)};
+  const vt=(txt,cw,ch,fs,col,cx,cy,cz,Wd,dep)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.fillStyle='#fff';g.font='900 '+fs+'px KR';g.textAlign='center';g.textBaseline='middle';txt.split('|').forEach((t,i,a)=>g.fillText(t,cw/2,ch/2+(i-(a.length-1)/2)*fs*1.2));const d=g.getImageData(0,0,cw,ch).data,px=Wd/cw,pts=[];for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(d[(y*cw+x)*4+3]>110)pts.push([x,y]);const im=new T.InstancedMesh(new T.BoxGeometry(px*1.02,px*1.02,dep),M(col),pts.length),o=new T.Object3D();pts.forEach(([x,y],i)=>{o.position.set(cx+(x-cw/2)*px,cy-(y-ch/2)*px,cz+dep/2);o.updateMatrix();im.setMatrixAt(i,o.matrix)});add(im)};
   const stool=(x,z,h)=>{Cy(1.8,1.8,.6,0xf29bb5,x,h-.3,z,20);Cy(.25,.35,h-.6,0xcccccc,x,(h-.6)/2,z,8)};
   for(let i=-6;i<6;i++)for(let j=-3;j<15;j++)B(6.9,.3,6.9,(i+j)&1?0xf2ece2:0xdcd2c2,i*7+3.5,.15,j*7-10);
   B(90,42,1,0xfff3e0,0,21,-16.5);B(1,42,120,0xf6e6cc,-43,21,40);B(1,42,120,0xf6e6cc,43,21,40);B(90,1,120,0xeee2cc,0,38,40);B(90,42,1,0xf6e6cc,0,21,98);
   for(let i=-4;i<=12;i++)B(88,.6,.8,0xa57b4f,0,37.3,i*8);B(90,1.6,1.2,0x9a6a40,0,.8,-15.9);B(1.2,1.6,120,0x9a6a40,-42.4,.8,40);B(1.2,1.6,120,0x9a6a40,42.4,.8,40);
-  B(34,5.4,1.6,0xd23a2a,0,24,-15.2);B(35,6.2,1,0x7a1a14,0,24,-15.9);vt('TTEOKBOKKI · KIMBAP',600,60,46,0xfff2c8,0,24,-14.4,32,.7);
-  B(10,12.5,.8,0x6b4a2a,-24,15,-15.9);B(9,11.5,1,0x2d2d2d,-24,15,-15.6);vt('MENU|Tteokbokki 4|Kimbap 3|Fish cake 2|Ramyeon 4',120,140,18,0xffe9a8,-24,15,-15.1,8.4,.35);
-  B(10,12.5,.8,0x6b4a2a,24,15,-15.9);B(9,11.5,1,0x1f6f4a,24,15,-15.6);vt('OPEN|TODAY|ONLY',100,120,28,0xffffff,24,15,-15.1,8,.45);
+  B(34,5.4,1.6,0xd23a2a,0,24,-15.2);B(35,6.2,1,0x7a1a14,0,24,-15.9);vt('떡볶이 · 김밥',600,90,70,0xfff2c8,0,24,-14.4,32,.7);
+  B(10,12.5,.8,0x6b4a2a,-24,15,-15.9);B(9,11.5,1,0x2d2d2d,-24,15,-15.6);vt('메뉴|떡볶이 4|김밥 3|어묵 2|라면 4',120,140,19,0xffe9a8,-24,15,-15.1,8.4,.35);
+  B(10,12.5,.8,0x6b4a2a,24,15,-15.9);B(9,11.5,1,0x1f6f4a,24,15,-15.6);vt('오늘만|영업',100,120,30,0xffffff,24,15,-15.1,8,.45);
   // 뒤쪽 주방 선반·냄비
   B(60,1,5,0xb08a60,0,13,-13.5);for(const x of [-20,-8,4,16])Cy(2,2,3,0x9aa0a8,x,15,-13.5,18);
   // 카운터와 음식
@@ -45,10 +45,11 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
   // 손님 쪽 작은 탁자 두 개
   for(const x of [-32,32]){Cy(4,4,.5,0xf4efe6,x,7.5,20,24);Cy(.4,.6,7.5,0x555566,x,3.75,20,8)}
   const amb=new T.AmbientLight(0xffffff,.05),dl=new T.DirectionalLight(0xfff2dc,.25);dl.position.set(-6,10,8);sc.add(amb,dl,dl.target);
-  const WS=['k','j','r','p','b','n','o','d','s'];
+  const WS=['k','s','r','d','p','b','n'];   // 2026-12-26 사용자: 오크·잭은 뺌
   const CH={k:'kay',s:'ember',b:'bess',j:'jack',o:'oak',p:'pixie',r:'blackred',n:'navis',d:'deepdark'},FIT={k:'tee',s:'coat',b:'dress',j:'suit_01'};
   // 자리[x,z,몸 방향 도(0=카메라 쪽 +z)]
-  const POS={k:[-.7,0,8],s:[.3,0,0],r:[1.3,0,-10],o:[2.6,1.05,-62],d:[-2.55,1.0,62],j:[-2.6,1.05,60],p:[2.6,1.0,-60],n:[-2.6,1.1,60],b:[2.7,1.1,-58]};
+  const POS={s:[-1.3,.25,22],k:[.15,.3,0],r:[1.25,-.85,-38],d:[-1.75,1.05,55],p:[1.9,1.1,-58],b:[-1.9,1.15,55],n:[1.9,1.1,-58]};
+  const ARM={s:[['upperarm_l',-34],['lowerarm_l',-52],['upperarm_r',-34],['lowerarm_r',-52]],r:[['upperarm_r',-20],['lowerarm_r',-95],['upperarm_l',-20],['lowerarm_l',-95]]};   // 세리나 떡볶이 젓기, 블랙레이 팔짱(직원이 일렬로 서지 않게 깊이·방향도 다르게)
   const C={};
   for(const w of WS){QS.set('char',CH[w]);if(FIT[w])QS.set('fit',FIT[w]);else QS.delete('fit');reset();const _r=Math.random;Math.random=()=>0;const Mo=await kayModel();Math.random=_r;
     const {root,K}=kayInst(Mo);const [x,z,yw]=POS[w];root.position.set(x,.03,z);root.rotation.y=yw*Math.PI/180;sc.add(root);kayWalk(K,0,0);
@@ -68,9 +69,8 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
   for(const e of L)if(e.F){const q=Mouth.track(e.F,60,.8);e.op=q.open;e.rd=q.round}
   // 보이는 사람: 'on'이 바뀔 때까지 이어짐
   let on='ksr';for(const e of L){if(e.on)on=e.on;e.vis=on}
-  const NAME={k:['KAY','#3ad6a8'],s:['SERENA','#ff4a4a'],b:['BESS','#ff8ad8'],j:['JACK','#5aa9ff'],o:['OAK','#9ad65a'],p:['PIXIE','#bfeaff'],r:['BLACKRAY','#ff7a3a'],n:['NAVIS','#38e8ff'],d:['DEEPDARK','#b98aff']};
-  const CAMS={front:[[0,1.68,5.7],[0,1.25,.5],46],trio:[[.3,1.62,3.7],[.3,1.38,0],36],two_jk:[[-.2,1.58,3.1],[-.2,1.42,0],30],
-    side:[[3.6,1.7,3.4],[-2.2,1.25,.8],40],side2:[[-3.6,1.7,3.6],[2.3,1.25,1.0],38],rear:[[0,1.9,-1.2],[-2.6,1.35,1.1],40]};
+  const NAME={k:['케이','#3ad6a8'],s:['세리나','#ff4a4a'],b:['베스','#ff8ad8'],p:['픽시','#bfeaff'],r:['블랙레이','#ff7a3a'],n:['네이비스','#38e8ff'],d:['딥다크','#b98aff']};
+  const CAMS={front:[[0,1.62,4.9],[0,1.28,.4],44],trio:[[0,1.62,3.6],[0,1.38,0],38],side:[[2.9,1.65,3.0],[-1.7,1.3,.8],36],side2:[[-2.9,1.65,3.4],[.7,1.3,.6],42],rear:[[-.6,1.9,-.9],[1.9,1.3,1.1],40]};
   const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
   const wp=(w,bn)=>{const v=new T.Vector3();C[w].K.B[bn].getWorldPosition(v);return v};
   for(const w of WS){C[w].root.updateMatrixWorld(true);C[w].hp0=wp(w,'head')}
@@ -85,7 +85,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     cam.fov=fv;cam.updateProjectionMatrix();cam.position.set(lp[0]+(cp0[0]-lp[0])*push,cp0[1],lp[2]+(cp0[2]-lp[2])*push);cam.lookAt(...lp);cam.updateMatrixWorld();
     const spk=cur.who;
     WS.forEach((w,i)=>{const c=C[w];c.root.visible=vis.includes(w);if(!c.root.visible)return;for(const n in c.base)c.K.B[n].quaternion.copy(c.base[n]);
-      const ph=i*1.37,sp=speaking(w);
+      const ph=i*1.37,sp=speaking(w);for(const [bn,dg] of ARM[w]||[])c.rot(bn,[1,0,0],dg,1);
       c.rot('spine_02',[1,0,0],1.2*Math.sin(t*1.75+ph),1);c.rot('pelvis',[0,0,1],.8*Math.sin(t*.45+ph),0);
       // 고개: 말하는 사람은 카메라 쪽, 듣는 사람은 말하는 사람 쪽(사람마다 반응이 조금씩 늦음)
       let target=null;if(sp)target=cam.position.clone();else if(spk&&spk!==w&&t>cur.t+.2+.8*R(i,cur.n))target=C[spk].hp0.clone();
@@ -109,15 +109,15 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     if(C.p.K.dust)C.p.K.dust.visible=C.p.root.visible;
     r.render(sc,cam);g.drawImage(r.domElement,0,0,W,H);
     const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;const mw=g.measureText(txt).width;if(mw>W-140){sz=Math.floor(sz*(W-140)/mw);g.font=`900 ${sz}px KR`}g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
-    if(t<3){const a=sm(0,.4,t)*(1-sm(2.4,3,t));g.globalAlpha=a;stroke('ONE-DAY SNACK SHOP: LAST CALL',W/2,170,96,'#fff',14);stroke('SERENA · KAY · BLACKRAY · 5 minutes to closing',W/2,236,38,'#ffd34a',9);g.globalAlpha=1}
-    if(t>=3){g.font='700 30px KR';g.textAlign='left';g.fillStyle='rgba(0,0,0,.45)';const lab='One-Day Snack Shop · Last Call';const wd=g.measureText(lab).width;g.fillRect(40,40,wd+36,52);g.fillStyle='#fff';g.fillText(lab,58,77)}
+    if(t<3){const a=sm(0,.4,t)*(1-sm(2.4,3,t));g.globalAlpha=a*.5;g.fillStyle='#000';g.fillRect(0,70,W,200);g.globalAlpha=a;stroke('하루 분식집: 마감 5분 전',W/2,170,96,'#fff',14);stroke('세리나 사장 · 알바 케이 · 블랙레이',W/2,236,38,'#ffd34a',9);g.globalAlpha=1}
+    if(t>=3){g.font='700 30px KR';g.textAlign='left';g.fillStyle='rgba(0,0,0,.45)';const lab='하루 분식집 · 마감 5분 전';const wd=g.measureText(lab).width;g.fillRect(40,40,wd+36,52);g.fillStyle='#fff';g.fillText(lab,58,77)}
     const subs=L.filter(e=>t>=e.t-.05&&t<=e.t+e.d+.35);if(subs.length){const la=subs[subs.length-1];const [nm,col]=NAME[la.who];g.font='900 34px KR';const nw=g.measureText(nm).width;g.fillStyle=col;g.fillRect(W/2-nw/2-18,H-262,nw+36,48);g.fillStyle='#111';g.textAlign='center';g.fillText(nm,W/2,H-226);
-      stroke(la.en,W/2,H-136,54,'#ffffff',10);stroke(la.ko,W/2,H-70,42,'#fff200',8)}
+      stroke(la.ko,W/2,H-128,58,'#ffffff',10);stroke(la.en,W/2,H-66,34,'#fff200',7)}   // 2026-12-26 사용자: 한글이 기준(크게 위), 영어는 보조(작게 아래)
     // 예능 자막(몸을 피해 놓음)
-    for(const e of L){const cap=e.cap;if(!cap||t<3)continue;const u2=t-e.t-.15;if(u2<0||u2>2.2)continue;const s=u2<.18?.6+.4*u2/.18*1.15:u2<.3?1.15-(u2-.18)/.12*.15:1;
+    for(const e of L){const cap=e.cap;if(!cap||t<3)continue;if(L.some(x=>x.cap&&x.t>e.t&&t>=x.t+.15))continue;const u2=t-e.t-.15;if(u2<0||u2>2.2)continue;const s=u2<.18?.6+.4*u2/.18*1.15:u2<.3?1.15-(u2-.18)/.12*.15:1;
       const bodies=WS.filter(w=>C[w].root.visible).map(w=>{const a=wp(w,'head');a.y+=.16;a.project(cam);const b2=C[w].K.B.pelvis?wp(w,'pelvis'):C[w].root.position.clone().setY(C[w].hh*.55);b2.project(cam);if(a.z>1)return null;const ax=(a.x+1)/2*W,ay=(1-a.y)/2*H,bx=(b2.x+1)/2*W,by=(1-b2.y)/2*H;const hw=Math.max(60,Math.abs(by-ay)*.42);return [Math.min(ax,bx)-hw,Math.max(ax,bx)+hw,ay-20,by+40]}).filter(Boolean);{const a=new T.Vector3(-1.75,2.72,-1.45).project(cam),b2=new T.Vector3(1.75,2.08,-1.45).project(cam);if(a.z<1&&b2.z<1)bodies.push([(Math.min(a.x,b2.x)+1)/2*W,(Math.max(a.x,b2.x)+1)/2*W,(1-a.y)/2*H,(1-b2.y)/2*H])}   // 간판 글자도 피함
       g.font='900 84px KR';const cw=Math.min(g.measureText(cap).width,W-140)*1.15/2+20,ch=62;
-      const cand=[[W/2,150],[W*.25,150],[W*.75,150],[W*.15,300],[W*.85,300],[W/2,300],[W*.15,470],[W*.85,470],[W/2,560]];let best=cand[0],bd=-1e9;
+      const cand=[[W/2,150],[W*.87,130],[W*.13,190],[W*.25,150],[W*.75,150],[W*.15,300],[W*.85,300],[W/2,300],[W*.15,470],[W*.85,470],[W/2,560]];let best=cand[0],bd=-1e9;
       for(const [c0x,cy] of cand){const cx=Math.min(Math.max(c0x,cw+30),W-cw-30);let d=1e9;for(const [x0,x1,y0,y1] of bodies){const ex=Math.max(x0-(cx+cw),(cx-cw)-x1),ey=Math.max(y0-(cy+ch),(cy-ch)-y1);d=Math.min(d,ex>0&&ey>0?Math.hypot(ex,ey):Math.max(ex,ey))}if(d>bd+1&&!(bd>=40&&d>=40)){bd=d;best=[cx,cy]}}
       g.save();g.translate(best[0],best[1]);g.rotate(-.04);g.scale(s,s);g.globalAlpha=1-sm(1.9,2.2,u2);stroke(cap,0,0,84,'#ff5fa8',14);g.restore()}
     if(t>tl.end-1.2){g.fillStyle=`rgba(0,0,0,${sm(tl.end-1.2,tl.end,t)})`;g.fillRect(0,0,W,H)}
@@ -127,7 +127,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
 
 if(process.env.DBG){console.log(JSON.stringify(await p.evaluate(()=>window.__dbg)),errs.slice(0,3));await b.close();process.exit(0)}
 if(process.env.STILLS){for(const t of process.env.STILLS.split(',').map(Number)){let d;for(let u=t-1.2;u<=t+1e-6;u+=.1)d=await p.evaluate(t=>window.__frame(t),u);fs.writeFileSync(OUT+'_'+t.toFixed(1)+'.jpg',Buffer.from(d.split(',')[1],'base64'))}console.log(errs.slice(0,3));await b.close();process.exit(0)}
-if(process.env.MT){const fr=[];for(const w of ['k','s','b','j','o','p','n','r','d'])for(const v of [0,.45]){await p.evaluate(o=>{window.__faceCam=o.w;window.__mt=o},{w,a:0,v});const d=await p.evaluate(t=>window.__frame(t),40);fr.push(Buffer.from(d.split(',')[1],'base64'))}fr.forEach((b,i)=>fs.writeFileSync(OUT+'_'+String(i).padStart(2,'0')+'.jpg',b));await b.close();process.exit(0)}
+if(process.env.MT){const fr=[];for(const w of WS0)for(const v of [0,.45]){await p.evaluate(o=>{window.__faceCam=o.w;window.__mt=o},{w,a:0,v});const d=await p.evaluate(t=>window.__frame(t),40);fr.push(Buffer.from(d.split(',')[1],'base64'))}fr.forEach((b,i)=>fs.writeFileSync(OUT+'_'+String(i).padStart(2,'0')+'.jpg',b));await b.close();process.exit(0)}
 const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',OUT]);
 const N=Math.round((t1-t0)*fps),st=Date.now();
 for(let u=Math.max(0,t0-1.5);u<t0;u+=1/fps)await p.evaluate(t=>window.__frame(t),u);   // 조각 이음매에서 고개·입이 튀지 않게 미리 돌림
