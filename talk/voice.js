@@ -38,9 +38,9 @@ function load(onp){return loading=loading||files(onp).then(init=>new Promise((ok
  W.postMessage({init})}))}
 const make=(text,speed)=>new Promise((ok,no)=>{const id=++job,a=performance.now();wait[id]={ok:d=>{log('만듦',((performance.now()-a)/1000).toFixed(1)+'초, 소리',(d.x.length/d.sr).toFixed(1)+'초');ok(d)},no};W.postMessage({id,text,speed})});
 const stopped=()=>({code:'stopped'});
-async function play({x,sr,blob},my,onstart){session('playback');el=el||new Audio();
+async function play({x,sr,blob,rate},my,onstart){session('playback');el=el||new Audio();
  return new Promise((ok,no)=>{if(my!==run)return no(stopped());
- const u=URL.createObjectURL(blob||wav(x,sr));let done=false,tries=0,last=-1,still=0,tr=null;el.dataset.busy=1;el.src=u;el.volume=1;el.muted=false;
+ const u=URL.createObjectURL(blob||wav(x,sr));let done=false,tries=0,last=-1,still=0,tr=null;el.dataset.busy=1;el.src=u;el.volume=1;el.muted=false;el.defaultPlaybackRate=el.playbackRate=rate||1;
  const end=(f,v)=>{if(done)return;done=true;clearInterval(t);el.onended=el.onpause=el.onerror=null;delete el.dataset.busy;URL.revokeObjectURL(u);f(v)};
  const go=()=>el.play().then(()=>{okEl=true}).catch(e=>{if(my!==run)return end(no,stopped());log('재생 실패',e.name);if(e.name==='NotAllowedError')end(no,{code:'no_gesture'});else if(++tries>3)end(no,Error('play '+e.name));else setTimeout(go,300)});
  el.onended=()=>{log('재생 끝');my===run?end(ok):end(no,stopped())};el.onerror=()=>end(no,Error('audio error'));
@@ -55,6 +55,9 @@ function say(text,rate,onstart,limit,alt){const my=run,a0=performance.now(),L=(t
    try{if(slow&&alt)throw Error('slow');d=await (alt?Promise.race([m,new Promise((_,r)=>setTimeout(()=>r(Error('slow')),heardRun===my?4000:Math.max(4000,limit-(performance.now()-a0))))]):m);if(my!==run)throw stopped();await play(d,my,onstart)}
    catch(e){if(e?.code||!alt)throw e;if(my!==run)throw stopped();if(!slow)log('휴대폰 목소리로 바꿈:',e.message);if(e.message==='slow')slow=true;await alt(t)}});last.catch(()=>{})}
  return last||Promise.resolve()}
-async function clip(u,onstart){const my=run,b=await (await fetch(u)).blob();return play({blob:new Blob([b],{type:'audio/mpeg'})},my,onstart)}
+/* 녹음 재생: 주소나 Blob. 입 모양은 소리를 풀어서 맞춘다 */
+async function clip(u,onstart,rate){const my=run,b=typeof u==='string'?new Blob([await (await fetch(u)).blob()],{type:'audio/mpeg'}):u;let x,sr=24000;
+ try{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;x=(await new C(1,1,sr).decodeAudioData(await b.arrayBuffer())).getChannelData(0)}catch(e){log('입 모양 못 맞춤',e.name)}
+ if(my!==run)throw stopped();return play({blob:b,x,sr,rate},my,onstart)}
 function stop(){run++;tail=Promise.resolve();if(el?.dataset.busy)el.pause()}
 const V={ready:false,load,unlock,say,clip,stop,log,LOG,mic:()=>session('auto'),get slow(){return slow},get state(){return okEl?'열림':'안 열림'}};return V})();

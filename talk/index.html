@@ -28,7 +28,7 @@ textarea::placeholder{color:inherit;opacity:.7}form{margin:0 0 14px}
 dialog{border:0;border-radius:22px;background:var(--deep);color:var(--cream);width:min(440px,calc(100% - 32px));max-height:86%;padding:22px}
 dialog::backdrop{background:#0009}dialog h2{font-size:20px;margin:0 0 12px}dialog label{display:block;margin:0 0 14px}
 dialog select{display:block;width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#42202a;padding:0 10px;margin-top:4px}
-dialog button{background:#5a2f3a}.row{display:flex;flex-wrap:wrap;gap:8px}
+body[data-mind=lines] .c{display:none}dialog #miss{margin:0 0 14px}dialog button{background:#5a2f3a}.row{display:flex;flex-wrap:wrap;gap:8px}
 #log{display:flex;flex-direction:column;gap:14px;max-height:56vh;overflow-y:auto;margin-bottom:14px}
 #log p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#log .user{align-self:flex-end;background:#5a2f3a;padding:8px 14px;border-radius:18px 18px 4px 18px}#log small{display:block;font-size:13px;opacity:.75}
 @media(max-width:600px){header{gap:6px}header button{min-height:40px;padding:0 12px;font-size:15px}}
@@ -42,17 +42,19 @@ dialog button{background:#5a2f3a}.row{display:flex;flex-wrap:wrap;gap:8px}
 <dialog id="set"><h2>설정</h2>
  <label>옷<select id="fit"><option value="cocktail_02">칵테일 드레스, 검정</option><option value="cocktail_01">칵테일 드레스, 에메랄드</option><option value="cocktail_04">칵테일 드레스, 버건디</option><option value="brasuit">브라탑</option><option value="suit">정장</option><option value="turtleneck">목폴라</option></select></label>
  <button id="test" type="button">소리 시험</button><p id="told" role="status"></p><button id="logs" type="button">소리 기록 복사</button>
- <label>이야기 종류<select id="who"><option value="friend">편한 이야기</option><option value="idea">아이디어 정리</option><option value="english">영어 회화 (영어로 듣기)</option></select></label>
- <label>미도리의 말<select id="out"><option value="en">영어, 한국어 자막</option><option value="ko">한국어</option></select></label>
+ <label>대답 방식<select id="mind"><option value="lines">녹음된 미도리 (빠름, 준비한 말로만)</option><option value="claude">Claude가 지어내기 (느림, 자유롭게)</option></select></label>
+ <button id="miss" type="button">못 알아들은 말 복사</button>
+ <label class="c">이야기 종류<select id="who"><option value="friend">편한 이야기</option><option value="idea">아이디어 정리</option><option value="english">영어 회화 (영어로 듣기)</option></select></label>
+ <label class="c">미도리의 말<select id="out"><option value="en">영어, 한국어 자막</option><option value="ko">한국어</option></select></label>
  <label>내가 말하는 언어<select id="ear"><option value="ko-KR">한국어</option><option value="en-US">영어</option></select></label>
  <label>말이 끝났다고 보는 시간<select id="gap"><option value="800">빠르게, 0.8초</option><option value="1300">보통, 1.3초</option><option value="2200">느긋하게, 2.2초</option></select></label>
- <label>목소리<select id="voice"><option value="midori">미도리 원래 목소리 (영어)</option><option value="">Claude 기본</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="buttery">Buttery</option><option value="rounded">Rounded</option></select></label>
+ <label class="c">목소리<select id="voice"><option value="midori">미도리 원래 목소리 (영어)</option><option value="">Claude 기본</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="buttery">Buttery</option><option value="rounded">Rounded</option></select></label>
  <label>목소리 빠르기<select id="rate"><option value="0.85">천천히</option><option value="1">보통</option><option value="1.2">빠르게</option></select></label>
  <label>듣기 방식<select id="engine"><option value="auto">자동</option><option value="speech">브라우저 인식 (계속 이어 말하기)</option><option value="dictation">Claude 받아쓰기 (차례마다 누르기)</option></select></label>
  <p>대화 내용은 이 브라우저에만 저장됩니다.</p>
  <div class="row"><button id="copy">대화 복사</button><button id="close">닫기</button></div>
 </dialog>
-<script src="../lib/three.min.js"></script><script src="../dance/dance.js"></script><script src="../dance/facenorm.js"></script><script src="../tools/characters/mouth.js"></script><script src="face.js"></script><script src="voice.js"></script>
+<script src="../lib/three.min.js"></script><script src="../dance/dance.js"></script><script src="../dance/facenorm.js"></script><script src="../tools/characters/mouth.js"></script><script src="face.js"></script><script src="lines.js"></script><script src="voice.js"></script>
 <script>{
 const $=i=>document.getElementById(i), KEY='midori-talk-2';
 /* 미도리가 아는 세계(docs/WORLD.md, 2026-12-27 사용자 "싹 다"). 인물의 비밀(출신·짝사랑·범인 등)은 미도리가 알 리 없어 넣지 않는다. 아홉 명과의 관계는 문서에서 보류라 지어내지 않게 한다 */
@@ -66,9 +68,11 @@ const ME='너는 게임 시티 아케이드의 인물 미도리다. 25세, 키 1
 /* 게임의 미도리는 영어만 한다(2026-12-27 사용자 "미도리가 영어밖에 못하는데") → 말은 영어, 화면에 한국어 자막. 설정에서 한국어로 바꿀 수 있다 */
 const SAY={en:' 상대가 어떤 언어로 말하든 알아듣고, 너는 언제나 영어로만 말한다. 출력 형식은 반드시: 영어 대답 || 그 대답의 자연스러운 한국어 존댓말 번역. 구분 기호 || 는 한 번만 쓴다.',ko:' 자연스러운 한국어 존댓말로만 말한다.'};
 const part=t=>{const i=t.indexOf('||');return i<0?[t.replace(/\|\s*$/,'').trim(),'']:[t.slice(0,i).trim(),t.slice(i+2).trim()]};
-const ear=()=>S.who==='english'?'en-US':S.ear;
+/* 녹음된 대답으로만 말하기(2026-12-27 사용자 "녹음 1,000개"). 고르는 일은 lines.js */
+const taped=()=>S.mind==='lines';
+const ear=()=>S.who==='english'&&!taped()?'en-US':S.ear;
 const RULE=' 지금은 음성 통화다. 답은 소리로 읽힌다. 한 번에 한두 문장으로 아주 짧게, 말하듯이 답한다. 영어로는 모두 합쳐 15단어를 넘기지 않고 첫 문장은 5단어 안팎으로 한다. 목록, 마크다운, 이모지, 주소는 쓰지 않는다. 상대의 말은 음성 인식 결과라 틀린 글자가 많을 수 있다. 소리가 비슷한 말, 함께 적힌 다른 후보, 앞의 대화로 원래 하려던 말을 짐작해 답하고 후보 이야기는 꺼내지 않는다. 정말 모르겠으면 짧게 되묻는다. 모르는 사실은 모른다고 말한다.';
-let S={msgs:[],who:'friend',gap:'1300',rate:'1',engine:'auto',draft:'',out:'en',ear:'ko-KR',voice:'midori',fit:'cocktail_02',cap:false};
+let S={msgs:[],who:'friend',gap:'1300',rate:'1',engine:'auto',draft:'',out:'en',ear:'ko-KR',voice:'midori',fit:'cocktail_02',cap:false,mind:'lines',missed:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 if(!S.v2){S.v2=1;if(S.fit==='brasuit')S.fit='cocktail_02'}   // 2026-12-27 기본 옷을 브라탑에서 칵테일 드레스로(사용자 "옷을 만들다 말아갖고")
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -138,7 +142,8 @@ function browserSay(t){return new Promise((ok,no)=>{const u=new SpeechSynthesisU
  const w=setInterval(()=>{if(id!==run){clearInterval(w);no({code:'stopped'});return}if(on||speechSynthesis.speaking&&!speechSynthesis.pending&&again)return clearInterval(w);if(speechSynthesis.speaking&&utter!==u)return;if(!again){again=true;Voice.log('휴대폰 목소리 다시 시도');speechSynthesis.cancel();setTimeout(go,150)}else{clearInterval(w);no({code:'browser_voice'})}},3000);
  setTimeout(ok,9000+t.length*150)})}
 let ownBad=false,why='';const own=()=>S.voice==='midori'&&S.out==='en'&&!ownBad;
-let bad='';const prep=()=>{if(own()&&!Voice.ready)Voice.load(p=>{if(state==='idle'&&!live&&!noteT)$('hint').textContent=START+' · '+(p<1?'목소리를 받는 중 '+Math.round(p*100)+'%':'목소리를 준비하는 중')}).then(()=>{if(state==='idle')show('idle')}).catch(e=>{console.warn('voice',e);ownBad=true;bad=e?.message||'알 수 없음';})};
+let bad='';const getLines=()=>Lines.load(p=>{if(!Lines.ready&&!noteT&&state!=='listening')$('hint').textContent=(state==='thinking'?'':START+' · ')+'미도리의 말을 받는 중 '+Math.round(p*100)+'%'}).then(()=>{if(state==='idle')show('idle');Voice.log('녹음 준비됨',Lines.count)});
+const prep=()=>{if(taped()){getLines().catch(e=>{bad=e?.message||'알 수 없음';Voice.log('녹음 준비 실패',bad)});return}if(own()&&!Voice.ready)Voice.load(p=>{if(state==='idle'&&!live&&!noteT)$('hint').textContent=START+' · '+(p<1?'목소리를 받는 중 '+Math.round(p*100)+'%':'목소리를 준비하는 중')}).then(()=>{if(state==='idle')show('idle')}).catch(e=>{console.warn('voice',e);ownBad=true;bad=e?.message||'알 수 없음';})};
 function say(t,first){t=t.trim();if(!t||voiceOff)return Promise.resolve();
  /* 미도리 목소리일 때는 Claude 목소리를 쓰지 않는다: 쓰면 claude.ai가 "소리 내어 읽는 중" 표시를 띄운다(2026-12-27 사용자 "안 나오게"). 늦거나 준비 전이면 휴대폰에 든 영어 목소리로 */
  if(S.voice==='midori'&&S.out==='en'){const sub=window.speechSynthesis;
@@ -150,11 +155,20 @@ function say(t,first){t=t.trim();if(!t||voiceOff)return Promise.resolve();
  return Promise.resolve()}
 
 /* 답하기 */
+async function tapeReply(id,t0,text){show('thinking');let l;
+ try{await getLines();if(id!==run)return;l=await Lines.answer(text,alts);if(id!==run)return;Voice.log('고름',l.id,l.score.toFixed(2));
+  if(l.id==='_again'){S.missed=[...S.missed,text].slice(-300)}
+  const msg={role:'assistant',content:l.en,ko:l.ko},b=await Lines.clip(l);if(id!==run)return;if(l.id==='c_crisis')document.body.classList.add('cap');S.msgs.push(msg);save();draw();
+  await Voice.clip(b,tr=>{if(id!==run)return;msg.ms=performance.now()-t0;show('speaking');tr?TalkFace.track(tr):TalkFace.say(l.en,+S.rate);save()},+S.rate)}
+ catch(e){if(id!==run)return;run++;if(e?.code==='stopped'){rest();return}
+  if(l)document.body.classList.add('cap');Voice.log('녹음 대답 실패',e?.code||e?.message);rest(e?.code==='no_gesture'?'화면을 한 번 눌러 주세요. 그래야 목소리가 나옵니다.':l?'소리를 내지 못했습니다. 다시 말해 주세요.':'미도리의 말을 받지 못했습니다. 인터넷 연결을 확인하고 다시 말해 주세요.');return}
+ if(id!==run)return;run++;if(live&&!busy())listen();else show('idle')}
 function prompt(){let m=S.msgs.slice(-24).map(({role,content,ko})=>({role,content:ko?content+' || '+ko:content}));while(m[0]?.role!=='user')m.shift();const other=[...new Set(alts)].filter(x=>x&&x!==m.at(-1).content).slice(0,6);if(other.length)m.at(-1).content+='\n[음성 인식의 다른 후보: '+other.join(' / ')+']';m[0]={role:'user',content:'[지침] '+ME+WORLD+WHO[S.who].p+RULE+SAY[S.out]+'\n\n[상대의 말] '+m[0].content};return m}
 async function reply(text,spoken){
  const id=++run,t0=spoken?lastWord:performance.now();ctl?.abort();hush();quiet();if(!spoken)alts=[];
  if(S.msgs.at(-1)?.role==='user')S.msgs.at(-1).content+='\n'+text;else S.msgs.push({role:'user',content:text});
  save();draw();
+ if(taped())return tapeReply(id,t0,text);
  if(!sample){rest('미도리의 답변이 아직 연결되지 않았습니다.');return}
  show('thinking');const c=ctl=new AbortController();
  let whole='',cut=0,talk=[],lines=[],ms=0,msg=null,fail=null;
@@ -185,10 +199,11 @@ $('full').hidden=!canFull;$('full').onclick=()=>isFull()?(document.exitFullscree
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>$('full').textContent=isFull()?'작게 보기':'전체 화면');
 $('cv').onclick=()=>{Voice.unlock();if(state!=='listening')listen();if(canFull&&!asked&&!isFull())full()};   // 쉬고 있으면 시작, 말하는 중이면 끊고 듣기
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,()=>Voice.unlock(),true);   // 휴대폰은 손을 뗄 때 소리가 허용된다
-$('logs').onclick=async()=>{const t=navigator.userAgent+'\n원래 목소리 '+(Voice.ready?'준비됨':'준비 안 됨')+(Voice.slow?', 느려서 바꿈':'')+(bad?', 실패 '+bad:'')+'\n'+Voice.LOG.join('\n');try{await navigator.clipboard.writeText(t);$('told').textContent='복사했습니다. 대화창에 붙여 넣어 주세요.'}catch{$('told').textContent=t}};
+$('logs').onclick=async()=>{const t=navigator.userAgent+'\n대답 방식 '+S.mind+', 녹음 '+(Lines.ready?'준비됨':'준비 안 됨')+(Lines.all?', 모두 받음':'')+'\n원래 목소리 '+(Voice.ready?'준비됨':'준비 안 됨')+(Voice.slow?', 느려서 바꿈':'')+(bad?', 실패 '+bad:'')+'\n'+Voice.LOG.join('\n');try{await navigator.clipboard.writeText(t);$('told').textContent='복사했습니다. 대화창에 붙여 넣어 주세요.'}catch{$('told').textContent=t}};
 /* 소리 시험: ① 녹음된 미도리 → 스피커 ② 새로 만든 목소리 → 걸린 시간 */
 $('test').onclick=async()=>{const o=$('told');halt();const say=t=>o.textContent=t;
  try{say('녹음된 목소리를 틀고 있어요. 들리나요?');await Voice.clip('hello.mp3',tr=>TalkFace.track(tr));TalkFace.hush()}catch(e){say('녹음 재생 실패: '+(e?.code||e?.message)+' / 소리 상태 '+Voice.state);return}
+ if(taped()){say('소리가 잘 나옵니다. '+(Lines.ready?'녹음된 대답 '+Lines.count+'개가 준비됐습니다.':bad?'하지만 대답을 받지 못했습니다: '+bad:'대답은 아직 받는 중입니다.'));return}
  if(!Voice.ready){say('녹음 재생은 됐습니다. 원래 목소리는 '+(bad?'불러오지 못했습니다: '+bad:'아직 받는 중입니다. 잠시 뒤 다시 눌러 주세요.'));return}
  say('새 목소리를 만드는 중이에요.');const a=performance.now();let b=0;
  try{await Voice.say('Hey. Can you hear me?',1,tr=>{b=b||performance.now()-a;TalkFace.track(tr)});TalkFace.hush();say('둘 다 재생했습니다. 새 목소리를 만드는 데 '+(b/1000).toFixed(1)+'초 걸렸습니다.')}catch(e){say('새 목소리 실패: '+(e?.code||e?.message))}};
@@ -199,15 +214,16 @@ let sure=0;$('fresh').onclick=()=>{if(S.msgs.length&&!sure){$('fresh').textConte
 let was=false;$('open').onclick=()=>{was=live;halt();$('set').showModal()};$('close').onclick=()=>$('set').close();for(const d of['set','past'])$(d).onclose=()=>{if(was&&state==='idle'){live=true;listen()}was=false};
 const caps=()=>{document.body.classList.toggle('cap',S.cap);$('cap').textContent=S.cap?'자막 끄기':'자막 켜기';$('cap').setAttribute('aria-pressed',S.cap)};$('cap').onclick=()=>{S.cap=!S.cap;save();caps()};caps();
 $('hist').onclick=()=>{was=live;halt();$('past').showModal();$('log').scrollTop=1e6};$('shut').onclick=()=>$('past').close();
-for(const k of['who','out','ear','voice','fit','gap','rate','engine']){$(k).value=S[k];$(k).onchange=()=>{S[k]=$(k).value;save();if(k==='voice'||k==='out')prep();if(k==='fit')location.reload()}}
+$('miss').onclick=async()=>{const t=S.missed.join('\n');if(!t){$('miss').textContent='아직 없습니다'}else try{await navigator.clipboard.writeText(t);$('miss').textContent=S.missed.length+'개 복사했습니다'}catch{$('told').textContent=t}setTimeout(()=>$('miss').textContent='못 알아들은 말 복사',2500)};
+for(const k of['mind','who','out','ear','voice','fit','gap','rate','engine']){$(k).value=S[k];$(k).onchange=()=>{S[k]=$(k).value;save();if(k==='mind')document.body.dataset.mind=S.mind;if(k==='voice'||k==='out'||k==='mind')prep();if(k==='fit')location.reload()}}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.msgs.map(m=>(m.role==='user'?'나: ':'미도리: ')+m.content+(m.ko?' ('+m.ko+')':'')).join('\n'));$('copy').textContent='복사했습니다'}catch{$('copy').textContent='복사하지 못했습니다'}setTimeout(()=>$('copy').textContent='대화 복사',2000)};
 let back=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(live){back=engine()==='speech';halt()}}else if(back){back=false;if(state==='idle')listen(true)}});
 draw();
 TalkFace.start($('cv'),S.fit).then(()=>$('load').remove()).catch(e=>{console.warn(e);$('load').textContent='미도리를 불러오지 못했습니다. 새로고침해 주세요.'});
-if(window.claude)prep();   // 답변이 연결된 곳에서만 목소리 모델을 받는다
+document.body.dataset.mind=S.mind;if(taped()||window.claude)prep();   // 답변이 연결된 곳에서만 목소리 모델을 받는다
 
 const use=n=>Promise.resolve(window.claude?.use(n)).catch(()=>null);
-use('sample').then(x=>{sample=x;if(x&&S.ok&&state==='idle'&&engine()==='speech'&&!document.hidden)listen(true);if(!x&&!window.claude)noteT=1,$('hint').textContent='여기서는 미도리가 아직 대답하지 못합니다. 답변 서버 연결이 필요합니다.'});
+use('sample').then(x=>{sample=x;if((x||taped())&&S.ok&&state==='idle'&&engine()==='speech'&&!document.hidden)listen(true);if(!x&&!window.claude&&!taped())noteT=1,$('hint').textContent='여기서는 미도리가 아직 대답하지 못합니다. 답변 서버 연결이 필요합니다.'});
 use('dictation').then(d=>{if(!d)return;dict=d;
  d.onPartial(({text})=>{if(state==='listening'){partial=text;if(text)words()}});
  d.onFinal(({text})=>{if(state==='listening'||state==='thinking'){heard+=text;partial='';if(state==='listening')words()}});
