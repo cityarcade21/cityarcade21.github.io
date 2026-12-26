@@ -14,21 +14,21 @@ await p.goto('https://cityarcade21.com/?city=manhattan&hour=15&date=2026-07-01&c
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
 await p.waitForFunction(()=>window.__TA&&window.__TA.ENV.hs!==undefined,null,{timeout:90000}).catch(()=>console.log('낮밤 적용 안 됨'));await p.waitForTimeout(2500);   // 낮 15시 하늘이 적용될 때까지 기다림
 await p.addScriptTag({path:__dirname+'/../characters/mouth.js'});
-await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
+await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   // 도시는 숨기고(빛은 그대로) 3D 분식집을 원점에 세움. 단위: 미터(분식집 무대는 0.1m 단위로 짜서 0.1배)
   for(const o of sc.children)if(!o.isLight)o.visible=false;if(wk.P)wk.P.root.traverse(o=>o.visible=false);
-  sc.background=new T.Color(0xf6ead6);sc.fog=null;
+  sc.background=new T.Color(0xf6ead6).multiplyScalar(STG);sc.fog=null;
   const G0=new T.Group();G0.scale.setScalar(.1);sc.add(G0);
-  const M=(c,o={})=>new T.MeshLambertMaterial({color:c,...o}),add=m=>{G0.add(m);return m};
+  const M=(c,o={})=>{const m=new T.MeshLambertMaterial({color:c,...o});m.color.multiplyScalar(STG);return m},add=m=>{G0.add(m);return m};
   const B=(w,h,d,c,x,y,z,ry=0)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),typeof c==='number'?M(c):c);m.position.set(x,y,z);m.rotation.y=ry;return add(m)};
   const Cy=(r1,r2,h,c,x,y,z,s=16)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,s),typeof c==='number'?M(c):c);m.position.set(x,y,z);return add(m)};
   const Sp=(r,c,x,y,z)=>{const m=new T.Mesh(new T.SphereGeometry(r,16,12),typeof c==='number'?M(c):c);m.position.set(x,y,z);return add(m)};
   let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const vt=(txt,cw,ch,fs,col,cx,cy,cz,Wd,dep)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.fillStyle='#fff';g.font='900 '+fs+'px KR';g.textAlign='center';g.textBaseline='middle';txt.split('|').forEach((t,i,a)=>g.fillText(t,cw/2,ch/2+(i-(a.length-1)/2)*fs*1.2));const d=g.getImageData(0,0,cw,ch).data,px=Wd/cw,pts=[];for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(d[(y*cw+x)*4+3]>110)pts.push([x,y]);const im=new T.InstancedMesh(new T.BoxGeometry(px*1.02,px*1.02,dep),M(col),pts.length),o=new T.Object3D();pts.forEach(([x,y],i)=>{o.position.set(cx+(x-cw/2)*px,cy-(y-ch/2)*px,cz+dep/2);o.updateMatrix();im.setMatrixAt(i,o.matrix)});add(im)};
   const stool=(x,z,h)=>{Cy(1.8,1.8,.6,0xf29bb5,x,h-.3,z,20);Cy(.25,.35,h-.6,0xcccccc,x,(h-.6)/2,z,8)};
-  for(let i=-6;i<6;i++)for(let j=-3;j<15;j++)B(6.9,.3,6.9,(i+j)&1?0xf2ece2:0xdcd2c2,i*7+3.5,.15,j*7-10);
-  B(90,42,1,0xfff3e0,0,21,-16.5);B(1,42,120,0xf6e6cc,-43,21,40);B(1,42,120,0xf6e6cc,43,21,40);B(90,1,120,0xeee2cc,0,38,40);B(90,42,1,0xf6e6cc,0,21,98);
+  for(let i=-6;i<6;i++)for(let j=-3;j<15;j++)B(6.9,.3,6.9,(i+j)&1?0xc4bcae:0xaea596,i*7+3.5,.15,j*7-10);
+  B(90,42,1,0xfff3e0,0,21,-16.5);B(1,42,120,0xf6e6cc,-43,21,40);B(1,42,120,0xa89c8a,43,21,40);B(90,1,120,0xeee2cc,0,38,40);B(90,42,1,0xf6e6cc,0,21,98);
   for(let i=-4;i<=12;i++)B(88,.6,.8,0xa57b4f,0,37.3,i*8);B(90,1.6,1.2,0x9a6a40,0,.8,-15.9);B(1.2,1.6,120,0x9a6a40,-42.4,.8,40);B(1.2,1.6,120,0x9a6a40,42.4,.8,40);
   B(34,5.4,1.6,0xd23a2a,0,24,-15.2);B(35,6.2,1,0x7a1a14,0,24,-15.9);vt('떡볶이 · 김밥',600,90,70,0xfff2c8,0,24,-14.4,32,.7);
   B(10,12.5,.8,0x6b4a2a,-24,15,-15.9);B(9,11.5,1,0x2d2d2d,-24,15,-15.6);vt('메뉴|떡볶이 4|김밥 3|어묵 2|라면 4',120,140,19,0xffe9a8,-24,15,-15.1,8.4,.35);
@@ -44,7 +44,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
   for(const x of [-14,0,14]){Cy(.1,.1,6,0x333333,x,34,2,6);const sh=new T.Mesh(new T.ConeGeometry(2.4,2.2,20,1,true),M(0x2f5d50,{side:T.DoubleSide}));sh.position.set(x,30.2,2);add(sh);Sp(.9,M(0xfff2c0,{emissive:0xffd77a}),x,29.4,2)}
   // 손님 쪽 작은 탁자 두 개
   for(const x of [-32,32]){Cy(4,4,.5,0xf4efe6,x,7.5,20,24);Cy(.4,.6,7.5,0x555566,x,3.75,20,8)}
-  const amb=new T.AmbientLight(0xffffff,.05),dl=new T.DirectionalLight(0xfff2dc,.25);dl.position.set(-6,10,8);sc.add(amb,dl,dl.target);
+  const amb=new T.AmbientLight(0xffffff,.05),dl=new T.DirectionalLight(0xfff2dc,.25);dl.position.set(-6,10,8);sc.add(amb,dl,dl.target);sc.traverse(o=>{if(o.isLight)o.intensity*=LUM});   // 밝기(2026-12-26 사용자 '조명이 너무 세다'): LUM=빛 세기 배수, STG=무대 색 배수(render5d.js와 같음)
   const WS=['b','p','n','k','r','d','s'];   // 2026-12-26 사용자: 오크·잭은 뺌
   const CH={k:'kay',s:'ember',b:'bess',j:'jack',o:'oak',p:'pixie',r:'blackred',n:'navis',d:'deepdark'},FIT={k:'tee',s:'coat',b:'dress',j:'suit_01'};
   // 자리[x,z,몸 방향 도(0=카메라 쪽 +z)]
@@ -86,7 +86,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     cam.fov=fv;cam.updateProjectionMatrix();cam.position.set(lp[0]+(cp0[0]-lp[0])*push,cp0[1],lp[2]+(cp0[2]-lp[2])*push);cam.lookAt(...lp);cam.updateMatrixWorld();
     const spk=cur.who;
     WS.forEach((w,i)=>{const c=C[w];c.root.visible=vis.includes(w);if(!c.root.visible)return;for(const n in c.base)c.K.B[n].quaternion.copy(c.base[n]);
-      const ph=i*1.37,sp=speaking(w);for(const [bn,dg] of ARM[w]||[])c.rot(bn,[1,0,0],dg,1);
+      const ph=i*1.37,sp=speaking(w);for(const [bn,dg] of (cur.cam==='close_p'?[]:ARM[w]||[]))c.rot(bn,[1,0,0],dg,1);
       c.rot('spine_02',[1,0,0],1.2*Math.sin(t*1.75+ph),1);c.rot('pelvis',[0,0,1],.8*Math.sin(t*.45+ph),0);
       // 고개: 말하는 사람은 카메라 쪽, 듣는 사람은 말하는 사람 쪽(사람마다 반응이 조금씩 늦음)
       let target=null;if(sp)target=cam.position.clone();else if(spk&&spk!==w&&t>cur.t+.2+.8*R(i,cur.n))target=C[spk].hp0.clone();
@@ -125,7 +125,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H])=>{const T=THREE,sc=window.__scene,{QS,
     if(t>tl.end-1.2){g.fillStyle=`rgba(0,0,0,${sm(tl.end-1.2,tl.end,t)})`;g.fillRect(0,0,W,H)}
     return cv.toDataURL('image/jpeg',.9)};
   window.__dbg={merr:window.__merr,mo:Object.fromEntries(WS.map(w=>[w,!!C[w].mo]))};
-},[POSE,tl,SCR,W,H]);
+},[POSE,tl,SCR,W,H,+(process.env.LUM||.8),+(process.env.STG||.85)]);
 
 if(process.env.DBG){console.log(JSON.stringify(await p.evaluate(()=>window.__dbg)),errs.slice(0,3));await b.close();process.exit(0)}
 if(process.env.STILLS){for(const t of process.env.STILLS.split(',').map(Number)){let d;for(let u=t-1.2;u<=t+1e-6;u+=.1)d=await p.evaluate(t=>window.__frame(t),u);fs.writeFileSync(OUT+'_'+t.toFixed(1)+'.jpg',Buffer.from(d.split(',')[1],'base64'))}console.log(errs.slice(0,3));await b.close();process.exit(0)}
