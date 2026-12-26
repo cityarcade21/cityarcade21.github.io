@@ -123,7 +123,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const T=THREE,sc=window.__sc
     if(t>tl.end-1.2){g.fillStyle=`rgba(0,0,0,${sm(tl.end-1.2,tl.end,t)})`;g.fillRect(0,0,W,H)}
     return cv.toDataURL('image/jpeg',.9)};
   window.__dbg={merr:window.__merr,mo:Object.fromEntries(WS.map(w=>[w,!!C[w].mo]))};
-},[POSE,tl,SCR,W,H,+(process.env.LUM||1),+(process.env.STG||1)]);
+},[POSE,tl,SCR,W,H,+(process.env.LUM||.8),+(process.env.STG||.85)]);
 
 if(process.env.DBG){console.log(JSON.stringify(await p.evaluate(()=>window.__dbg)),errs.slice(0,3));await b.close();process.exit(0)}
 if(process.env.STILLS){for(const t of process.env.STILLS.split(',').map(Number)){let d;for(let u=t-1.2;u<=t+1e-6;u+=.1)d=await p.evaluate(t=>window.__frame(t),u);fs.writeFileSync(OUT+'_'+t.toFixed(1)+'.jpg',Buffer.from(d.split(',')[1],'base64'))}console.log(errs.slice(0,3));await b.close();process.exit(0)}
