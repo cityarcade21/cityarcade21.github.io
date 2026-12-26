@@ -2072,6 +2072,7 @@
 - 2026-12-26 유진9: 카지노 유진에 초록 CHICAGO 맨투맨(chars/eugene/sweat_game.json·sweat_01.jpg, casino/kay.js 파일 이름 eugene→sweat, kay.js?v=40). 카지노에만, 시험 서버에서 오류 0·옷 보임 확인. 배포 요청은 아직
 - 배포 0.673: claude/friendly-pascal-1z1eid 3db2e03 (카지노 유진 초록 CHICAGO 맨투맨). dance_check 문제 없음, 시험 서버에서 옷 파일 200·오류 0
 - 배포 0.674 (유진9 직접 배포, 사용자 "유진은 카지노 손님으로 변경하고 직접배포"): 카지노 유진을 손님으로만(GUEST_ONLY에 eugene, FIXED에서 vbj 뺌 — VIP 블랙잭 딜러는 다시 무작위). 시험 서버 4번 열어 손님 유진·오류 0, ?special=eugene에서 맨투맨 보임
+- 배포 0.675: 메이 머리 무작위에서 헝클 올림머리(up2) 뺌, 긴 머리·포니테일만(uni.js?v=4). claude/cool-cray-tt6nl8 63dcb34 중 머리 변경만, 레이스 속옷·카지노 맨몸 무작위는 올리지 않음
 - 2026-12-26 메이11: 메이 헝클 올림머리(up2)를 당분간 무작위에서 뺌(사용자 "2,4번 당분간 안 나오게", 쪽머리 up1은 이미 빠져 있음). 이제 긴 머리·포니테일만 나옴(Room1009·카지노 chars/mayparker/uni.js?v=4, 댄스 dance/index.html mayHair). 파일은 ?mayhair=up2 시험용으로 남김. 되돌리려면 두 곳 목록에 다시 넣음
 - 2026-12-26 메이11: 메이 회색 레이스 속옷(사용자 사진 참고, 후보 B = 자료실 2805+2806 CC0) 모양·그림 만듦 — chars/mayparker/outfits/lace.json + uni/lace_top.png·lace_bot.png. 가장자리 물결(스캘럽)을 투명으로 오려 냄(mesh cut:true, 지금은 옷 보기 view.html만 지원). 다시 만들기 bash tools/may_lace_fit.sh(그림은 tools/may_lace.py). 게임에는 아직 연결 안 함(사용자 확인 기다림). 검은 단발 머리 후보 bobA~D도 선택 기다림(사용자 "머리 패스")
 - 2026-12-26 메이11: 메이 레이스 속옷을 사진에 더 가깝게 — 시스루(그물 구멍 반투명, 가장자리에서 1.1cm 넘는 안쪽·가랑이는 안감처럼 덜 비침. mesh sheer:true, 살을 숨기지 않음 HEMR 99), 회색 톤 낮춤, 물결 작게(1.25cm), 끈을 납작한 띠로 넓힘(어깨 1cm·등 1.2cm·팬티 옆 0.7cm, may_lace_fit.sh). sheer는 아직 옷 보기 view.html만 지원 — 게임에 넣을 때 room1009·casino/kay.js·dance/dance.js·chars/idle.js 재질에도 넣을 것. 남은 흠: 꼭지 자리 울퉁불퉁, 가랑이 아래 뭉침
