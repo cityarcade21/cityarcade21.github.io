@@ -73,12 +73,14 @@ def build(x):
     if len(P)>N0:DB=np.vstack([DB,(DB[PA]+DB[PB])/2])
     if q.get('sm'):   # 조절값이 옮긴 양을 온몸에서 이웃끼리 고르게(센 조절값이 만드는 꺼진 자국·각 없애기, 원래 몸 굴곡은 그대로). 목 위는 다시 한 덩어리로
         DB=lap(DB,int(q['sm']));m=sm((P[:,1]-nb)/(ny-nb))*(abs(P[:,0])<1.3);DB=DB*(1-m[:,None])+Dn*m[:,None]
+    if q.get('shkeep'):   # 어깨 관절 둘레는 조절값을 덜 먹임(어깨·위팔 윗부분 살이 얇아져 팔을 들면 어깨가 가늘게 조여 보이는 것 막기). shkeep = [반경, 세기 0~1]
+        r=np.min([np.linalg.norm(P-np.array(bn[n]['head']),axis=1) for n in('upperarm_l','upperarm_r')],axis=0);DB=DB*(1-q['shkeep'][1]*sm(1.25*(1-r/q['shkeep'][0])))[:,None]
     N=json.loads(json.dumps(d)) if x is None else {**d,'meshes':[dict(z) for z in d['meshes']],'bones':[dict(z) for z in d['bones']]}
-    J={}
+    J={};SK=(lambda h:1-q['shkeep'][1]*float(sm(1.25*(1-min(np.linalg.norm(h-np.array(bn[n]['head'])) for n in('upperarm_l','upperarm_r'))/q['shkeep'][0])))) if q.get('shkeep') else (lambda h:1)   # 뼈도 살과 같은 만큼만 옮김
     for z in N['bones']:
         for t in('head','tail'):
             c=R[z['name']][t];h=np.array(z[t],float);up=z['name']=='head' or (z['name']=='neck_01' and t=='tail')
-            J[z['name'],t]=h+(Dn if up else D[sorted(G[c['cube_name']])].mean(0) if c.get('strategy')=='CUBE' else D[c['vertex_index']] if c.get('strategy')=='VERTEX' else D[c['vertex_indices']].mean(0) if 'vertex_indices' in c else 1/0) if z['name']!='Root' else h
+            J[z['name'],t]=h+SK(h)*(Dn if up else D[sorted(G[c['cube_name']])].mean(0) if c.get('strategy')=='CUBE' else D[c['vertex_index']] if c.get('strategy')=='VERTEX' else D[c['vertex_indices']].mean(0) if 'vertex_indices' in c else 1/0) if z['name']!='Root' else h
     X={z['name']:np.array(z['pos'],float).reshape(-1,3)+(DB if z['name']=='body' else Dn) for z in N['meshes']}
     for _ in range(int(q.get('psm',0))):   # 몸통(골반·허리·가슴 뼈에 붙은 살)만 모양 자체를 고르게: 줄였다 늘렸다를 번갈아 부피는 지킴
         for lam in(.5,-.53):X['body']=X['body']+lam*TW[:,None]*(lap(X['body'],1,1)-X['body'])
