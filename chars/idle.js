@@ -73,7 +73,7 @@ function load(id){const W=WHO[id],dir='chars/'+id+'/';
       g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
       const hair=m.name==='hair',ds=!!m.alpha||['shorts','tee','suit'].includes(m.name),key=m.tex+(ds?'|2':'');let mat=MC[key];
       if(!mat){pend++;const t=L.load(dir+m.tex,done,undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;
-        mat=MC[key]=new T.MeshLambertMaterial({map:t,skinning:true,side:ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:0x262626,emissiveMap:t,morphTargets:!!m.mph})}
+        mat=MC[key]=new T.MeshLambertMaterial({map:t,skinning:true,side:ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?(m.sheer?.02:.35):0,depthWrite:!m.alpha||hair,emissive:0x262626,emissiveMap:t,morphTargets:!!m.mph})}
       M.G.push({g,mat,order:m.order||0})}
     done()})))}
 function build(M,W){const root=new T.Group(),B={},BD={},bones=[];
