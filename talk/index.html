@@ -127,14 +127,19 @@ async function finish(){
  reply(t,true)}
 
 /* 말하기 */
-function voiceStop(){firstSound=null;Voice.stop();if(tts?.active())tts.stop().catch(()=>{});if(!tts&&window.speechSynthesis)speechSynthesis.cancel()}
-function browserSay(t){return new Promise((ok,no)=>{const u=new SpeechSynthesisUtterance(t);u.lang=/[가-힣]/.test(t)?'ko-KR':'en-US';u.rate=+S.rate;u.onstart=()=>firstSound?.();u.onend=ok;u.onerror=()=>no({code:'stopped'});speechSynthesis.speak(u)})}
+function voiceStop(){firstSound=null;Voice.stop();if(tts?.active())tts.stop().catch(()=>{});if(window.speechSynthesis)speechSynthesis.cancel()}
+function browserSay(t){return new Promise((ok,no)=>{const u=new SpeechSynthesisUtterance(t),L=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));u.lang=/[가-힣]/.test(t)?'ko-KR':'en-US';
+ if(u.lang==='en-US'){const v=L.find(v=>/samantha|ava|allison|zira|jenny|aria|google us english|female/i.test(v.name)&&!/\bmale/i.test(v.name));if(v)u.voice=v}
+ u.rate=+S.rate;u.onstart=()=>firstSound?.();u.onend=ok;u.onerror=e=>no({code:e.error==='not-allowed'?'no_gesture':/interrupted|canceled/.test(e.error)?'stopped':'browser_voice'});speechSynthesis.speak(u);setTimeout(ok,5000+t.length*150)})}
 let ownBad=false,why='';const own=()=>S.voice==='midori'&&S.out==='en'&&!ownBad;
 let bad='';const prep=()=>{if(own()&&!Voice.ready)Voice.load(p=>{if(state==='idle'&&!live&&!noteT)$('hint').textContent=START+' · '+(p<1?'목소리를 받는 중 '+Math.round(p*100)+'%':'목소리를 준비하는 중')}).then(()=>{if(state==='idle')show('idle')}).catch(e=>{console.warn('voice',e);ownBad=true;bad=e?.message||'알 수 없음';})};
 function say(t,first){t=t.trim();if(!t||voiceOff)return Promise.resolve();
- if(own()&&(Voice.ready||!tts))return Voice.say(t,+S.rate,tr=>firstSound?.(tr),tts?8000:0).catch(e=>{if(e?.code)throw e;console.warn('voice',e);ownBad=true;why=e?.slow?'이 기기에서는 원래 목소리를 만드는 데 8초가 넘게 걸려 Claude 목소리로 말합니다.':'원래 목소리를 만들지 못해 Claude 목소리로 말합니다. ('+(e?.message||'알 수 없음')+')';return say(t,first)});
- if(own()&&!why)why='원래 목소리를 받는 동안은 Claude 목소리로 말합니다.';
- if(tts)return tts[first?'speak':'add'](t.slice(0,2000),{rate:+S.rate,...(S.voice&&{voice:S.voice==='midori'?'airy':S.voice}),...(S.out==='en'&&{language:'en'})});
+ /* 미도리 목소리일 때는 Claude 목소리를 쓰지 않는다: 쓰면 claude.ai가 "소리 내어 읽는 중" 표시를 띄운다(2026-12-27 사용자 "안 나오게"). 늦거나 준비 전이면 휴대폰에 든 영어 목소리로 */
+ if(S.voice==='midori'&&S.out==='en'){const sub=window.speechSynthesis;
+  if(own()&&(Voice.ready||!sub))return Voice.say(t,+S.rate,tr=>firstSound?.(tr),sub?10000:0).catch(e=>{if(e?.code||!sub)throw e;console.warn('voice',e);ownBad=true;why=e?.slow?'이 기기에서는 원래 목소리를 만드는 데 10초가 넘게 걸려 휴대폰 목소리로 말합니다.':'원래 목소리를 만들지 못해 휴대폰 목소리로 말합니다. ('+(e?.message||'알 수 없음')+')';return browserSay(t)});
+  if(own()&&!why)why='원래 목소리를 받는 동안은 휴대폰 목소리로 말합니다.';
+  return sub?browserSay(t):Promise.resolve()}
+ if(tts)return tts[first?'speak':'add'](t.slice(0,2000),{rate:+S.rate,...(S.voice&&{voice:S.voice}),...(S.out==='en'&&{language:'en'})});
  if(ttsReady&&window.speechSynthesis)return browserSay(t);
  return Promise.resolve()}
 

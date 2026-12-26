@@ -17,7 +17,11 @@ let W,ctx,loading,job=0,wait={},run=0,src=null,tail=Promise.resolve(),cut=null;
 const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};   // 아이폰: 무음 스위치가 켜져 있어도 들리게
 function unlock(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch(e){console.warn('audio',e)}}
 async function files(onp){const local=!!window.TALK_LOCAL_VOICE,v='voice/';let got=0;
- const get=async(u,big)=>{const r=await fetch(u);if(!r.ok)throw Error(r.status+' '+u.split('/').pop());if(!big||!r.body)return r.blob();const P=[],q=r.body.getReader();for(;;){const {done,value}=await q.read();if(done)break;P.push(value);got+=value.length;onp&&onp(Math.min(1,got/ALL))}return new Blob(P)};
+ /* 한 번 받은 파일은 이 브라우저에 저장해 다음에는 바로 쓴다 */
+ const db=await new Promise(k=>{try{const q=indexedDB.open('midori-voice',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>k(q.result);q.onerror=q.onblocked=()=>k(null)}catch{k(null)}});
+ const old=u=>new Promise(k=>{if(!db)return k(null);try{const q=db.transaction('f').objectStore('f').get(u);q.onsuccess=()=>k(q.result||null);q.onerror=()=>k(null)}catch{k(null)}});
+ const get=async(u,big)=>{const h=await old(u);if(h){if(big){got+=h.size;onp&&onp(Math.min(1,got/ALL))}return h}const b=await down(u,big);try{db&&db.transaction('f','readwrite').objectStore('f').put(b,u)}catch{}return b};
+ const down=async(u,big)=>{const r=await fetch(u);if(!r.ok)throw Error(r.status+' '+u.split('/').pop());if(!big||!r.body)return r.blob();const P=[],q=r.body.getReader();for(;;){const {done,value}=await q.read();if(done)break;P.push(value);got+=value.length;onp&&onp(Math.min(1,got/ALL))}return new Blob(P)};
  const O=CDN+'@huggingface/transformers@'+TV+'/dist/ort-wasm-simd-threaded.jsep';
  const N=['config.json','tokenizer.json','tokenizer_config.json','af_jessica.bin'];
  const [js,mjs,wasm,model,...rest]=await Promise.all([get(local?v+'kokoro.web.js':CDN+'kokoro-js@1.2.1/dist/kokoro.web.js'),get(local?v+'ort.mjs':O+'.mjs'),get(local?v+'ort.wasm':O+'.wasm'),
