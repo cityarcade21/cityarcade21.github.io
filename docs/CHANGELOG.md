@@ -2101,3 +2101,15 @@
 - 2026-12-27 미진6: 댄스 미진에 그레이 레이스 속옷(GRAY LACE) 더함, 그레이는 테두리·끈까지 그레이로, 크롭티를 소매까지 더 붙게. 배포 요청 안 함
 - 2026-12-27 미진6: 미진 크롭티 소매 끝·밑단에 살이 점처럼 비치던 것 고침(살짝 띄움). 케이와 팔 든 자세 비교·앉는 자세·카지노 안 확인. 배포 요청 안 함
 - 페이블38(12-27): 댄스 미진 팔 올린 자세 — 쇄골 올림을 미진만 [-30,.65,52]로(dance.js ACLC → K.acl, hips.js·moves.js가 읽음, 다른 인물은 기본값 그대로). 사용자 C 고름. dance_check 문제 없음. 배포 요청 전
+- 2026-12-26 카지노 휴대폰 3인칭 블랙잭·바카라 카메라를 덜 내려다보게(사용자 "지금과 1 중간"): 값은 casino/index.html BJC
+- 배포 0.678: claude/sweet-shannon-x2s4oj f1d064f (카지노 휴대폰 3인칭 블랙잭·바카라 카메라를 덜 내려다보게). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
+- 2026-12-27 배포 세션을 시티배포5에서 시티배포6(session_01CejgdCMZc1JP4SjLnQ3bbQ)으로 바꿈(CLAUDE.md·decisions.md·room1009.md·HANDOFF.md). 게임 변경 없음
+- 2026-12-21 댄스: 녹음 곡 비율을 곡 수에 맞춰 자동으로(합성 50%, 녹음 50%를 곡 수대로 나눔, FSONGS에 넣기만 하면 됨)
+- 2026-12-26 댄스: 녹음 곡 5개 추가(GROOVE STRUT·II 92, RHODES RHYTHM·II 92, ARCADE RACER 112 BPM, dance/music/), 소리 세기를 FLASHBURN에 맞춤. 곡 비율 녹음 곡 70%(7곡 같은 확률)·합성 곡 30%, 바로 앞과 같은 묶음(f) 안 나옴, 다음 녹음 곡 하나만 미리 받음(nextF, 휴대폰 메모리), 못 받아 대신한 횟수(owe)는 다음에 채움
+- 배포 0.679: pensive-ptolemy-3untrg 9dbe4b4d (댄스 녹음 곡 5개 추가, 녹음 70%·합성 30%, 다음 녹음 곡 하나만 미리 받기)
+- 2026-12-27 카지노 입장 화면: 문 앞에 미도리가 빨간 의자에 앉아 하트 A 카드를 두 팔로 껴안고 기다림(사용자 시안 A, 정지 그림 casino/door_midori.webp, 자리는 casino/index.html #ttl .mid)
+- 배포 0.680: claude/sweet-shannon-x2s4oj 225ad257 (카지노 입장 화면 문 앞 미도리). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
+- 2026-12-27 카지노 휴대폰 3인칭 블랙잭(3인칭만): 양옆 손님 카드를 의자 아래 바닥 높이로(사용자 시안 C, 높이는 casino/index.html GCY, 시험 ?gcy=), 딜러 카드·점수를 가운데 딜러 머리 위로(body:not(.fp) #table #dLbl·#dHand). 1인칭은 그대로
+- 2026-12-27 카지노: 케이가 사람(딜러·손님·바텐더·VIP)을 뚫고 지나가지 않고 사물처럼 막힘(사용자 요청, casino/index.html moveKay의 PBODY 반지름)
+- 배포 0.681: claude/sweet-shannon-x2s4oj d40e751f (카지노 휴대폰 3인칭 블랙잭 손님 카드 높이·딜러 카드 가운데, 케이가 사람 몸에 막힘). 사용자 "직접배포"로 카지노18 세션이 main에 바로 올림
+- 2026-12-27 스킬 antialgorithm(안티알고리즘) 설치: .claude/skills/antialgorithm, 원본 github.com/mankidev/antialgorithm 71e13cd(MIT). 그림·번역 README는 뺌
