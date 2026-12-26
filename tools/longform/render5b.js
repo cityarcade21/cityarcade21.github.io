@@ -73,7 +73,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
   const NAME={k:['케이','#3ad6a8'],s:['세리나','#ff4a4a'],b:['베스','#ff8ad8'],p:['픽시','#bfeaff'],r:['블랙레이','#ff7a3a'],n:['네이비스','#38e8ff'],d:['딥다크','#b98aff']};
   const CAMS={front:[[0,1.62,4.9],[0,1.25,.4],44],trio:[[0,1.62,3.4],[0,1.34,-.2],38],close_b:[[.15,1.6,1.95],[.05,1.5,.1],32],close_p:[[-1.1,1.5,2.0],[-1.2,1.36,.2],32],close_n:[[1.0,1.62,1.1],[1.15,1.54,-.8],32],
     side:[[2.9,1.65,3.0],[-1.7,1.3,.8],36],side2:[[-2.9,1.65,3.0],[1.6,1.3,.8],36],rear:[[-.6,1.95,-1.3],[1.7,1.2,1.1],50]};
-  if(V)Object.assign(CAMS,{front:[[0,1.6,6.0],[0,1.08,.5],58],trio:[[0,1.6,4.5],[0,1.12,0],50],close_b:[[.1,1.6,2.3],[0,1.42,.05],46],close_p:[[-.72,1.45,2.3],[-.8,1.24,.2],46],close_n:[[.7,1.62,1.95],[.82,1.45,-.35],46],
+  if(V)Object.assign(CAMS,{front:[[0,1.6,6.0],[0,1.08,.5],58],trio:[[0,1.6,4.5],[0,1.12,0],50],close_b:[[.1,1.6,2.3],[0,1.47,.05],46],close_p:[[-.72,1.45,2.3],[-.8,1.24,.2],46],close_n:[[.7,1.62,1.95],[.82,1.45,-.35],46],
     side:[[1.5,1.6,4.6],[-.75,1.12,.6],56],side2:[[-1.5,1.6,4.6],[.75,1.12,.6],56],rear:[[-.9,1.9,-1.35],[.7,1.1,1.2],62]});
   const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
   const wp=(w,bn)=>{const v=new T.Vector3();C[w].K.B[bn].getWorldPosition(v);return v};
@@ -113,9 +113,9 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
     if(C.p.K.dust)C.p.K.dust.visible=C.p.root.visible;
     r.render(sc,cam);g.drawImage(r.domElement,0,0,W,H);
     const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;const mw=g.measureText(txt).width;if(mw>W-140){sz=Math.floor(sz*(W-140)/mw);g.font=`900 ${sz}px KR`}g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
-    // 릴스 자막: 영어 위(흰색), 한국어 아래(노랑). 길면 두 줄로 나눔
+    // 릴스 자막(2026-12-27 사용자): 한국어 위(크게 흰색), 영어 아래(작게 노랑). 길면 두 줄로 나눔
     const wrap=(txt,sz,mw)=>{g.font=`900 ${sz}px KR`;if(g.measureText(txt).width<=mw)return [txt];const w=txt.split(' ');let b=null,bd=1e9;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),c=w.slice(i).join(' '),d=Math.max(g.measureText(a).width,g.measureText(c).width);if(d<bd){bd=d;b=[a,c]}}return b||[txt]};
-    const lines2=la=>{let y=H-458;for(const l of wrap(la.en,54,W-240)){stroke(l,W/2,y,54,'#ffffff',10);y+=64}y+=4;for(const l of wrap(la.ko,50,W-240)){stroke(l,W/2,y,50,'#fff200',10);y+=60}};
+    const lines2=la=>{let y=H-458;for(const l of wrap(la.ko,60,W-240)){stroke(l,W/2,y,60,'#ffffff',11);y+=70}y-=8;for(const l of wrap(la.en,42,W-240)){stroke(l,W/2,y,42,'#fff200',8);y+=50}};
     if(t<3){const a=sm(0,.4,t)*(1-sm(2.4,3,t));g.globalAlpha=a;stroke('공주님의 분식집',W/2,105,96,'#fff',14);stroke('베스 · 픽시 · 네이비스의 분식집 도전',W/2,162,38,'#ffd34a',9);g.globalAlpha=1}
     if(t>=3){g.font='700 30px KR';g.textAlign='left';g.fillStyle='rgba(0,0,0,.45)';const lab='공주님의 분식집';const wd=g.measureText(lab).width;const ly=V?230:0;g.fillRect(40,40+ly,wd+36,52);g.fillStyle='#fff';g.fillText(lab,58,77+ly)}
     const subs=L.filter(e=>t>=e.t-.05&&t<=e.t+e.d+.35);if(subs.length){const la=subs[subs.length-1];const [nm,col]=NAME[la.who];g.font='900 34px KR';const nw=g.measureText(nm).width;g.fillStyle=col;const sy=V?-300:0;g.fillRect(W/2-nw/2-18,H-262+sy,nw+36,48);g.fillStyle='#111';g.textAlign='center';g.fillText(nm,W/2,H-226+sy);
@@ -125,7 +125,7 @@ await p.evaluate(async([POSE,tl,SCR,W,H,LUM,STG])=>{const V=H>W;const T=THREE,sc
       const bodies=WS.filter(w=>C[w].root.visible).map(w=>{const a=wp(w,'head');a.y+=.16;a.project(cam);const b2=C[w].K.B.pelvis?wp(w,'pelvis'):C[w].root.position.clone().setY(C[w].hh*.55);b2.project(cam);if(a.z>1)return null;const ax=(a.x+1)/2*W,ay=(1-a.y)/2*H,bx=(b2.x+1)/2*W,by=(1-b2.y)/2*H;const hw=Math.max(60,Math.abs(by-ay)*.42);return [Math.min(ax,bx)-hw,Math.max(ax,bx)+hw,ay-20,by+40]}).filter(Boolean);
       {const q=[[-1.75,2.1],[1.75,2.1],[-1.75,2.72],[1.75,2.72]].map(([x,y])=>new T.Vector3(x,y,-1.45).project(cam));if(q.every(v=>v.z<1)){const xs=q.map(v=>(v.x+1)/2*W),ys=q.map(v=>(1-v.y)/2*H);bodies.push([Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)])}}
       g.font='900 84px KR';const cw=Math.min(g.measureText(cap).width,W-140)*1.15/2+20,ch=62;
-      const cand=V?[[W/2,400],[W*.3,400],[W*.7,400],[W/2,500],[W*.3,500],[W*.7,500]]:[[W/2,150],[W*.25,150],[W*.75,150],[W*.15,300],[W*.85,300],[W/2,300],[W*.15,470],[W*.85,470],[W/2,560]];let best=cand[0],bd=-1e9;
+      const cand=V?[[W/2,cur.cam.startsWith('close')?390:400]]:[[W/2,150],[W*.25,150],[W*.75,150],[W*.15,300],[W*.85,300],[W/2,300],[W*.15,470],[W*.85,470],[W/2,560]];let best=cand[0],bd=-1e9;
       for(const [c0x,cy] of cand){const cx=Math.min(Math.max(c0x,cw+30),W-cw-30);let d=1e9;for(const [x0,x1,y0,y1] of bodies){const ex=Math.max(x0-(cx+cw),(cx-cw)-x1),ey=Math.max(y0-(cy+ch),(cy-ch)-y1);d=Math.min(d,ex>0&&ey>0?Math.hypot(ex,ey):Math.max(ex,ey))}if(d>bd+1&&!(bd>=40&&d>=40)){bd=d;best=[cx,cy]}}
       g.save();g.translate(best[0],best[1]);g.rotate(-.04);g.scale(s,s);g.globalAlpha=1-sm(1.9,2.2,u2);stroke(cap,0,0,84,'#ff5fa8',14);g.restore()}
     if(t>tl.end-1.2){g.fillStyle=`rgba(0,0,0,${sm(tl.end-1.2,tl.end,t)})`;g.fillRect(0,0,W,H)}
