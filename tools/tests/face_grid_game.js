@@ -10,6 +10,7 @@ const ONLY=process.env.ONLY?process.env.ONLY.split(','):null;const LL=ONLY?L.fil
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const p=await b.newPage({viewport:{width:260,height:260},deviceScaleFactor:1});p.on('pageerror',e=>console.log('ERR',e.message));
  if(process.env.TEX)await p.route('**/chars/'+ID+'/body.jpg',r=>r.fulfill({body:fs.readFileSync(process.env.TEX),contentType:'image/jpeg'}));
+ if(process.env.TEXDIR)await p.route('**/chars/'+ID+'/*',r=>{const f=process.env.TEXDIR+'/'+r.request().url().split('/').pop().split('?')[0];return fs.existsSync(f)?r.fulfill({path:f}):r.continue()});   // TEXDIR: 단체사진 목록에 없는 인물(미진)을 유진 자리에 넣을 때 그 인물 그림 폴더
  await p.route('**/chars/'+ID+'/'+FILE,r=>r.fulfill({body:fs.readFileSync(MODEL),contentType:'application/json'}));
  await p.addInitScript(s=>{window.__scene=s},{title:'',nofloor:true,props:[],cam:{x:0,y:9,z:45,lx:0,ly:8,lz:0,fov:30},people:[{id:ID,x:0,z:0,yaw:0}]});
  await p.goto('http://127.0.0.1:8811/tools/characters/group_photo.html');await p.waitForFunction(()=>document.title!=='',null,{timeout:240000});
