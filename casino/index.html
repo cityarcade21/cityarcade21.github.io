@@ -555,23 +555,23 @@ const NOTCH_IN=1.05;const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;/
 // then "roles are random together with the old people") ----------
 // Each role picks evenly at random from its old person + the friends who have no role yet: dealer seats (bj·bac·hold: the table's old dealer), bartender (MIA),
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
-// CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
-// (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene','mijin'],GUEST_ONLY=['midori','mayparker','eugene','mijin'];/* mijin 미진(유진 동생): 손님으로만, (예전: 자기 대사·목소리 없이 보통 손님 것) 2026-12-25부터 자기 대사·목소리(2026-12-25 사용자 "카지노에 손님으로 투입") */// eugene 유진: 손님으로만(2026-12-18 유진5), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
-// midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
+// CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=hold:navis,bar:jack,vip:deepdark
+// 고정(FIXED, 2026-12-26 사용자): 블랙잭 딜러 미도리·바카라 딜러 오크·VIP 블랙잭 딜러 유진. 이 셋은 다른 역할·손님으로 안 나오고 ?cast=로도 안 바뀜
+// (old people: hold:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene','mijin'],GUEST_ONLY=['mayparker','mijin','ember','bess'];/* 세리나(ember)·베스는 손님으로만(2026-12-26 사용자 "세리나 베스는 손님으로만"). */const FIXED={bj:'midori',bac:'oak',vbj:'eugene'};/* mijin 미진(유진 동생): 손님으로만, (예전: 자기 대사·목소리 없이 보통 손님 것) 2026-12-25부터 자기 대사·목소리(2026-12-25 사용자 "카지노에 손님으로 투입") */// eugene 유진: VIP 블랙잭 딜러 고정(2026-12-26 사용자, 전에는 손님으로만), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
+// midori 미도리: 블랙잭 딜러 고정(2026-12-26 사용자)
 // oldking 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
 const NO_GUEST=['pixie'];// 픽시: 손님 자리에는 안 앉음(2026-12-20 사용자 "카지노손님에서 픽시제외"), 바텐더 자리는 그대로
-const VIP_OK=['deepdark','oak','navis','oldking'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
-const BJ_DEAL=['mayparker','midori'],DEAL_OK=['ember','bess','navis',...BJ_DEAL],DEAL_SL=['bj','bac','hold'];// 딜러 자리(블랙잭·바카라·홀덤)에는 세리나·베스·네이비스만(2026-12-15 사용자 요청), 남은 사람이 없을 때만 예전 딜러
-const CAST={guest:[],bj:null,bac:null,hold:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={},taken=new Set(),SL=['bj','bac','hold','bar','vip'];
+const VIP_OK=['deepdark','navis','oldking'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청, 오크는 2026-12-26 바카라 딜러 고정으로 빠짐)
+const DEAL_OK=['navis'],DEAL_SL=['hold'];// 홀덤 딜러: 네이비스(VIP로 뽑히지 않았을 때), 아니면 예전 딜러. 세리나·베스는 손님으로만(2026-12-26 사용자)
+const CAST={guest:[],bj:null,bac:null,hold:null,vbj:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={...FIXED},taken=new Set(Object.values(FIXED)),SL=['bj','bac','vbj','hold','bar','vip'];
  (Q.get('cast')||'').split(',').forEach(s=>{const[r,c]=s.split(':');if(!c)return;if(r==='guest'||r==='g'){if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}return}
   if(!SL.includes(r)||r in fix)return;if(r==='vip'&&!VIP_OK.includes(c))return;if(DEAL_SL.includes(r)&&!DEAL_OK.includes(c))return;if(CAST_IDS.includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
  (Q.get('special')||'').split(',').forEach(c=>{if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}});
- if(!('bj' in fix)){const f=BJ_DEAL.filter(c=>!taken.has(c));if(f.length){fix.bj=f[Math.random()*f.length|0];taken.add(fix.bj)}}   // 블랙잭 딜러: 메이·미도리 중 무작위, 남은 쪽은 손님(2026-12-19 카지노대사수정 사용자 "블랙잭딜러를 메이와 미도리가 랜덤으로 하고 손님일때도 있음")
  if(!('bar' in fix)){fix.bar='laura';taken.add('laura')}   // 로라: 음료 바텐더 전담, 일단 맨몸(2026-12-20 사용자 "일단 맨몸으로 카지노 음료바텐더 전담으로 캐스팅", docs/CASTING.md). 목소리 casino/voice/laura(바텐더 대사만). ?cast=bar:mia면 예전 MIA
  for(const r of SL)if(r in fix)CAST[r]=fix[r];
  if(!('vip' in fix)){const free=VIP_OK.filter(c=>!taken.has(c));if(free.length){CAST.vip=free[Math.random()*free.length|0];taken.add(CAST.vip)}fix.vip=CAST.vip}
- for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c)&&!BJ_DEAL.includes(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
+ for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
  for(const r of SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=CAST_IDS.filter(c=>!taken.has(c)&&!GUEST_ONLY.includes(c)),k=Math.random()*(free.length+1)|0;
   if(k<free.length){CAST[r]=free[k];taken.add(free[k])}}
  for(const c of CAST_IDS.filter(c=>!taken.has(c)&&!NO_GUEST.includes(c)).sort(()=>Math.random()-.5)){taken.add(c);CAST.guest.push(c)}window.__CAST=CAST}// 손님 자리(8)보다 많으면 뒤가 빠지므로 섞음(미도리 2026-12-17)
@@ -694,8 +694,8 @@ function seatBar(i,g){barSeats[i]=g;g.seat='bar'+i;const f=g.fig;f.visible=true;
 // 로비를 걷던 손님이 눈앞에서 사라져 의자에 나타나지 않게, 화면에 안 보이는 손님을 부름(any면 보이는 손님이라도)
 const _rv=new THREE.Vector3();function onScreen(f){return[.2,1,1.7].some(y=>{_rv.set(f.position.x,y,f.position.z).project(cam);return _rv.z<1&&Math.abs(_rv.x)<1.15&&Math.abs(_rv.y)<1.1})}
 function pickRoam(ok,any){const a=ok?roam.filter(ok):roam,h=a.filter(g=>!onScreen(g.fig)),c=h.length||!any?h:a;return c[Math.random()*c.length|0]}
-// 블랙잭 손님은 이 9명만(미도리는 같은 날 사용자 "미도리 추가", 딜러가 아닐 때. 2026-12-19 카지노대사수정 사용자 "블랙잭손님으로 올수있는인물 블랙레이, 세리나, 딥다크, 베스, 오크, 픽시, 유진, 네이비스 그외 손님이나 다른 캐릭터는 불가")
-const BJ_GUEST=['blackred','ember','deepdark','bess','oak','pixie','eugene','navis','midori'],bjOK=g=>BJ_GUEST.includes(g.ch);
+// 블랙잭 손님은 이 6명만(2026-12-19 카지노대사수정 사용자가 정한 명단에서, 2026-12-26 딜러로 고정된 미도리·오크·유진이 빠짐)
+const BJ_GUEST=['blackred','ember','deepdark','bess','pixie','navis'],bjOK=g=>BJ_GUEST.includes(g.ch);
 function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null).filter(g=>!roam.includes(g))}
 // first seating: 0-2 guests
 {const n=Math.random()<.5?1:2;let pool=GUESTS.filter(bjOK).sort(()=>Math.random()-.5);
@@ -745,7 +745,7 @@ const DANCERS=['ember','mayparker','midori','eugene'],DANCE_P=/[?&]dance=1/.test
 // 딜러 춤(2026-12-19 카지노10 사용자 선택 1 "딜러 메이도 카드를 돌리지 않을 때 가끔 춤"): 춤추는 4명이 딜러면 케이가 그 테이블에 앉아 있지 않을 때 15~40초마다 한 번
 function dealerDance(dt){for(const t of tables){const d=t.g.dealer;if(!d||!DANCERS.includes(d.ch)||!d.dance)continue;
  if(d.iH&&!d.dUp&&!d.dancing()){d.iH=0;d.rdY=d.rdBase}   // 뒤돌아 춘 골반춤이 끝나면 다시 앞으로
- if(tableOpen&&CUR.kind===d.kind){if(d.dancing()&&!d.rd)d.stopDance();d.dT=8+Math.random()*10;continue}
+ if(t.vip?vipMode==='comp':tableOpen&&CUR.kind===d.kind){if(d.dancing()&&!d.rd)d.stopDance();d.dT=8+Math.random()*10;continue}
  if(d.dT==null)d.dT=DANCE_P>=1?1:5+Math.random()*20;if(d.dancing()||d.iH||d.dUp||d.rise>0)continue;d.dT-=dt;if(d.dT<0){const hp=Math.random()<.5;if(hp){if(d.rdBase==null)d.rdBase=d.rotation.y;d.rdY=d.rdBase+Math.PI;d.iH=1}d.dance(hp?'hips':'shimmy',8+Math.random()*4);d.dT=15+Math.random()*25}}}   // 반은 어깨 털기, 반은 뒤돌아서 골반춤(일어서는 동안 돎). 2026-12-25 사용자 "골반춤과 반반", "골반춤은 뒤돌아서"
 // 길 막기(2026-12-19 카지노12 사용자 "손님이 케이 길을 막아서면 대사가 나오거나, 춤추는 사람이면 춤추기", "손님말고 캐릭터들만"): 로비에서 돌아다니는 캐릭터(g.ch 있음, 일반 손님 제외)가
 // 케이와 BLOCK_R 안으로 붙으면 케이 쪽을 보고 한마디(BLOCK_LINES, 말풍선 npcBub), DANCERS면 그 자리에서 춤. 손님마다 12~18초에 한 번
@@ -847,7 +847,7 @@ const vc=(lx,y,lz)=>{const p=VW(lx,lz);return[p.x,y,p.z]};
  VB(3.2,.45,1,sm,sx,.225,sz);VB(3.2,.9,.25,sm,sx,.75,sz-.5);for(const s of[-1,1])VB(.25,.65,1,sm,sx+s*1.6,.33,sz);VB(3.3,.06,1.04,goldM,sx,.03,sz);
  const ct=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,20),goldM);VP(ct,sx,.42,sz+1.5);scene.add(ct);
  const cl=new THREE.Mesh(new THREE.CylinderGeometry(.06,.12,.4,8),L(0x2a1a0c));VP(cl,sx,.2,sz+1.5);scene.add(cl)}
-table(VT.x,VT.z,'VIP BLACKJACK',true,null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
+table(VT.x,VT.z,'VIP BLACKJACK',true,{ch:CAST.vbj},[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
 // 2026-12-15: the VIP may be the friend picked for it this visit (CAST.vip, vip.js CAST_VIPS, a kay.js model; stays all visit), else an old VIP as before
 Object.values(CAST_VIPS).forEach(v=>v.cast=1);
 let VIP=CAST.vip?CAST_VIPS[CAST.vip]:(CAST.vipOld&&VIPS.find(v=>v.id===CAST.vipOld))||VIPS[Math.random()*VIPS.length|0],vipWasIn=false;let vipF;if(CAST.vip){vipF=makeKay(scene,{ch:CAST.vip});FIGS.push(vipF)}else{vipF=figure(VIP.file,VIP.sex);vipF.ready.then(()=>vipTint(vipF.model,VIP.skin))}
