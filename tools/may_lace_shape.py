@@ -16,6 +16,11 @@ BFA=BF;BF=BF[TOR[BF].all(1)]
 n_=6;bw=np.array([((a+.33)/n_,(c+.33)/n_,1-(a+.33)/n_-(c+.33)/n_) for a in range(n_) for c in range(n_-a)])
 QA=np.einsum('kj,fjd->fkd',bw[::3],BP[BFA]).reshape(-1,3)   # 팔·어깨까지 넣은 몸 겉 점(어깨끈 길 찾기)
 Q=np.einsum('kj,fjd->fkd',bw,BP[BF]).reshape(-1,3);fn=np.cross(BP[BF[:,1]]-BP[BF[:,0]],BP[BF[:,2]]-BP[BF[:,0]]);fn/=np.linalg.norm(fn,axis=1,keepdims=True)+1e-12;QN=np.repeat(fn,len(bw),0);qt=cKDTree(Q)
+fnA=np.cross(BP[BFA[:,1]]-BP[BFA[:,0]],BP[BFA[:,2]]-BP[BFA[:,0]]);fnA/=np.linalg.norm(fnA,axis=1,keepdims=True)+1e-12;QNA=np.repeat(fnA,len(bw[::3]),0);qta=cKDTree(QA)
+def clearA(P,mn):   # 팔·어깨까지 넣은 몸에서 mn 이상 띄움(어깨끈 가장자리)
+    for _ in range(2):
+        dd,jj=qta.query(P);h=((P-QA[jj])*QNA[jj]).sum(1);s=(h<mn)&(dd<.5);P[s]+=(mn-h[s])[:,None]*QNA[jj[s]]
+    return P
 def clear(P,mn,mx=None):   # 살에서 mn 이상(mx 이하) 띄움
     for _ in range(3):
         dd,jj=qt.query(P);h=((P-Q[jj])*QN[jj]).sum(1);s=(h<mn)&(dd<.8);P[s]+=(mn-h[s])[:,None]*QN[jj[s]]
@@ -52,10 +57,12 @@ def smooth(P,F,it=14,lam=.5):   # 자리로 붙인 점끼리 고르게. 가장�
             if q:Nw[i]=(1-lam)*W[i]+lam*W[q].mean(0)
         W=Nw
     return W[w]
-def wts(P,K):   # 가까운 살 점의 뼈 무게(K개)
-    j=TI[bt.query(P)[1]];si=BSI[j];sw=BSW[j]
-    if si.shape[1]<K:si=np.pad(si,((0,0),(0,K-si.shape[1])));sw=np.pad(sw,((0,0),(0,K-sw.shape[1])))
-    o=np.argsort(-sw,1)[:,:K];si=np.take_along_axis(si,o,1);sw=np.take_along_axis(sw,o,1);return si,sw/(sw.sum(1,keepdims=True)+1e-9)
+def wts(P,K):   # 가까운 살 점 8개의 뼈 무게를 거리로 섞음(K개만 남김). 한 점 것만 쓰면 이웃 점끼리 무게가 튀어 자세를 잡을 때 끈·띠가 살에 들쭉날쭉 묻힘
+    d,j=bt.query(P,8);w=1/(d+.02)**2;w/=w.sum(1,keepdims=True);nbn=len(bn);D=np.zeros((len(P),nbn))
+    for k in range(8):
+        jj=TI[j[:,k]]
+        for c in range(BSI.shape[1]):np.add.at(D,(np.arange(len(P)),BSI[jj,c]),BSW[jj,c]*w[:,k])
+    o=np.argsort(-D,1)[:,:K];sw=np.take_along_axis(D,o,1);return o,sw/(sw.sum(1,keepdims=True)+1e-9)
 def radius(zc,y0,y1):   # (각도, 높이) → 몸통 겉 반지름
     s=TOR&(BP[:,1]>y0-.2)&(BP[:,1]<y1+.2);X=BP[s];th=np.arctan2(X[:,0],X[:,2]-zc);r=np.hypot(X[:,0],X[:,2]-zc);Rm=np.median(r)
     pts=np.concatenate([np.stack([(th+k)*Rm,X[:,1]],1) for k in(-2*np.pi,0,2*np.pi)]);rr=np.concatenate([r]*3);t=cKDTree(pts)
@@ -69,7 +76,7 @@ def grid(nu,nv):
     return np.array(F)
 def scale(P,U,F):   # 그림 1칸(uv 1)의 실제 길이
     e=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);wl=np.linalg.norm(P[e[:,0]]-P[e[:,1]],axis=1);ul=np.linalg.norm(U[e[:,0]]-U[e[:,1]],axis=1);return float(np.median(wl[ul>1e-4]/ul[ul>1e-4]))
-MINC=float(os.environ.get('MIN',.085));MINB=.035;MINS=.025   # 살에서 띄우는 높이: 컵·팬티, 새 띠(비치는 천이라 뜨면 틈이 보임), 어깨끈
+MINC=float(os.environ.get('MIN',.085));MINB=.035;MINS=.045   # 살에서 띄우는 높이: 컵·팬티, 새 띠(비치는 천이라 뜨면 틈이 보임), 어깨끈
 for m in O['meshes']:
     if not m['name'].startswith('lace'):continue
     P,U,F,SI,SW=load(m);root=islands(len(P),F);kv=np.ones(len(P),bool);sat=np.zeros(len(P),bool);big=np.zeros(len(P),bool);top='top' in m['name']
@@ -138,8 +145,20 @@ for m in O['meshes']:
                 md=(pa[:-2]+pa[2:])/2;fm=np.degrees(np.arctan2(md[:,1],md[:,0]));fm=np.where(fm<-90,fm+360,fm);rm=np.hypot(md[:,0],md[:,1]);rn=np.maximum(rm,surf(fm)+MINS);pa[1:-1]=md*(rn/rm)[:,None]
             fm=np.degrees(np.arctan2(pa[:,1],pa[:,0]));fm=np.where(fm<-90,fm+360,fm);rm=np.hypot(pa[:,0],pa[:,1]);rn=np.minimum(rm,surf(fm)+MINS+np.where(pa[:,0]>.15,.006,.045));rn[1:-1]=(rn[:-2]+2*rn[1:-1]+rn[2:])/4;pa*=(rn/rm)[:,None]   # 당긴 끈이 앞·어깨에서는 살에서 0.7cm 넘게 뜨지 않게, 등 쪽은 살에 붙게
             sl=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pa,axis=0),axis=1))];ns=70;si_=np.linspace(0,sl[-1],ns);pa=np.stack([np.interp(si_,sl,pa[:,0]),np.interp(si_,sl,pa[:,1])],1)
-            cen=c+pa[:,:1]*e1+pa[:,1:]*e2;pp=np.concatenate([cen+nn*w for w in(-.05,0,.05)]).reshape(3,ns,3).transpose(1,0,2).reshape(-1,3)
-            newP.append(pp);newU.append(np.array([[.95+.02*j/2,.022+.012*i/ns] for i in range(ns) for j in range(3)]));newF.append(grid(ns-1,2)+off);satn+=list(range(off,off+len(pp)));off+=len(pp)   # 그림은 새틴 칸 안쪽(줄무늬가 생기지 않게 한 방향으로만)
+            cen=c+pa[:,:1]*e1+pa[:,1:]*e2
+            ca=C[np.argmin(np.linalg.norm(C-(A+np.array([-sg*.04,-.16,0])),axis=1))].copy();ra=np.array([ca[0],0,ca[2]-zc]);ca+=ra/np.linalg.norm(ra)*.012;cen=np.vstack([ca,cen]);ns+=1   # 컵 꼭대기 안으로 1.6cm 겹쳐 박음
+            tg=np.gradient(cen,axis=0);tg/=np.linalg.norm(tg,axis=1,keepdims=True);nr=QNA[qta.query(cen)[1]].copy()   # 끈 면을 살결을 따라 눕힘(어깨 위에서 한쪽 가장자리가 살에 묻히고 다른 쪽이 뜨던 것)
+            for _ in range(25):nr[1:-1]=(nr[:-2]+2*nr[1:-1]+nr[2:])/4
+            nr/=np.linalg.norm(nr,axis=1,keepdims=True)+1e-9
+            cr=np.cross(tg,nr);cr/=np.linalg.norm(cr,axis=1,keepdims=True)+1e-9;cr*=np.where(cr@nn<0,-1,1)[:,None]
+            for _ in range(25):cr[1:-1]=(cr[:-2]+2*cr[1:-1]+cr[2:])/4
+            cr/=np.linalg.norm(cr,axis=1,keepdims=True)+1e-9
+            pp=(cen[:,None,:]+cr[:,None,:]*(np.array([-1,-.5,0,.5,1])*.05)[None,:,None]).reshape(-1,3)
+            for _ in range(2):   # 가장자리가 살에 묻히는 곳은 끈 단면을 통째로 들어 올림(점마다 따로 밀면 가장자리가 울퉁불퉁해짐). 올린 높이는 끈을 따라 고르게
+                dd_,jj_=qta.query(pp);h_=((pp-QA[jj_])*QNA[jj_]).sum(1);lf=np.where(dd_<.5,np.clip(MINS-h_,0,None),0).reshape(-1,5).max(1)
+                for _ in range(8):lf[1:-1]=np.maximum(lf[1:-1],(lf[:-2]+2*lf[1:-1]+lf[2:])/4)
+                pp+=np.repeat(nr*lf[:,None],5,0)
+            newP.append(pp);newU.append(np.array([[.944+.037*j/4,.02+.018*i/ns] for i in range(ns) for j in range(5)]));newF.append(grid(ns-1,4)+off);satn+=list(range(off,off+len(pp)));off+=len(pp)   # 그림은 새틴 칸 안쪽(줄무늬가 생기지 않게 한 방향으로만)
             print('어깨끈 %+d: 길이 %.2f, 컵 꼭대기 y %.2f → 등 y %.2f'%(sg,sl[-1],A[1],Bk[1]))
         print('밑띠: 아래 y %.2f, 등 위 y %.2f, 둘레 반지름 %.2f, 그림 길이 %.2f'%(ylo,yb,Rm,np.pi*Rm/SC))
     else:

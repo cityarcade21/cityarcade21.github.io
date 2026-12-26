@@ -170,6 +170,9 @@ for m in D['meshes']:
     tone=np.clip(Hs,0,1)*.92
     col=(BASE[None,None]+(CORD-BASE)[None,None]*tone[...,None])
     col[~THK]=SATIN+((np.sin(X[~THK]*.9)+np.sin(Y[~THK]*.9))*4)[...,None]   # 끈: 새틴 결
+    if SM.any():   # 어깨끈 새틴: 가운데 윤기, 양 가장자리 도톰한 테두리와 그 안쪽 박음질 골(그림 가로 .944~.981이 끈 폭, tools/may_lace_shape.py)
+        tt=np.clip((X/N-.944)/.037,0,1)[SM];pr=.5+.32*np.sin(np.pi*tt);pr[(tt<.13)|(tt>.87)]=1;pr[(np.abs(tt-.18)<.03)|(np.abs(tt-.82)<.03)]=.22
+        H[SM]=pr;col[SM]=SATIN*.8+(CORD-SATIN*.8)*pr[:,None]
     # ── 리본
     thick_v=THK[np.clip(px[:,1].astype(int),0,N-1),np.clip(px[:,0].astype(int),0,N-1)]
     if 'bot' in m['name']:
@@ -181,7 +184,7 @@ for m in D['meshes']:
             if len(c):i=c[np.argmax(P[c,1])];bow(col,al,H,px[i,0],px[i,1]+C(1.9),C(.55))
     sh=1+1.2*(ndimage.gaussian_filter(H,.9)-np.roll(np.roll(ndimage.gaussian_filter(H,1.6),3,0),3,1))   # 리본까지 넣은 높이로 빛·그늘 다시
     col[BW]=np.array([86,84,92.])+(np.array([226,224,232.])-np.array([86,84,92.]))*np.clip(ndimage.gaussian_filter(H,.9),0,1)[BW][:,None]   # 리본: 밝은 새틴 + 어두운 테두리
-    col=col*np.clip(sh,.68,1.3)[...,None]*(1-.5*GZ)[...,None]
+    col=col*np.clip(sh,.68,1.3)[...,None]*(1-.25*GZ)[...,None]
     rng=np.random.default_rng(7);col=np.clip(col+(ndimage.gaussian_filter(rng.normal(0,1,(N,N)),8)*10)[...,None]+rng.normal(0,2.2,(N,N))[...,None],0,255)
     al&=M
     # ── 시스루: 그물 구멍은 반투명(살이 비침), 실은 불투명. 가장자리에서 1.1cm 넘게 들어간 안쪽과 팬티 가랑이는 안감을 댄 것처럼 덜 비침
