@@ -231,10 +231,21 @@ function gestTick(K,g,dt){const G=g.G;if(!G||!K.h0)return;G.t+=dt;const D=GEST[G
  const[x,y,z]=D[1](G.t);for(const[b,w]of[[B.head,.65],[B.neck_01,.35]])b.quaternion.multiply(_kq.setFromAxisAngle(_kX,x*w*DEG)).multiply(_kq.setFromAxisAngle(_kY,y*w*DEG)).multiply(_kq.setFromAxisAngle(_kZ,z*w*DEG))}
 // 춤 한 프레임(g.dance). 어깨 털기는 Room1009처럼 g2를 root로, 엉덩이 춤은 몸을 돌린 바깥 그룹 g를 root로(hips.js가 root 회전을 몸 방향으로 씀)
 const ARMB=['clavicle','upperarm','lowerarm','hand'].flatMap(n=>[n+'_l',n+'_r']),ARM_IN=.9;   // 춤 시작 때 팔이 한순간에 튀지 않게: 춤 직전 팔 자세에서 춤 자세로 ARM_IN초에 걸쳐 넘어감(2026-12-25 사용자 "골반춤 시작할 때 손이 한순간에 머리로 튀는 것 고치기")
+// 뒤돌아 엉덩이 내밀기(2026-12-27 사용자 "카지노 딜러가 블랙잭이 나오면 특별 멘트 후 룸1009의 뒤돌아 엉덩이 보여주기", 선택 1: 몸동작만, 치마 걷기·바지 내리기 없음).
+//  Room1009 GEST.bshow C안과 같은 값(room1009/index.html BSV.C·BSH·BST): 무릎 26·골반 26·허리 아랫마디 -20·윗몸 4, 윗몸 비틀기 -14, 고개 [-6,-50], 두 손 허리. 몸 돌리기는 부르는 쪽(casino/index.html bjShow)이 함
+const BSHOW=window.BSHOW_P={knee:26,hip:26,low:-20,sp:4,tw:-14,head:[-6,-50],dz:.08,IN:.75,OUT:.65,hand:[.19,.03,0],pole:[1,-.2,-.6]}   /* dz·hand는 m(Room1009 값 그대로), 뼈 단위로는 /g2 크기 */,_bq=new T.Quaternion(),_bt=new T.Vector3(),_bp=new T.Vector3();
+function bshowPose(K,D){const B=K.B,q=_kq,o=BSHOW,s3=x=>x<=0?0:x>=1?1:x*x*(3-2*x),w=Math.min(s3(D.t/o.IN),s3((D.dur-D.t)/o.OUT)),k=o.knee*w*DEG;
+ walk(K,0,0);const u=1/K.g2.scale.x,aq=ARMB.map(n=>B[n]?B[n].quaternion.clone():null);
+ B.pelvis.position.y-=(K.Lt+K.Lc)*(1-Math.cos(k));B.pelvis.position.z+=o.dz*u*w;B.pelvis.quaternion.setFromAxisAngle(_kX,o.hip*w*DEG);_bq.copy(B.pelvis.quaternion).invert();
+ for(const s of ['l','r']){B['thigh_'+s].quaternion.premultiply(_bq).multiply(q.setFromAxisAngle(_kX,-k));B['calf_'+s].quaternion.setFromAxisAngle(_kX,2*k);B['foot_'+s].quaternion.premultiply(q.setFromAxisAngle(_kX,-k))}
+ for(const n of ['spine_01','spine_02','spine_03'])B[n].quaternion.setFromAxisAngle(_kY,o.tw/3*w*DEG).multiply(q.setFromAxisAngle(_kX,o.sp/3*w*DEG));B.spine_01.quaternion.multiply(q.setFromAxisAngle(_kX,o.low*w*DEG));
+ for(const [n,f] of [['neck_01',.4],['head',.6]])B[n].quaternion.multiply(q.setFromAxisAngle(_kY,o.head[1]*f*w*DEG)).multiply(q.setFromAxisAngle(_kX,o.head[0]*f*w*DEG));
+ if(w>0&&K.arm){K.root.updateWorldMatrix(true,true);for(const s of ['l','r']){const sg=s==='l'?1:-1;B.pelvis.localToWorld(_bt.set(sg*o.hand[0]*u,o.hand[1]*u,o.hand[2]*u));B.pelvis.getWorldQuaternion(_bq);_bp.set(sg*o.pole[0],o.pole[1],o.pole[2]).applyQuaternion(_bq);reach(K,s,_bt,_bp,null)}
+  ARMB.forEach((n,i)=>{const b=B[n];if(b&&aq[i]){_bq.copy(b.quaternion);b.quaternion.copy(aq[i]).slerp(_bq,w)}})}}
 function danceTick(K,g,dt){const D=g.D;if(!D.a0)D.a0=ARMB.map(n=>K.B[n]?K.B[n].quaternion.clone():null);D.t+=dt;if(D.t>=D.dur){danceEnd(K,g);return false}
  if(!K.dk){const px=K.B.pelvis.position.x,hl=K.heel?{foot:K.heel.foot,toe:K.heel.toe,lift:0}:null;
   K.dk={m:{B:K.B,px,py:K.py,root:K.g2,y0:K.g2.position.y,heel:hl},h:{B:K.B,px,py:K.py,root:g,y0:0,heel:hl,g2:K.g2,Lt:K.Lt,Lc:K.Lc,fk:K.fk}}}
- if(D.kind==='hips')DanceHips.pose(K.dk.h,D.t,D.P,D.dur);else Moves.pose(K.dk.m,D.t,D.P,'shimmy','B',D.dur);
+ if(D.kind==='bshow')bshowPose(K,D);else if(D.kind==='hips')DanceHips.pose(K.dk.h,D.t,D.P,D.dur);else Moves.pose(K.dk.m,D.t,D.P,'shimmy','B',D.dur);
  if(D.t<ARM_IN){const x=D.t/ARM_IN,w=x*x*(3-2*x);ARMB.forEach((n,i)=>{const b=K.B[n];if(b&&D.a0[i]){_kq.copy(b.quaternion);b.quaternion.copy(D.a0[i]).slerp(_kq,w)}})}return true}
 function danceEnd(K,g){g.D=null;if(!K.dk)return;resetBones(K);K.B.pelvis.position.x=K.dk.m.px;K.g2.position.y=K.dk.m.y0;g.position.y=0;fingers(K,0)}
 window.makeKay=function(scene,o){o=o||{};
