@@ -11,7 +11,8 @@ fs.writeFileSync(W+'/own.json',JSON.stringify(T.flatMap((l,i)=>l.q.map(()=>i))))
 require('child_process').execFileSync(W+'/v/bin/python',[__dirname+'/head.py',W],{stdio:'inherit'});
 fs.rmSync(O,{recursive:true,force:true});fs.mkdirSync(O,{recursive:true});for(const f of['emb.bin','head.bin'])fs.copyFileSync(W+'/'+f,O+f);
 let packs=0,buf=[],at=0,miss=0;const put=()=>{if(buf.length)fs.writeFileSync(O+'pack'+packs+++'.bin',Buffer.concat(buf));buf=[];at=0};
-for(const l of T)l.a=l.a.map(([en,ko])=>{const f=W+'/mp3/'+crypto.createHash('md5').update(en).digest('hex').slice(0,12)+'.mp3';if(!fs.existsSync(f)){miss++;return null}const b=fs.readFileSync(f);if(at+b.length>3e6)put();buf.push(b);const r=[en,ko,packs,at,b.length];at+=b.length;return r}).filter(Boolean);put();
+/* 모든 상황의 첫 대답, 그다음 둘째 대답… 순서로 담는다: 앞 묶음 몇 개만 받아도 어느 상황이든 바로 답한다(lines.js pick) */
+for(let r=0;r<Math.max(...T.map(l=>l.a.length));r++)for(const l of T){if(r>=l.a.length)continue;const [en,ko]=l.a[r],f=W+'/mp3/'+crypto.createHash('md5').update(en).digest('hex').slice(0,12)+'.mp3';if(!fs.existsSync(f)){miss++;l.a[r]=null;continue}const b=fs.readFileSync(f);if(at+b.length>3e6)put();buf.push(b);l.a[r]=[en,ko,packs,at,b.length];at+=b.length}for(const l of T)l.a=l.a.filter(Boolean);put();
 for(const [a,b] of [['mult.onnx','model.bin'],['vocab.json','vocab.json'],['n/package/dist/ort.wasm.min.mjs','ort.js'],['n/package/dist/ort-wasm-simd-threaded.mjs','ort.mjs'],['n/package/dist/ort-wasm-simd-threaded.wasm','ort.wasm']])fs.copyFileSync(W+'/'+a,O+b);
 const h=crypto.createHash('md5');for(const f of fs.readdirSync(O).sort())h.update(fs.readFileSync(O+f));h.update(JSON.stringify(T));
 const size=['model.bin','ort.wasm','ort.mjs','ort.js','vocab.json','emb.bin','head.bin'].reduce((n,f)=>n+fs.statSync(O+f).size,0);
