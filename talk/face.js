@@ -42,7 +42,7 @@ async function start(cv,fit){
  const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(Math.min(2,devicePixelRatio));
  const S=new T.Scene();S.add(new T.HemisphereLight(0xffd9f0,0x2a0c1c,.75));const d=new T.DirectionalLight(0xffd28a,.42);d.position.set(1,5,8);S.add(d);S.add(K.root);
  const cam=new T.PerspectiveCamera(20,1,1,200),hp=K.B.head.getWorldPosition(new T.Vector3()),h=K.top-K.bot;
- const size=()=>{const w=cv.clientWidth,H=cv.clientHeight;if(!w||!H)return;R.setSize(w,H,false);cam.aspect=w/H;const vis=Math.max(h*.275,h*.18/cam.aspect),y=hp.y+h*.078-vis*.37;cam.position.set(hp.x,y+h*.004,hp.z+vis/2/Math.tan(Math.PI/18));cam.lookAt(hp.x,y,hp.z);cam.updateProjectionMatrix()};
+ const size=()=>{const w=cv.clientWidth,H=cv.clientHeight;if(!w||!H)return;R.setSize(w,H,false);cam.aspect=w/H;const vis=Math.max(h*.275,h*.2/cam.aspect),y=hp.y+h*.078-vis*.37;cam.position.set(hp.x,y+h*.004,hp.z+vis/2/Math.tan(Math.PI/18));cam.lookAt(hp.x,y,hp.z);cam.updateProjectionMatrix()};
  const ro=new ResizeObserver(size);ro.observe(cv);size();
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0,nb=2,bl=0;
  const q=new T.Quaternion(),e=new T.Euler();
