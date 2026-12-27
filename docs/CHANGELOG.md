@@ -2145,3 +2145,5 @@
 - 배포 0.689: claude/gallant-cannon-ehefcc (카지노 딜러 블랙잭 특별 멘트 + 뒤돌아 엉덩이 내밀기). 사용자 "직접배포"로 카지노딜러액션1 세션이 올림
 - 2026-12-27 카지노 입장 화면 ENTER 버튼을 빛나지 않는 플랫 버튼으로(하늘색 단색, 남색 글씨. 사용자 요청, casino/index.html #ttlGo)
 - 배포 0.690: claude/sweet-shannon-x2s4oj 55099a3 (카지노 입장 화면 ENTER 버튼 플랫하게). 사용자 "직접배포"로 카지노19 세션이 main에 바로 올림
+- 2026-12-27 대화 페이지(talk/): 칵테일 드레스 윗선을 낮추고 몸에 붙임(이 페이지에서만, chars/midori/outfits/cocktail_low.json — tools/talk_dress_low.py), 화이트 추가(chars/kay/outfits/cocktail_12.jpg, 설정 옷 목록). 사용자 빨간 선 시안 C "1센티더높게 타이트하게딱붙게", "선을5mm내리기".
+- 배포 0.691: claude/talk-bare 6f887154 (대화 페이지 칵테일 드레스 낮은 윗선·몸에 붙게·화이트). 사용자 "고친 뒤 배포"로 토크디자인3이 올림
