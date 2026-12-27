@@ -24,19 +24,25 @@ function apply(w,op,ro){for(const {o,m,body} of GS){const a=body?mo.o0:o.g.attri
   if(!body)o.g.attributes.position.needsUpdate=true}
  mo.set(op,ro);FaceNorm.apply(bodyG,morph,o0)}
 /* 옷: 한 벌 모델(브라탑·정장·목폴라)이 없으면 댄스게임처럼 옷 목록(outfits/dance_list.json)의 옷을 입힌다 */
-async function loadFit(fit){if(/^(brasuit|suit|turtleneck)$/.test(fit||''))return Dance.load('midori',fit+'_game.json',null);
- const L=await fetch('../chars/midori/outfits/dance_list.json').then(r=>r.json()),o=L.find(o=>o.id===fit)||L.find(o=>o.id==='cocktail_02');return Dance.load('midori','midori_game.json',{...o,heels:'kal_heels_black.jpg'})}
+async function loadFit(fit){if(fit==='bare')return Dance.load('midori','midori_game.json',null);   /* 옷 없이(2026-12-27 사용자 "배경은 그대로 옷 없이 맨몸으로") */
+ if(/^(brasuit|suit|turtleneck)$/.test(fit||''))return Dance.load('midori',fit+'_game.json',null);
+ const L=await fetch('../chars/midori/outfits/dance_list.json').then(r=>r.json()),o={...(L.find(o=>o.id===fit)||L.find(o=>o.id==='cocktail_02'))};
+ /* 칵테일 드레스는 이 페이지에서만 윗선이 낮고 몸에 붙는 모양(cocktail_low.json, tools/talk_dress_low.py)을 쓴다. 흰색(cocktail_12.jpg)도 이 페이지에만 있다(2026-12-27 사용자) */
+ if(o.shape==='cocktail'){o.shape='cocktail_low';if(fit==='cocktail_12')o.tex='cocktail_12.jpg'}
+ return Dance.load('midori','midori_game.json',{...o,heels:'kal_heels_black.jpg'})}
 async function start(cv,fit){
  /* 그림을 blob으로 받아 어느 주소에서 열려도 WebGL에 쓸 수 있게 한다 */
  T.TextureLoader.prototype.load=function(u,ok,_,no){const t=new T.Texture();fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.blob()}).then(b=>{const i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true;ok&&ok(t)};i.onerror=no;i.src=URL.createObjectURL(b)}).catch(no);return t};
  const M=await loadFit(fit),bo=M.G.find(o=>o.name==='body');bodyG=bo.g;
  mo=Mouth.setup(M,bo.g,null,{id:'midori',srgb:1});o0=Float32Array.from(mo.o0);if(mo.cover)mo.cover();
- morph=M.meshes.find(x=>x.name==='body').morph;FaceNorm.addSmile(morph,o0,.55,.2);for(const o of M.G)o.mat.emissive.setHex(0x343434);
+ morph=M.meshes.find(x=>x.name==='body').morph;FaceNorm.addSmile(morph,o0,.55,.2);for(const o of M.G)o.mat.emissive.setHex(0x343434);if(fit==='cocktail_12')for(const o of M.G)if(o.name==='cocktail')o.mat.emissive.setHex(0x6a6a6a);   /* 화이트 드레스는 더 밝게(2026-12-27 사용자 "좀더밝은흰색으로") */
  {const a=M.G.find(o=>o.name==='brows').g.attributes.position.array;for(let j=0;j<a.length;j+=3){const t=Math.min(1,Math.max(0,(.36-Math.abs(a[j]))/.24));a[j+1]+=.02*t*t*(3-2*t)}}
  GS=M.G.map(o=>({o,m:M.meshes.find(x=>x.name===o.name&&x.morph),body:o===bo})).filter(x=>x.m);for(const x of GS)x.o.p0=x.o.g.attributes.position.array.slice();
  /* 아이라인 옅게(2026-12-27 사용자 "아이라인이 너무 진한 것 같은데"): 속눈썹 그림의 진하기를 위 LASH[0]·아래 LASH[1]배로. 이 페이지에서만, 게임 그림은 그대로 */
  const la=M.G.find(o=>o.name==='lashes').mat,im=la.map.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d'),cut=im.height*.53;
  x.globalAlpha=LASH[0];x.drawImage(im,0,0,im.width,cut,0,0,im.width,cut);x.globalAlpha=LASH[1];x.drawImage(im,0,cut,im.width,im.height-cut,0,cut,im.width,im.height-cut);la.map.image=c;la.map.needsUpdate=true;la.alphaTest=.02;la.depthWrite=false;
+ /* 머리카락 이마 쪽 얼룩(2026-12-27 사용자 "머리카락 이마 쪽 깨진 것"): 머리카락 그림의 덜 불투명한 곳이 캔버스까지 비쳐 와인색 배경이 섞여 보였다. 머리카락은 늘 불투명하게 그린다 */
+ M.G.find(o=>o.name==='hair').mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace(/}\s*$/,'gl_FragColor.a=1.;}')};
  K=Dance.build(M);mo.attach(K.B.head);Dance.stand(K,0);
  const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(Math.min(2,devicePixelRatio));
  const S=new T.Scene();S.add(new T.HemisphereLight(0xffd9f0,0x2a0c1c,.75));const d=new T.DirectionalLight(0xffd28a,.42);d.position.set(1,5,8);S.add(d);S.add(K.root);

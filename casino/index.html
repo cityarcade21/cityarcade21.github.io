@@ -7,7 +7,7 @@
 <link rel="icon" href="icon/favicon.svg?v=1" type="image/svg+xml"><link rel="icon" href="icon/favicon-32.png?v=1" sizes="32x32" type="image/png"><link rel="icon" href="icon/favicon-16.png?v=1" sizes="16x16" type="image/png"><link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon/apple-touch-icon.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Inter:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Monoton&family=Inter:wght@500;700;800&display=swap">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;font-family:Inter,system-ui,sans-serif;touch-action:none}
@@ -246,45 +246,27 @@ body.fp #bHands{top:38%}
  #hActs,#hDealActs{left:calc(44% + 14px);right:8px;bottom:10px;gap:6px}#hActs button{padding:6px 0;font-size:13px}#hDealActs button{padding:14px 0}
  #hBubble{left:auto;right:8px;width:180px;top:236px;bottom:auto;font-size:12px;padding:6px 10px}#hResult{font-size:18px}#hResult small{font-size:12px}}
 /* title screen: casino front at night (A안, docs/mockups/casino_title.html); a 390x844 scene scaled to fit, ENTER = full screen + sound */
-#ttl{position:fixed;inset:0;z-index:50;background:linear-gradient(#0b0820,#1d1238 40%,#2a1530);overflow:hidden;transition:opacity .5s}
+/* 입장 화면 배경(2026-12-27 카지노19 사용자 시안 C "짙은 파란 방 모서리"): 아무것도 없는 파란 방, 두 벽이 만나는 구석. 그림은 #ttl .room(svg). 미도리 그림·크기·자리는 그대로 */
+#ttl{position:fixed;inset:0;z-index:50;background:#0f2c78;overflow:hidden;transition:opacity .5s}
 #ttl.out{opacity:0;pointer-events:none}
 #exitBtn{border-color:#ffd24a;color:#ffd24a;display:flex;align-items:center;padding:8px 10px}/* door: back to the title screen (2026-12-06 user choice A) */
 #ttl .sc{position:absolute;left:50%;top:50%;width:390px;height:844px;margin:-422px 0 0 -195px;transform-origin:50% 50%}
-#ttl .sky{position:absolute;inset:-400px -3000px;background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 28%,#fff,transparent),radial-gradient(1px 1px at 45% 34%,#fffa,transparent),radial-gradient(1px 1px at 88% 36%,#fff8,transparent),radial-gradient(1px 1px at 8% 40%,#fff8,transparent)}
-#ttl .bld{position:absolute;left:18px;right:18px;top:150px;bottom:180px;background:linear-gradient(#3a1d2e,#26121e);border-radius:8px 8px 0 0;box-shadow:0 0 60px #ff3a6a33}
-#ttl .marq{position:absolute;left:4px;right:4px;top:-30px;height:150px;background:#120810;border-radius:10px;border:4px solid #ffd24a;box-shadow:0 0 24px #ffd24a88;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#ttl .bulbs{position:absolute;inset:-4px;border-radius:10px;padding:7px;background:radial-gradient(circle,#fff4b0 2.2px,transparent 3px) 0 0/16px 16px;-webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude;animation:tbulb 1.2s steps(2) infinite}
-@keyframes tbulb{50%{background-position:8px 8px}}
-#ttl .t1{font:400 22px Bungee;color:#ff4a7a;text-shadow:0 0 10px #ff4a7a,0 0 22px #ff4a7a;letter-spacing:3px}
-#ttl .t2{font:400 50px 'Bungee Shade',Bungee;color:#ffd24a;text-shadow:0 0 14px #ffb800;line-height:1}
-#ttl .suits{font:700 18px Inter;color:#fff;letter-spacing:12px;margin-top:6px;text-shadow:0 0 8px #fff}
-#ttl .door{position:absolute;bottom:0;width:120px;height:210px;left:50%;margin-left:-60px;background:linear-gradient(#ffcf6a,#ff9a3a);border:6px solid #c9a040;border-bottom:0;border-radius:60px 60px 0 0;box-shadow:0 0 50px #ffb84a;animation:tdoor 3s ease-in-out infinite}
-@keyframes tdoor{50%{box-shadow:0 0 80px #ffc86a}}
-#ttl .door:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#a07020}
-#ttl .win{position:absolute;bottom:70px;width:56px;height:100px;background:linear-gradient(#ffb84a88,#ff6a3a55);border:3px solid #c9a040;border-radius:28px 28px 0 0}
-#ttl .pal{position:absolute;bottom:0;width:22px;height:290px;background:linear-gradient(90deg,#c9a040,#fff0a0,#c9a040)}
-#ttl .street{position:absolute;bottom:-400px;left:-3000px;right:-3000px;height:580px;background:linear-gradient(#2a2030,#151018 180px)}
-#ttl .carpet{position:absolute;bottom:-400px;left:50%;width:140px;margin-left:-70px;height:580px;background:linear-gradient(#b0102a,#e0203a 180px);clip-path:polygon(20% 0,80% 0,100% 31%,100% 100%,0 100%,0 31%)}
-#ttl .rope{position:absolute;bottom:200px;width:60px;height:4px;background:#d02040;border-radius:2px}
-#ttl .post{position:absolute;bottom:170px;width:6px;height:36px;background:#e8c050;border-radius:3px}
+#ttl .room{position:absolute;left:-3000px;top:-400px;width:6390px;height:1644px}
+#ttl .t1{position:absolute;top:166px;left:0;right:0;text-align:center;font:400 18px Bungee;color:#5ff0ff;letter-spacing:5px;text-indent:5px;text-shadow:0 0 12px #20c8ff}
+#ttl .t2{position:absolute;top:204px;left:0;right:0;text-align:center;font:400 66px/1 Monoton,Bungee;color:#fff2c8;text-shadow:0 0 8px #ffb020,0 0 26px #ff9010}
 /* 문 앞 미도리(2026-12-27 사용자 시안 A): 빨간 의자에 앉아 하트 A 카드를 두 팔로 껴안음. 그림은 casino/door_midori.webp(정지 그림), 발끝이 무대 y=650에 닿게 */
 #ttl .mid{position:absolute;left:50%;bottom:194px;width:104px;height:278px;margin-left:-52px;pointer-events:none;filter:brightness(.95) saturate(.95) drop-shadow(0 2px 3px #0005)}
 #ttl .midsh{position:absolute;left:50%;bottom:189px;width:110px;height:11px;margin-left:-55px;border-radius:50%;background:#0007;filter:blur(4px)}
-#ttl .tchips{position:absolute;top:54px;left:50%;transform:translateX(-50%);font:800 14px Inter;background:#000a;border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;color:#ffd24a;white-space:nowrap}
-#ttlGo{position:absolute;left:50%;margin-left:-125px;bottom:92px;width:250px;padding:18px 0;border:0;border-radius:16px;font:400 28px Bungee;color:#2a1400;cursor:pointer;
- background:linear-gradient(#ffe680,#ffb800);box-shadow:0 0 0 3px #fff6 inset,0 0 30px #ffb80099,0 6px 0 #a06800;letter-spacing:2px}
-#ttlGo:active{transform:translateY(4px);box-shadow:0 0 0 3px #fff6 inset,0 0 30px #ffb80099,0 2px 0 #a06800}
+#ttl .tchips{position:absolute;top:54px;left:50%;transform:translateX(-50%);font:800 14px Inter;background:#000a;border:2px solid #7df3ff;border-radius:20px;padding:6px 14px;color:#7df3ff;white-space:nowrap}
+#ttlGo{position:absolute;left:55px;bottom:92px;width:280px;padding:19px 0;border:0;border-radius:14px;font:400 30px/1.2 Bungee;color:#0a2060;cursor:pointer;background:#7df3ff}/* 빛나지 않는 플랫 버튼(2026-12-27 사용자 요청) */
+#ttlGo:active{background:#5fd3e6}
 #ttl .hint{position:absolute;bottom:58px;width:100%;text-align:center;font:700 12px Inter;color:#fff9;letter-spacing:1px}
-#ttl .ios{position:absolute;bottom:18px;left:30px;right:30px;text-align:center;font:600 12px Inter;color:#ffd24a;line-height:1.4}
+#ttl .ios{position:absolute;bottom:18px;left:30px;right:30px;text-align:center;font:600 12px Inter;color:#7df3ff;line-height:1.4}
 </style>
 </head><body>
 <canvas id="c"></canvas>
-<div id="ttl"><div class="sc"><div class="sky"></div>
- <div class="bld"><div class="marq"><div class="bulbs"></div><div class="t1">CITY ARCADE</div><div class="t2">CASINO</div><div class="suits">♠♥♦♣</div></div>
-  <div class="pal" style="left:16px"></div><div class="pal" style="right:16px"></div><div class="win" style="left:52px"></div><div class="win" style="right:52px"></div><div class="door"></div></div>
- <div class="street"></div><div class="carpet"></div>
- <div class="post" style="left:100px"></div><div class="rope" style="left:104px"></div><div class="post" style="left:162px"></div>
- <div class="post" style="right:100px"></div><div class="rope" style="right:104px"></div><div class="post" style="right:162px"></div>
+<div id="ttl"><div class="sc"><svg class="room" viewBox="-3000 -400 6390 1644" aria-hidden="true"><defs><linearGradient id="rmL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="195" y2="0"><stop stop-color="#0f2c78"/><stop offset="1" stop-color="#1c4bb5"/></linearGradient><linearGradient id="rmR" gradientUnits="userSpaceOnUse" x1="195" y1="0" x2="390" y2="0"><stop stop-color="#13378f"/><stop offset="1" stop-color="#0a2060"/></linearGradient><linearGradient id="rmF" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="844"><stop stop-color="#1a45a6"/><stop offset="1" stop-color="#081a4e"/></linearGradient></defs><path fill="url(#rmL)" d="M-3000-400H195.500V560L-3000 2198z"/><path fill="url(#rmR)" d="M195-400H3390V2198L195 560z"/><path fill="url(#rmF)" d="M195 560L3390 2198H-3000z"/></svg>
+ <div class="t1">CITY ARCADE</div><div class="t2">CASINO</div>
  <div class="midsh"></div><img class="mid" src="door_midori.webp" alt="" draggable="false">
  <div class="tchips" id="ttlChips"></div>
  <button id="ttlGo" type="button">ENTER</button><div class="hint" id="ttlHint">TAP ENTER · FULL SCREEN</div><div class="ios" id="ttlIos" hidden>On iPhone: Share → Add to Home Screen<br>to play in full screen</div>
@@ -1203,7 +1185,7 @@ const CLOSE={dl:["One point. One!","So close I could taste it.","You beat me by 
 const DLN_BAC={deal:["No more bets.","Cards, please."],p:["Player wins.","Player, this time."],b:["Banker wins.","Banker takes it."],t:["It's a tie!"]};
 const DLN_HOLD={deal:["Blinds, please.","New hand. Good luck."],FLOP:["The flop."],TURN:["The turn."],RIVER:["And the river."],SHOWDOWN:["Let's see them."]};
 let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;hVoice(v,t)}
-let dT,dEnd=0;/* 목소리 없는 블랙잭 딜러 글씨가 떠 있는 때까지: 그동안 케이 say는 안 나옴. 목소리가 있으면 capWait가 뒤로 미룸 */function dsay(kind,k,p,txt){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=txt||pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;const a=hVoice(DV[kind],t);{const d=(tables.find(x=>x.g.dealer&&x.g.dealer.kind===kind)||{g:{}}).g.dealer;if(a&&d&&d.say&&window.Mouth)voiceTrack(a.__u).then(tr=>{if(tr&&curV===a)d.say(a,tr)})}   // 딜러 입 모양
+let dT,dEnd=0;/* 목소리 없는 블랙잭 딜러 글씨가 떠 있는 때까지: 그동안 케이 say는 안 나옴. 목소리가 있으면 capWait가 뒤로 미룸 */function dsay(kind,k,p,txt){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=txt||pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;const a=window.__noDV?null:hVoice(DV[kind],t);/* __noDV: 목소리 파일이 없는 대사(딜러 블랙잭 특별 멘트)는 글씨만 */{const d=(tables.find(x=>x.g.dealer&&x.g.dealer.kind===kind)||{g:{}}).g.dealer;if(a&&d&&d.say&&window.Mouth)voiceTrack(a.__u).then(tr=>{if(tr&&curV===a)d.say(a,tr)})}   // 딜러 입 모양
  const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);/* 케이 글씨가 떠 있어도 딜러 글씨로 바꿈(2026-12-25: 전에는 목소리만 나오고 글씨가 안 떴음) */if(kind==='bj')dEnd=a?0:performance.now()+2500;b.__cap=0;b.textContent=t;/* 2026-12-25 사용자 "딜러라고 쓸 필요 없고": 이름·따옴표 없이 대사만 */if(a)capRun(b,a,t);dealerBub(b,kind);b.style.opacity=1;clearTimeout(dT);
  if(!a)dT=setTimeout(()=>{if(b.textContent===t)b.style.opacity=0},2400);return 1}
 // 딜러 자막: 목소리에 맞춰 단어가 하나씩 나옴(2026-12-25 카지노18 사용자 "음성에 맞게 부분적으로 나오게"). 목소리 없는 대사는 한 번에. 안 나온 단어도 자리는 차지해서 글씨가 움직이지 않음
@@ -1239,7 +1221,7 @@ function renderBet(){
 function setStage(s){st=s;
  const isBet=s==='bet',lv=isBet||s==='done';
  $('betActs').style.display=isBet?'grid':'none';$('chipRow').style.display=isBet?'flex':'none';$('betBox').style.display=isBet?'block':'none';$('rules').style.display=isBet?'block':'none';
- $('playActs').style.display=(s==='play'||s==='others'||s==='dealer'||s==='deal')?'grid':'none';$('doneActs').style.display=s==='done'?'grid':'none';
+ $('playActs').style.display=(s==='play'||s==='others'||s==='dealer'||s==='deal')?'grid':'none';$('doneActs').style.display=s==='done'&&!window.__bjShow?'grid':'none';
  $('pLbl').style.display=isBet?'none':'block';
  $('leave').disabled=!lv;$('leave').textContent=lv?'✕ LEAVE':'BET '+fmt(stake);
  // 2026-12-20 user request: HIT/STAND/DOUBLE can be queued while others play (deal/others); runs on Kay's turn, tap again to cancel
@@ -1347,6 +1329,7 @@ function settle(){
  const r=$('result');r.innerHTML=HEAD[k]+'<small>'+sub+'</small>';r.style.display='block';
  const close1=(k==='win'||k==='lose')&&Math.abs(total(P)-total(D))===1;   // 1점 차: 딜러가 한마디, 케이가 받아침(늘 나옴)
  if(close1){vForce=1;lastV=-1e9;const ds=dsay('bj','house',1,pick(k==='win'?CLOSE.dl:CLOSE.dw));vForce=0;setTimeout(()=>{vForce=1;if(curV&&!curV.paused&&!curV.ended)curT=-1e9;say(pick(k==='win'?CLOSE.kw:CLOSE.kl));vForce=0},ds?2700:0)}
+ else if((k==='dbj'||BJ_SHOW_T)&&bjShow()){setTimeout(()=>say(pick(LINE[k]),.7),2700)}   /* 딜러 블랙잭: 특별 멘트 뒤 뒤돌아 엉덩이 내밀기(2026-12-27) */
  else{const ds=dsay('bj',{bj:'bj',dbust:'dbust',dbj:'dbj',push:'push',win:'win'}[k]||'house',.45);setTimeout(()=>say(pick(LINE[k]),.7),ds?2700:0)}/* 딜러 글씨가 사라진 뒤 케이(1700→2700, 2026-12-25) */
  let talked=false;
  seats.forEach((g,i)=>{if(!g)return;const [gk,gp]=outcome(g.hand,g.bet),gn=gp-g.bet;g.turn=false;
@@ -1362,6 +1345,14 @@ function shuffleSeats(){
 // 판 사이 딜러 가슴춤(2026-12-23 카지노14 사용자 "중간중간에 랜덤으로 딜러가 가슴춤을 추고 다음판 시작"): NEXT HAND를 누르면 BJ_DANCE_P 확률로
 // 딜러가 어깨 털기(shimmy)를 BJ_DANCE_SEC초 추고 나서 거는 화면. 시험 ?dance=1이면 늘 춤. 춤추는 동안 dealerDance가 멈추지 않게 d.rd
 const BJ_DANCE_P=/[?&]dance=1/.test(location.search)?1:.03/* 사용자: 2026-12-23 .3→.15, 2026-12-24 .15→.075→.03("판 사이 딜러 춤: 3%") */,BJ_DANCE_SEC=4.5;let bjDanceOn=false;
+// 딜러 블랙잭(2026-12-27 사용자 "카지노 딜러가 블랙잭이 나오면 특별 멘트 후 룸1009의 뒤돌아 엉덩이 보여주기 액션", 멘트 3개 무작위·딜러 자신이 블랙잭일 때만):
+//  멘트(늘 나옴) → 2.5초 뒤 175도 돌아 엉덩이 내밀기 BJ_SHOW_SEC초(casino/kay.js bshowPose) → 다시 앞으로. 그동안 다음 판 버튼은 잠김. 시험 ?bshow=1이면 어느 결과든 함
+const BJ_SHOW_L=["Blackjack! You earned a little show.","Twenty-one. Don't blink now.","Blackjack pays extra. Turn around? No — I will."],BJ_SHOW_SEC=5,BJ_SHOW_T=/[?&]bshow=1/.test(location.search);
+function bjShow(){const d=(tables.find(t=>t.name==='BLACKJACK')||{g:{}}).g.dealer;if(!d||!d.dance||!d.K||bjDanceOn)return 0;
+ lastV=-1e9;window.__noDV=1;dsay('bj','dbj',1,pick(BJ_SHOW_L));window.__noDV=0;bjDanceOn=true;window.__bjShow=1;d.rd=true;$('doneActs').style.display='none';
+ const TURN=600,end=()=>{bjDanceOn=false;window.__bjShow=0;d.rd=false;d.rdY=null;d.rotation.y=d.rdBase;if(st==='done')$('doneActs').style.display='grid'};
+ setTimeout(()=>{if(d.rdBase==null)d.rdBase=d.rotation.y;d.rdY=d.rdBase+175*Math.PI/180;d.dance('bshow',BJ_SHOW_SEC);
+  setTimeout(()=>{d.rdY=d.rdBase;setTimeout(end,TURN)},BJ_SHOW_SEC*1000+200)},2500);return 1}
 $('next').onclick=()=>{if(st!=='done'||bjDanceOn)return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
  shuffleSeats();resetSeats();
  const go=()=>{bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()},d=(tables.find(t=>t.name==='BLACKJACK')||{g:{}}).g.dealer;
