@@ -19,9 +19,9 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:22px;padding:0 15px
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 #slot{width:44px;height:44px}
 #sub{position:fixed;z-index:2;inset:auto 0 0;padding:0 max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:6px;justify-items:center;text-align:center;pointer-events:none}
-#sub p{max-width:640px;background:#1d080dd9;border-radius:14px;padding:6px 14px}#hint{margin:0;font-size:15px}#hint:empty{display:none}
-#you,#her{margin:0;overflow-wrap:anywhere}#you{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ko{margin:0;font-size:15px;line-height:1.45;max-height:4.4em;overflow-y:auto}body:not(.cap) :is(#you,#her,#ko),#you:empty,#her:empty,#ko:empty{display:none}
-#her{font-size:19px;line-height:1.45;max-height:4.4em;overflow-y:auto;white-space:pre-wrap}
+#sub p{max-width:640px;background:#1d080dd9;border-radius:14px;padding:5px 12px;line-height:1.08}#hint{margin:0;font-size:12px}#hint:empty{display:none}
+#you,#her{margin:0;overflow-wrap:anywhere}#you{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ko{margin:0;font-size:12px;max-height:4.4em;overflow-y:auto}body:not(.cap) :is(#you,#her,#ko),#you:empty,#her:empty,#ko:empty{display:none}
+#her{font-size:15px;max-height:4.4em;overflow-y:auto;white-space:pre-wrap}
 form{display:flex;gap:8px;align-items:center}
 textarea{flex:1;height:48px;resize:none;border:1px solid var(--line);border-radius:24px;background:#42202a;padding:11px 16px}
 textarea::placeholder{color:inherit;opacity:.7}form{margin:0 0 14px}
@@ -40,7 +40,7 @@ body[data-mind=lines] .c{display:none}dialog #miss{margin:0 0 14px}dialog button
 <section id="sub"><p id="you"></p><p id="her" lang="en" aria-live="polite"></p><p id="ko"></p><p id="hint" role="status"></p></section>
 <dialog id="past"><h2>대화 기록</h2><div id="log"></div><form id="form"><textarea id="draft" rows="1" aria-label="글로 말하기" placeholder="글로 쓰기"></textarea><button>보내기</button></form><div class="row"><button id="fresh">새 대화</button><button id="shut">닫기</button></div></dialog>
 <dialog id="set"><h2>설정</h2>
- <label>옷<select id="fit"><option value="cocktail_02">칵테일 드레스, 검정</option><option value="cocktail_01">칵테일 드레스, 에메랄드</option><option value="cocktail_04">칵테일 드레스, 버건디</option><option value="brasuit">브라탑</option><option value="suit">정장</option><option value="turtleneck">목폴라</option></select></label>
+ <label>옷<select id="fit"><option value="bare">옷 없이</option><option value="cocktail_02">칵테일 드레스, 검정</option><option value="cocktail_01">칵테일 드레스, 에메랄드</option><option value="cocktail_04">칵테일 드레스, 버건디</option><option value="brasuit">브라탑</option><option value="suit">정장</option><option value="turtleneck">목폴라</option></select></label>
  <button id="test" type="button">소리 시험</button><p id="told" role="status"></p><button id="logs" type="button">소리 기록 복사</button>
  <label>대답 방식<select id="mind"><option value="lines">녹음된 미도리 (빠름, 준비한 말로만)</option><option value="claude">Claude가 지어내기 (느림, 자유롭게)</option></select></label>
  <button id="miss" type="button">못 알아들은 말 복사</button>
@@ -72,9 +72,10 @@ const part=t=>{const i=t.indexOf('||');return i<0?[t.replace(/\|\s*$/,'').trim()
 const taped=()=>S.mind==='lines';
 const ear=()=>S.who==='english'&&!taped()?'en-US':S.ear;
 const RULE=' 지금은 음성 통화다. 답은 소리로 읽힌다. 한 번에 한두 문장으로 아주 짧게, 말하듯이 답한다. 영어로는 모두 합쳐 15단어를 넘기지 않고 첫 문장은 5단어 안팎으로 한다. 목록, 마크다운, 이모지, 주소는 쓰지 않는다. 상대의 말은 음성 인식 결과라 틀린 글자가 많을 수 있다. 소리가 비슷한 말, 함께 적힌 다른 후보, 앞의 대화로 원래 하려던 말을 짐작해 답하고 후보 이야기는 꺼내지 않는다. 정말 모르겠으면 짧게 되묻는다. 모르는 사실은 모른다고 말한다.';
-let S={msgs:[],who:'friend',gap:'1300',rate:'1',engine:'auto',draft:'',out:'en',ear:'ko-KR',voice:'midori',fit:'cocktail_02',cap:false,mind:'lines',missed:[]};
+let S={msgs:[],who:'friend',gap:'1300',rate:'1',engine:'auto',draft:'',out:'en',ear:'ko-KR',voice:'midori',fit:'bare',cap:false,mind:'lines',missed:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 if(!S.v2){S.v2=1;if(S.fit==='brasuit')S.fit='cocktail_02'}   // 2026-12-27 기본 옷을 브라탑에서 칵테일 드레스로(사용자 "옷을 만들다 말아갖고")
+if(!S.v3){S.v3=1;S.fit='bare'}   // 2026-12-27 기본을 옷 없이로(사용자 "배경은 그대로 옷 없이 맨몸으로"), 설정에서 옷을 다시 고를 수 있음
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
