@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Talk with Midori · 듣기 시험판</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 듣기 시험판(2026-12-27 사용자 "1. 시험판부터 만들기"): 실제 페이지(../index.html)를 그대로 가져와 음성 인식만 ear.js(TinyASR)로 바꿔 보여 준다. 실제 페이지는 고치지 않는다 -->
+<body style="background:#4a0f1d;color:#ffeee6;font:16px sans-serif"><p id="w">시험판을 여는 중이에요</p>
+<script>
+fetch('../index.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(h=>{
+ h=h.replace(/<link rel="manifest"[^>]*>/,'').replace(/<script>\/\* 아이폰은[\s\S]*?<\/script>/,'').replace('<head>','<head><base href="../"><meta name="robots" content="noindex">').replace('<script src="tone.js"><\/script>','<script src="try/ear.js"><\/script>');
+ if(!h.includes('try/ear.js'))throw Error('실제 페이지 모양이 바뀜');document.open();document.write(h);document.close()}).catch(e=>{document.getElementById('w').textContent='열지 못했습니다: '+e.message});
+</script></body></html>
