@@ -6,7 +6,7 @@
 ## 페이블38 → 페이블39 (2026-12-27 03:50, 대화가 길어져 넘김)
 - 브랜치 `claude/dance-poke-fable36`(최신 main 합침). 값·상태는 CHANGELOG 맨 아래와 실제 주소로 다시 확인할 것
 - **① 카지노 배경음악(끝)**: 20곡 무작위 복구 배포 0.647 확인. 갤럭시 S21에서만 계속 지직 → 사용자 "그대로 두기". 다시 하게 되면 남은 후보는 실시간 리버브(2.6초 컨볼버)·군중 소리 부담 줄이기(32kHz→기기 속도 버퍼는 PC 측정으로 차이 없었음)
-- **② 미진 팔 올린 자세(배포 요청 보냄, 실제 주소 확인 남음)**: 미진6이 넘긴 일. 사용자 C 고름 → dance/dance.js `ACLC.mijin=[-30,.65,52]`(K.acl, hips.js·moves.js가 읽음). 브랜치 `claude/funny-cray-4y0w2f` 8752d2f(미진 172cm 몸 포함)를 시티배포6에 배포 요청함(2026-12-27, 사용자 "2"). 할 일: `git fetch origin main` 뒤 CHANGELOG로 반영 확인 → `node tools/dance_check.js https://cityarcade21.com/dance/` → 실제 주소에서 미진 두 팔 위 자세 확인. **확인 못 한 것**: 옷(티·레이스) 입은 팔 올린 자세 사진 — 어깨선이 깨지면 사용자에게 사실대로 말할 것. Room1009 쇄골 올림은 따로라 안 들어감. 자세한 기록 tools/characters/makehuman/mijin/README.md 맨 아래
+- **② 미진 팔 올린 자세(끝)**: 미진6이 넘긴 일. 사용자 C 고름 → dance/dance.js `ACLC.mijin=[-30,.65,52]`(K.acl, hips.js·moves.js가 읽음). 사용자 "직접배포"로 페이블38이 main에 0.682로 바로 올림(미진 172cm 몸 포함). 실제 주소 VERSION·ACLC·dance_check 문제 없음 확인, 티 차림 두 팔 위 사진은 올린 코드로 로컬에서 확인(깨짐 없음). 레이스 옷 팔 올린 자세는 사진으로 안 봄. Room1009 쇄골 올림은 따로라 안 들어감. 찍을 때는 tools/characters/makehuman/mijin/up_shot.js를 쓸 것(K.B 뼈 자리로 재면 쉬는 자세 값이 나와 틀림)
 - CLAUDE.md의 "어려운 일은 페이블38에 넘긴다" 줄을 새 세션 번호로 바꿀지 사용자에게 번호로 물을 것
 
 ## 이 문서 쓰는 법
