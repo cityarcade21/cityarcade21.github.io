@@ -8,12 +8,15 @@
 import json,numpy as np,os
 from PIL import Image
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','chars')
-YC,YS,HALF=4.38,4.72,1.5      # 윗선 높이(가운데·옆), 옆까지 반폭
+YC,YS,HALF=4.33,4.67,1.5      # 윗선 높이(가운데·옆), 옆까지 반폭
 BAND,GAP,FAR=1.6,.06,9      # 붙이는 띠 높이, 몸과의 틈(더 좁히면 천 면이 성겨 살이 톱니처럼 뚫고 나옴), 이보다 뜬 곳은 안 붙임
 B=json.load(open(R+'/midori/midori_game.json'));bm=[m for m in B['meshes'] if m['name']=='body'][0]
 BP=np.array(bm['pos']);BI=np.array(bm['idx']).reshape(-1,3);BC=BP[BI].mean(1)
 J=json.load(open(R+'/midori/outfits/cocktail.json'));m=J['meshes'][0]
-def line(x,z):t=min(1,abs(x)/HALF) if z>.2 else 1;return YC+(YS-YC)*t*t
+def line(x,z):
+    t=min(1,abs(x)/HALF) if z>.2 else 1
+    u=min(1,max(0,(abs(x)-1.25)/.3))*max(0,1-abs(z-.2)/1.0)      # 겨드랑이: 팔 뼈를 따라 올라가 뿔처럼 서는 자리를 조금 낮춘다
+    return YC+(YS-YC)*t*t-.16*u*u*(3-2*u)
 f=lambda x,y,z:line(x,z)-y      # <0이면 잘라냄
 P=[list(p) for p in m['pos']];UV=[list(u) for u in m['uv']];C=list(m['col']);SI=list(m['skinIndex']);SW=list(m['skinWeight'])
 F=[f(*p) for p in P];out=[];cache={}
@@ -31,8 +34,9 @@ for a,b,c in np.array(m['idx']).reshape(-1,3).tolist():
     while not((n==1 and ins[0]) or (n==2 and not ins[0])):t=t[1:]+t[:1];ins=ins[1:]+ins[:1]
     a,b,c=t;ab=mid(a,b);ac=mid(a,c);out+=[ab,b,c,ab,c,ac] if n==1 else [a,ab,ac]
 P=np.array(P)
+TOR=np.where(np.abs(BC[:,0])<1.6)[0]      # 팔 면은 빼고 몸통에만 붙인다(겨드랑이에서 팔 쪽으로 끌려가면 뿔이 선다)
 def near(p):      # 몸 겉면(삼각형)에서 가장 가까운 점 — 꼭짓점으로 붙이면 윗선이 톱니가 된다
-    c=np.argsort(((BC-p)**2).sum(1))[:40];a,b,cc=BP[BI[c,0]],BP[BI[c,1]],BP[BI[c,2]]
+    c=TOR[np.argsort(((BC[TOR]-p)**2).sum(1))[:40]];a,b,cc=BP[BI[c,0]],BP[BI[c,1]],BP[BI[c,2]]
     best=None
     for A,Bv,Cv in zip(a,b,cc):
         ab,ac,ap=Bv-A,Cv-A,p-A;d1,d2=ab@ap,ac@ap;bp=p-Bv;d3,d4=ab@bp,ac@bp;cp=p-Cv;d5,d6=ab@cp,ac@cp
@@ -45,8 +49,8 @@ def near(p):      # 몸 겉면(삼각형)에서 가장 가까운 점 — 꼭짓�
         elif va<=0 and d4-d3>=0 and d5-d6>=0:q=Bv+(Cv-Bv)*((d4-d3)/((d4-d3)+(d5-d6)))
         else:dn=1/(va+vb+vc);q=A+ab*(vb*dn)+ac*(vc*dn)
         dd=((p-q)**2).sum()
-        if best is None or dd<best[0]:best=(dd,q)
-    return best[1]
+        if best is None or dd<best[0]:best=(dd,q,np.cross(ab,ac))
+    return best[1],best[2]/np.linalg.norm(best[2])
 # 윗단 고르기: 원본 주름·접힌 면이 잘린 선에서 가시처럼 서므로, 띠 안의 꼭짓점을 이웃 평균으로 몇 번 고른다(윗선 점은 윗선 이웃끼리만, 높이는 선에 다시 맞춤)
 key={};rep=np.array([key.setdefault(tuple(q),k) for k,q in enumerate(np.round(P,4).tolist())]);T3=rep[np.array(out).reshape(-1,3)]
 nb={}
@@ -68,8 +72,10 @@ P=P[rep]
 for v in range(len(P)):
     below=line(P[v,0],P[v,2])-P[v,1]
     if below>BAND:continue
-    q=near(P[v]);d=np.linalg.norm(P[v]-q)
-    if d>FAR or d<1e-6 or abs(q[0])>abs(P[v,0])+.02:continue      # 겨드랑이에서 팔 쪽으로 끌려가면 뿔이 선다
+    q,n=near(P[v]);d=np.linalg.norm(P[v]-q)
+    if (P[v]-q)@n<0:      # 천이 살 속에 있으면(원본은 숨긴 면 밑이라 괜찮았음) 겉으로 꺼낸다
+        w=1-max(0,below)/BAND;w=min(1,w*3);P[v]=P[v]+((q+n*GAP)-P[v])*w;continue
+    if d>FAR or d<1e-6:continue
     w=1-max(0,below)/BAND;w=w*w*(3-2*w);g=d+(min(d,GAP)-d)*w
     P[v]=q+(P[v]-q)*(g/d)
 m['pos']=P.round(5).tolist();m['uv']=UV;m['col']=C;m['skinIndex']=SI;m['skinWeight']=SW;m['idx']=out
@@ -77,6 +83,9 @@ hd=np.zeros(len(BI),bool);H=J['hide']
 for k in range(0,len(H),2):hd[H[k]:H[k]+H[k+1]]=True
 for k in np.where(hd)[0]:
     if min(f(*BP[v]) for v in BI[k])<.02:hd[k]=False      # 꼭짓점 하나라도 윗선 위면 보이게(가운데 점으로만 보면 선에 걸친 면이 숨어 살에 톱니 구멍이 남)
+for k in range(len(BI)):      # 꼭지처럼 튀어나온 면은 원본에서 안 숨겨져 붙은 천을 뚫는다 — 윗선 아래 가슴 앞면은 모두 숨김
+    x,y,z=BC[k]
+    if z>.6 and abs(x)<1.5 and 3.6<y and min(f(*BP[v]) for v in BI[k])>.03:hd[k]=True
 H=[];k=0
 while k<len(hd):
     if hd[k]:
@@ -84,7 +93,8 @@ while k<len(hd):
         while j<len(hd) and hd[j]:j+=1
         H+=[k,j-k];k=j
     else:k+=1
-J['hide']=H;J['shape']='cocktail_low';json.dump(J,open(R+'/midori/outfits/cocktail_low.json','w'),separators=(',',':'))
+J['hide']=H;J['shape']='cocktail_low';J['noCover']=True;      # 몸에 붙는 옷이라 숨긴 몸 면을 다시 그리면 살이 천을 뚫는다(dance.js noCover)
+json.dump(J,open(R+'/midori/outfits/cocktail_low.json','w'),separators=(',',':'))
 a=np.asarray(Image.open(R+'/kay/outfits/cocktail_06.jpg').convert('L')).astype(float);a=a/np.percentile(a,90)*246;a=np.clip(210+(a-210)*.55,0,255)
 Image.merge('RGB',[Image.fromarray(np.clip(a*k,0,255).astype('uint8')) for k in (1,.995,.98)]).save(R+'/kay/outfits/cocktail_12.jpg',quality=90)
 print('면',len(out)//3,'숨긴 몸 면',int(hd.sum()))
