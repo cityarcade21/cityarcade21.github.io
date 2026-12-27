@@ -14,6 +14,7 @@
 
 - 실제 주소 https://cityarcade21.com/ (GitHub Pages, `main` 브랜치 맨 위 폴더). 버전은 index.html의 `VERSION`
 - 배포 세션은 **시티배포7**(session_01CejgdE7YYRLPimvGPjCaZD). 시티배포2·3·4·5·6에는 보내지 않는다. 배포 요청은 사용자가 하라고 할 때만
+- **대화 페이지(talk/) 대답·알아듣기는 토크3 세션**이 맡음(화면 모양은 토크디자인1). 상황·대답 수와 정확도는 `node tools/talk_lines/eval.cjs <작업 폴더>`로 잰다. 만드는 순서: restore.cjs → A~I.jsonl 고치기(I: 실용 질문 p_*, 묻는 말의 짝 q_*. pair·both는 lines.js asking 주석) → rec.py → acc.cjs → build.cjs → eval.cjs → ask.cjs(묻는 말) → phone.cjs(각 파일 첫 줄에 쓰는 법). test.jsonl의 문장은 q에 옮기지 않는다. 말끝 높낮이는 tone.js(컴퓨터만), 앱 설치는 manifest.json·sw.js. 아직 정하지 않은 것: 받는 용량(약 110MB) 줄이기, 실제 휴대폰 기록으로 고치기
 - 시티배포6 → 7 (2026-12-27): 마지막 main 0.683(/talk/). 0.680~0.682는 다른 세션이 main에 바로 올림
 - 페이블38 미진 배포 요청은 시티배포6에서 사용자가 "보류". 그런데 페이블38이 0.682로 main에 바로 올려 비치는 레이스 속옷(dance/index.html mijin fits의 lace_gray)이 실제 사이트에 있음. 빼는 것은 사용자에게 물었고 답 대기
 - 시티배포5 → 6 (2026-12-27 00:14): 마지막 main 0.678. 시티배포5가 거절한 요청 2건(옷 없는 인물·비치는 속옷이 화면에 나옴) — ① 메이 레이스 속옷·카지노 맨몸 무작위(claude/cool-cray-tt6nl8 63dcb34, 머리 변경만 0.675로 올림) ② 카지노 블랙잭 카메라(f1d064f) — ②는 그 뒤 다른 세션이 0.678로 main에 바로 올림

@@ -1,4 +1,4 @@
-# 뜻 모델을 이 대화의 말(A~H의 q)로 다시 가르치기: python finetune.py 5 ft1 → ft1_q.onnx(이것을 mult.onnx로 복사한 뒤 build.cjs). CPU 4개로 약 17분
+# 뜻 모델을 이 대화의 말(A~I의 q)로 다시 가르치기: python finetune.py 5 ft1 → ft1_q.onnx(이것을 mult.onnx로 복사한 뒤 build.cjs). CPU 4개로 약 17분
 # 작업 폴더에 e5/fp/(intfloat/multilingual-e5-small의 config.json·model.safetensors), prune.py의 vocab.json, ids.json(node ids.cjs <작업 폴더>). 파이썬에 torch·transformers·onnx·onnxruntime
 # 시험 문장(test.jsonl)은 점수 보기에만 쓰고 가르치지 않는다. 2026-12-27: 합친 점수 89.6% → 91.6%
 import json,sys,time,random,torch,torch.nn as nn,torch.nn.functional as F

@@ -1216,3 +1216,103 @@
 {"id": "h_time_flies", "t": "요즘은 하루가 왜 이렇게 짧은지 모르겠어요"}
 {"id": "h_freedom", "t": "아 다 때려치우고 자유롭게 살고 싶다"}
 {"id": "h_freedom", "t": "음 누구한테도 간섭 안 받고 살면 좋겠어요"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "비행기 표 환불은 어떻게 해", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "기차표 취소하면 수수료 얼마 떼", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "호텔 체크인 몇 시부터 되는 거야", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "인천공항에서 명동 가는 버스 있나", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "여행자 보험은 어디서 드는 게 좋아", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "해외에서 카드 쓰면 수수료 붙어", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "베개 솜 세탁기에 돌려도 되나", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "도마에 밴 김치 냄새 어떻게 없애", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "싱크대 물이 안 내려가는데 뭐 부어야 돼", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "커튼 레일 다는 법 좀 알려 줘", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "가습기 청소는 며칠마다 해야 해", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "화분 분갈이는 언제 하는 게 맞아", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "노트북 배터리 교체 비용 얼마 정도 해", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "카톡 차단당했는지 어떻게 확인해", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "유튜브 광고 안 나오게 하는 방법 있어", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "구글 계정 삭제하려면 어떻게 해", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "워드에서 쪽 번호 넣는 법 알려 줘", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "휴대폰 물에 빠졌는데 어떻게 해야 돼", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "사진 배경 지우는 앱 뭐 써", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "인감증명서 떼려면 뭐 들고 가야 해", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "퇴직금은 어떻게 계산하는 거야", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "국민연금 얼마나 내야 받을 수 있어", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "주택담보대출 금리 지금 몇 퍼센트야", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "신용 등급 올리는 방법 알려 줘", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "자동차 보험 갱신 언제까지 해야 돼", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "이혼 소송 비용은 얼마나 들어", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "임진왜란이 몇 년도에 일어났지", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "지구에서 달까지 거리가 얼마야", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "물은 몇 도에서 끓어", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "세계에서 제일 높은 산이 어디야", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "일 평은 몇 제곱미터야", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "미국 대통령은 몇 년마다 뽑아", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "고래는 물고기야 포유류야", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "파스타 면은 몇 분 삶아야 돼", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "밥물은 얼마나 맞춰야 해", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "고기 핏물은 어떻게 빼", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "달걀은 냉장고에 며칠까지 둬도 돼", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "김치찌개 끓일 때 물 얼마나 넣어", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "양파 안 맵게 써는 법 있어", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "타이어 펑크 났는데 어떻게 해야 돼", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "주차 위반 과태료 얼마야", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "자동차 검사 언제 받아야 하는지 알아", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "배터리 방전됐는데 시동 어떻게 걸어", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "전기차 충전 요금 얼마나 나와", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "운전면허 갱신하려면 뭐가 필요해", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health", "h_wake_me"], "t": "십 분 뒤에 알려 줘 타이머", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "아빠한테 문자 보내 줘", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health", "h_too_quiet"], "t": "볼륨 좀 올려 줘", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "카메라 켜 줘", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "내일 일정 뭐 있는지 봐 줘", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health", "d_youtube_sns"], "t": "유튜브 틀어 줘", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "이마트 몇 시에 문 닫아", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "가까운 주유소 어디 있어", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "일요일에 여는 병원 있나", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "여기서 강남역까지 얼마나 걸려", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "택시 부르려면 어떻게 해", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "감기약이랑 진통제 같이 먹어도 돼", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "소화제 하루에 몇 번 먹는 거야", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "화상 입었을 때 응급 처치 어떻게 해", "g": "실용"}
+{"id": ["h_search_calc", "p_home", "p_tech", "p_papers", "p_booking", "p_facts", "p_cook", "p_car", "p_do", "p_where", "p_health"], "t": "독감 예방 주사 언제 맞는 게 좋아", "g": "실용"}
+{"id": "g_flight", "t": "나 비행기 타는 거 무서워", "g": "잡담"}
+{"id": "g_flight", "t": "비행기 창가 자리가 좋아", "g": "잡담"}
+{"id": "g_hotel_book", "t": "나 이번에 좋은 호텔 잡았어", "g": "잡담"}
+{"id": "g_bicycle", "t": "주말에 자전거 타러 갔어", "g": "잡담"}
+{"id": "e_license", "t": "나 운전면허 시험 붙었어", "g": "잡담"}
+{"id": "e_license", "t": "운전면허 떨어졌어 속상해", "g": "잡담"}
+{"id": "d_car", "t": "나 차 새로 뽑았어", "g": "잡담"}
+{"id": "g_history", "t": "너 역사 이야기 좋아해", "g": "잡담"}
+{"id": "g_science", "t": "과학은 너무 어렵지 않아", "g": "잡담"}
+{"id": "g_math", "t": "수학은 왜 배우는 걸까", "g": "잡담"}
+{"id": "e_battery", "t": "나 폰 배터리 얼마 안 남았어", "g": "잡담"}
+{"id": "e_wifi", "t": "우리 집 와이파이 또 끊겼어", "g": "잡담"}
+{"id": "e_stain", "t": "셔츠에 와인 흘렸어 어떡해", "g": "잡담"}
+{"id": "e_dishes", "t": "설거지가 산더미야", "g": "잡담"}
+{"id": "e_laundry", "t": "빨래가 너무 많이 쌓였어", "g": "잡담"}
+{"id": "c_cooking", "t": "나 지금 저녁 만들고 있어", "g": "잡담"}
+{"id": "g_recipe", "t": "너가 잘하는 요리 가르쳐 줄래", "g": "잡담"}
+{"id": "c_cleaning", "t": "오늘 방 청소 싹 했어", "g": "잡담"}
+{"id": "c_cold", "t": "나 감기 걸려서 목이 아파", "g": "잡담"}
+{"id": "c_headache", "t": "머리가 지끈지끈해", "g": "잡담"}
+{"id": "c_hospital", "t": "아까 병원 갔다 왔어", "g": "잡담"}
+{"id": "c_broken", "t": "노트북이 갑자기 안 켜져", "g": "잡담"}
+{"id": "b_bj_rules", "t": "블랙잭은 어떻게 하는 거야", "g": "잡담"}
+{"id": "d_makeup", "t": "눈 화장은 어떻게 하는 게 예뻐", "g": "잡담"}
+{"id": "f_skincare", "t": "너 피부 관리는 어떻게 하는 거야", "g": "잡담"}
+{"id": "f_hotel_cost", "t": "플라자 호텔 하룻밤에 얼마야", "g": "잡담"}
+{"id": "f_tips", "t": "카지노에서 팁은 얼마나 줘", "g": "잡담"}
+{"id": "f_dress_price", "t": "네가 입은 드레스 얼마짜리야", "g": "잡담"}
+{"id": "c_advice", "t": "나 어떻게 해야 할지 모르겠어", "g": "잡담"}
+{"id": "f_stress_relief", "t": "스트레스는 어떻게 푸는 편이야", "g": "잡담"}
+{"id": "h_habit", "t": "나쁜 버릇은 어떻게 고쳐", "g": "잡담"}
+{"id": "c_confess", "t": "어떻게 고백해야 할까", "g": "잡담"}
+{"id": "d_travel", "t": "어디로 여행 가면 좋을까", "g": "잡담"}
+{"id": "d_gift", "t": "엄마 선물 뭐가 좋을까", "g": "잡담"}
+{"id": "h_wake_me", "t": "내일 일곱 시에 깨워 줘", "g": "잡담"}
+{"id": "h_help_me", "t": "나 좀 도와줄 수 있어", "g": "잡담"}
+{"id": "c_commute", "t": "지금 운전하고 있어", "g": "잡담"}
+{"id": "e_traffic", "t": "길이 꽉 막혀서 안 움직여", "g": "잡담"}
+{"id": "f_sewing_machine", "t": "재봉틀은 어떤 거 써", "g": "잡담"}
+{"id": "b_kickboxing", "t": "킥복싱은 얼마나 했어", "g": "잡담"}
