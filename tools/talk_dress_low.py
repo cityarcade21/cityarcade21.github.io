@@ -92,6 +92,13 @@ for y0 in np.arange(YB,YS+.1,.06):
         if abs(P[k,1]-y0)>.03:continue
         w=min(1,(P[k,1]-YB)/.5);w=max(0,w);z=float(np.interp(P[k,0],hx,hz))
         if z>P[k,2]:P[k,2]+=(z-P[k,2])*w
+for it in range(10):      # 메운 자리(가슴 아래)에 남는 잔주름을 편다
+    Q=P.copy()
+    for k in nb:
+        if k in edge or P[k,2]<.3 or not 2.7<P[k,1]<line(P[k,0],P[k,2])-.05:continue
+        w=min(1,(P[k,1]-2.7)/.3,(P[k,2]-.3)/.4)*.5
+        Q[k]=P[k]+(P[list(nb[k])].mean(0)-P[k])*w
+    P=Q
 for it in range(6):      # 가운데 윗단에 남는 매듭 같은 턱을 고른다
     Q=P.copy()
     for k in bandv:

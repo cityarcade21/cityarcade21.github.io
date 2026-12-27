@@ -72,10 +72,10 @@ const part=t=>{const i=t.indexOf('||');return i<0?[t.replace(/\|\s*$/,'').trim()
 const taped=()=>S.mind==='lines';
 const ear=()=>S.who==='english'&&!taped()?'en-US':S.ear;
 const RULE=' 지금은 음성 통화다. 답은 소리로 읽힌다. 한 번에 한두 문장으로 아주 짧게, 말하듯이 답한다. 영어로는 모두 합쳐 15단어를 넘기지 않고 첫 문장은 5단어 안팎으로 한다. 목록, 마크다운, 이모지, 주소는 쓰지 않는다. 상대의 말은 음성 인식 결과라 틀린 글자가 많을 수 있다. 소리가 비슷한 말, 함께 적힌 다른 후보, 앞의 대화로 원래 하려던 말을 짐작해 답하고 후보 이야기는 꺼내지 않는다. 정말 모르겠으면 짧게 되묻는다. 모르는 사실은 모른다고 말한다.';
-let S={msgs:[],who:'friend',gap:'1300',rate:'1',engine:'auto',draft:'',out:'en',ear:'ko-KR',voice:'midori',fit:'bare',cap:false,mind:'lines',missed:[]};
+let S={msgs:[],who:'friend',gap:'1300',rate:'1',engine:'auto',draft:'',out:'en',ear:'ko-KR',voice:'midori',fit:'cocktail_12',cap:false,mind:'lines',missed:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 if(!S.v2){S.v2=1;if(S.fit==='brasuit')S.fit='cocktail_02'}   // 2026-12-27 기본 옷을 브라탑에서 칵테일 드레스로(사용자 "옷을 만들다 말아갖고")
-if(!S.v3){S.v3=1;S.fit='bare'}   // 2026-12-27 기본을 옷 없이로(사용자 "배경은 그대로 옷 없이 맨몸으로"), 설정에서 옷을 다시 고를 수 있음
+if(!S.v4){S.v3=S.v4=1;S.fit='cocktail_12'}   // 2026-12-27 기본을 화이트 칵테일 드레스로(사용자 "화이트칵테일드레스를기본으로"). 그 전 v3: 옷 없이
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
