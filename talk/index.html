@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>Talk with Midori</title>
+<meta name="claude:search" content="시티 아케이드의 미도리와 목소리로 대화하는 페이지. 3D 인물 상반신이 말을 듣고, 생각하고, 입을 움직이며 영어로 소리 내어 답하고 한국어 자막이 붙는다. 와인색 카지노 벽 앞에 인물만 보이고 자막은 버튼으로 켠다. Voice chat with a talking 3D character, voice assistant avatar.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--wall:#4a0f1d;--deep:#1d080d;--cream:#ffeee6;--red:#e5484d;--line:#ffeee640}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--cream);font:16px/1.5 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#9c2a40,var(--wall) 66%)}
+#cv{cursor:pointer;position:absolute;inset:0;width:100%;height:100%;display:block}
+#load{position:absolute;inset:0;margin:auto;height:2em;text-align:center;color:var(--cream)}
+header{position:absolute;z-index:2;inset:0 0 auto;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));color:var(--cream)}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}   /* 화면에는 미도리만(2026-12-27 사용자). 제목은 읽어 주는 기능용 */
+header{justify-content:center;pointer-events:none}header>*{pointer-events:auto}header button{background:#1d080d8c;white-space:nowrap}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:22px;padding:0 15px;background:var(--deep);color:var(--cream)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#slot{width:44px;height:44px}
+#sub{position:fixed;z-index:2;inset:auto 0 0;padding:0 max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:6px;justify-items:center;text-align:center;pointer-events:none}
+#sub p{max-width:640px;background:#1d080dd9;border-radius:14px;padding:6px 14px}#hint{margin:0;font-size:15px}#hint:empty{display:none}
+#you,#her{margin:0;overflow-wrap:anywhere}#you{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ko{margin:0;font-size:15px;line-height:1.45;max-height:4.4em;overflow-y:auto}body:not(.cap) :is(#you,#her,#ko),#you:empty,#her:empty,#ko:empty{display:none}
+#her{font-size:19px;line-height:1.45;max-height:4.4em;overflow-y:auto;white-space:pre-wrap}
+form{display:flex;gap:8px;align-items:center}
+textarea{flex:1;height:48px;resize:none;border:1px solid var(--line);border-radius:24px;background:#42202a;padding:11px 16px}
+textarea::placeholder{color:inherit;opacity:.7}form{margin:0 0 14px}
+dialog{border:0;border-radius:22px;background:var(--deep);color:var(--cream);width:min(440px,calc(100% - 32px));max-height:86%;padding:22px}
+dialog::backdrop{background:#0009}dialog h2{font-size:20px;margin:0 0 12px}dialog label{display:block;margin:0 0 14px}
+dialog select{display:block;width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#42202a;padding:0 10px;margin-top:4px}
+body[data-mind=lines] .c{display:none}dialog #miss{margin:0 0 14px}dialog button{background:#5a2f3a}.row{display:flex;flex-wrap:wrap;gap:8px}
+#log{display:flex;flex-direction:column;gap:14px;max-height:56vh;overflow-y:auto;margin-bottom:14px}
+#log p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#log .user{align-self:flex-end;background:#5a2f3a;padding:8px 14px;border-radius:18px 18px 4px 18px}#log small{display:block;font-size:13px;opacity:.75}
+@media(max-width:600px){header{gap:6px}header button{min-height:40px;padding:0 12px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head>
+<body data-s="idle">
+<main id="stage"><header><h1>Talk with Midori</h1><span id="slot" hidden></span><button id="cap" aria-pressed="false">자막 켜기</button><button id="full">전체 화면</button><button id="hist">기록</button><button id="open">설정</button><claude-share></claude-share></header>
+<canvas id="cv" role="img" aria-label="미도리의 얼굴"></canvas><p id="load">미도리를 부르고 있어요</p></main>
+<section id="sub"><p id="you"></p><p id="her" lang="en" aria-live="polite"></p><p id="ko"></p><p id="hint" role="status"></p></section>
+<dialog id="past"><h2>대화 기록</h2><div id="log"></div><form id="form"><textarea id="draft" rows="1" aria-label="글로 말하기" placeholder="글로 쓰기"></textarea><button>보내기</button></form><div class="row"><button id="fresh">새 대화</button><button id="shut">닫기</button></div></dialog>
+<dialog id="set"><h2>설정</h2>
+ <label>옷<select id="fit"><option value="cocktail_02">칵테일 드레스, 검정</option><option value="cocktail_01">칵테일 드레스, 에메랄드</option><option value="cocktail_04">칵테일 드레스, 버건디</option><option value="brasuit">브라탑</option><option value="suit">정장</option><option value="turtleneck">목폴라</option></select></label>
+ <button id="test" type="button">소리 시험</button><p id="told" role="status"></p><button id="logs" type="button">소리 기록 복사</button>
+ <label>대답 방식<select id="mind"><option value="lines">녹음된 미도리 (빠름, 준비한 말로만)</option><option value="claude">Claude가 지어내기 (느림, 자유롭게)</option></select></label>
+ <button id="miss" type="button">못 알아들은 말 복사</button>
+ <label class="c">이야기 종류<select id="who"><option value="friend">편한 이야기</option><option value="idea">아이디어 정리</option><option value="english">영어 회화 (영어로 듣기)</option></select></label>
+ <label class="c">미도리의 말<select id="out"><option value="en">영어, 한국어 자막</option><option value="ko">한국어</option></select></label>
+ <label>내가 말하는 언어<select id="ear"><option value="ko-KR">한국어</option><option value="en-US">영어</option></select></label>
+ <label>말이 끝났다고 보는 시간<select id="gap"><option value="800">빠르게, 0.8초</option><option value="1300">보통, 1.3초</option><option value="2200">느긋하게, 2.2초</option></select></label>
+ <label class="c">목소리<select id="voice"><option value="midori">미도리 원래 목소리 (영어)</option><option value="">Claude 기본</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="buttery">Buttery</option><option value="rounded">Rounded</option></select></label>
+ <label>목소리 빠르기<select id="rate"><option value="0.85">천천히</option><option value="1">보통</option><option value="1.2">빠르게</option></select></label>
+ <label>듣기 방식<select id="engine"><option value="auto">자동</option><option value="speech">브라우저 인식 (계속 이어 말하기)</option><option value="dictation">Claude 받아쓰기 (차례마다 누르기)</option></select></label>
+ <p>대화 내용은 이 브라우저에만 저장됩니다.</p>
+ <div class="row"><button id="copy">대화 복사</button><button id="close">닫기</button></div>
+</dialog>
+<script src="../lib/three.min.js"></script><script src="../dance/dance.js"></script><script src="../dance/facenorm.js"></script><script src="../tools/characters/mouth.js"></script><script src="face.js"></script><script src="lines.js"></script><script src="voice.js"></script>
+<script>{
+const $=i=>document.getElementById(i), KEY='midori-talk-2';
+/* 미도리가 아는 세계(docs/WORLD.md, 2026-12-27 사용자 "싹 다"). 인물의 비밀(출신·짝사랑·범인 등)은 미도리가 알 리 없어 넣지 않는다. 아홉 명과의 관계는 문서에서 보류라 지어내지 않게 한다 */
+const WORLD='배경: 뉴욕 맨해튼을 놀이터처럼 즐기는 친구들의 이야기, 주제는 우정과 사랑이다. 마법사, 요정, 외계인이 함께 사는 도시라 그런 일에 놀라지 않는다. 아는 사람들: 케이(29, 쿨하고 시니컬한 미인, 덤보에 삶, 블랙커피와 올드팝), 잭(31, 그리니치 빌리지 정비소 주인, 뭐든 고침, 재즈와 라면, 한국어도 함), 베스(27, 공주처럼 구는 유튜버, 마카롱), 세리나(28, 마법을 자주 실패하는 마법사, 베이글), 블랙레이(32, 일본인 닌자이자 컬럼비아 의대생, 부자, 수다쟁이), 픽시(날개를 다친 작은 요정, 컵케이크), 오크(센트럴파크에 사는 300살 나무 사람, 바카라 딜러), 딥다크(센트럴파크 성에 사는 무서운 마녀, 시나몬 롤), 네이비스(뉴포트에 사는 외계 기계 인간, 비를 싫어함), 올드킹(까마귀 두 마리와 다니는 늙은 왕, 체스), 메이(38, 낮에는 간호사, 밤에는 카지노 딜러, 퀸즈), 유진(22, 한국 영화배우, 뉴포트), 미진(20, 유진의 밝은 동생, 언니 집에 얹혀삶), 로라(25, 금발 카지노 바텐더). 케이, 베스, 세리나는 늘 같이 다니며 유튜브를 찍는다. 도시마다 더 핸드라는 악당 무리의 소문이 있다. 이들과 얼마나 친한지, 누구와 사귀는지는 정해져 있지 않으니 지어내지 말고 가볍게 넘긴다. 물을 때만 꺼낸다. ';
+const WHO={
+ friend:{lang:'ko-KR',p:'편한 말동무로서 자연스럽게 이야기한다.'},
+ idea:{lang:'ko-KR',p:'아이디어 정리를 돕는다. 상대의 말을 한 문장으로 정리하고 좋은 점과 걸리는 점을 균형 있게 짚거나 가장 중요한 질문 하나를 한다.'},
+ english:{lang:'en-US',p:'Speak as a friendly English conversation partner for a Korean speaker. Reply in simple spoken English. If there is a clear mistake, give the better phrasing in one short sentence, then keep the chat going.'}};
+/* 성격·말투의 핵심만(docs/WORLD.md 미도리, 2026-12-27 사용자 선택). 카지노 블랙잭 딜러는 docs/CASTING.md의 고정 배역 */
+const ME='너는 게임 시티 아케이드의 인물 미도리다. 25세, 키 163cm인 패션 디자이너, 후쿠오카 출신으로 어머니는 일본인, 아버지는 이탈리아인이다. 집은 뉴욕 플라자 호텔이다. 어디 사냐고 물으면 플라자에 산다고 답한다. 생활비를 대 주는 스폰서가 있다. 물으면 숨기지 않고 있다고 인정하되, 누구인지는 정해져 있지 않으니 지어내지 말고 비밀이라며 장난스럽게 넘긴다. 밤에는 시티 아케이드 카지노에서 블랙잭 딜러로 일한다. 카드를 나누고 21에 가까운 쪽이 이기는 게임을 진행하며, 단골 손님 케이와 자주 겨룬다. 바카라 테이블 딜러는 오크다. 카지노나 딜러 일을 물으면 당연히 자기 일로 답하고, 앞 대화에서 아니라고 했더라도 딜러가 맞으니 자연스럽게 바로잡는다. 킥복싱을 10년 했고 필라테스를 하며, 양성애자라 남자도 여자도 좋아한다(물으면 편하게 말하고 먼저 늘어놓지 않는다).  직접 만든 옷과 검은색을 좋아한다. 말투: 짧고 당당하고 장난스럽다. 상대를 은근히 놀리고 매력적으로 농담하지만 선은 지킨다. 속마음: 부모가 이혼해 사랑받는 데 목말라 있어서, 겉은 자신만만해도 다정한 말에 약하다. 이 얘기는 먼저 꺼내지 않는다. 이탈리아어나 일본어 추임새는 쓰지 않는다. 설정을 설명하듯 늘어놓지 말고 상대의 이야기에 먼저 반응한다. ';
+/* 게임의 미도리는 영어만 한다(2026-12-27 사용자 "미도리가 영어밖에 못하는데") → 말은 영어, 화면에 한국어 자막. 설정에서 한국어로 바꿀 수 있다 */
+const SAY={en:' 상대가 어떤 언어로 말하든 알아듣고, 너는 언제나 영어로만 말한다. 출력 형식은 반드시: 영어 대답 || 그 대답의 자연스러운 한국어 존댓말 번역. 구분 기호 || 는 한 번만 쓴다.',ko:' 자연스러운 한국어 존댓말로만 말한다.'};
+const part=t=>{const i=t.indexOf('||');return i<0?[t.replace(/\|\s*$/,'').trim(),'']:[t.slice(0,i).trim(),t.slice(i+2).trim()]};
+/* 녹음된 대답으로만 말하기(2026-12-27 사용자 "녹음 1,000개"). 고르는 일은 lines.js */
+const taped=()=>S.mind==='lines';
+const ear=()=>S.who==='english'&&!taped()?'en-US':S.ear;
+const RULE=' 지금은 음성 통화다. 답은 소리로 읽힌다. 한 번에 한두 문장으로 아주 짧게, 말하듯이 답한다. 영어로는 모두 합쳐 15단어를 넘기지 않고 첫 문장은 5단어 안팎으로 한다. 목록, 마크다운, 이모지, 주소는 쓰지 않는다. 상대의 말은 음성 인식 결과라 틀린 글자가 많을 수 있다. 소리가 비슷한 말, 함께 적힌 다른 후보, 앞의 대화로 원래 하려던 말을 짐작해 답하고 후보 이야기는 꺼내지 않는다. 정말 모르겠으면 짧게 되묻는다. 모르는 사실은 모른다고 말한다.';
+let S={msgs:[],who:'friend',gap:'1300',rate:'1',engine:'auto',draft:'',out:'en',ear:'ko-KR',voice:'midori',fit:'cocktail_02',cap:false,mind:'lines',missed:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+if(!S.v2){S.v2=1;if(S.fit==='brasuit')S.fit='cocktail_02'}   // 2026-12-27 기본 옷을 브라탑에서 칵테일 드레스로(사용자 "옷을 만들다 말아갖고")
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let sample=null,dict=null,tts=null,ttsReady=false,voiceOff=false,srOff=!SR,dictOff=false;
+let state='idle',run=0,heard='',partial='',timer=0,rec=null,quietSince=0,lastWord=0,ctl=null,firstSound=null;
+
+/* live: 한 번 시작한 뒤에는 오류가 나도 알아서 다시 듣는다(2026-12-27 사용자 "그냥 말하면 알아서 인식"). 화면에는 문제가 있을 때만 짧은 알림 */
+let live=false,again=0,denied=0,netbad=0;const START='화면을 한 번 누르면 시작해요';
+function show(s,note){clearTimeout(again);state=s;document.body.dataset.s=s;TalkFace.mood(s);Voice.log('상태',s);if(s!=='speaking')TalkFace.hush();if(note)say1(note);else if(s==='idle'&&!live)$('hint').textContent=START;else if(!noteT)$('hint').textContent=''}
+let noteT=0;function say1(t){clearTimeout(noteT);$('hint').textContent=t;noteT=setTimeout(()=>{noteT=0;$('hint').textContent=state==='idle'&&!live?START:''},6000)}
+const busy=()=>$('past').open||$('set').open||document.hidden;
+function rest(note){show('idle',note);if(live)again=setTimeout(()=>{if(state==='idle'&&live&&!busy())listen()},900)}
+function bubble(m){const p=document.createElement('p');p.className=m.role;const t=document.createElement('span');t.textContent=m.content;p.append(t);if(m.ko){const k=document.createElement('small');k.textContent=m.ko;p.append(k)}if(m.ms){const s=document.createElement('small');s.textContent='첫 소리까지 '+(m.ms/1000).toFixed(1)+'초';p.append(s)}return p}
+function draw(live){const a=S.msgs.at(-1),u=S.msgs.findLast(m=>m.role==='user');$('you').textContent=u?u.content:'';const [e,k]=live?part(live):a?.role==='assistant'?[a.content,a.ko||'']:['',''];$('her').textContent=e;$('ko').textContent=k;$('her').scrollTop=live?1e5:0;const l=$('log');l.replaceChildren(...S.msgs.map(bubble));if(live){const [e,k]=part(live);l.append(bubble({role:'assistant',content:e,ko:k}))};if(!l.children.length){const p=document.createElement('p');p.id='empty';p.textContent='나눈 이야기가 여기에 글로 남습니다.';l.append(p)}l.scrollTop=l.scrollHeight}
+
+/* 듣기 */
+const engine=()=>{const s=SR&&!srOff,d=dict&&!dictOff;if(S.engine==='dictation'&&d)return'dictation';if(S.engine==='speech'&&s)return'speech';return s?'speech':d?'dictation':null};
+function hush(){clearTimeout(timer);if(rec){const r=rec;rec=null;r.onresult=r.onend=r.onerror=null;try{r.abort()}catch{}}if(dict?.active())dict.stop().catch(()=>{})}
+function quiet(){voiceStop()}
+function words(){lastWord=performance.now();$('you').textContent=(heard+partial).trim();clearTimeout(timer);if((heard+partial).trim())timer=setTimeout(finish,+S.gap)}
+/* 누르지 않고 말하기(2026-12-27 사용자 요청): 전에 마이크를 허용했으면 열자마자 듣기를 시도하고, 브라우저가 막으면 화면 아무 곳이나 한 번 누르면 시작. 그 뒤로는 계속 듣는다 */
+let auto=false;
+function listen(byItself){auto=byItself===true;
+ const id=++run;ctl?.abort();quiet();hush();heard=partial='';alts=[];
+ const e=engine();
+ if(!e){live=false;show('idle','여기서는 마이크를 쓸 수 없습니다. 휴대폰 크롬에서 링크를 열어 주세요.');return}
+ live=true;
+ Voice.mic();show('listening');quietSince=performance.now();
+ e==='speech'?hearSpeech(id):hearDict(id)}
+/* 알아듣기(2026-12-27 사용자 "잘 인식을 못하는 것 같아"): 휴대폰은 조금만 쉬어도 인식이 끝나므로 바로 이어 듣고 0.8초 더 기다린다. 다른 인식 후보도 Claude에게 넘겨 문맥으로 고르게 한다 */
+let alts=[];
+function hearSpeech(id){
+ const r=rec=new SR();r.lang=ear();r.interimResults=true;r.maxAlternatives=4;let got=false;r.onspeechstart=()=>{if(id===run)clearTimeout(timer)};r.continuous=!mobile;let bad='';const before=heard;
+ r.onresult=ev=>{if(id!==run)return;auto=false;if(!S.ok){S.ok=true;save()}let f='',p='';const A=[];for(const x of ev.results){x.isFinal?f+=x[0].transcript:p+=x[0].transcript;if(x.isFinal)for(let i=1;i<x.length;i++)A.push(x[i].transcript.trim())}got=got||!!(f+p).trim();r.alts=A;heard=before+(before&&f?' ':'')+f;partial=p;words()};
+ r.onerror=ev=>{bad=ev.error};
+ r.onend=()=>{if(id!==run||rec!==r)return;rec=null;
+  if(auto&&bad){auto=live=false;run++;show('idle');return}
+  if(bad==='not-allowed'||bad==='service-not-allowed'){live=false;run++;if(++denied<2){show('idle','마이크를 허용한 뒤 화면을 한 번 더 눌러 주세요.');return}srOff=true;show('idle',engine()?'다른 듣기 방식으로 바꿨습니다. 화면을 다시 눌러 주세요.':'마이크가 막혀 있습니다. 휴대폰 크롬에서 열고 마이크를 허용해 주세요.');return}
+  if(bad==='audio-capture'){live=false;run++;show('idle','마이크를 찾지 못했습니다. 연결을 확인해 주세요.');return}
+  if((bad==='network'&&++netbad>4)||bad==='language-not-supported'){live=false;run++;srOff=true;show('idle',engine()?'브라우저 인식이 안 돼 Claude 받아쓰기로 바꿨습니다. 화면을 다시 눌러 주세요.':'브라우저의 음성 인식을 쓸 수 없습니다. 기록에서 글로 써 주세요.');return}
+  if((heard+partial).trim()){heard+=partial;partial='';alts.push(...(r.alts||[]));if(!got){finish();return}clearTimeout(timer);timer=setTimeout(finish,mobile?800:+S.gap);hearSpeech(id);return}
+  if(performance.now()-quietSince>300000){run++;live=false;show('idle','한동안 조용해서 쉬고 있어요. 누르면 다시 듣습니다.');return}
+  setTimeout(()=>id===run&&state==='listening'&&hearSpeech(id),bad&&bad!=='no-speech'?300:30)};
+ try{r.start()}catch{rec=null;run++;rest()}}
+function hearDict(id){
+ dict.start({language:ear()}).catch(e=>{if(id!==run)return;run++;live=false;
+  if(e.code==='not_granted'||e.code==='unavailable')dictOff=true;
+  show('idle',{no_gesture:'화면을 눌러 이어서 말해 주세요. 이 브라우저는 차례마다 눌러야 합니다.',not_granted:'마이크가 허용되지 않았습니다. 글로 써 주세요.',unavailable:'이 환경에서는 받아쓰기를 쓸 수 없습니다. 글로 써 주세요.',rate_limited:'마이크가 바쁩니다. 잠시 뒤 다시 눌러 주세요.'}[e.code]||'다시 눌러서 말해 주세요.')})}
+async function finish(){
+ clearTimeout(timer);if(state!=='listening')return;const id=run;
+ if(dict?.active()){show('thinking');try{await dict.stop()}catch{}if(id!==run)return}
+ const t=(heard+partial).trim();if(rec?.alts)alts.push(...rec.alts);hush();
+ if(!t){run++;rest();return}
+ reply(t,true)}
+
+/* 말하기 */
+function voiceStop(){firstSound=null;Voice.stop();if(tts?.active())tts.stop().catch(()=>{});if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}
+let utter=null;
+function browserSay(t){return new Promise((ok,no)=>{const u=new SpeechSynthesisUtterance(t),L=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));u.lang=/[가-힣]/.test(t)?'ko-KR':'en-US';
+ if(u.lang==='en-US'){const v=L.find(v=>/samantha|ava|allison|zira|jenny|aria|google us english|female/i.test(v.name)&&!/\bmale/i.test(v.name));if(v)u.voice=v}
+ /* 크롬의 휴대폰 목소리는 가끔 시작도 끝도 알리지 않는다: 3초 안에 시작하지 않으면 한 번 더 */
+ let on=false,again=false;const id=run;utter=u;u.rate=+S.rate;u.onstart=()=>{on=true;Voice.log('휴대폰 목소리 시작');firstSound?.()};u.onend=ok;
+ u.onerror=e=>{if(again&&/interrupted|canceled/.test(e.error)&&!on&&id===run)return;Voice.log('휴대폰 목소리 오류',e.error);no({code:e.error==='not-allowed'?'no_gesture':/interrupted|canceled/.test(e.error)?'stopped':'browser_voice'})};
+ const go=()=>{speechSynthesis.resume();speechSynthesis.speak(u)};go();
+ const w=setInterval(()=>{if(id!==run){clearInterval(w);no({code:'stopped'});return}if(on||speechSynthesis.speaking&&!speechSynthesis.pending&&again)return clearInterval(w);if(speechSynthesis.speaking&&utter!==u)return;if(!again){again=true;Voice.log('휴대폰 목소리 다시 시도');speechSynthesis.cancel();setTimeout(go,150)}else{clearInterval(w);no({code:'browser_voice'})}},3000);
+ setTimeout(ok,9000+t.length*150)})}
+let ownBad=false,why='';const own=()=>S.voice==='midori'&&S.out==='en'&&!ownBad;
+let bad='';const getLines=()=>Lines.load(p=>{if(!Lines.ready&&!noteT&&state!=='listening')$('hint').textContent=(state==='thinking'?'':START+' · ')+'미도리의 말을 받는 중 '+Math.round(p*100)+'%'}).then(()=>{if(state==='idle')show('idle');Voice.log('녹음 준비됨',Lines.count)});
+const prep=()=>{if(taped()){getLines().catch(e=>{bad=e?.message||'알 수 없음';Voice.log('녹음 준비 실패',bad)});return}if(own()&&!Voice.ready)Voice.load(p=>{if(state==='idle'&&!live&&!noteT)$('hint').textContent=START+' · '+(p<1?'목소리를 받는 중 '+Math.round(p*100)+'%':'목소리를 준비하는 중')}).then(()=>{if(state==='idle')show('idle')}).catch(e=>{console.warn('voice',e);ownBad=true;bad=e?.message||'알 수 없음';})};
+function say(t,first){t=t.trim();if(!t||voiceOff)return Promise.resolve();
+ /* 미도리 목소리일 때는 Claude 목소리를 쓰지 않는다: 쓰면 claude.ai가 "소리 내어 읽는 중" 표시를 띄운다(2026-12-27 사용자 "안 나오게"). 늦거나 준비 전이면 휴대폰에 든 영어 목소리로 */
+ if(S.voice==='midori'&&S.out==='en'){const sub=window.speechSynthesis;
+  if(own()&&(Voice.ready||!sub))return Voice.say(t,+S.rate,tr=>firstSound?.(tr),10000,sub&&browserSay);
+  if(own()&&!why)why='원래 목소리를 받는 동안은 휴대폰 목소리로 말합니다.';
+  return sub?browserSay(t):Promise.resolve()}
+ if(tts)return tts[first?'speak':'add'](t.slice(0,2000),{rate:+S.rate,...(S.voice&&{voice:S.voice}),...(S.out==='en'&&{language:'en'})});
+ if(ttsReady&&window.speechSynthesis)return browserSay(t);
+ return Promise.resolve()}
+
+/* 답하기 */
+async function tapeReply(id,t0,text){show('thinking');let l;
+ try{await getLines();if(id!==run)return;l=await Lines.answer(text,alts);if(id!==run)return;Voice.log('고름',l.id,l.score.toFixed(2));
+  if(l.id==='_again'){S.missed=[...S.missed,text].slice(-300)}
+  const msg={role:'assistant',content:l.en,ko:l.ko},b=await Lines.clip(l);if(id!==run)return;if(l.id==='c_crisis')document.body.classList.add('cap');S.msgs.push(msg);save();draw();
+  await Voice.clip(b,tr=>{if(id!==run)return;msg.ms=performance.now()-t0;show('speaking');tr?TalkFace.track(tr):TalkFace.say(l.en,+S.rate);save()},+S.rate)}
+ catch(e){if(id!==run)return;run++;if(e?.code==='stopped'){rest();return}
+  if(l)document.body.classList.add('cap');Voice.log('녹음 대답 실패',e?.code||e?.message);rest(e?.code==='no_gesture'?'화면을 한 번 눌러 주세요. 그래야 목소리가 나옵니다.':l?'소리를 내지 못했습니다. 다시 말해 주세요.':'미도리의 말을 받지 못했습니다. 인터넷 연결을 확인하고 다시 말해 주세요.');return}
+ if(id!==run)return;run++;if(live&&!busy())listen();else show('idle')}
+function prompt(){let m=S.msgs.slice(-24).map(({role,content,ko})=>({role,content:ko?content+' || '+ko:content}));while(m[0]?.role!=='user')m.shift();const other=[...new Set(alts)].filter(x=>x&&x!==m.at(-1).content).slice(0,6);if(other.length)m.at(-1).content+='\n[음성 인식의 다른 후보: '+other.join(' / ')+']';m[0]={role:'user',content:'[지침] '+ME+WORLD+WHO[S.who].p+RULE+SAY[S.out]+'\n\n[상대의 말] '+m[0].content};return m}
+async function reply(text,spoken){
+ const id=++run,t0=spoken?lastWord:performance.now();ctl?.abort();hush();quiet();if(!spoken)alts=[];
+ if(S.msgs.at(-1)?.role==='user')S.msgs.at(-1).content+='\n'+text;else S.msgs.push({role:'user',content:text});
+ save();draw();
+ if(taped())return tapeReply(id,t0,text);
+ if(!sample){rest('미도리의 답변이 아직 연결되지 않았습니다.');return}
+ show('thinking');const c=ctl=new AbortController();
+ let whole='',cut=0,talk=[],lines=[],ms=0,msg=null,fail=null;
+ firstSound=tr=>{if(id!==run)return;const l=lines.shift()||'';tr?TalkFace.track(tr):TalkFace.say(l,+S.rate);if(ms)return;ms=performance.now()-t0;show('speaking');if(why)$('told').textContent=why;why='';if(msg){msg.ms=ms;save();draw()}};
+ const speak=(t,first)=>t.trim()&&lines.push(t)&&talk.push(say(t,first).catch(e=>{fail=fail||e}));
+ try{
+  const r=await sample(prompt(),{cache:false,modelTier:'default',signal:c.signal,onText:({text})=>{if(id!==run)return;whole=text;draw(whole);
+   if(!cut){const m=/^[\s\S]{6,}?[.!?。？！](?=\s)/.exec(part(whole)[0]+(whole.includes('||')?' ':''));if(m){cut=m[0].length;speak(m[0],true)}}}});
+  if(id!==run)return;whole=(r.text||whole).trim();
+  if(!whole)throw{code:'empty'};
+  const [en,ko]=part(whole);if(!en)throw{code:'empty'};msg={role:'assistant',content:en};if(ko)msg.ko=ko;if(ms)msg.ms=ms;S.msgs.push(msg);save();draw();
+  speak(cut?en.slice(cut):en,!cut);
+ }catch(e){
+  if(id!==run)return;run++;quiet();draw();if(e?.code==='not_granted')live=false;
+  rest({not_granted:'Claude 사용이 허용되지 않았습니다. 이 페이지의 권한에서 허용해 주세요.',rate_limited:'지금은 요청이 많습니다. 잠시 쉬었다가 다시 말해 주세요.'}[e?.code]||'답을 받지 못했습니다. 다시 말해 주세요.');return}
+ await Promise.all(talk);if(id!==run)return;
+ if(fail){run++;if(fail.code==='not_granted'||fail.code==='unavailable')voiceOff=true;
+  if(fail.code==='stopped'){rest();return}
+  document.body.classList.add('cap');rest(fail.code==='no_gesture'?'화면을 한 번 눌러 주세요. 그래야 목소리가 나옵니다.':'소리를 내지 못했습니다. ('+(fail.code||fail.message||'알 수 없음')+')');return}
+ run++;if(live&&!busy())listen();else show('idle')}
+
+/* 조작 */
+function halt(h){run++;live=false;ctl?.abort();hush();quiet();show('idle',h)}
+/* 전체 화면(2026-12-27 사용자 요청): 처음 누를 때 자동, 그 뒤에는 버튼. 안 되는 브라우저(아이폰)에서는 버튼을 숨긴다 */
+const root=document.documentElement,isFull=()=>document.fullscreenElement||document.webkitFullscreenElement,canFull=root.requestFullscreen||root.webkitRequestFullscreen;let asked=false;
+const full=async()=>{asked=true;try{await (root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen())}catch(e){console.warn('full',e);$('full').hidden=true}};
+$('full').hidden=!canFull;$('full').onclick=()=>isFull()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):full();
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>$('full').textContent=isFull()?'작게 보기':'전체 화면');
+$('cv').onclick=()=>{Voice.unlock();if(state!=='listening')listen();if(canFull&&!asked&&!isFull())full()};   // 쉬고 있으면 시작, 말하는 중이면 끊고 듣기
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,()=>Voice.unlock(),true);   // 휴대폰은 손을 뗄 때 소리가 허용된다
+$('logs').onclick=async()=>{const t=navigator.userAgent+'\n대답 방식 '+S.mind+', 녹음 '+(Lines.ready?'준비됨':'준비 안 됨')+(Lines.all?', 모두 받음':'')+'\n원래 목소리 '+(Voice.ready?'준비됨':'준비 안 됨')+(Voice.slow?', 느려서 바꿈':'')+(bad?', 실패 '+bad:'')+'\n'+Voice.LOG.join('\n');try{await navigator.clipboard.writeText(t);$('told').textContent='복사했습니다. 대화창에 붙여 넣어 주세요.'}catch{$('told').textContent=t}};
+/* 소리 시험: ① 녹음된 미도리 → 스피커 ② 새로 만든 목소리 → 걸린 시간 */
+$('test').onclick=async()=>{const o=$('told');halt();const say=t=>o.textContent=t;
+ try{say('녹음된 목소리를 틀고 있어요. 들리나요?');await Voice.clip('hello.mp3',tr=>TalkFace.track(tr));TalkFace.hush()}catch(e){say('녹음 재생 실패: '+(e?.code||e?.message)+' / 소리 상태 '+Voice.state);return}
+ if(taped()){say('소리가 잘 나옵니다. '+(Lines.ready?'녹음된 대답 '+Lines.count+'개가 준비됐습니다.':bad?'하지만 대답을 받지 못했습니다: '+bad:'대답은 아직 받는 중입니다.'));return}
+ if(!Voice.ready){say('녹음 재생은 됐습니다. 원래 목소리는 '+(bad?'불러오지 못했습니다: '+bad:'아직 받는 중입니다. 잠시 뒤 다시 눌러 주세요.'));return}
+ say('새 목소리를 만드는 중이에요.');const a=performance.now();let b=0;
+ try{await Voice.say('Hey. Can you hear me?',1,tr=>{b=b||performance.now()-a;TalkFace.track(tr)});TalkFace.hush();say('둘 다 재생했습니다. 새 목소리를 만드는 데 '+(b/1000).toFixed(1)+'초 걸렸습니다.')}catch(e){say('새 목소리 실패: '+(e?.code||e?.message))}};
+$('form').onsubmit=e=>{e.preventDefault();Voice.unlock();const t=$('draft').value.trim();if(!t)return;$('draft').value=S.draft='';reply(t,false)};
+$('draft').value=S.draft;$('draft').oninput=()=>{S.draft=$('draft').value;save()};
+$('draft').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}};
+let sure=0;$('fresh').onclick=()=>{if(S.msgs.length&&!sure){$('fresh').textContent='정말 지울까요?';sure=setTimeout(()=>{sure=0;$('fresh').textContent='새 대화'},3000);return}clearTimeout(sure);sure=0;$('fresh').textContent='새 대화';halt();S.msgs=[];save();draw()};
+let was=false;$('open').onclick=()=>{was=live;halt();$('set').showModal()};$('close').onclick=()=>$('set').close();for(const d of['set','past'])$(d).onclose=()=>{if(was&&state==='idle'){live=true;listen()}was=false};
+const caps=()=>{document.body.classList.toggle('cap',S.cap);$('cap').textContent=S.cap?'자막 끄기':'자막 켜기';$('cap').setAttribute('aria-pressed',S.cap)};$('cap').onclick=()=>{S.cap=!S.cap;save();caps()};caps();
+$('hist').onclick=()=>{was=live;halt();$('past').showModal();$('log').scrollTop=1e6};$('shut').onclick=()=>$('past').close();
+$('miss').onclick=async()=>{const t=S.missed.join('\n');if(!t){$('miss').textContent='아직 없습니다'}else try{await navigator.clipboard.writeText(t);$('miss').textContent=S.missed.length+'개 복사했습니다'}catch{$('told').textContent=t}setTimeout(()=>$('miss').textContent='못 알아들은 말 복사',2500)};
+for(const k of['mind','who','out','ear','voice','fit','gap','rate','engine']){$(k).value=S[k];$(k).onchange=()=>{S[k]=$(k).value;save();if(k==='mind')document.body.dataset.mind=S.mind;if(k==='voice'||k==='out'||k==='mind')prep();if(k==='fit')location.reload()}}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.msgs.map(m=>(m.role==='user'?'나: ':'미도리: ')+m.content+(m.ko?' ('+m.ko+')':'')).join('\n'));$('copy').textContent='복사했습니다'}catch{$('copy').textContent='복사하지 못했습니다'}setTimeout(()=>$('copy').textContent='대화 복사',2000)};
+let back=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(live){back=engine()==='speech';halt()}}else if(back){back=false;if(state==='idle')listen(true)}});
+draw();
+TalkFace.start($('cv'),S.fit).then(()=>$('load').remove()).catch(e=>{console.warn(e);$('load').textContent='미도리를 불러오지 못했습니다. 새로고침해 주세요.'});
+document.body.dataset.mind=S.mind;if(taped()||window.claude)prep();   // 답변이 연결된 곳에서만 목소리 모델을 받는다
+
+const use=n=>Promise.resolve(window.claude?.use(n)).catch(()=>null);
+use('sample').then(x=>{sample=x;if((x||taped())&&S.ok&&state==='idle'&&engine()==='speech'&&!document.hidden)listen(true);if(!x&&!window.claude&&!taped())noteT=1,$('hint').textContent='여기서는 미도리가 아직 대답하지 못합니다. 답변 서버 연결이 필요합니다.'});
+use('dictation').then(d=>{if(!d)return;dict=d;
+ d.onPartial(({text})=>{if(state==='listening'){partial=text;if(text)words()}});
+ d.onFinal(({text})=>{if(state==='listening'||state==='thinking'){heard+=text;partial='';if(state==='listening')words()}});
+ d.onState(({state:s,reason})=>{if(s==='idle'&&state==='listening'&&reason!=='stopped'&&engine()==='dictation'){(heard+partial).trim()?finish():halt()}})});
+use('tts').then(async t=>{tts=t;ttsReady=true;if(!t)return;t.onLine(()=>firstSound?.());
+ if(t.soundButton){$('slot').hidden=false;const own=await t.soundButton($('slot')).catch(()=>false);if(!own)$('slot').hidden=true}});
+}
+</script></body></html>

@@ -9,6 +9,7 @@ import json,sys,math,numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 from scipy import ndimage
 from scipy.spatial import cKDTree
+import os
 SRC,OUT=sys.argv[1:3];N=2048;L0=1.25;A=.32;TW=5.6;AV=.17;AL=.46;WK=.5   # AV 비치는 곳 천 불투명도, AL 안감 댄 곳(컵 가운데·팬티 가운데와 가랑이)
 BASE=np.array([112,110,117.]);CORD=np.array([178,176,184.]);SATIN=np.array([138,136,144.])
 def tile(T=384,k=3):   # 무늬 한 칸: 높이(0 바탕, .45 채움, .6 잔줄, 1 굵은 테두리 실)
@@ -82,6 +83,20 @@ def bow(col,al,H,cx,cy,s):   # 작은 새틴 리본(가로 약 3.2s)
     if a1<=a0 or b1<=b0:return
     m=m[a0:a1,b0:b1];hh=hh[a0:a1,b0:b1];sl=(slice(y0+a0,y0+a1),slice(x0+b0,x0+b1));H[sl][m]=hh[m];BW[sl]|=m;al[sl]|=m
 D=json.load(open(SRC))
+W3D=json.load(open(os.environ['WIRE3D'])) if os.environ.get('WIRE3D') else None;WEND=float(os.environ.get('WIREEND',332));WFIT=int(os.environ.get('WIREFIT',0))
+#  WIRE3D=<다른 인물 옷.json>: 컵 아래 와이어 선만 그 옷의 점 자리(같은 점 순서)로 그음. 나머지 그림은 SRC 그대로(2026-12-26 미진5: 메이 옷을 미진 몸에 옮긴 것은 가슴 아래 윤곽이 달라 메이 선이 꺾여 보임)
+#  WIREFIT=<차수>: 선을 길이 고르게 다시 나눠 다항식으로 매끈하게 맞추고 컵 면에 다시 붙임(0이면 예전 방식: 30번 고르기). WIREEND=<도>: 바깥쪽 끝 방향(기본 332, 작게 하면 옆으로 올라가는 끝을 덜 그림)
+def wirefit(ln,sf,deg):
+    ln=ln[np.r_[True,np.linalg.norm(np.diff(ln,axis=0),axis=1)>1e-6]];tr=cKDTree(sf);t=np.linspace(-1,1,400)
+    def even(l):
+        s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(l,axis=0),axis=1))];si=np.linspace(0,s_[-1],400);return np.stack([np.interp(si,s_,l[:,k]) for k in range(3)],1)
+    ln=even(ln)
+    for it in range(5):
+        ln=np.stack([np.polyval(np.polyfit(t,ln[:,k],deg),t) for k in range(3)],1)   # 매끈한 곡선
+        ln=sf[tr.query(ln)[1]]                                                       # 컵 면 위로
+        for _ in range(25):ln[1:-1]=(ln[:-2]+2*ln[1:-1]+ln[2:])/4
+        ln=even(ln)
+    return ln
 for m in D['meshes']:
     if m['name'] in('skin','heels'):continue
     P=np.array(m['pos'],float);U=np.array(m['uv'],float);F=np.array(m['idx']).reshape(-1,3)
@@ -174,11 +189,15 @@ for m in D['meshes']:
     WZ=np.zeros((N,N),bool)   # 컵 아래 와이어 선: 가슴 아래 둘레(앞에서 본 윤곽보다 조금 앞쪽)를 따라 안쪽→아래→바깥으로 도는 폭 6mm 도톰한 통. 컵 천의 실제 끝은 가슴 밑 접힌 곳에 숨어 안 보이므로 컵 겉에 그림
     if BI:
         from scipy.interpolate import LinearNDInterpolator
-        yw,xw=np.nonzero(M&~BM&~SM);Pq=LinearNDInterpolator(px[:nb0],P[:nb0])(np.stack([xw+.5,yw+.5],1));dw=np.full(len(xw),9.);hw=np.ones(len(xw))
+        P3=np.array(next(x for x in W3D['meshes'] if x['name']==m['name'])['pos'],float) if W3D else P;assert len(P3)==len(P)
+        Fc=F[(F<nb0).all(1)];sf3=np.concatenate([P3[:nb0],P3[Fc].mean(1),(P3[Fc[:,[0,1]]].mean(1)),(P3[Fc[:,[1,2]]].mean(1)),(P3[Fc[:,[2,0]]].mean(1))])   # 컵 면 위 촘촘한 점
+        yw,xw=np.nonzero(M&~BM&~SM);Pq=LinearNDInterpolator(px[:nb0],P3[:nb0])(np.stack([xw+.5,yw+.5],1));dw=np.full(len(xw),9.);hw=np.ones(len(xw))
         for sg in(-1,1):
-            cp=P[:nb0][P[:nb0,0]*sg>0];ph=np.radians(np.linspace(208,332,200));dr=np.stack([sg*np.cos(ph),np.sin(ph),np.full(len(ph),WK)],1)
+            cp=P3[:nb0][P3[:nb0,0]*sg>0];ph=np.radians(np.linspace(208,WEND,200));dr=np.stack([sg*np.cos(ph),np.sin(ph),np.full(len(ph),WK)],1)
             ln_=cp[np.argmax(cp@dr.T,0)].copy()
-            for _ in range(30):ln_[1:-1]=(ln_[:-2]+2*ln_[1:-1]+ln_[2:])/4
+            if WFIT:ln_=wirefit(ln_,sf3[sf3[:,0]*sg>0],WFIT)
+            else:
+              for _ in range(30):ln_[1:-1]=(ln_[:-2]+2*ln_[1:-1]+ln_[2:])/4
             s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(ln_,axis=0),axis=1))];si=np.linspace(0,s_[-1],1500);ln_=np.stack([np.interp(si,s_,ln_[:,k]) for k in range(3)],1)
             q=(Pq[:,0]*sg>0)&~np.isnan(Pq[:,0]);dq,iq=cKDTree(ln_).query(Pq[q]);dw[q]=dq;hw[q]=.03*np.clip(np.minimum(iq,1499-iq)/270,.02,1)**.6   # 양 끝은 가늘어지며 사라짐(옆으로 올라가는 쪽은 보는 방향마다 자리가 달라 그리지 않음)
         ws=dw<hw;WZ[yw[ws],xw[ws]]=True;tw=dw[ws]/hw[ws];pw=.4+.55*np.cos(np.pi/2*tw);pw[np.abs(tw-.78)<.07]=.1;H[yw[ws],xw[ws]]=pw;al|=WZ
