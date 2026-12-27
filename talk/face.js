@@ -2,7 +2,7 @@
    TalkFace.start(canvas) → Promise. 그 뒤 mood('idle|listening|thinking|speaking'), say(글, 빠르기), hush()
    미도리 목소리(voice.js)는 소리로 입을 맞춘다: track(). Claude 목소리는 소리를 받을 수 없어 글의 모음을 말 속도에 맞춰 입 모양으로 바꾼다. */
 window.TalkFace=(()=>{
-const T=THREE,LASH=[.42,.12],FILE='brasuit_game.json';   // 브라탑 = 미도리 기본 옷(2026-12-27 사용자 선택). suit·turtleneck은 설정에서
+const T=THREE,LASH=[.8,.35],FILE='brasuit_game.json';   // 브라탑 = 미도리 기본 옷(2026-12-27 사용자 선택). suit·turtleneck은 설정에서
 /* 표정 = 사용자가 고른 덜 화난 기본 얼굴(dance/index.html FACE0.midori·BROW), 빛·머리색 = 카지노와 같게(2026-12-27 사용자 "얼굴도 좀 다른 것 같은데") */
 const BASE={"eyebrows-left-up":.48,"eyebrows-right-up":.48,"eyebrows-left-inner-up":.28,"eyebrows-right-inner-up":.28,"eye-left-opened-up":.16,"eye-right-opened-up":.16,"mouth-retraction":.32,"mouth-corner-puller":.12,"smile-up":.16,"mouth-depression":-.16};
 const MOOD={idle:{},listening:{"smile-up":.26,"eye-left-opened-up":.22,"eye-right-opened-up":.22},thinking:{"eyebrows-left-up":.7,"eye-left-slit":.12,"eye-right-slit":.12},speaking:{"smile-up":.26}};
