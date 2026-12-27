@@ -2129,3 +2129,4 @@
 - 배포 0.683: claude/sharp-albattani-83p3cr 2335d53 (음성 대화 페이지 /talk/). 시티배포6
 - 2026-12-27 배포 세션을 시티배포6에서 시티배포7(session_01CejgdE7YYRLPimvGPjCaZD)로 바꿈. 게임 변경 없음
 - 2026-12-27 카지노 입장 화면 배경을 네온 밤거리로(사용자 시안 C): 분홍 네온 고리·도시 야경·네온 글씨·하늘색 네온 ENTER. 문·창문·기둥·카펫은 뺌. 미도리 그림·크기·자리는 그대로(casino/index.html #ttl)
+- 2026-12-27 카지노 입장 화면 네온 고리 안쪽을 밝은 보랏빛으로(사용자 시안 D, casino/index.html #ttl .ring)
