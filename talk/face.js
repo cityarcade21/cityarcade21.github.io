@@ -24,7 +24,8 @@ function apply(w,op,ro){for(const {o,m,body} of GS){const a=body?mo.o0:o.g.attri
   if(!body)o.g.attributes.position.needsUpdate=true}
  mo.set(op,ro);FaceNorm.apply(bodyG,morph,o0)}
 /* 옷: 한 벌 모델(브라탑·정장·목폴라)이 없으면 댄스게임처럼 옷 목록(outfits/dance_list.json)의 옷을 입힌다 */
-async function loadFit(fit){if(/^(brasuit|suit|turtleneck)$/.test(fit||''))return Dance.load('midori',fit+'_game.json',null);
+async function loadFit(fit){if(fit==='bare')return Dance.load('midori','midori_game.json',null);   /* 옷 없이(2026-12-27 사용자 "배경은 그대로 옷 없이 맨몸으로") */
+ if(/^(brasuit|suit|turtleneck)$/.test(fit||''))return Dance.load('midori',fit+'_game.json',null);
  const L=await fetch('../chars/midori/outfits/dance_list.json').then(r=>r.json()),o=L.find(o=>o.id===fit)||L.find(o=>o.id==='cocktail_02');return Dance.load('midori','midori_game.json',{...o,heels:'kal_heels_black.jpg'})}
 async function start(cv,fit){
  /* 그림을 blob으로 받아 어느 주소에서 열려도 WebGL에 쓸 수 있게 한다 */
@@ -41,7 +42,7 @@ async function start(cv,fit){
  const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(Math.min(2,devicePixelRatio));
  const S=new T.Scene();S.add(new T.HemisphereLight(0xffd9f0,0x2a0c1c,.75));const d=new T.DirectionalLight(0xffd28a,.42);d.position.set(1,5,8);S.add(d);S.add(K.root);
  const cam=new T.PerspectiveCamera(20,1,1,200),hp=K.B.head.getWorldPosition(new T.Vector3()),h=K.top-K.bot;
- const size=()=>{const w=cv.clientWidth,H=cv.clientHeight;if(!w||!H)return;R.setSize(w,H,false);cam.aspect=w/H;const vis=Math.max(h*.275,h*.2/cam.aspect),y=hp.y+h*.078-vis*.37;cam.position.set(hp.x,y+h*.004,hp.z+vis/2/Math.tan(Math.PI/18));cam.lookAt(hp.x,y,hp.z);cam.updateProjectionMatrix()};
+ const size=()=>{const w=cv.clientWidth,H=cv.clientHeight;if(!w||!H)return;R.setSize(w,H,false);cam.aspect=w/H;const vis=Math.max(h*.275,h*.18/cam.aspect),y=hp.y+h*.078-vis*.37;cam.position.set(hp.x,y+h*.004,hp.z+vis/2/Math.tan(Math.PI/18));cam.lookAt(hp.x,y,hp.z);cam.updateProjectionMatrix()};
  const ro=new ResizeObserver(size);ro.observe(cv);size();
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0,nb=2,bl=0;
  const q=new T.Quaternion(),e=new T.Euler();
