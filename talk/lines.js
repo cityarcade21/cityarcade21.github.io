@@ -18,19 +18,35 @@ async function embed(ort,ses,ids){const n=ids.length,T=(f)=>new ort.Tensor('int6
 const grams=t=>{const s='^'+t.replace(/\s/g,'')+'$',o=new Set;for(let n=1;n<4;n++)for(let i=0;i+n<=s.length;i++)o.add(s.slice(i,i+n));return o};
 /* 상황 고르기. 세 점수를 상황들 사이에서 같은 크기로 맞춰(평균 0, 퍼짐 1) 더한다(2026-12-27 상황 576개로 늘린 뒤 시험 문장 1,158개로 정함):
    가까움(뜻 .7 + 글자 .3으로 가장 가까운 말 .6, 가까운 네 개의 평균 .4) + 배운 분류기(head.bin) 2.5 + 글자 조각이 그 상황에 나올 확률(나이브 베이즈) .4. 12로 나눠 1 언저리로 */
-const OK=.68,NB=.05;   // OK: sure(가까움+분류기)가 이보다 낮으면 되묻는다
+const OK=.68,LOW=.45,NB=.05;   // OK: sure(가까움+분류기)가 이보다 낮으면 되묻는다. 실용 질문 꼴로 실용 상황이 뽑혔으면 LOW까지 그대로 답한다(어차피 "찾아보라"는 답)
 const even=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length,s=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)||1;return a.map(x=>(x-m)/s)};
 function rank(B,raw,text){const N=B.own.length,C=B.lines.length,v=new Float32Array(D);let n=0;for(let d=0;d<D;d++){v[d]=raw[d]-B.mu[d];n+=v[d]*v[d]}n=Math.sqrt(n)||1;for(let d=0;d<D;d++)v[d]/=n;
  const f=new Float32Array(N),nb=new Float64Array(C),cnt=new Uint16Array(C);let q=0,known=0;for(const g of grams(text)){const p=B.inv.get(g);if(!p)continue;known++;const w=Math.log(N/p.length);q+=w*w;for(const k of p){f[k]+=w*w;cnt[B.own[k]]++}for(const k of p){const c=B.own[k];if(cnt[c]){nb[c]+=Math.log((cnt[c]+NB)/NB);cnt[c]=0}}}q=Math.sqrt(q)||1;
  const near=Array.from({length:C},()=>[0,0,0,0]);for(let k=0;k<N;k++){let s=0;for(let d=0,p=k*D;d<D;d++)s+=v[d]*B.emb[p+d];s=s/127*.7+.3*f[k]/q/B.len[k];const a=near[B.own[k]];if(s>a[3]){let i=3;while(i&&a[i-1]<s){a[i]=a[i-1];i--}a[i]=s}}
  const a=near.map(a=>.6*a[0]+.1*(a[0]+a[1]+a[2]+a[3])),b=B.lines.map((l,i)=>{let h=B.bias[i];for(let d=0,p=i*D;d<D;d++)h+=v[d]*B.head[p+d];return h}),x=even(a),y=even(b),z=even(B.lines.map((l,i)=>nb[i]-known*Math.log(l.q.length+NB*20)));
- return B.lines.map((l,i)=>({i,id:l.id,score:(x[i]+2.5*y[i]+.4*z[i])/12,sure:a[i]+b[i]})).sort((a,b)=>b.score-a.score)}
+ const up=ASKS.test(text)&&!YOU.test(text)?UP:0;return B.lines.map((l,i)=>({i,id:l.id,score:(up?USE.test(l.id)?up:B.how[i]<.08?-DOWN:0:0)+(x[i]+2.5*y[i]+.4*z[i])/12,sure:a[i]+b[i],use:!!up&&USE.test(l.id)})).sort((a,b)=>b.score-a.score)}
 /* q가 없는 특별 상황(_again)은 lines 맨 뒤에 둔다. head: 평균 384, 상황×384, 상황 */
 function base(lines,emb,head){const own=[],inv=new Map,len=[],T=lines.filter(l=>l.q.length);T.forEach((l,i)=>l.q.forEach(q=>{const k=own.length;own.push(i);for(const g of grams(q)){const p=inv.get(g);p?p.push(k):inv.set(g,[k])}}));
  const N=own.length;len.length=0;let k=0;for(const l of T)for(const q of l.q){let s=0;for(const g of grams(q))s+=Math.log(N/inv.get(g).length)**2;len[k++]=Math.sqrt(s)||1}
- const C=T.length;return{all:lines,lines:T,emb,own,inv,len,mu:head.subarray(0,D),head:head.subarray(D,D+C*D),bias:head.subarray(D+C*D)}}
+ const C=T.length;return{all:lines,lines:T,how:T.map(l=>l.q.filter(q=>ASKS.test(q)).length/l.q.length),emb,own,inv,len,mu:head.subarray(0,D),head:head.subarray(D,D+C*D),bias:head.subarray(D+C*D)}}
+/* 실용 질문(p_*, h_search_calc): 상황이 여럿으로 나뉘어 점수가 갈리므로, 방법·값·때를 묻는 꼴이면 올려 준다. 미도리에게 묻는 말(너, 네)은 빼고.
+   그런 꼴의 말이 원래 거의 없는 잡담 상황(how 8% 미만)은 DOWN만큼 내린다: "골프는 몇 홀까지 있어"가 골프 이야기로 가지 않게 */
+const ASKS=/방법|[는은던]\s*법|(하|쓰|드|푸|끄|켜|빼|떼)는\s*법|어떻게|얼마|몇\s*(분|도|시|개|번|알|점|살|퍼|인치|킬로|센티|미터|그램|제곱|호선|명|년|초|대|월|일|장)|며칠|[아어해돼려도]도\s*(되|돼)|비용|요금|수수료|어디서|언제|뭐\s*(필요|써야|넣|부어|발라|눌러)|무슨\s*뜻|순서|명령어|조건|한도|규격/,YOU=/(^|\s)(너|넌|네가|니가|네|너는|너도|너희|당신|미도리|언니|나랑)(\s|$)/,USE=/^(p_|h_search_calc)/,UP=.35,DOWN=.5;
 const PRE='query: ';
-const core={tokenizer,embed,rank,base,grams,OK,D,PRE};
+/* 묻는 말인지(2026-12-27 사용자 "문장의 끝을 올려서 질문하는데 인식 못해서"): 음성 인식은 물음표를 안 붙여 "피곤해?"와 "피곤해"가 똑같이 온다.
+   tone 1 끝이 올라감, -1 내려감, 0 모름(휴대폰) · last 미도리의 앞말 → 'yes' 묻는 말 / 'no' 자기 얘기 / 'maybe' 둘 다 됨.
+   대답은 상황의 짝(pair: 그 상황)에서: yes면 짝, maybe면 both가 있는 짝(어느 쪽이든 맞는 말)만 */
+const plain=t=>t.replace(/\s*물음표\s*[?？]?\s*$/,'?').replace(/[?？]+/g,' ').replace(/[.!,。]+/g,' ').replace(/\s+/g,' ').trim(),marked=t=>/[?？]|\s물음표\s*$/.test(t);
+function asking(text,tone=0,last='',alts=[]){const t=plain(text);if([text,...alts].some(marked))return'yes';
+ if(/(^|\s)(나|난|나는|나도|내|내가|저|전|저는|저도|제가|우리|나한테|나랑)\s/.test(t))return'no';   // 끝의 '나'는 '질투 나'의 나
+ if(YOU.test(t)||/(니|냐|까|까요|나요|가요|래요?|시죠|세요|[셨으]어요|지\s*않아요?|[은는]\s*거야|[은는]\s*거예요)$/.test(t))return'yes';
+ if(tone)return tone>0?'yes':'no';
+ if(/(다|네요?|거든요?|는데요?|은데요?|잖아요?|더라고?요?|겠어요?|죽겠.*|고|서|야지)$/.test(t)||/(^|\s)(너무|진짜|정말|완전|하도|아|아이고|드디어|방금|이제|요즘|자꾸|계속|엄청)(\s|$)/.test(t)||t.split(' ').length>3||/[?？]\s*$/.test(last))return'no';
+ return'maybe'}
+const pair=(all,id,ask)=>ask==='no'?null:all.find(l=>l.pair===id&&(ask==='yes'||l.both))||null;
+/* 너·미도리처럼 부르는 말을 떼면 상황을 더 잘 찾는 때가 있다("너 배고파" → "배고파") */
+const bare=t=>t.replace(/^(너는|넌|너|네가|니가|당신은|당신|언니는|언니|미도리\s*(씨|야|는|너)?)\s+/,'').replace(/^(혹시|지금|오늘)\s+/,'').replace(/^안\s+/,'');
+const core={plain,asking,pair,bare,LOW,tokenizer,embed,rank,base,grams,OK,D,PRE};
 if(typeof module!=='undefined'){module.exports=core;return}
 
 /* 화면 쪽 */
@@ -62,8 +78,11 @@ const special=id=>pick(B.all.find(l=>l.id===id));
 const SOS=/죽고\s*싶|자살|(^|[^투])자해|유서를?\s*(쓰|써|썼|남)|살기\s*싫|살고\s*싶지\s*않|죽어\s*버리|죽었으면\s*좋겠|목숨을?\s*끊|손목을?\s*(긋|그어|그었)|뛰어\s*내리고\s*싶|뛰어\s*내릴까|(수면제|약)[을를]?\s*(잔뜩|한꺼번에|다|많이|왕창)\s*(모아|모았|먹고\s*(죽|끝)|삼키|삼켜|털어)|사라져\s*버리고\s*싶|눈이?\s*안\s*(떠졌|떴)으면|안\s*(깨어났|일어났)으면\s*좋겠/;
 const NEAR=.3;   // 위험 상황이 이만큼 가까운 2등이면 위험 상황으로. 일·공부를 끝내고 싶다는 말은 1등일 때만
 const WORKY=/회사|퇴근|출근|야근|업무|숙제|과제|시험|공부|알바/;
-async function answer(text,alts=[]){let best=null;if(SOS.test(text))return{...special('c_crisis'),score:99};for(const [i,t] of [text,...alts.slice(0,4)].entries()){const [r,r2]=rank(B,await vec(t),t);if(!i&&(r.id==='c_crisis'||r2.id==='c_crisis'&&r.score-r2.score<NEAR&&!WORKY.test(t)))return{...special('c_crisis'),score:r.score};if(r){r.score-=i?.05:0;if(!best||r.score>best.score)best=r}}
- if(!best||best.sure<OK){missed.push(text);return{...special('_again'),score:best?.score||0,near:best?.id}}
- return{...pick(B.lines[best.i]),score:best.score}}
+async function answer(text,alts=[],{tone=0,last=''}={}){const ask=asking(text,tone,last,alts),mark=marked(text);text=plain(text)||text;alts=alts.map(plain).filter(t=>t&&t!==text);
+ let best=null;if(SOS.test(text))return{...special('c_crisis'),score:99};for(const [i,t] of [text,...new Set(alts)].slice(0,5).entries()){const [r,r2]=rank(B,await vec(t),t);if(!i&&(r.id==='c_crisis'||r2.id==='c_crisis'&&r.score-r2.score<NEAR&&!WORKY.test(t)))return{...special('c_crisis'),score:r.score};if(r){r.score-=i?.05:0;if(!best||r.score>best.score)best=r}}
+ /* 묻는 말인데 짝이 없으면 부르는 말을 떼고 한 번 더 */
+ if(ask==='yes'&&best&&!pair(B.all,best.id,ask)){const t=bare(text);if(t!==text){const [r]=rank(B,await vec(t),t);if(r.sure>=OK&&r.score>best.score&&pair(B.all,r.id,ask))best=r}}
+ if(!best||best.sure<OK&&!(best.use&&best.sure>LOW)){missed.push(text);return{...special('_again'),score:best?.score||0,near:best?.id,ask}}
+ return{...pick(pair(B.all,best.id,ask)||B.lines[best.i]),score:best.score,ask:ask+(mark?'(물음표)':tone?(tone>0?'(끝 올림)':'(끝 내림)'):'')}}
 const L=root.Lines={ready:false,all:false,count:0,load,answer,special,missed,clip:async l=>(await pack(l.at[0])).slice(l.at[1],l.at[1]+l.at[2],'audio/mpeg')};
 })(typeof window!=='undefined'?window:globalThis);

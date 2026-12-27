@@ -2,7 +2,7 @@
    작업 폴더에 mp3/(rec.py가 만든 녹음), vocab.json(prune.py), mult.onnx(finetune.py의 ft1_q.onnx. 안 가르친 것은 talk/lines/model.bin과 다르다), scikit-learn이 든 v/, n/package(npm onnxruntime-web 1.22.0)이 있어야 한다. 결과는 talk/lines/ */
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),W=path.resolve(process.argv[2]),R=path.resolve(__dirname,'../..'),O=R+'/talk/lines/',C=require(R+'/talk/lines.js');
 (async()=>{const ort=await import(W+'/n/package/dist/ort.wasm.min.mjs');ort.env.wasm.numThreads=1;
-const T=['A','B','C','D','E','F','G','H'].filter(f=>fs.existsSync(__dirname+'/'+f+'.jsonl')).flatMap(f=>fs.readFileSync(__dirname+'/'+f+'.jsonl','utf8').split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l))).filter(l=>l.id!=='_bored').sort((a,b)=>!a.q.length-!b.q.length);
+const T=['A','B','C','D','E','F','G','H','I'].filter(f=>fs.existsSync(__dirname+'/'+f+'.jsonl')).flatMap(f=>fs.readFileSync(__dirname+'/'+f+'.jsonl','utf8').split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l))).filter(l=>l.id!=='_bored').sort((a,b)=>!a.q.length-!b.q.length);
 const ses=await ort.InferenceSession.create(new Uint8Array(fs.readFileSync(W+'/mult.onnx'))),tok=C.tokenizer(JSON.parse(fs.readFileSync(W+'/vocab.json','utf8')));
 /* 말이 그대로면 지난번 숫자를 다시 쓴다 */
 const Q=T.flatMap(l=>l.q),key=crypto.createHash('md5').update(Q.join('\n')).digest('hex');

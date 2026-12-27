@@ -2,7 +2,8 @@
 <html lang="ko"><head><meta charset="utf-8">
 <title>Talk with Midori</title>
 <meta name="claude:search" content="시티 아케이드의 미도리와 목소리로 대화하는 페이지. 3D 인물 상반신이 말을 듣고, 생각하고, 입을 움직이며 영어로 소리 내어 답하고 한국어 자막이 붙는다. 와인색 카지노 벽 앞에 인물만 보이고 자막은 버튼으로 켠다. Voice chat with a talking 3D character, voice assistant avatar.">
-<link rel="icon" href="icon/favicon-32.png?v=1" sizes="32x32" type="image/png"><link rel="icon" href="icon/favicon-16.png?v=1" sizes="16x16" type="image/png"><link rel="icon" href="icon/favicon-192.png?v=1" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon/apple-touch-icon.png?v=1">
+<link rel="icon" href="icon/favicon-32.png?v=1" sizes="32x32" type="image/png"><link rel="icon" href="icon/favicon-16.png?v=1" sizes="16x16" type="image/png"><link rel="icon" href="icon/favicon-192.png?v=1" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon/apple-touch-icon.png?v=1"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4a0f1d">
+<script>/* 아이폰은 설치한 앱 안에서 음성 인식이 안 되는 때가 있어 예전처럼 바로가기만 */if(/iPhone|iPad/.test(navigator.userAgent))document.querySelector('link[rel=manifest]').remove()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 :root{color-scheme:dark;--wall:#4a0f1d;--deep:#1d080d;--cream:#ffeee6;--red:#e5484d;--line:#ffeee640}
@@ -45,6 +46,7 @@ body[data-mind=lines] .c{display:none}dialog #miss{margin:0 0 14px}dialog button
  <button id="test" type="button">소리 시험</button><p id="told" role="status"></p><button id="logs" type="button">소리 기록 복사</button>
  <label>대답 방식<select id="mind"><option value="lines">녹음된 미도리 (빠름, 준비한 말로만)</option><option value="claude">Claude가 지어내기 (느림, 자유롭게)</option></select></label>
  <button id="miss" type="button">못 알아들은 말 복사</button>
+ <button id="inst" type="button" hidden>앱으로 설치</button>
  <label class="c">이야기 종류<select id="who"><option value="friend">편한 이야기</option><option value="idea">아이디어 정리</option><option value="english">영어 회화 (영어로 듣기)</option></select></label>
  <label class="c">미도리의 말<select id="out"><option value="en">영어, 한국어 자막</option><option value="ko">한국어</option></select></label>
  <label>내가 말하는 언어<select id="ear"><option value="ko-KR">한국어</option><option value="en-US">영어</option></select></label>
@@ -55,7 +57,7 @@ body[data-mind=lines] .c{display:none}dialog #miss{margin:0 0 14px}dialog button
  <p>대화 내용은 이 브라우저에만 저장됩니다.</p>
  <div class="row"><button id="copy">대화 복사</button><button id="close">닫기</button></div>
 </dialog>
-<script src="../lib/three.min.js"></script><script src="../dance/dance.js"></script><script src="../dance/facenorm.js"></script><script src="../tools/characters/mouth.js"></script><script src="face.js"></script><script src="lines.js"></script><script src="voice.js"></script>
+<script src="../lib/three.min.js"></script><script src="../dance/dance.js"></script><script src="../dance/facenorm.js"></script><script src="../tools/characters/mouth.js"></script><script src="face.js"></script><script src="lines.js"></script><script src="tone.js"></script><script src="voice.js"></script>
 <script>{
 const $=i=>document.getElementById(i), KEY='midori-talk-2';
 /* 미도리가 아는 세계(docs/WORLD.md, 2026-12-27 사용자 "싹 다"). 인물의 비밀(출신·짝사랑·범인 등)은 미도리가 알 리 없어 넣지 않는다. 아홉 명과의 관계는 문서에서 보류라 지어내지 않게 한다 */
@@ -105,9 +107,10 @@ function listen(byItself){auto=byItself===true;
  if(!e){live=false;show('idle','여기서는 마이크를 쓸 수 없습니다. 휴대폰 크롬에서 링크를 열어 주세요.');return}
  live=true;
  Voice.mic();show('listening');quietSince=performance.now();
+ tone=0;Tone.clear();if(e==='speech'&&!mobile&&S.ok)Tone.on();   // 말끝 높낮이(tone.js). 휴대폰은 마이크를 둘이 같이 못 써서 끈다
  e==='speech'?hearSpeech(id):hearDict(id)}
 /* 알아듣기(2026-12-27 사용자 "잘 인식을 못하는 것 같아"): 휴대폰은 조금만 쉬어도 인식이 끝나므로 바로 이어 듣고 0.8초 더 기다린다. 다른 인식 후보도 Claude에게 넘겨 문맥으로 고르게 한다 */
-let alts=[];
+let alts=[],tone=0;
 function hearSpeech(id){
  const r=rec=new SR();r.lang=ear();r.interimResults=true;r.maxAlternatives=4;let got=false;r.onspeechstart=()=>{if(id===run)clearTimeout(timer)};r.continuous=!mobile;let bad='';const before=heard;
  r.onresult=ev=>{if(id!==run)return;auto=false;if(!S.ok){S.ok=true;save()}let f='',p='';const A=[];for(const x of ev.results){x.isFinal?f+=x[0].transcript:p+=x[0].transcript;if(x.isFinal)for(let i=1;i<x.length;i++)A.push(x[i].transcript.trim())}got=got||!!(f+p).trim();r.alts=A;heard=before+(before&&f?' ':'')+f;partial=p;words()};
@@ -126,7 +129,7 @@ function hearDict(id){
   if(e.code==='not_granted'||e.code==='unavailable')dictOff=true;
   show('idle',{no_gesture:'화면을 눌러 이어서 말해 주세요. 이 브라우저는 차례마다 눌러야 합니다.',not_granted:'마이크가 허용되지 않았습니다. 글로 써 주세요.',unavailable:'이 환경에서는 받아쓰기를 쓸 수 없습니다. 글로 써 주세요.',rate_limited:'마이크가 바쁩니다. 잠시 뒤 다시 눌러 주세요.'}[e.code]||'다시 눌러서 말해 주세요.')})}
 async function finish(){
- clearTimeout(timer);if(state!=='listening')return;const id=run;
+ clearTimeout(timer);if(state!=='listening')return;const id=run;tone=Tone.read();
  if(dict?.active()){show('thinking');try{await dict.stop()}catch{}if(id!==run)return}
  const t=(heard+partial).trim();if(rec?.alts)alts.push(...rec.alts);hush();
  if(!t){run++;rest();return}
@@ -158,7 +161,7 @@ function say(t,first){t=t.trim();if(!t||voiceOff)return Promise.resolve();
 
 /* 답하기 */
 async function tapeReply(id,t0,text){show('thinking');let l;
- try{await getLines();if(id!==run)return;l=await Lines.answer(text,alts);if(id!==run)return;Voice.log('고름',l.id,l.score.toFixed(2));
+ try{await getLines();if(id!==run)return;l=await Lines.answer(text,alts,{tone,last:S.msgs.findLast(m=>m.role==='assistant')?.content});if(id!==run)return;Voice.log('고름',l.id,l.score.toFixed(2),l.ask==='no'?'':'묻는 말 '+l.ask);
   if(l.id==='_again'){S.missed=[...S.missed,text].slice(-300)}
   const msg={role:'assistant',content:l.en,ko:l.ko},b=await Lines.clip(l);if(id!==run)return;if(l.id==='c_crisis')document.body.classList.add('cap');S.msgs.push(msg);save();draw();
   await Voice.clip(b,tr=>{if(id!==run)return;msg.ms=performance.now()-t0;show('speaking');tr?TalkFace.track(tr):TalkFace.say(l.en,+S.rate);save()},+S.rate)}
@@ -167,7 +170,7 @@ async function tapeReply(id,t0,text){show('thinking');let l;
  if(id!==run)return;run++;if(live&&!busy())listen();else show('idle')}
 function prompt(){let m=S.msgs.slice(-24).map(({role,content,ko})=>({role,content:ko?content+' || '+ko:content}));while(m[0]?.role!=='user')m.shift();const other=[...new Set(alts)].filter(x=>x&&x!==m.at(-1).content).slice(0,6);if(other.length)m.at(-1).content+='\n[음성 인식의 다른 후보: '+other.join(' / ')+']';m[0]={role:'user',content:'[지침] '+ME+WORLD+WHO[S.who].p+RULE+SAY[S.out]+'\n\n[상대의 말] '+m[0].content};return m}
 async function reply(text,spoken){
- const id=++run,t0=spoken?lastWord:performance.now();ctl?.abort();hush();quiet();if(!spoken)alts=[];
+ const id=++run,t0=spoken?lastWord:performance.now();ctl?.abort();hush();quiet();if(!spoken){alts=[];tone=0}
  if(S.msgs.at(-1)?.role==='user')S.msgs.at(-1).content+='\n'+text;else S.msgs.push({role:'user',content:text});
  save();draw();
  if(taped())return tapeReply(id,t0,text);
@@ -193,7 +196,7 @@ async function reply(text,spoken){
  run++;if(live&&!busy())listen();else show('idle')}
 
 /* 조작 */
-function halt(h){run++;live=false;ctl?.abort();hush();quiet();show('idle',h)}
+function halt(h){run++;live=false;ctl?.abort();hush();Tone.off();quiet();show('idle',h)}
 /* 전체 화면(2026-12-27 사용자 요청): 처음 누를 때 자동, 그 뒤에는 버튼. 안 되는 브라우저(아이폰)에서는 버튼을 숨긴다 */
 const root=document.documentElement,isFull=()=>document.fullscreenElement||document.webkitFullscreenElement,canFull=root.requestFullscreen||root.webkitRequestFullscreen;let asked=false;
 const full=async()=>{asked=true;try{await (root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen())}catch(e){console.warn('full',e);$('full').hidden=true}};
@@ -219,6 +222,10 @@ $('hist').onclick=()=>{was=live;halt();$('past').showModal();$('log').scrollTop=
 $('miss').onclick=async()=>{const t=S.missed.join('\n');if(!t){$('miss').textContent='아직 없습니다'}else try{await navigator.clipboard.writeText(t);$('miss').textContent=S.missed.length+'개 복사했습니다'}catch{$('told').textContent=t}setTimeout(()=>$('miss').textContent='못 알아들은 말 복사',2500)};
 for(const k of['mind','who','out','ear','voice','fit','gap','rate','engine']){$(k).value=S[k];$(k).onchange=()=>{S[k]=$(k).value;save();if(k==='mind')document.body.dataset.mind=S.mind;if(k==='voice'||k==='out'||k==='mind')prep();if(k==='fit')location.reload()}}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.msgs.map(m=>(m.role==='user'?'나: ':'미도리: ')+m.content+(m.ko?' ('+m.ko+')':'')).join('\n'));$('copy').textContent='복사했습니다'}catch{$('copy').textContent='복사하지 못했습니다'}setTimeout(()=>$('copy').textContent='대화 복사',2000)};
+/* 앱으로 설치(2026-12-27 사용자 "홈화면 바로가기 외에 설치도 가능하게"). 브라우저 메뉴의 '앱 설치'와 같다. 이미 설치했거나 못 하는 브라우저에서는 단추가 안 보인다 */
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{inst=null;$('inst').hidden=true});
+$('inst').onclick=async()=>{if(!inst)return;const e=inst;inst=null;$('inst').hidden=true;try{await e.prompt()}catch(x){console.warn('install',x)}};
+if(navigator.serviceWorker&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let back=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(live){back=engine()==='speech';halt()}}else if(back){back=false;if(state==='idle')listen(true)}});
 draw();
 TalkFace.start($('cv'),S.fit).then(()=>$('load').remove()).catch(e=>{console.warn(e);$('load').textContent='미도리를 불러오지 못했습니다. 새로고침해 주세요.'});

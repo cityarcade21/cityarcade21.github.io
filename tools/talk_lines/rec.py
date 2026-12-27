@@ -1,4 +1,4 @@
-# 미도리 대답 녹음(작업 폴더에서 실행, km/에 Kokoro 모델, 대사는 이 폴더의 A~H.jsonl): midori_lines.py와 같은 목소리(af_jessica 0.9 en-us). 줄마다 mp3 하나, 있으면 건너뜀. python rec.py <몇번째> <모두몇>
+# 미도리 대답 녹음(작업 폴더에서 실행, km/에 Kokoro 모델, 대사는 이 폴더의 A~I.jsonl): midori_lines.py와 같은 목소리(af_jessica 0.9 en-us). 줄마다 mp3 하나, 있으면 건너뜀. python rec.py <몇번째> <모두몇>
 import sys,os,json,glob,subprocess,re,hashlib
 import onnxruntime as rt,numpy as np
 from kokoro_onnx import Kokoro
@@ -10,7 +10,7 @@ import importlib.util
 sp=importlib.util.spec_from_file_location('m',H+'/../voice/midori_lines.py');m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
 sys.path.insert(0,H+'/../voice');import frag   # Shh 같은 조각을 철자로 읽지 않게
 os.makedirs('mp3',exist_ok=True)
-L=sorted({a[0] for f in glob.glob(H+'/[A-H].jsonl') for l in open(f) if l.strip() for a in json.loads(l)['a']})
+L=sorted({a[0] for f in glob.glob(H+'/[A-I].jsonl') for l in open(f) if l.strip() for a in json.loads(l)['a']})
 for i,t in enumerate(L):
     if i%n!=k:continue
     f='mp3/'+hashlib.md5(t.encode()).hexdigest()[:12]+'.mp3'
