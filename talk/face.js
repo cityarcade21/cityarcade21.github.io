@@ -35,7 +35,7 @@ async function start(cv,fit){
  T.TextureLoader.prototype.load=function(u,ok,_,no){const t=new T.Texture();fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.blob()}).then(b=>{const i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true;ok&&ok(t)};i.onerror=no;i.src=URL.createObjectURL(b)}).catch(no);return t};
  const M=await loadFit(fit),bo=M.G.find(o=>o.name==='body');bodyG=bo.g;
  mo=Mouth.setup(M,bo.g,null,{id:'midori',srgb:1});o0=Float32Array.from(mo.o0);if(mo.cover)mo.cover();
- morph=M.meshes.find(x=>x.name==='body').morph;FaceNorm.addSmile(morph,o0,.55,.2);for(const o of M.G)o.mat.emissive.setHex(0x343434);
+ morph=M.meshes.find(x=>x.name==='body').morph;FaceNorm.addSmile(morph,o0,.55,.2);for(const o of M.G)o.mat.emissive.setHex(0x343434);if(fit==='cocktail_12')for(const o of M.G)if(o.name==='cocktail')o.mat.emissive.setHex(0x6a6a6a);   /* 화이트 드레스는 더 밝게(2026-12-27 사용자 "좀더밝은흰색으로") */
  {const a=M.G.find(o=>o.name==='brows').g.attributes.position.array;for(let j=0;j<a.length;j+=3){const t=Math.min(1,Math.max(0,(.36-Math.abs(a[j]))/.24));a[j+1]+=.02*t*t*(3-2*t)}}
  GS=M.G.map(o=>({o,m:M.meshes.find(x=>x.name===o.name&&x.morph),body:o===bo})).filter(x=>x.m);for(const x of GS)x.o.p0=x.o.g.attributes.position.array.slice();
  /* 아이라인 옅게(2026-12-27 사용자 "아이라인이 너무 진한 것 같은데"): 속눈썹 그림의 진하기를 위 LASH[0]·아래 LASH[1]배로. 이 페이지에서만, 게임 그림은 그대로 */
