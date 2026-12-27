@@ -232,8 +232,8 @@ function gestTick(K,g,dt){const G=g.G;if(!G||!K.h0)return;G.t+=dt;const D=GEST[G
 // 춤 한 프레임(g.dance). 어깨 털기는 Room1009처럼 g2를 root로, 엉덩이 춤은 몸을 돌린 바깥 그룹 g를 root로(hips.js가 root 회전을 몸 방향으로 씀)
 const ARMB=['clavicle','upperarm','lowerarm','hand'].flatMap(n=>[n+'_l',n+'_r']),ARM_IN=.9;   // 춤 시작 때 팔이 한순간에 튀지 않게: 춤 직전 팔 자세에서 춤 자세로 ARM_IN초에 걸쳐 넘어감(2026-12-25 사용자 "골반춤 시작할 때 손이 한순간에 머리로 튀는 것 고치기")
 // 뒤돌아 엉덩이 내밀기(2026-12-27 사용자 "카지노 딜러가 블랙잭이 나오면 특별 멘트 후 룸1009의 뒤돌아 엉덩이 보여주기", 선택 1: 몸동작만, 치마 걷기·바지 내리기 없음).
-//  Room1009 GEST.bshow C안과 같은 값(room1009/index.html BSV.C·BSH·BST): 무릎 26·골반 26·허리 아랫마디 -20·윗몸 4, 윗몸 비틀기 -14, 고개 [-6,-50], 두 손 허리. 몸 돌리기는 부르는 쪽(casino/index.html bjShow)이 함
-const BSHOW=window.BSHOW_P={knee:26,hip:26,low:-20,sp:4,tw:-14,head:[-6,-50],dz:.08,IN:.75,OUT:.65,hand:[.19,.03,0],pole:[1,-.2,-.6]}   /* dz·hand는 m(Room1009 값 그대로), 뼈 단위로는 /g2 크기 */,_bq=new T.Quaternion(),_bt=new T.Vector3(),_bp=new T.Vector3(),_bf=new T.Vector3(),_bn=new T.Vector3(),_bq2=new T.Quaternion(),_bq3=new T.Quaternion();
+//  Room1009 GEST.bshow C안과 같은 값(room1009/index.html BSV.C·BSH·BST): 무릎 26·골반 26·허리 아랫마디 -20·윗몸 4, 윗몸 비틀기 -14, 고개 [-6,-50]. 손만 다름(아래 grip). 몸 돌리기는 부르는 쪽(casino/index.html bjShow)이 함
+const BSHOW=window.BSHOW_P={knee:26,hip:26,low:-20,sp:4,tw:-14,head:[-6,-50],dz:.08,IN:.75,OUT:.65,hand:[.18,.07,-.07],pole:[1,-.2,-.8],grip:[0,-.2,1]}   /* 손바닥으로 골반 잡기, 손가락 앞으로(2026-12-27 사용자 "손바닥으로 골반을 잡고" 시안 A. 그 전 Room1009 hipL [.19,.03,0]·[1,-.2,-.6]) */   /* dz·hand는 m(Room1009 값 그대로), 뼈 단위로는 /g2 크기 */,_bq=new T.Quaternion(),_bt=new T.Vector3(),_bp=new T.Vector3(),_bf=new T.Vector3(),_bn=new T.Vector3(),_bq2=new T.Quaternion(),_bq3=new T.Quaternion();
 function bshowPose(K,D){const B=K.B,q=_kq,o=BSHOW,s3=x=>x<=0?0:x>=1?1:x*x*(3-2*x),w=Math.min(s3(D.t/o.IN),s3((D.dur-D.t)/o.OUT)),k=o.knee*w*DEG;
  walk(K,0,0);const u=1/K.g2.scale.x,aq=ARMB.map(n=>B[n]?B[n].quaternion.clone():null);
  B.pelvis.position.y-=(K.Lt+K.Lc)*(1-Math.cos(k));B.pelvis.position.z+=o.dz*u*w;B.pelvis.quaternion.setFromAxisAngle(_kX,o.hip*w*DEG);_bq.copy(B.pelvis.quaternion).invert();
