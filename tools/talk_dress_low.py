@@ -13,10 +13,11 @@ BAND,GAP,FAR=1.6,.06,9      # 붙이는 띠 높이, 몸과의 틈(더 좁히면 
 B=json.load(open(R+'/midori/midori_game.json'));bm=[m for m in B['meshes'] if m['name']=='body'][0]
 BP=np.array(bm['pos']);BI=np.array(bm['idx']).reshape(-1,3);BC=BP[BI].mean(1)
 J=json.load(open(R+'/midori/outfits/cocktail.json'));m=J['meshes'][0]
-def line(x,z):
+def line(x,z):      # 가운데에서 포물선으로 올라가다 옆(t>.7)에서 평평해져 옆 끝이 뾰족하지 않고 둥글게 이어진다. 옆·뒤 높이는 YC+(YS-YC)*.7
     t=min(1,abs(x)/HALF) if z>.2 else 1
-    u=min(1,max(0,(abs(x)-1.25)/.3))*max(0,1-abs(z-.2)/1.0)      # 겨드랑이: 팔 뼈를 따라 올라가 뿔처럼 서는 자리를 조금 낮춘다
-    return YC+(YS-YC)*t*t-.16*u*u*(3-2*u)
+    g=t*t if t<.7 else .49+1.4*(t-.7)-(1.4/.6)*(t-.7)**2
+    u=min(1,max(0,(abs(x)-1.15)/.3))*max(0,1-abs(z-.1)/1.3)      # 겨드랑이는 더 낮춰 윗단이 팔 밑으로 둥글게 내려가게 한다
+    return YC+(YS-YC)*g-.3*u*u*(3-2*u)
 f=lambda x,y,z:line(x,z)-y      # <0이면 잘라냄
 P=[list(p) for p in m['pos']];UV=[list(u) for u in m['uv']];C=list(m['col']);SI=list(m['skinIndex']);SW=list(m['skinWeight'])
 F=[f(*p) for p in P];out=[];cache={}
@@ -131,6 +132,6 @@ while k<len(hd):
     else:k+=1
 J['hide']=H;J['shape']='cocktail_low';J['noCover']=True;      # 몸에 붙는 옷이라 숨긴 몸 면을 다시 그리면 살이 천을 뚫는다(dance.js noCover)
 json.dump(J,open(R+'/midori/outfits/cocktail_low.json','w'),separators=(',',':'))
-a=np.asarray(Image.open(R+'/kay/outfits/cocktail_06.jpg').convert('L')).astype(float);a=a/np.percentile(a,90)*246;a=np.clip(210+(a-210)*.55,0,255)
-Image.merge('RGB',[Image.fromarray(np.clip(a*k,0,255).astype('uint8')) for k in (1,.995,.98)]).save(R+'/kay/outfits/cocktail_12.jpg',quality=90)
+a=np.asarray(Image.open(R+'/kay/outfits/cocktail_06.jpg').convert('L')).astype(float);a=a/np.percentile(a,90)*252;a=np.clip(236+(a-236)*.4,0,255)      # 더 밝은 흰색(2026-12-27 사용자)
+Image.merge('RGB',[Image.fromarray(np.clip(a*k,0,255).astype('uint8')) for k in (1,1,.995)]).save(R+'/kay/outfits/cocktail_12.jpg',quality=90)
 print('면',len(out)//3,'숨긴 몸 면',int(hd.sum()))
