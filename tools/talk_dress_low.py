@@ -8,7 +8,7 @@
 import json,numpy as np,os
 from PIL import Image
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','chars')
-YC,YS,HALF=4.33,4.67,1.5      # 윗선 높이(가운데·옆), 옆까지 반폭
+YC,YS,HALF=4.38,4.72,1.5      # 윗선 높이(가운데·옆), 옆까지 반폭
 BAND,GAP,FAR=1.6,.06,9      # 붙이는 띠 높이, 몸과의 틈(더 좁히면 천 면이 성겨 살이 톱니처럼 뚫고 나옴), 이보다 뜬 곳은 안 붙임
 B=json.load(open(R+'/midori/midori_game.json'));bm=[m for m in B['meshes'] if m['name']=='body'][0]
 BP=np.array(bm['pos']);BI=np.array(bm['idx']).reshape(-1,3);BC=BP[BI].mean(1)
@@ -78,6 +78,35 @@ for v in range(len(P)):
     if d>FAR or d<1e-6:continue
     w=1-max(0,below)/BAND;w=w*w*(3-2*w);g=d+(min(d,GAP)-d)*w
     P[v]=q+(P[v]-q)*(g/d)
+# 한 덩어리 가슴(2026-12-27 사용자 "가슴부분 두덩어리 아니고 한덩어리로"): 높이 띠마다 앞면 천의 (x,z) 위쪽 볼록 껍질까지 앞으로 당겨 가슴골·가슴 사이 꺼진 곳을 메운다
+YB=2.9
+for y0 in np.arange(YB,YS+.1,.06):
+    sel=np.where((P[:,2]>.5)&(abs(P[:,1]-y0)<.09))[0]
+    if len(sel)<6:continue
+    pts=sorted(set((round(float(P[k,0]),3),float(P[k,2])) for k in sel));hull=[]
+    for q in pts:
+        while len(hull)>1 and (hull[-1][0]-hull[-2][0])*(q[1]-hull[-2][1])-(hull[-1][1]-hull[-2][1])*(q[0]-hull[-2][0])>=0:hull.pop()
+        hull.append(q)
+    hx=[h[0] for h in hull];hz=[h[1] for h in hull]
+    for k in sel:
+        if abs(P[k,1]-y0)>.03:continue
+        w=min(1,(P[k,1]-YB)/.5);w=max(0,w);z=float(np.interp(P[k,0],hx,hz))
+        if z>P[k,2]:P[k,2]+=(z-P[k,2])*w
+for it in range(6):      # 가운데 윗단에 남는 매듭 같은 턱을 고른다
+    Q=P.copy()
+    for k in bandv:
+        if abs(P[k,0])>.6 or line(P[k,0],P[k,2])-P[k,1]>.4 or P[k,2]<.5:continue
+        ns=[n for n in nb[k] if n in edge] if k in edge else list(nb[k])
+        if ns:Q[k]=P[k]+(P[ns].mean(0)-P[k])*.5
+        if k in edge:Q[k,1]=line(Q[k,0],Q[k,2])
+    P=Q
+P=P[rep]
+# 겨드랑이 윗단이 팔 뼈를 따라 들려 거칠게 서지 않게, 윗부분 천은 팔·쇄골 뼈 무게를 빼고 몸통만 따르게 한다
+ARM=[k for k,b in enumerate(B['bones']) if b['name'].split('_')[0] in('upperarm','clavicle','lowerarm')]
+for v in range(len(P)):
+    if P[v,1]<3.9:continue
+    w=[0 if SI[4*v+j] in ARM else SW[4*v+j] for j in range(4)];t=sum(w)
+    if t>1e-6:SW[4*v:4*v+4]=[x/t for x in w]
 m['pos']=P.round(5).tolist();m['uv']=UV;m['col']=C;m['skinIndex']=SI;m['skinWeight']=SW;m['idx']=out
 hd=np.zeros(len(BI),bool);H=J['hide']
 for k in range(0,len(H),2):hd[H[k]:H[k]+H[k+1]]=True
