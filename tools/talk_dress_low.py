@@ -9,7 +9,7 @@ import json,numpy as np,os
 from PIL import Image
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','chars')
 YC,YS,HALF=4.38,4.72,1.5      # 윗선 높이(가운데·옆), 옆까지 반폭
-BAND,GAP,FAR=1.6,.09,9      # 붙이는 띠 높이, 몸과의 틈(더 좁히면 천 면이 성겨 살이 톱니처럼 뚫고 나옴), 이보다 뜬 곳은 안 붙임
+BAND,GAP,FAR=1.6,.06,9      # 붙이는 띠 높이, 몸과의 틈(더 좁히면 천 면이 성겨 살이 톱니처럼 뚫고 나옴), 이보다 뜬 곳은 안 붙임
 B=json.load(open(R+'/midori/midori_game.json'));bm=[m for m in B['meshes'] if m['name']=='body'][0]
 BP=np.array(bm['pos']);BI=np.array(bm['idx']).reshape(-1,3);BC=BP[BI].mean(1)
 J=json.load(open(R+'/midori/outfits/cocktail.json'));m=J['meshes'][0]
@@ -69,14 +69,14 @@ for v in range(len(P)):
     below=line(P[v,0],P[v,2])-P[v,1]
     if below>BAND:continue
     q=near(P[v]);d=np.linalg.norm(P[v]-q)
-    if d>FAR or d<1e-6:continue
+    if d>FAR or d<1e-6 or abs(q[0])>abs(P[v,0])+.02:continue      # 겨드랑이에서 팔 쪽으로 끌려가면 뿔이 선다
     w=1-max(0,below)/BAND;w=w*w*(3-2*w);g=d+(min(d,GAP)-d)*w
     P[v]=q+(P[v]-q)*(g/d)
 m['pos']=P.round(5).tolist();m['uv']=UV;m['col']=C;m['skinIndex']=SI;m['skinWeight']=SW;m['idx']=out
 hd=np.zeros(len(BI),bool);H=J['hide']
 for k in range(0,len(H),2):hd[H[k]:H[k]+H[k+1]]=True
 for k in np.where(hd)[0]:
-    if f(*BC[k])<.04:hd[k]=False
+    if min(f(*BP[v]) for v in BI[k])<.02:hd[k]=False      # 꼭짓점 하나라도 윗선 위면 보이게(가운데 점으로만 보면 선에 걸친 면이 숨어 살에 톱니 구멍이 남)
 H=[];k=0
 while k<len(hd):
     if hd[k]:

@@ -2136,3 +2136,4 @@
 - 배포 0.686: 대화 페이지 구도를 원래대로(face.js size() .18→.2, 사용자 시안 A "지금 구도 그대로"). 옷 없이는 그대로. 사용자 "다시배포"로 토크디자인3이 올림
 - 2026-12-27 대화 페이지(talk/): 머리카락 이마 쪽 얼룩 고침(머리카락 그림의 덜 불투명한 곳으로 배경이 비치던 것, face.js 머리카락 재질 onBeforeCompile), 하단 대사 글자 80%·줄 간격 좁게(index.html #sub).
 - 배포 0.687: claude/talk-bare 32df2260 (대화 페이지 머리카락 이마 쪽 얼룩·하단 대사 글자 80%). 사용자 "직접배포"로 토크디자인3이 올림
+- 2026-12-27 대화 페이지(talk/): 칵테일 드레스 윗선을 낮추고 몸에 붙임(이 페이지에서만, chars/midori/outfits/cocktail_low.json — tools/talk_dress_low.py), 화이트 추가(chars/kay/outfits/cocktail_12.jpg, 설정 옷 목록). 사용자 빨간 선 시안 C "1센티더높게 타이트하게딱붙게". 미배포(브랜치 claude/talk-bare)
