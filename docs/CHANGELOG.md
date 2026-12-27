@@ -2143,3 +2143,5 @@
 - 배포 0.688: claude/sweet-shannon-x2s4oj 6fe52cb (카지노 입장 화면 배경 빈 파란 방 모서리). 사용자 "직접배포"로 카지노19 세션이 main에 바로 올림
 - 2026-12-27 카지노딜러액션1: 블랙잭 딜러가 자기 블랙잭이면 특별 멘트 3개 중 하나(늘 나옴, 글씨만·목소리 없음) 뒤 175도 돌아 엉덩이 내밀기 5초, 손바닥으로 골반 잡기(Room1009 bshow C안 몸동작, 손만 사용자 시안 A, casino/kay.js bshowPose·casino/index.html bjShow). 그동안 다음 판 버튼 잠김. 시험 ?bshow=1. 배포 전
 - 배포 0.689: claude/gallant-cannon-ehefcc (카지노 딜러 블랙잭 특별 멘트 + 뒤돌아 엉덩이 내밀기). 사용자 "직접배포"로 카지노딜러액션1 세션이 올림
+- 2026-12-27 카지노 입장 화면 ENTER 버튼을 빛나지 않는 플랫 버튼으로(하늘색 단색, 남색 글씨. 사용자 요청, casino/index.html #ttlGo)
+- 배포 0.690: claude/sweet-shannon-x2s4oj 55099a3 (카지노 입장 화면 ENTER 버튼 플랫하게). 사용자 "직접배포"로 카지노19 세션이 main에 바로 올림
