@@ -38,6 +38,8 @@ async function start(cv,fit){
  /* 아이라인 옅게(2026-12-27 사용자 "아이라인이 너무 진한 것 같은데"): 속눈썹 그림의 진하기를 위 LASH[0]·아래 LASH[1]배로. 이 페이지에서만, 게임 그림은 그대로 */
  const la=M.G.find(o=>o.name==='lashes').mat,im=la.map.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d'),cut=im.height*.53;
  x.globalAlpha=LASH[0];x.drawImage(im,0,0,im.width,cut,0,0,im.width,cut);x.globalAlpha=LASH[1];x.drawImage(im,0,cut,im.width,im.height-cut,0,cut,im.width,im.height-cut);la.map.image=c;la.map.needsUpdate=true;la.alphaTest=.02;la.depthWrite=false;
+ /* 머리카락 이마 쪽 얼룩(2026-12-27 사용자 "머리카락 이마 쪽 깨진 것"): 머리카락 그림의 덜 불투명한 곳이 캔버스까지 비쳐 와인색 배경이 섞여 보였다. 머리카락은 늘 불투명하게 그린다 */
+ M.G.find(o=>o.name==='hair').mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace(/}\s*$/,'gl_FragColor.a=1.;}')};
  K=Dance.build(M);mo.attach(K.B.head);Dance.stand(K,0);
  const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(Math.min(2,devicePixelRatio));
  const S=new T.Scene();S.add(new T.HemisphereLight(0xffd9f0,0x2a0c1c,.75));const d=new T.DirectionalLight(0xffd28a,.42);d.position.set(1,5,8);S.add(d);S.add(K.root);
