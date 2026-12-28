@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Red Sand · City Arcade</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif}
+#c,#touch,#visor{position:fixed;left:0;top:0;width:100%;height:100%}
+#touch{touch-action:none}
+#visor{pointer-events:none;box-shadow:inset 0 0 90px 30px #000a;border-radius:44px}
+.hud{position:fixed;pointer-events:none}
+.pill{background:#1b1512cc;border-radius:12px;padding:7px 10px;font-size:13px}
+.pill b{font-size:18px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+#tl{left:14px;top:calc(14px + env(safe-area-inset-top))}
+#tr{right:14px;top:calc(14px + env(safe-area-inset-top))}
+#gs{left:14px;top:calc(64px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
+#gs>div{background:#1b1512cc;border-radius:10px;padding:5px 9px;width:104px;font-size:12px}
+.bar{height:7px;border-radius:4px;background:#0008;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:4px;transition:width .3s}
+#home{right:14px;top:calc(64px + env(safe-area-inset-top))}
+#home span{display:inline-block;font-weight:700;margin-right:4px}
+#tip{left:50%;top:38%;transform:translate(-50%,-100%);background:#fff;color:#2a1d16;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;white-space:nowrap;display:none}
+#toast{left:50%;bottom:calc(200px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#5a2a12ee;border:1px solid #ff9c5a;border-radius:10px;padding:8px 14px;font-size:14px;max-width:86%;text-align:center;opacity:0;transition:opacity .3s}
+.mk{position:fixed;pointer-events:none;transform:translate(-50%,-100%);font-size:11px;text-align:center;color:#ffe07a;text-shadow:0 1px 2px #000;display:none}
+.mk:before{content:'';display:block;width:10px;height:10px;margin:0 auto 2px;background:#ffe07a;transform:rotate(45deg)}
+#joy{position:fixed;left:26px;bottom:calc(40px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:#fff2;border:2px solid #fff6;pointer-events:none}
+#joy i{position:absolute;left:34px;top:34px;width:52px;height:52px;border-radius:50%;background:#fffc}
+#act{position:fixed;right:26px;bottom:calc(54px + env(safe-area-inset-bottom));width:100px;height:100px;border-radius:50%;background:#e2622b;border:3px solid #ffd0b0;color:#fff;font-size:19px;font-weight:700;display:none;align-items:center;justify-content:center;font-family:inherit}
+#act.busy{background:#8a4a2c}
+.modal{position:fixed;inset:0;background:#120e0ce6;display:none;align-items:center;justify-content:center;padding:24px}
+.modal>div{width:100%;max-width:360px;background:#efe3d0;color:#2a1d16;border-radius:20px;padding:22px 20px}
+.modal h1{font-size:30px;letter-spacing:1px}
+.modal h2{font-size:15px;color:#7a5a48;font-weight:400;margin:4px 0 12px}
+.modal p,.modal li{font-size:15px;line-height:1.7;list-style:none}
+.modal button{display:block;width:100%;height:52px;margin-top:12px;border:0;border-radius:14px;background:#e2622b;color:#fff;font-size:17px;font-weight:700;font-family:inherit}
+.modal button.sub{background:#cbb8a2;color:#2a1d16}
+</style></head><body>
+<canvas id="c"></canvas><div id="touch"></div><div id="visor"></div>
+<div class="hud pill" id="tl"><b class="mono" id="sol">SOL 1</b> · <span id="time">06시 00분</span></div>
+<div class="hud pill" id="tr">구조선까지 <b id="eta">19</b>솔</div>
+<div class="hud" id="gs">
+ <div><span id="l0">산소</span><div class="bar"><i id="b0" style="background:#6ec3ff"></i></div></div>
+ <div><span id="l1">물</span><div class="bar"><i id="b1" style="background:#ffb84d"></i></div></div>
+ <div><span id="l2">식량</span><div class="bar"><i id="b2" style="background:#ff7a5a"></i></div></div>
+ <div><span id="l3">전력</span><div class="bar"><i id="b3" style="background:#7fd1a0"></i></div></div>
+ <div id="suitg"><span id="l4">우주복 산소</span><div class="bar"><i id="b4" style="background:#fff"></i></div></div>
+</div>
+<div class="hud pill" id="home"><span id="harrow">▲</span>기지 <b id="hdist">0</b>m</div>
+<div class="hud" id="tip"></div><div class="hud" id="toast"></div>
+<div id="joy"><i id="knob"></i></div>
+<button id="act"></button>
+
+<div class="modal" id="mStart"><div>
+ <h1>붉은 모래</h1><h2>RED SAND · 1인칭 화성 생존</h2>
+ <p>폭풍이 지나가고 눈을 떠 보니 기지에 나 혼자다.<br>구조선은 20솔 뒤에 온다.<br>산소·물·식량·전력을 지키며 그날까지 버텨라.</p>
+ <p style="font-size:13px;color:#7a5a48;margin-top:10px">왼쪽 아래를 끌어 걷고, 화면을 끌어 둘러봅니다.<br>컴퓨터: W A S D, 마우스 끌기, E</p>
+ <button id="bNew">처음부터 시작</button><button id="bCont" class="sub" style="display:none">이어하기</button>
+</div></div>
+<div class="modal" id="mNight"><div><h1 class="mono" id="nT"></h1><h2 id="nS"></h2><ul id="nL"></ul><p id="nF" style="margin-top:10px;font-weight:700"></p><button id="bDay"></button></div></div>
+<div class="modal" id="mLog"><div><h1>기지 기록</h1><h2 id="gS"></h2><ul id="gL"></ul><button id="bClose">닫기</button></div></div>
+<div class="modal" id="mEnd"><div><h1 id="eT"></h1><h2 id="eS"></h2><p id="eP"></p><button id="bAgain">다시 시작</button></div></div>
+
+<script src="../lib/three.min.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const KEY='redsand_v1',HOUR=10,EYE=1.7,DOME=8;
+const fresh=()=>({sol:1,t:6,o2:80,water:50,food:45,pow:60,suit:100,dust:[.1,.3,.2],plots:[0,0,0,0],parts:0,ant:false,rescue:20,storm:false,stormNext:false,crates:[1,1,1,1,1,1]});
+let S=fresh(),playing=false,modal=true,busy=0,busyFn=null;
+const P={x:0,z:1,yaw:Math.PI,pitch:0,in:true,bob:0};
+
+/* ---------- 화면 ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const scene=new THREE.Scene(),sky=new THREE.Color(0xd9a273);
+scene.background=sky;scene.fog=new THREE.Fog(0xd9a273,40,520);
+const cam=new THREE.PerspectiveCamera(72,1,.1,1400);cam.rotation.order='YXZ';
+const hemi=new THREE.HemisphereLight(0xffe2c4,0x6b2e17,.8);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0dc,.9);scene.add(sun);
+const L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+function add(g,m,x,y,z,p){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);(p||scene).add(o);return o}
+const box=(w,h,d,c,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),typeof c==='number'?L(c):c,x,y,z,p);
+
+function H(x,z){const d=Math.hypot(x,z);let r=clamp((d-24)/50,0,1);r=r*r*(3-2*r);
+ return r*(6*Math.sin(x*.021+1.3)*Math.cos(z*.017)+3*Math.sin(x*.05+z*.043)+1.1*Math.sin(x*.13)*Math.sin(z*.11))}
+(function ground(){
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#b0562d';g.fillRect(0,0,256,256);
+ for(let i=0;i<6000;i++){g.fillStyle=Math.random()<.5?'rgba(90,35,15,'+(.08+Math.random()*.2)+')':'rgba(235,160,110,'+(.05+Math.random()*.15)+')';const s=1+Math.random()*3;g.fillRect(Math.random()*256,Math.random()*256,s,s)}
+ for(let i=0;i<50;i++){g.fillStyle='rgba(70,28,12,.55)';g.beginPath();g.ellipse(Math.random()*256,Math.random()*256,2+Math.random()*4,1+Math.random()*2,0,0,7);g.fill()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(260,260);if('colorSpace' in t)t.colorSpace='srgb';
+ const PG=THREE.PlaneBufferGeometry||THREE.PlaneGeometry,gg=new PG(1300,1300,160,160);gg.rotateX(-Math.PI/2);
+ const pa=gg.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,H(pa.getX(i),pa.getZ(i)));gg.computeVertexNormals();
+ add(gg,new THREE.MeshLambertMaterial({map:t}),0,0,0);
+ const rm=L(0x7a3a20),rg=new THREE.DodecahedronGeometry(1,0);
+ for(let i=0;i<150;i++){const a=Math.random()*7,d=13+Math.random()*Math.random()*300,x=Math.cos(a)*d,z=Math.sin(a)*d,s=.25+Math.random()*Math.random()*2.2;
+  const o=add(rg,rm,x,H(x,z)+s*.3,z);o.scale.set(s,s*.7,s*(.7+Math.random()*.6));o.rotation.set(Math.random()*3,Math.random()*3,0)}
+ const mm=L(0x8a4526);
+ for(let i=0;i<14;i++){const a=i/14*6.283+Math.random()*.3,d=400+Math.random()*120,h=30+Math.random()*50,r=40+Math.random()*60;
+  add(new THREE.CylinderGeometry(r*.6,r,h,7),mm,Math.cos(a)*d,h/2-4,Math.sin(a)*d)}
+})();
+const sunBall=add(new THREE.SphereGeometry(14,16,12),new THREE.MeshBasicMaterial({color:0xfff6e6,fog:false}),0,0,0);
+
+/* ---------- 기지 ---------- */
+const wall=L(0xf3e9db,{side:THREE.DoubleSide}),GAP=.5;
+add(new THREE.SphereGeometry(DOME,40,16,Math.PI/2+GAP/2,Math.PI*2-GAP,0,Math.PI/2),wall,0,0,0);
+add(new THREE.SphereGeometry(DOME,6,10,Math.PI/2-GAP/2,GAP,0,1.24),wall,0,0,0);
+const fl=add(new THREE.CircleGeometry(DOME,40),L(0x8d8a86),0,.03,0);fl.rotation.x=-Math.PI/2;
+box(.35,2.8,.7,0xd9cbb8,2.05,1.4,7.75);box(.35,2.8,.7,0xd9cbb8,-2.05,1.4,7.75);box(4.45,.35,.7,0xd9cbb8,0,2.8,7.75);
+add(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0x7fe0b0}),0,3.1,8.1);
+const lamp=new THREE.PointLight(0xfff1dd,.9,22);lamp.position.set(0,5.5,0);scene.add(lamp);
+// 침대·기록 장치·물 재생기
+box(2.2,.45,1,0x7b8fa6,-4.6,.3,-2.6);box(.6,.2,1,0xe8eef4,-5.4,.62,-2.6);
+box(1.6,1.1,.6,0x39414c,0,.55,-6.4);const scr=add(new THREE.PlaneGeometry(1.2,.6),new THREE.MeshBasicMaterial({color:0x7fe0b0}),0,1.45,-6.35);scr.rotation.x=-.3;
+add(new THREE.CylinderGeometry(.6,.6,1.8,16),L(0x3d8fd0),4.6,.9,-2.6);add(new THREE.CylinderGeometry(.2,.2,.5,10),L(0xcfd8e0),4.6,2.05,-2.6);
+// 감자밭
+const PLOT=[[-5.1,1.6],[-3.3,4.3],[3.3,4.3],[5.1,1.6]],plants=[];
+PLOT.forEach(([x,z])=>{box(1.6,.45,1.6,0x5b3520,x,.25,z);const g=new THREE.Group();g.position.set(x,.48,z);
+ for(let i=0;i<5;i++){const o=add(new THREE.ConeGeometry(.22,.7,6),L(0x3f9a52),(i%3-1)*.42,.35,(i<3?-.3:.35),g);o.rotation.z=(Math.random()-.5)*.4}
+ scene.add(g);plants.push(g)});
+// 태양판
+const PAN=[[13,6],[13,11],[13,16]],panM=[];
+PAN.forEach(([x,z])=>{add(new THREE.CylinderGeometry(.08,.08,1.4,8),L(0x555555),x,.7,z);const m=L(0x27467a);panM.push(m);const p=box(2,.08,3.4,m,x,1.5,z);p.rotation.z=.5});
+// 안테나
+const ANT=[-13,9];add(new THREE.CylinderGeometry(.1,.14,4,8),L(0xdddddd),ANT[0],2,ANT[1]);
+const dish=new THREE.Group();dish.position.set(ANT[0],4,ANT[1]);scene.add(dish);
+const dm=add(new THREE.SphereGeometry(1.5,18,8,0,6.3,0,.9),L(0xeeeeee,{side:THREE.DoubleSide}),0,1.3,0,dish);dm.rotation.x=Math.PI;
+const antLamp=add(new THREE.SphereGeometry(.14,8,8),new THREE.MeshBasicMaterial({color:0xff5a4d}),ANT[0],1.2,ANT[1]+.2);
+// 탐사차(장식)
+box(2.6,.8,1.5,0xf0ece6,9,1,-13);box(1,.6,1.3,0x39414c,9.6,1.6,-13);
+for(let i=0;i<6;i++){const w=add(new THREE.CylinderGeometry(.45,.45,.3,12),L(0x333333),8+(i%3),.45,-13+(i<3?-.9:.9));w.rotation.x=Math.PI/2}
+// 보급 상자: 앞 셋은 식량, 뒤 셋은 통신 부품
+const CR=[[60,40],[-75,-30],[20,-110],[-50,70],[95,-60],[-120,-90]],crM=[],mk=[];
+CR.forEach(([x,z],i)=>{const g=new THREE.Group(),y=H(x,z);g.position.set(x,y,z);box(1.3,1.1,1.3,i<3?0xe2622b:0x3d8fd0,0,.55,0,g);
+ add(new THREE.CylinderGeometry(.04,.04,3,6),L(0xdddddd),.5,2,.5,g);g.bl=add(new THREE.SphereGeometry(.16,8,8),new THREE.MeshBasicMaterial({color:0xffe07a,fog:false}),.5,3.6,.5,g);
+ scene.add(g);crM.push(g);const d=document.createElement('div');d.className='mk';document.body.appendChild(d);mk.push(d)});
+
+/* ---------- 할 수 있는 일 ---------- */
+const IT=[],OB=[];
+const it=(x,z,look,act,r)=>{IT.push({x,z,look,act,r:r||3})};
+PAN.forEach(([x,z],i)=>{OB.push([x,z,1.5]);it(x,z,()=>{const d=Math.round(S.dust[i]*100);return['태양판 먼지 '+d+'%',d>5?'닦기':null]},()=>work(1,()=>{S.dust[i]=0;toast('태양판을 닦았다. 내일 전력이 더 들어온다.')}),3.4)});
+PLOT.forEach(([x,z],i)=>{OB.push([x,z,1.1]);it(x,z,()=>{const n=S.plots[i];
+  return n===0?['빈 감자밭 · 심으면 물 −5',S.water>5?'심기':null]:n>=5?['감자가 다 자랐다 · 식량 +22','캐기']:['감자 자라는 중 · '+(5-n)+'솔 남음',null]},
+ ()=>work(1,()=>{if(S.plots[i]===0){S.plots[i]=1;S.water=clamp(S.water-5);toast('감자를 심었다. 4솔 뒤에 캘 수 있다.')}else{S.plots[i]=0;S.food=clamp(S.food+22);toast('감자를 캤다. 식량 +22')}}),2.6)});
+OB.push([4.6,-2.6,1]);it(4.6,-2.6,()=>['물 재생기 · 전력 −8, 물 +10',S.pow>=8&&S.water<100?'물 만들기':null],()=>work(1,()=>{S.pow=clamp(S.pow-8);S.water=clamp(S.water+10);toast('물을 만들었다. 물 +10')}),2.6);
+OB.push([-4.6,-2.6,1.3]);it(-4.6,-2.6,()=>['침대','자기'],()=>endSol(false),2.8);
+OB.push([0,-6.4,1.2]);it(0,-6.4,()=>['기지 기록 장치','보기'],showLog,2.8);
+OB.push([ANT[0],ANT[1],.7]);it(ANT[0],ANT[1],()=>S.ant?['안테나 정상 · 지구와 교신 중',null]:S.parts>=3?['안테나 고장 · 부품 3/3','고치기']:['안테나 고장 · 통신 부품 '+S.parts+'/3',null],
+ ()=>work(2,()=>{S.ant=true;S.rescue=Math.min(S.rescue,Math.max(S.sol+4,12));toast('지구와 연결됐다. 구조선이 SOL '+S.rescue+'에 온다.')}),3.4);
+OB.push([9,-13,2]);
+CR.forEach(([x,z],i)=>it(x,z,()=>S.crates[i]?['보급 상자','열기']:null,()=>work(1,()=>{S.crates[i]=0;if(i<3){S.food=clamp(S.food+12);toast('비상 식량을 찾았다. 식량 +12')}else{S.parts++;toast('통신 부품을 찾았다. ('+S.parts+'/3)')}}),3));
+
+let near=null;
+function work(h,fn){if(busy)return;busy=1;busyFn=()=>{S.t+=h;fn();blip(660,.15);sync()};$('#act').classList.add('busy');blip(330,.08)}
+
+/* ---------- 하루 끝 ---------- */
+function endSol(forced){
+ if(modal)return;const out=[],st=S.storm;
+ let gen=0;S.dust.forEach(d=>gen+=9*(1-d));if(st)gen*=.5;gen=Math.round(gen);
+ S.pow=clamp(S.pow+gen-14);out.push('전력 +'+gen+' −14'+(st?' (폭풍으로 생산 절반)':''));
+ const np=S.pow<=0,dO=np?15:3;S.o2=clamp(S.o2-dO);out.push('산소 −'+dO+(np?' (전력이 끊겨 산소 발생기가 멈춤)':''));
+ const gr=S.plots.filter(n=>n>0&&n<5).length,dW=6+2*gr;S.water=clamp(S.water-dW);out.push('물 −'+dW+(gr?' (감자밭 '+gr+'칸 포함)':''));
+ const dF=8+(forced?4:0);S.food=clamp(S.food-dF);out.push('식량 −'+dF+(forced?' (쓰러져서 더 지침)':''));
+ const before=S.plots.filter(n=>n>=5).length;S.plots=S.plots.map(n=>n>0&&n<5?n+1:n);
+ if(S.plots.filter(n=>n>=5).length>before)out.push('감자가 다 자랐다.');
+ S.dust=S.dust.map(d=>Math.min(1,d+.08+Math.random()*.08+(st?.4:0)));
+ if(Math.random()<.18){S.water=clamp(S.water-6);out.push('밤사이 물 재생기가 샜다. 물 −6')}
+ S.sol++;S.t=6;S.suit=100;S.storm=S.stormNext;S.stormNext=!S.storm&&Math.random()<.25;
+ P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;
+ const dead=S.o2<=0?'산소가':S.water<=0?'물이':S.food<=0?'식량이':null;
+ if(dead)return finish(false,dead+' 바닥났다.');
+ if(S.sol>=S.rescue)return finish(true);
+ save();
+ $('#nT').textContent='SOL '+(S.sol-1)+' 끝';$('#nS').textContent=forced?'밤이 되어 쓰러지듯 잠들었다':'하루를 마치고 잠들었다';
+ $('#nL').innerHTML=out.map(s=>'<li>'+s+'</li>').join('');
+ $('#nF').textContent=S.storm?'오늘은 모래폭풍. 전력 생산이 절반이다.':S.stormNext?'예보: 내일 모래폭풍이 온다.':'오늘 날씨: 맑음';
+ $('#bDay').textContent='SOL '+S.sol+' 시작';open('#mNight');sync();
+}
+function finish(win,why){localStorage.removeItem(KEY);playing=false;
+ $('#eT').textContent=win?'구조선 도착':'SOL '+(S.sol-1);
+ $('#eS').textContent=win?'SOL '+S.sol+' · 살아남았다':'여기까지 버텼다';
+ $('#eP').textContent=win?'붉은 하늘 너머로 불빛이 내려온다. 이제 집에 간다.':why+' 구조선은 SOL '+S.rescue+'에 올 예정이었다.';open('#mEnd');blip(win?880:160,.6)}
+function showLog(){
+ $('#gS').textContent='SOL '+S.sol+' · 구조선 도착 SOL '+S.rescue;
+ const a=['통신 부품 '+S.parts+'/3 · 안테나 '+(S.ant?'정상':'고장'),'남은 보급 상자 '+S.crates.filter(Boolean).length+'개 (노란 표시를 따라간다)',
+  '날씨: '+(S.storm?'모래폭풍':'맑음')+' · 내일 '+(S.stormNext?'모래폭풍':'맑음'),'태양판 먼지 '+S.dust.map(d=>Math.round(d*100)+'%').join(' · '),
+  '밤마다 식량 −8, 물 −6, 전력 −14가 든다.','안테나를 고치면 구조선이 빨리 온다.','우주복 산소가 떨어지기 전에 기지로 돌아온다.'];
+ $('#gL').innerHTML=a.map(s=>'<li>'+s+'</li>').join('');open('#mLog')}
+function open(id){modal=true;document.querySelectorAll('.modal').forEach(m=>m.style.display='none');$(id).style.display='flex';keys.clear();joy.x=joy.y=0}
+function close(){modal=false;document.querySelectorAll('.modal').forEach(m=>m.style.display='none')}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function start(cont){S=fresh();if(cont){try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
+ P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;playing=true;close();audioInit();sync();
+ toast(S.sol===1?'문 밖 태양판부터 닦자. 감자도 심어야 한다.':'SOL '+S.sol)}
+$('#bNew').onclick=()=>start(false);$('#bCont').onclick=()=>start(true);$('#bDay').onclick=()=>{close();if(S.storm)toast('모래폭풍이 분다.')};
+$('#bClose').onclick=close;$('#bAgain').onclick=()=>start(false);
+if(localStorage.getItem(KEY))$('#bCont').style.display='block';
+$('#mStart').style.display='flex';
+
+/* ---------- 조작 ---------- */
+const keys=new Set(),joy={id:null,ox:0,oy:0,x:0,y:0},look={id:null,px:0,py:0},T=$('#touch');
+addEventListener('keydown',e=>{keys.add(e.code);if((e.code==='KeyE'||e.code==='Space')&&!modal)doAct()});
+addEventListener('keyup',e=>keys.delete(e.code));
+T.addEventListener('pointerdown',e=>{audioInit();
+ if(e.pointerType!=='mouse'&&e.clientX<innerWidth*.5&&e.clientY>innerHeight*.45&&joy.id===null){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY}
+ else if(look.id===null){look.id=e.pointerId;look.px=e.clientX;look.py=e.clientY}
+ try{T.setPointerCapture(e.pointerId)}catch(_){}});
+T.addEventListener('pointermove',e=>{
+ if(e.pointerId===joy.id){let x=(e.clientX-joy.ox)/48,y=(joy.oy-e.clientY)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y}
+ else if(e.pointerId===look.id){P.yaw-=(e.clientX-look.px)*.005;P.pitch=clamp(P.pitch-(e.clientY-look.py)*.005,-1.2,1.2);look.px=e.clientX;look.py=e.clientY}});
+const up=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0}if(e.pointerId===look.id)look.id=null};
+T.addEventListener('pointerup',up);T.addEventListener('pointercancel',up);
+$('#act').addEventListener('click',()=>doAct());
+function doAct(){if(near&&!busy&&playing){const l=near.look();if(l&&l[1])near.act()}}
+let toastT=0;function toast(s){const t=$('#toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,3200)}
+
+/* ---------- 소리 ---------- */
+let AC,windG;
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}
+ try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let v=0;
+ for(let i=0;i<n;i++){v=(v+(Math.random()*2-1)*.06)*.985;d[i]=v*5}
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=420;
+ windG=AC.createGain();windG.gain.value=0;s.connect(f);f.connect(windG);windG.connect(AC.destination);s.start()}
+function blip(fr,dur,type,vol){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||'sine';o.frequency.value=fr;
+ g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+(dur||.12));o.connect(g);g.connect(AC.destination);o.start();o.stop(t+(dur||.12))}
+
+/* ---------- 매 순간 ---------- */
+const SKY=[[6,0x9a6a5c,.45],[8,0xd9a273,.9],[16,0xdcab7e,.9],[19,0x8f8fa8,.5],[21,0x2a2030,.15],[23,0x15121c,.08]],ca=new THREE.Color(),cb=new THREE.Color(),v3=new THREE.Vector3();
+function env(){
+ const t=clamp(S.t,6,23);let i=0;while(i<SKY.length-2&&t>SKY[i+1][0])i++;
+ const A=SKY[i],B=SKY[i+1],k=clamp((t-A[0])/(B[0]-A[0]),0,1);ca.setHex(A[1]);cb.setHex(B[1]);sky.copy(ca).lerp(cb,k);
+ let li=A[2]+(B[2]-A[2])*k;if(S.storm){sky.lerp(cb.setHex(0x8a5a38),.7);li*=.55}
+ scene.fog.color.copy(sky);scene.fog.near+=((S.storm?6:40)-scene.fog.near)*.05;scene.fog.far+=((S.storm?120:520)-scene.fog.far)*.05;
+ sun.intensity=li;hemi.intensity=.35+li*.5;
+ const a=(t-6)/14*Math.PI;v3.set(Math.cos(a)*.9,Math.sin(a),.35).normalize();sun.position.copy(v3);
+ sunBall.position.set(P.x+v3.x*1000,v3.y*1000,P.z+v3.z*1000);sunBall.visible=!S.storm;
+}
+function move(dt){
+ let f=joy.y,s=joy.x;
+ if(keys.has('KeyW')||keys.has('ArrowUp'))f=1;if(keys.has('KeyS')||keys.has('ArrowDown'))f=-1;
+ if(keys.has('KeyD'))s=1;if(keys.has('KeyA'))s=-1;
+ if(keys.has('ArrowLeft'))P.yaw+=dt*1.8;if(keys.has('ArrowRight'))P.yaw-=dt*1.8;
+ const sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),sp=5.5*dt;
+ let nx=P.x+(-sn*f+cs*s)*sp,nz=P.z+(-cs*f-sn*s)*sp;
+ const d=Math.hypot(nx,nz),door=Math.abs(nx)<1.5&&nz>0;
+ if(!door){if(P.in&&d>DOME-.5){nx*=(DOME-.5)/d;nz*=(DOME-.5)/d}else if(!P.in&&d<DOME+.6){nx*=(DOME+.6)/d;nz*=(DOME+.6)/d}}
+ for(const o of OB){const dx=nx-o[0],dz=nz-o[1],q=Math.hypot(dx,dz),r=o[2]+.35;if(q<r&&q>.001){nx=o[0]+dx/q*r;nz=o[1]+dz/q*r}}
+ nx=clamp(nx,-560,560);nz=clamp(nz,-560,560);
+ const mv=Math.hypot(nx-P.x,nz-P.z)/dt;P.x=nx;P.z=nz;P.in=Math.hypot(nx,nz)<DOME+.05;
+ if(mv>1){const b=P.bob;P.bob+=dt*9;if(Math.floor(b/Math.PI)!==Math.floor(P.bob/Math.PI))blip(P.in?150:85,.06,'triangle',.05)}
+ $('#knob').style.transform='translate('+joy.x*34+'px,'+(-joy.y*34)+'px)';
+}
+function sync(){
+ const v=[S.o2,S.water,S.food,S.pow,S.suit],n=['산소','물','식량','전력','우주복 산소'];
+ for(let i=0;i<5;i++){$('#b'+i).style.width=v[i]+'%';$('#l'+i).textContent=n[i]+' '+Math.round(v[i])+'%'}
+ $('#sol').textContent='SOL '+S.sol;const h=Math.floor(S.t),m=Math.floor((S.t-h)*60);
+ $('#time').textContent=String(h).padStart(2,'0')+'시 '+String(m).padStart(2,'0')+'분';$('#eta').textContent=Math.max(0,S.rescue-S.sol);
+ plants.forEach((g,i)=>{const p=S.plots[i];g.visible=p>0;const k=.35+.16*Math.min(p,5);g.scale.set(k,k,k)});
+ panM.forEach((m,i)=>m.color.setHex(0x27467a).lerp(ca.setHex(0xc98a5a),S.dust[i]*.9));
+ dish.rotation.z=S.ant?0:1.1;antLamp.material.color.setHex(S.ant?0x7fe0b0:0xff5a4d);
+ crM.forEach((g,i)=>g.visible=!!S.crates[i]);
+}
+let last=0,acc=0;
+function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+ const w=innerWidth,h=innerHeight;if(R.domElement.width!==Math.floor(w*R.getPixelRatio())||cam.aspect!==w/h){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ if(playing&&!modal){
+  if(busy){busy-=dt;if(busy<=0){busy=0;$('#act').classList.remove('busy');const f=busyFn;busyFn=null;f()}}
+  else move(dt);
+  S.t+=dt/HOUR;
+  if(P.in)S.suit=clamp(S.suit+dt*30);else{S.suit=clamp(S.suit-dt);if(S.suit<=0){S.o2=clamp(S.o2-10);toast('우주복 산소가 떨어져 쓰러졌다. 기지 산소 −10');endSol(true)}}
+  if(S.t>=22&&!modal)endSol(true);
+  near=null;let best=1e9;const sn=-Math.sin(P.yaw),cs=-Math.cos(P.yaw);
+  for(const o of IT){const dx=o.x-P.x,dz=o.z-P.z,q=Math.hypot(dx,dz);if(q<o.r&&q<best&&(dx*sn+dz*cs)/q>.2&&o.look()){best=q;near=o}}
+ }
+ env();cam.position.set(P.x,H(P.x,P.z)+EYE+Math.sin(P.bob)*.05,P.z);cam.rotation.set(P.pitch,P.yaw,0);
+ lamp.intensity=P.in?.9:.4;if(windG)windG.gain.value+=((!playing||modal?0:P.in?.03:S.storm?.3:.12)-windG.gain.value)*.05;
+ R.render(scene,cam);
+ acc+=dt;if(acc>.1){acc=0;
+  const l=near&&!modal?near.look():null,tip=$('#tip'),ab=$('#act');
+  tip.style.display=l?'block':'none';if(l)tip.textContent=l[0];
+  ab.style.display=l&&l[1]?'flex':'none';if(l&&l[1])ab.textContent=busy?'…':l[1];
+  $('#suitg').style.display=P.in?'none':'block';const hd=Math.hypot(P.x,P.z),hm=$('#home');
+  hm.style.display=P.in?'none':'block';$('#hdist').textContent=Math.round(hd);
+  $('#harrow').style.transform='rotate('+(-(Math.atan2(P.x,P.z)-P.yaw))+'rad)';
+  const blink=Math.floor(ts/500)%2===0;
+  CR.forEach(([x,z],i)=>{const d=mk[i];crM[i].bl.visible=blink;if(!S.crates[i]||P.in||modal){d.style.display='none';return}
+   v3.set(x,H(x,z)+4.2,z).project(cam);if(v3.z>1||Math.abs(v3.x)>1){d.style.display='none';return}
+   d.style.display='block';d.style.left=(v3.x+1)/2*w+'px';d.style.top=(1-v3.y)/2*h+'px';d.textContent=Math.round(Math.hypot(x-P.x,z-P.z))+'m'});
+  if(playing)sync();
+ }
+}
+window.G={get S(){return S},P,endSol,start};
+requestAnimationFrame(frame);
+</script></body></html>
