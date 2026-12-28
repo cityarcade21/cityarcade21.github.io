@@ -282,7 +282,11 @@ function bessArmFill(d){const nm=d.bones.map(b=>b.name),body=d.meshes.find(m=>m.
   d.meshes.push({name:'armfill_'+s,pos,uv:pos.map(()=>uv||[.5,.5]),idx,n:nn,tex:body.tex,order:body.order,skinIndex:pos.flatMap(()=>[bi,0,0,0]),skinWeight:pos.flatMap(()=>[1,0,0,0])})}}
 async function loadKay(){
  if(!window.THREE)throw 0;const T=THREE,cv=$('kcv'),W=390,H=844,DPR=Math.min(1.5,devicePixelRatio||1);
- const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(DPR);r.setSize(W,H,false);r.outputEncoding=T.sRGBEncoding;r.setClearColor(0x1a1014,1);
+ const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(DPR);r.setSize(W,H,false);
+/* 느릴 때 화면 촘촘함을 자동으로 낮춘다(붉은 모래 pace와 같은 방식). 1.5초쯤씩 재서 두 번 잇달아 느리면 한 단계 낮추고 1 밑으로는 안 내린다. 시안·도구는 ?q=fix, 자동 시험은 ?q=auto */
+const paceOf=(R,pr)=>{let T=0,N=0,S=0,p=0,W=0;const q=location.search,off=/[?&]q=fix/.test(q)||(navigator.webdriver&&!/[?&]q=auto/.test(q));return now=>{const d=(now-p)/1000;p=now;if(off||pr<=1||d<=0||d>.25)return;T+=Math.min(.05,d);W+=d;if(++N<90&&(W<1.5||N<8))return;const m=T/N;T=N=W=0;if(m>.026){if(++S>=2){S=0;pr=Math.max(1,pr-.25);R.setPixelRatio(pr);window.__pr=pr}}else S=0}};
+const pace=paceOf(r,DPR);
+r.outputEncoding=T.sRGBEncoding;r.setClearColor(0x1a1014,1);
  const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x553355,0.75));const k=new T.DirectionalLight(0xfff2e6,0.9);k.position.set(3,6,8);sc.add(k);
  const pk=new T.PointLight(0xff4fa8,0.6,4);pk.position.set(-1.4,2.4,1.4);sc.add(pk);const rim=new T.DirectionalLight(0xffc0e6,0.6);rim.position.set(-2,3.5,-5);sc.add(rim);
  const cam=new T.PerspectiveCamera(24,W/H,0.1,50);
@@ -547,7 +551,7 @@ async function loadKay(){
    up.quaternion.slerp(pq.invert().multiply(qU),w);lo.quaternion.slerp(qU.clone().invert().multiply(qL),w);
    if(!keep)hand(s,{f:REST.f.map((v,i)=>lerp(v,GRIP.f[i],w)),t:lerp(REST.t,GRIP.t,w)})}}
  let last=0,t0=performance.now();
- const frame=now=>{if(!K.run)return;requestAnimationFrame(frame);if(now-last<16)return;last=now;const t=(now-t0)/1000;
+ const frame=now=>{if(!K.run)return;requestAnimationFrame(frame);if(now-last<16)return;last=now;pace(now);const t=(now-t0)/1000;
   if(FACE.gs.length&&!K.fc){const B=FACE.bk||(FACE.bk={n:t+3+Math.random()*2,s:-1});if(B.s<0&&t>=B.n)B.s=t;let bl=0;   // 깜빡임 B: 0.25초, 3~5초마다
    if(B.s>=0){const u=(t-B.s)/.25;if(u>=1){B.s=-1;B.n=t+3+Math.random()*2}else{const x=u<.4?u/.4:1-(u-.4)/.6;bl=x*x*(3-2*x)}}if(bl!==(FACE.bl||0)){FACE.bl=bl;FACE.apply()}}
   const br=Math.sin(t*1.7),sw=Math.sin(t*0.45),tk=K.talk>now?Math.sin(t*7)*1.2:0;

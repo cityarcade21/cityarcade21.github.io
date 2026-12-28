@@ -161,7 +161,11 @@ function nextParamsOld(c){const mine=LOG.filter(e=>e.c===c),B=best(c),n=mine.len
   const rs=Math.max(.02,.12/Math.sqrt(n)),rb=Math.max(.05,.35/Math.sqrt(n));   // 기록이 쌓일수록 최고값 둘레를 좁게
   return{speed:r2(clamp(B.s+(Math.random()*2-1)*rs,1.4,1.7)),bounce:r2(clamp(B.b+(Math.random()*2-1)*rb,0,1))}}
 // ---------- 3D ----------
-const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;document.body.insertBefore(R.domElement,$('s1'));
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+/* 느릴 때 화면 촘촘함을 자동으로 낮춘다(붉은 모래 pace와 같은 방식). 1.5초쯤씩 재서 두 번 잇달아 느리면 한 단계 낮추고 1 밑으로는 안 내린다. 시안·도구는 ?q=fix, 자동 시험은 ?q=auto */
+const paceOf=(R,pr)=>{let T=0,N=0,S=0,p=0,W=0;const q=location.search,off=/[?&]q=fix/.test(q)||(navigator.webdriver&&!/[?&]q=auto/.test(q));return now=>{const d=(now-p)/1000;p=now;if(off||pr<=1||d<=0||d>.25)return;T+=Math.min(.05,d);W+=d;if(++N<90&&(W<1.5||N<8))return;const m=T/N;T=N=W=0;if(m>.026){if(++S>=2){S=0;pr=Math.max(1,pr-.25);R.setPixelRatio(pr);window.__pr=pr}}else S=0}};
+const pace=paceOf(R,Math.min(2,devicePixelRatio));
+R.outputEncoding=THREE.sRGBEncoding;document.body.insertBefore(R.domElement,$('s1'));
 const S=new THREE.Scene();S.add(new THREE.AmbientLight(0xffffff,.5));const dl=new THREE.DirectionalLight(0xffffff,.72);dl.position.set(4,10,8);S.add(dl);
 const rim=new THREE.DirectionalLight(0xff5fd0,.6);rim.position.set(-6,8,-8);S.add(rim);const fr=new THREE.DirectionalLight(0x9fd8ff,.3);fr.position.set(0,4,20);S.add(fr);
 const G0=-8.11,ST=7.5;   // 무대 바닥 높이(케이 발 높이), 무대 높이
@@ -432,7 +436,7 @@ function results(){phase='res';stopMusic();show('s4');const L=ORDER.map(best).fi
     return `<div class="card${i?'':' first'}"><img src="../img/chars/${B.c}.webp"><div><div class="n${i?'':' gold'}">${i+1} · ${GIRLS[B.c].name}</div><div class="small">${f?fitLabel(B.c,f):''}${B.acc&&B.acc.length?' + '+accLabel({acc:B.acc}):''}</div><div style="margin-top:4px">SPEED ${B.s.toFixed(2)}</div><div>BOUNCE ${B.b.toFixed(2)}</div><div class="gold">★ ${B.r}</div></div></div>`}).join('')}
 // ---------- 그리기 ----------
 let last=performance.now(),tAll=0;
-function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;
+function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;pace(t);
   if(phase==='select')for(const c of ORDER)if(girls[c]){girls[c].ph=ORDER.indexOf(c)*1.7;Dance.stand(girls[c],tAll);if(c==='eugene')for(const [sd,u,fa] of [['l',[.161,-.986,.041],[-.347,-.751,.562]],['r',[-.157,-.986,.063],[.345,-.754,.559]]]){Dance.aim(girls[c],'upperarm_'+sd,'lowerarm_'+sd,u,1);Dance.aim(girls[c],'lowerarm_'+sd,'hand_'+sd,fa,1)}}   /* 유진: 고르기 화면에서 두 손 앞에 모으고 섬(2026-12-25 사용자 선택, chars/idle.js WHO.eugene pl·pr와 같은 자세) */
   if(cur&&(phase==='dance'||phase==='rate'||phase==='res')){tDance+=dt;if(phase==='dance')Face.tick(cur.K,dt);if(cur.P.move&&cur.P.move!=='hips'&&window.Moves)Moves.pose(cur.K,Math.min(tDance,LIM()),cur.P,cur.P.move,cur.P.form,LIM());else DanceHips.pose(cur.K,Math.min(tDance,LIM()),cur.P,LIM(),cur.f.id);danceJig(cur.K,dt);turnTick(dt);autoTick(dt);
     if(phase==='dance'){const s=Math.min(LIM(),tDance);const mm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');$('clock').textContent=rndMode?mm(s):mm(s)+' / '+mm(DUR);if(tDance>=LIM()){if(replayMode){replayMode=false;results()}else toRate()}}}
