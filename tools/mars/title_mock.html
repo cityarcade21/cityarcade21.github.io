@@ -43,7 +43,7 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i)
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
 float mk(vec2 p){return texture2D(M,vec2(p.x/390.,1.-p.y/844.)).r;}
 vec3 tone(vec3 c){c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
-`,E='void main(){vec2 p=vec2(gl_FragCoord.x,1688.-gl_FragCoord.y)/2.;vec3 c=img(p);c+=(h1(p*7.3)-.5)*.025;gl_FragColor=vec4(c,1.);}';
+`,E='void main(){vec2 p=vec2(gl_FragCoord.x,1688.-gl_FragCoord.y)/2.;vec3 c=img(p);c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.012;gl_FragColor=vec4(c,1.);}';
 const F={A:`float dh(vec2 p){float w=mk(p);float e=fb(p*.012+4.);float d=.75+e*.5+fb(p*.09)*.35+ns(p*.8)*.09;float st=fb(vec2(p.x*.02+p.y*.12,p.y*.02));return d*(1.-w*.97)+w*st*.12+smoothstep(.02,.35,w)*(1.-smoothstep(.35,.8,w))*.55;}
 vec3 img(vec2 p){float h=dh(p);vec2 g=vec2(dh(p+vec2(.7,0))-dh(p-vec2(.7,0)),dh(p+vec2(0,.7))-dh(p-vec2(0,.7)));vec3 n=normalize(vec3(-g*2.,1.));float l=max(dot(n,normalize(vec3(-.6,-.55,.55))),0.);
 vec2 q=mod(p+vec2(0,20.),97.5)-48.75;vec2 a=abs(q);float cell=step(max(a.x,a.y),46.5)*step(a.x+a.y,84.);float bus=step(abs(abs(q.x)-16.),.9);float fin=step(.8,fract(p.y*.4));
@@ -60,7 +60,7 @@ float sh=1.,k=.3;for(int i=0;i<60;i++){vec3 w=q+n*.05+s*k;float d=min(w.y-tr(w.x
 vec3 al=dm?vec3(.5,.47,.44):mix(vec3(.34,.12,.055),vec3(.52,.22,.11),fb(q.xz*.4));vec3 c=al*(vec3(1.0,1.15,1.35)*max(dot(n,s),0.)*sh*2.2+vec3(.24,.17,.15)*(.5+.5*n.y));
 if(dm){vec2 w=q.xy-vec2(4.2,-.4);if(abs(w.x)<.62&&abs(w.y)<.4)c=vec3(3.2,1.7,.6);}
 else{float g=length(q.xz-vec2(4.2,60.));c+=al*vec3(2.2,1.,.3)*exp(-g*.55)*1.3;}
-float f=1.-exp(-t*.0042);c=mix(c,sky(normalize(vec3(r.x,.02,r.z)))*.85,f);return tone(c*1.15);}`,
+float f=1.-exp(-max(t-14.,0.)*.0044);c=mix(c,sky(normalize(vec3(r.x,.02,r.z)))*.85,f);return tone(c*1.15);}`,
 C:`float rb(vec3 p,vec3 b,float r){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
 float cup(vec3 p,float s,float an){p.xz=mat2(cos(an),-sin(an),sin(an),cos(an))*p.xz;p.y*=s;float r=length(p.xz);float o=max(r-.40,abs(p.y)-.46)-.03;float in_=max(r-.35,-(p.y+.38));o=max(o,-in_);vec3 h=p-vec3(.46,0,0);h.y*=.8;float t=length(vec2(length(h.xy)-.2,h.z))-.05;t=max(t,.40-r);return min(o,t);}
 vec2 mp(vec3 p){vec2 d=vec2(p.y,0.);float w=2.9-p.z+.05*smoothstep(.06,.0,abs(mod(p.x+.6,1.3)-.65))-.0;w=max(w,-(length(p.xy-vec2(.55,2.55))-.62));if(w<d.x)d=vec2(w,1.);float fr=length(vec2(length(p.xy-vec2(.55,2.55))-.66,p.z-2.88))-.085;if(fr<d.x)d=vec2(fr,7.);

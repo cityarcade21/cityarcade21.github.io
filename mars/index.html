@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" sizes="48x48" href="icon-48.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Red Sand">
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" sizes="48x48" href="icon-48.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Red Sand">
 <title>Red Sand BETA · City Arcade</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -39,12 +39,30 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 .modal p,.modal li{font-size:15px;line-height:1.7;list-style:none}
 .modal button{display:block;width:100%;height:52px;margin-top:12px;border:0;border-radius:14px;background:#e2622b;color:#fff;font-size:17px;font-weight:700;font-family:inherit}
 .modal button.sub{background:#cbb8a2;color:#2a1d16}
-#gBox{display:none;margin-top:14px;padding-top:12px;border-top:1px solid #2a1d1622;text-align:center}
-#gBox p{font-size:13px;line-height:1.5;color:#7a5a48;margin-bottom:8px}
+#gBox{display:none;margin-top:16px;text-align:center}
+#gBox p{font-size:15px;line-height:1.5;font-weight:700;margin-bottom:12px}
 #gBtn{min-height:44px;display:flex;justify-content:center;color-scheme:light}
-#gPriv{display:inline-block;margin-top:8px;padding:6px;font-size:12px;color:#7a5a48}
-#gOut{display:none;justify-content:center;gap:8px}
-.modal #gOut button{width:auto;height:40px;margin:0;padding:0 14px;font-size:13px;background:none;border:1px solid #7a5a4866;border-radius:10px;color:#5a4234}
+#gOut{display:none}
+.modal #gOut button{height:48px;margin:0;font-size:15px;background:none;border:1.5px solid #7a5a4888;color:#2a1d16}
+.modal #gOut #bDel{height:40px;margin-top:8px;border:0;font-size:13px;font-weight:400;color:#7a5a48}
+/* 첫 화면(푸른 해넘이)과 설정. 그림은 tools/mars/title_bg.js로 만든다 */
+#mStart{padding:0;background:#5a2415 url(title_tall.webp) 50% 100%/cover;display:block}
+#mStart>*{position:absolute;max-width:none;background:none;border-radius:0;padding:0;color:#fff;width:auto}
+#tt{left:24px;top:calc(56px + env(safe-area-inset-top));height:min(272px,33vh);width:auto!important}
+#sub{left:28px;top:calc(56px + env(safe-area-inset-top) + min(272px,33vh) + 14px);font-size:15px}
+#sub p{font-size:13px;opacity:.9}
+#go{left:26px;right:26px;bottom:calc(58px + env(safe-area-inset-bottom))}
+#mStart #bNew{height:60px;margin:0;border-radius:30px;background:#cfe4f5;color:#15202c;font-size:21px}
+#mStart #bCont{height:48px;margin-top:8px;border-radius:24px;background:#1b151266;color:#fff;font-size:16px}
+#mStart #tPriv{left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px;text-align:center;font-size:12px;opacity:.9}
+#mStart #gear{right:16px;top:calc(16px + env(safe-area-inset-top));width:46px;height:46px;margin:0;padding:10px;border-radius:23px;background:#1b1512aa}
+#gear svg{display:block;width:26px;height:26px}
+@media (min-aspect-ratio:1/1){#mStart{background-image:url(title_wide.webp);background-position:60% 45%}#tt{height:min(420px,52vh);top:9vh;left:max(26px,calc(6vw + env(safe-area-inset-left)))}
+ #sub{left:max(28px,calc(6vw + env(safe-area-inset-left)));top:calc(9vh + min(420px,52vh) + 12px)}#go{left:auto;right:max(26px,calc(6vw + env(safe-area-inset-right)));width:min(340px,40vw);bottom:max(46px,9vh)}}
+#mSet{background:#120e0c99}#mSet>div{position:relative}
+#mSet h1{font-size:24px}
+#mSet #bSetX{position:absolute;right:10px;top:12px;width:46px;height:46px;margin:0;background:none;color:#2a1d16;font-size:24px}
+#ver{margin-top:14px;text-align:center;font-weight:700}
 </style></head><body>
 <canvas id="c"></canvas><div id="touch"></div><div id="visor"></div>
 <div class="hud pill" id="tl"><b class="mono" id="sol">SOL 1</b> · <span id="time">06시 00분</span></div>
@@ -62,12 +80,14 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 <div id="joy"><i id="knob"></i></div>
 <button id="act"></button>
 
-<div class="modal" id="mStart"><div>
- <h1>Red Sand<span class="beta">BETA</span></h1><h2>1인칭 화성 생존</h2>
- <p>폭풍이 지나가고 눈을 떠 보니 기지에 나 혼자다.<br>구조선은 20솔 뒤에 온다.<br>산소·물·식량·전력을 지키며 그날까지 버텨라.</p>
- <p style="font-size:13px;color:#7a5a48;margin-top:10px">왼쪽 아래를 끌어 걷고, 화면을 끌어 둘러봅니다.<br>컴퓨터: W A S D, 마우스 끌기, E</p><p id="sN" style="font-size:13px;font-weight:700"></p>
- <button id="bNew">처음부터 시작</button><button id="bCont" class="sub" style="display:none">이어하기</button>
- <div id="gBox"><p id="gMsg"></p><div id="gBtn"></div><div id="gOut"><button id="bOut">로그아웃</button><button id="bDel">저장한 기록 지우기</button></div><a id="gPriv" href="privacy.html">개인정보처리방침</a></div>
+<div class="modal" id="mStart"><svg id="tt" viewBox="26 -14 1964 1690" role="img" aria-label="Red Sand"><path fill="#f3e4d2" d="M40 800V0H233Q345 0 395 45Q444 90 448 195Q449 223 449 244Q450 265 449 286Q449 307 448 335Q446 400 426 442Q406 483 365 505L459 800H300L224 530H190V800ZM190 398H233Q264 398 280 384Q296 369 298 343Q300 318 300 292Q300 265 300 238Q300 212 298 187Q296 160 280 146Q264 132 233 132H190ZM517 800V0H863V132H667V327H853V459H667V668H863V800ZM925 800V0H1128Q1240 0 1291 48Q1341 96 1343 205Q1344 274 1345 337Q1346 400 1345 462Q1344 524 1343 594Q1341 704 1291 752Q1240 800 1128 800ZM1075 668H1128Q1160 668 1176 654Q1192 639 1193 612Q1194 558 1195 506Q1196 452 1196 400Q1196 346 1195 293Q1194 240 1193 187Q1192 160 1176 146Q1160 132 1128 132H1075ZM238 1672Q128 1672 81 1626Q34 1579 30 1471Q29 1455 29 1436Q29 1416 30 1397Q31 1378 34 1362H174Q172 1398 172 1434Q172 1470 174 1499Q177 1524 192 1537Q208 1550 238 1550Q267 1550 281 1537Q294 1524 298 1499Q300 1482 300 1465Q301 1448 300 1432Q300 1415 298 1398Q296 1377 284 1360Q274 1343 250 1337L168 1316Q116 1302 85 1277Q54 1252 41 1214Q27 1177 26 1127Q25 1105 25 1088Q25 1070 26 1052Q28 980 50 936Q71 892 116 872Q162 852 238 852Q344 852 392 898Q440 944 444 1052Q446 1074 445 1104Q444 1136 442 1162H298Q300 1128 300 1093Q301 1058 300 1024Q299 1000 282 987Q266 974 238 974Q208 974 193 987Q178 1000 176 1024Q172 1050 172 1076Q172 1102 176 1127Q178 1147 190 1164Q201 1180 226 1186L298 1203Q354 1216 386 1243Q418 1269 432 1308Q446 1346 448 1398Q449 1410 449 1422Q449 1434 448 1447Q448 1460 448 1471Q443 1579 396 1626Q348 1672 238 1672ZM484 1662 595 862H831L942 1662H788L771 1495H655L638 1662ZM669 1363H757L739 1186L727 994H699L687 1186ZM992 1662V862H1209L1269 1117L1324 1530H1350L1322 1205L1310 862H1455V1662H1227L1167 1400L1126 993H1098L1124 1355L1137 1662ZM1535 1662V862H1738Q1850 862 1901 910Q1951 958 1953 1067Q1954 1136 1955 1199Q1956 1262 1955 1324Q1954 1386 1953 1456Q1951 1566 1901 1614Q1850 1662 1738 1662ZM1685 1530H1738Q1770 1530 1786 1516Q1802 1501 1803 1474Q1804 1420 1805 1368Q1806 1314 1806 1262Q1806 1208 1805 1155Q1804 1102 1803 1049Q1802 1022 1786 1008Q1770 994 1738 994H1685Z"/></svg>
+ <div id="sub">1인칭 화성 생존<span class="beta">BETA</span><p id="sN"></p></div>
+ <div id="go"><button id="bNew">시작하기</button><button id="bCont" style="display:none">이어하기</button></div>
+ <a id="tPriv" href="privacy.html">개인정보처리방침</a><button id="gear" aria-label="설정"><svg viewBox="0 0 24 24"><path fill="#fff" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.3a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6z"/></svg></button>
+</div>
+<div class="modal" id="mSet"><div><h1>설정</h1><button id="bSetX" aria-label="닫기">✕</button>
+ <div id="gBox"><p id="gMsg"></p><div id="gBtn"></div><div id="gOut"><button id="bOut">로그아웃</button><button id="bDel">저장한 기록 지우기</button></div></div>
+ <p id="ver"></p>
 </div></div>
 <div class="modal" id="mNight"><div><h1 class="mono" id="nT"></h1><h2 id="nS"></h2><ul id="nL"></ul><p id="nF" style="margin-top:10px;font-weight:700"></p><button id="bDay"></button></div></div>
 <div class="modal" id="mLog"><div><h1>기지 기록</h1><h2 id="gS"></h2><ul id="gL"></ul><button id="bClose">닫기</button></div></div>
@@ -500,11 +520,11 @@ function merge(d,first){const m=mine();if(d){const ends=[...new Set([...m.ends,.
   if(d.at>=(+ls('redsand_at')||0)&&(playing||ends.length===(d.ends||[]).length))return}
  else if(!m.save&&!m.ends.length)return;
  push()}
-function menu(){const n=seen().length;$('#bCont').style.display=ls(KEY)?'block':'none';$('#sN').textContent=n?'본 결말 '+n+'/7':''}
+function menu(){const n=seen().length,o=mine().save;$('#bCont').style.display=o?'block':'none';if(o)$('#bCont').textContent='이어하기 · SOL '+o.sol;$('#sN').textContent=n?'본 결말 '+n+'/7':''}
 let gReady=false;
 function gShow(msg){if(!GID)return;const on=!!ls('redsand_tok'),app=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|\bLine\/|DaumApps/i.test(navigator.userAgent);
- $('#gBox').style.display='block';$('#gOut').style.display=on?'flex':'none';$('#gBtn').style.display=on||app?'none':'flex';
- $('#gMsg').textContent=msg||(on?'구글 로그인됨. 하루가 끝날 때마다 저장됩니다.':app?'구글 로그인은 크롬이나 사파리에서 열면 쓸 수 있습니다.':'로그인하면 다른 기기에서도 이어서 할 수 있습니다.');
+ $('#gBox').style.display='block';$('#gOut').style.display=on?'block':'none';$('#gBtn').style.display=on||app?'none':'flex';
+ $('#gMsg').textContent=msg||(on?'로그인됨. 하루가 끝날 때마다 저장됩니다.':app?'구글 로그인은 크롬이나 사파리에서 열면 쓸 수 있습니다.':'다른 기기에서 이어서 하려면 구글 로그인');
  if(on||app||gReady)return;gReady=true;const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client?hl=ko';s.async=true;
  s.onerror=()=>{gReady=false;$('#gMsg').textContent='구글 로그인을 불러오지 못했습니다. 로그인 없이도 할 수 있습니다.'};
  s.onload=()=>{google.accounts.id.initialize({client_id:GID,callback:gLogin,ux_mode:'popup'});google.accounts.id.renderButton($('#gBtn'),{theme:'outline',size:'large',shape:'pill',text:'signin_with',locale:'ko',width:240})};document.head.appendChild(s)}
@@ -514,17 +534,24 @@ async function gLogin(r){$('#gMsg').textContent='저장한 기록을 불러오�
   ls('redsand_tok',a.tok);ls('redsand_who',id);merge(a.data,true);menu();gShow()}
  catch(e){gShow('로그인하지 못했습니다. 잠시 뒤 다시 해 주세요.')}}
 async function gInit(){if(!GID)return;gShow();if(!ls('redsand_tok'))return;const b=$('#bCont'),t=b.textContent;b.disabled=true;b.textContent='불러오는 중';
- try{merge((await api('/save','GET')).data);menu()}catch(e){if(ls('redsand_tok'))gShow('저장 서버에 닿지 못했습니다. 이 기기 기록으로 이어 합니다.')}b.disabled=false;b.textContent=t}
+ try{merge((await api('/save','GET')).data);menu()}catch(e){if(ls('redsand_tok'))gShow('저장 서버에 닿지 못했습니다. 이 기기 기록으로 이어 합니다.')}b.disabled=false;if(b.textContent==='불러오는 중')b.textContent=t}
 $('#bOut').onclick=async()=>{await push();ls('redsand_tok',null);if(window.google)google.accounts.id.disableAutoSelect();gShow('로그아웃했습니다. 이 기기의 기록은 그대로 있습니다.')};
 let delT=0;$('#bDel').onclick=async()=>{const b=$('#bDel');if(!delT){b.textContent='한 번 더 누르면 지웁니다';delT=setTimeout(()=>{delT=0;b.textContent='저장한 기록 지우기'},4000);return}
  clearTimeout(delT);delT=0;b.textContent='저장한 기록 지우기';try{await sent;await api('/save','DELETE');[KEY,'redsand_end','redsand_at','redsand_tok','redsand_who'].forEach(k=>ls(k,null));menu();gShow('서버와 이 기기의 기록을 모두 지웠습니다.')}catch(e){gShow('지우지 못했습니다. 잠시 뒤 다시 해 주세요.')}};
+let introT=0;
 function start(cont){S=fresh();if(cont){try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
  P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;playing=true;devX=null;fall=shake=0;close();audioInit();sync();
- toast(S.sol===1?'문 밖 태양판부터 닦자. 감자도 심어야 한다.':'SOL '+S.sol)}
-$('#bNew').onclick=()=>start(false);$('#bCont').onclick=()=>start(true);$('#bDay').onclick=()=>{close();if(S.storm)toast('모래폭풍이 분다.')};
-$('#bClose').onclick=close;$('#bRead').onclick=close;$('#bStay').onclick=()=>finish(true,'',true);$('#bAgain').onclick=()=>start(false);
+ clearTimeout(introT);const L=S.sol===1?['폭풍이 지나가고 기지에 나 혼자다. 구조선은 20솔 뒤에 온다.',matchMedia('(pointer:coarse)').matches?'왼쪽 아래를 끌어 걷고, 화면을 끌어 둘러본다.':'W A S D로 걷고, 마우스를 끌어 둘러본다. 행동은 E.','문 밖 태양판부터 닦자. 감자도 심어야 한다.']:['SOL '+S.sol];
+ (function next(){if(!playing)return;toast(L.shift());if(L.length)introT=setTimeout(next,3600)})()}
+// 전체화면은 누른 순간에만 열 수 있다. 아이폰 사파리는 지원하지 않아 그냥 시작한다
+function full(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
+ try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+const VER='Red Sand BETA 0.1';$('#ver').textContent=VER;
+$('#gear').onclick=()=>$('#mSet').style.display='flex';$('#bSetX').onclick=()=>$('#mSet').style.display='none';$('#mSet').onclick=e=>{if(e.target.id==='mSet')$('#mSet').style.display='none'};
+$('#bNew').onclick=()=>{full();start(false)};$('#bCont').onclick=()=>{full();start(true)};$('#bDay').onclick=()=>{close();if(S.storm)toast('모래폭풍이 분다.')};
+$('#bClose').onclick=close;$('#bRead').onclick=close;$('#bStay').onclick=()=>finish(true,'',true);$('#bAgain').onclick=()=>{full();start(false)};
 menu();gInit();
-$('#mStart').style.display='flex';
+$('#mStart').style.display='block';
 
 /* ---------- 조작 ---------- */
 const keys=new Set(),joy={id:null,ox:0,oy:0,x:0,y:0},look={id:null,px:0,py:0},T=$('#touch');
