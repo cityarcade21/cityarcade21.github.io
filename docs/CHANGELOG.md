@@ -2176,4 +2176,5 @@
 - 배포 0.704: claude/marsian-1 1ff6945b (화성 생존 일지 뜻밖의 일·새 할 일·일지 글·소리·남은 날 표시). 사용자 승인으로 시티배포7이 올림
 - 붉은 모래(mars/) 기지 안 꾸미기(2026-12-28 사용자 "다섯 사람이 살던 집"): 침대 다섯(하나만 펴짐), 책상·화면 셋·의자, 새 물 재생기, 잎이 달린 감자, 돔 뼈대, 줄전구, 벽판·우주복. 가구에 부딪힘
 - 배포 0.703: claude/amazing-hawking-o8sdb1 (붉은 모래 기지 안: 다섯 사람이 살던 집). 사용자 "1"(기지 안 직접배포)로 RedSand2가 올림
-- 붉은 모래 새 주소 https://redsand.recordish.com(2026-12-28 사용자 "1"): Cloudflare Worker redsand-site가 cityarcade21.com/mars/를 비춤. 구글 로그인 진행 저장 서버 코드(tools/redsand_save)는 아직 올리지 않음. RedSand3으로 넘김
+- 붉은 모래 새 주소 https://redsand.recordish.com(2026-12-28 사용자 "1"): Cloudflare Worker redsand-site가 cityarcade21.com/mars/를 비춤. RedSand3으로 넘김
+- 붉은 모래 구글 로그인(2026-12-28, 배포 안 함): 첫 창에 구글 단추·로그아웃·기록 지우기, 하루 끝날 때마다 서버 저장, 결말 합치기. 저장 서버 redsand-save를 Cloudflare에 올림. 구글 클라이언트 ID를 받으면 켜진다. 시험 tools/redsand_save/test.js 19가지 통과

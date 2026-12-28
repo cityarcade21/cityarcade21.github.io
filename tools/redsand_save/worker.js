@@ -1,9 +1,10 @@
 // 붉은 모래 진행 저장. 구글 로그인 표를 확인하고 회원 번호(해시)로만 저장한다. 이메일·이름은 저장하지 않는다.
-const ORIGIN = 'https://cityarcade21.com', DAYS = 90, MAX = 8192;
+const ORIGIN = ['https://redsand.recordish.com', 'https://cityarcade21.com'], DAYS = 90, MAX = 8192;
 const enc = new TextEncoder(), dec = new TextDecoder();
 const unb = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': ORIGIN, vary: 'Origin' } });
+const from = req => { const o = req.headers.get('origin'); return ORIGIN.includes(o) ? o : ORIGIN[0]; };
+const reply = req => (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': from(req), vary: 'Origin' } });
 const hkey = env => crypto.subtle.importKey('raw', enc.encode(env.SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 
 export async function google(jwt, aud) {
@@ -24,7 +25,8 @@ async function who(env, req) {
 }
 export default {
   async fetch(req, env) {
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': ORIGIN, 'access-control-allow-methods': 'GET,PUT,POST,DELETE', 'access-control-allow-headers': 'authorization,content-type', 'access-control-max-age': '86400' } });
+    const out = reply(req);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': from(req), vary: 'Origin', 'access-control-allow-methods': 'GET,PUT,POST,DELETE', 'access-control-allow-headers': 'authorization,content-type', 'access-control-max-age': '86400' } });
     const path = new URL(req.url).pathname;
     try {
       if (path === '/login' && req.method === 'POST') {
