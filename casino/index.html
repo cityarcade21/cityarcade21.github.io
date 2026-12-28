@@ -421,6 +421,7 @@ R.setPixelRatio(Math.min(devicePixelRatio,2));
 /* 느릴 때 화면 촘촘함을 자동으로 낮춘다(붉은 모래 pace와 같은 방식). 1.5초쯤씩 재서 두 번 잇달아 느리면 한 단계 낮추고 1 밑으로는 안 내린다. 시안·도구는 ?q=fix, 자동 시험은 ?q=auto */
 const paceOf=(R,pr)=>{let T=0,N=0,S=0,p=0,W=0;const q=location.search,off=/[?&]q=fix/.test(q)||(navigator.webdriver&&!/[?&]q=auto/.test(q));return now=>{const d=(now-p)/1000;p=now;if(off||pr<=1||d<=0||d>.25)return;T+=Math.min(.05,d);W+=d;if(++N<90&&(W<1.5||N<8))return;const m=T/N;T=N=W=0;if(m>.026){if(++S>=2){S=0;pr=Math.max(1,pr-.25);R.setPixelRatio(pr);window.__pr=pr}}else S=0}};
 const pace=paceOf(R,Math.min(devicePixelRatio,2));
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};   // 이겼을 때 휴대폰 진동(아이폰 웹은 안 울림)
 R.outputEncoding=THREE.sRGBEncoding;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d0a14);scene.fog=new THREE.Fog(0x0d0a14,18,42);
 const cam=new THREE.PerspectiveCamera(60,1,.1,80);
@@ -1329,7 +1330,7 @@ function settle(){
  const HEAD={bj:'BLACKJACK!',push:'PUSH',dbj:'DEALER BLACKJACK',bust:'BUST',dbust:'DEALER BUSTS',win:'YOU WIN',lose:'DEALER WINS'};
  const LINE={bj:LN.bj,push:CK.push,dbj:Math.random()<.6?LN.dbj:CK.lose,bust:LN.bust,dbust:Math.random()<.6?LN.dbust:CK.win,win:CK.win,lose:CK.lose};
  const net=pay-stake,sub=net>0?'+'+fmt(net):net<0?'−'+fmt(-net):'Bet returned';
- S.chips+=pay;save();showChips();
+ S.chips+=pay;save();showChips();if(net>0)buzz(k==='bj'?[40,60,40,60,120]:60);
  const r=$('result');r.innerHTML=HEAD[k]+'<small>'+sub+'</small>';r.style.display='block';
  const close1=(k==='win'||k==='lose')&&Math.abs(total(P)-total(D))===1;   // 1점 차: 딜러가 한마디, 케이가 받아침(늘 나옴)
  if(close1){vForce=1;lastV=-1e9;const ds=dsay('bj','house',1,pick(k==='win'?CLOSE.dl:CLOSE.dw));vForce=0;setTimeout(()=>{vForce=1;if(curV&&!curV.paused&&!curV.ended)curT=-1e9;say(pick(k==='win'?CLOSE.kw:CLOSE.kl));vForce=0},ds?2700:0)}
@@ -1784,7 +1785,7 @@ function slotSpin(){if(slBusy||!tableOpen||CUR.kind!=='slot')return;if(S.chips<s
   st.style.transition='transform '+d+'ms cubic-bezier(.18,.7,.3,1.04)';st.style.transform='translateY(-1px)';}
  if(window.SlotSound)SlotSound.stop();slSnd('lever');slSnd('spin');/* 릴 소리는 위 멈추는 시간 d에 맞춰 만들어 둠(slot_sound.js REELS) */
  slTm.push(setTimeout(()=>{const x=slPayout(r),win=x*bet;slBusy=false;if(SLOT_SPOT.m){SLOT_SPOT.m.r=r.slice();slotDraw(SLOT_SPOT.m)}
-  if(win){S.chips+=win;save();showChips();$('slot').classList.add('win');$('slMsg').style.color='#ffd24a';$('slMsg').textContent=(x>=50?'JACKPOT!  ':'')+'WIN '+fmt(win);slSnd(x)}
+  if(win){S.chips+=win;save();showChips();$('slot').classList.add('win');$('slMsg').style.color='#ffd24a';$('slMsg').textContent=(x>=50?'JACKPOT!  ':'')+'WIN '+fmt(win);buzz(x>=50?[60,50,60,50,200]:50);slSnd(x)}
   else{$('slMsg').style.color='#8f84a8';$('slMsg').textContent='TRY AGAIN'}
   slotUI();if(S.chips<SL_BETS[0])slTm.push(setTimeout(checkBroke,700))},900+2*450+120))}
 $('slSpin').onclick=slotSpin;

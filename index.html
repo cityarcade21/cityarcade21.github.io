@@ -6161,13 +6161,14 @@ function update(dt){
       esiren.eo.frequency.setTargetAtTime(fq,t,.015);esiren.eo2.frequency.setTargetAtTime(fq*1.005,t,.015);
       esiren.eg.gain.setTargetAtTime(em&&em.stop<=0&&em.sirT<=3?clamp(1-ed/180,0,1)**1.5*.032:0,t,.12)}}
 }
-let last=performance.now(),revK=0;
+let last=performance.now(),revK=0,shkP=0;   // shkP: 진동용, 지난 장의 흔들림
 /* 시작 화면 카메라가 도는 중심 (ENGINE_PLAN 7단계 일부). city.js titleCam:[경도,위도]. 없으면 광장 가운데, 광장도 없으면 지도 가운데 */
 const TITLE_C=CITY.titleCam?LL(CITY.titleCam[0],CITY.titleCam[1]):!TSQ.none?[TSQ.x,TSQ.z]:[(BOX.x0+BOX.x1)/2,(BOX.z0+BOX.z1)/2];
 function frame(now){
   if(gameIsOff||DEAD)return;   // 끈 뒤에는 그리기도 멈춘다
   requestAnimationFrame(frame);
   let dt=Math.min(.05,(now-last)/1000);last=now;pace(now);
+  if(shake>shkP+.1&&navigator.vibrate)try{navigator.vibrate(Math.round(30+shake*120))}catch(e){}shkP=shake;   // 흔들림이 갑자기 커지면(충돌·번개) 휴대폰 진동. 아이폰 웹은 안 울림
   applyEnv(dt);
   if(running&&!paused){const steps=dt>.025?2:1;try{for(let s=0;s<steps;s++)update(dt/steps)}catch(err){console.error(err)}}   // 한 곳에서 오류가 나도 화면은 계속 그린다
   else if(!running){ // 타이틀 화면: 천천히 도는 카메라
