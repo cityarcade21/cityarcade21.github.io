@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세이프하우스21</title><meta name="description" content="게임과 영상을 만드는 스튜디오, 세이프하우스21">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}body{background:#b9b3a4;font-family:"Gothic A1",sans-serif;overflow:hidden;color:#1c1a16}
+.frame{position:relative;height:100svh;max-width:560px;margin:auto;perspective:1300px;background:#2c2a26;border:14px solid #8b8676;border-bottom:0;border-top-width:18px}
+.room{position:absolute;inset:0;background:linear-gradient(#f3c65c 0 68%,#b4622d 68%);display:flex;flex-direction:column;justify-content:flex-end;padding:0 26px 34px;color:#2a1508}
+.room h2{font:400 clamp(72px,27vw,150px)/.9 "Black Han Sans";letter-spacing:-.03em;position:absolute;left:26px;top:7svh}
+.room p{font-size:clamp(16px,4.5vw,20px);word-break:keep-all;line-height:1.55;font-weight:700;color:#fff2d6}
+.room .shoes{position:absolute;right:30px;bottom:calc(32% - 26px);width:112px}
+.door{position:absolute;inset:0;border:0;width:100%;height:100%;padding:0;text-align:left;cursor:pointer;transform-origin:0 50%;transition:transform 1.5s cubic-bezier(.6,.02,.2,1);background:#2f5a4c;font:inherit;color:inherit;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.door canvas{position:absolute;inset:0;width:100%;height:100%}
+.open .door{transform:rotateY(-112deg);pointer-events:none}
+.door:focus-visible{outline:4px solid #ffd35a;outline-offset:-8px}
+.hit{animation:h .13s}@keyframes h{40%{transform:translate(1px,2px) scale(.997)}}
+.num{position:absolute;left:50%;top:7.5%;transform:translateX(-50%);background:#e8e3d3;border:2px solid #77725f;padding:3px 17px 0;font:400 62px/1 "Do Hyeon";border-radius:3px;box-shadow:0 2px 0 #0005}
+.eye{position:absolute;left:50%;top:22.5%;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle at 42% 38%,#ffe2a0 0 12%,#3b2a10 30%,#0a0805 52%,#c9a765 56% 78%,#7e6330 82%)}
+.s{position:absolute;display:block;box-shadow:0 1px 2px #0006;line-height:1.05;font-family:"Do Hyeon"}
+.name{left:9%;right:9%;top:31%;background:#ffd21f;color:#c4161c;padding:13px 10px 9px;text-align:center;transform:rotate(-1.4deg);font:400 clamp(43px,14.4vw,80px)/.95 "Black Han Sans";letter-spacing:-.04em}
+.name small{display:block;font:400 21px/1.2 "Do Hyeon";letter-spacing:0;color:#19191b;margin-top:7px}
+.g{left:11%;top:53.5%;background:#fff;color:#0b4bb3;border:3px solid #0b4bb3;padding:9px 13px 6px;font-size:33px;transform:rotate(3.2deg)}
+.v{left:43%;top:57%;background:#e2231a;color:#fff;padding:12px 15px 8px;font-size:33px;border-radius:40px;transform:rotate(-4deg)}
+.lever{position:absolute;right:6%;top:63%;width:25px;height:112px;border-radius:5px;background:linear-gradient(90deg,#8f9191,#e4e6e4 40%,#868988);box-shadow:0 2px 3px #0006}
+.lever::after{content:"";position:absolute;right:4px;top:28px;width:84px;height:18px;border-radius:9px;background:linear-gradient(#f0f1ef,#858887);box-shadow:0 4px 4px #0005}
+.milk{position:absolute;left:12%;bottom:15%;width:40%;height:56px;border:3px solid #1f4035;background:#386657;border-radius:2px;box-shadow:inset 0 -9px 0 #2a5145;color:#d8e4d6;font:400 17px/44px "Do Hyeon";text-align:center}
+.tip{position:absolute;left:0;right:0;bottom:0;background:#15241e;color:#fff;padding:15px 20px 18px;word-break:keep-all;font-size:17px;font-weight:700;line-height:1.4}
+.tip em{font-style:normal;color:#ffd21f}
+.k{position:absolute;font:400 54px "Black Han Sans";color:#fff;pointer-events:none;text-shadow:0 3px 0 #14241e;animation:k .7s forwards;z-index:4}
+@keyframes k{0%{transform:translate(-50%,-50%) scale(.5)}20%{transform:translate(-50%,-70%) scale(1.15)}100%{transform:translate(-50%,-130%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.door{transition:none}.hit{animation:none}}
+</style></head><body><div class="frame" id="f">
+<div class="room"><h2>세이프<br>하우스<br>21</h2>
+<svg class="shoes" viewBox="0 0 112 50"><g fill="#3a1b0c"><path d="M3 34c0-9 12-8 16-17l14-1c3 9 14 8 17 17v7H3z"/><path d="M58 40c1-9 12-7 17-15l13 1c2 9 15 9 17 18l-1 5-46-3z"/></g><path d="M3 40h47M58 46l46 3" stroke="#fff2d6" stroke-width="4"/></svg>
+<p>게임과 영상을 만드는 스튜디오입니다.<br>집 안은 아직 꾸미는 중입니다.</p></div>
+<button class="door" id="d" type="button" aria-label="문 두드리기"><canvas id="p"></canvas>
+<span class="num">21</span><span class="eye"></span>
+<span class="s name">세이프하우스<small>21호 · 문 두드리면 열립니다</small></span><span class="s g">게임 제작</span><span class="s v">영상 제작</span>
+<span class="lever"></span><span class="milk">우유 투입구</span>
+<span class="tip" id="t"><em>똑똑, 쉬고, 똑.</em> 이렇게 두드려 주세요.</span></button></div>
+<script>
+const f=document.getElementById('f'),d=document.getElementById('d'),t=document.getElementById('t');let h=[],n=0,ac;
+function thud(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime;o.frequency.setValueAtTime(190,a);o.frequency.exponentialRampToValueAtTime(62,a+.1);g.gain.setValueAtTime(.5,a);g.gain.exponentialRampToValueAtTime(.001,a+.17);o.connect(g).connect(ac.destination);o.start();o.stop(a+.18)}catch(e){}}
+d.onclick=e=>{const now=performance.now();h.push(now);h=h.slice(-3);n++;thud();d.classList.remove('hit');void d.offsetWidth;d.classList.add('hit');
+ const r=d.getBoundingClientRect(),k=document.createElement('span');k.className='k';k.textContent='똑';k.style.left=(e.clientX?e.clientX-r.left:r.width/2)+'px';k.style.top=(e.clientY?e.clientY-r.top:r.height*.45)+'px';d.append(k);setTimeout(()=>k.remove(),700);
+ const a=h[1]-h[0],b=h[2]-h[1];if((h.length==3&&b>a*1.35&&b<3000)||n>=8){setTimeout(()=>{f.classList.add('open');d.tabIndex=-1},260)}
+ else if(n==5)t.innerHTML='조금만 더 두드리면 <em>그냥 열어 드립니다.</em>'};
+const c=document.getElementById('p');function draw(){const W=c.width=d.clientWidth,H=c.height=d.clientHeight,x=c.getContext('2d');let s=21;const r=()=>(s=s*16807%2147483647)/2147483647;
+ x.fillStyle='#2f5a4c';x.fillRect(0,0,W,H);
+ for(let i=0;i<W*H/60;i++){x.fillStyle=r()>.5?'#ffffff09':'#00000012';x.fillRect(r()*W,r()*H,1+r()*2,1+r()*5)}
+ for(const[a,b]of[[.045,.455],[.5,.835]]){x.strokeStyle='#1e3f35';x.lineWidth=3;x.strokeRect(W*.05,H*a,W*.9,H*(b-a));x.strokeStyle='#4b7d6c';x.lineWidth=1.5;x.strokeRect(W*.05+3,H*a+3,W*.9-1,H*(b-a)-1)}
+ for(let i=0;i<34;i++){const q=r()*W,y=H*(.55+r()*.4);x.strokeStyle=r()>.6?'#8a4a2a88':'#9fb8a944';x.lineWidth=.7+r()*1.3;x.beginPath();x.moveTo(q,y);x.lineTo(q+(r()-.4)*34,y+(r()-.5)*16);x.stroke()}
+ for(const[q,y,w,g]of[[.7,.52,70,25],[.1,.485,84,20],[.6,.76,52,30]]){x.save();x.translate(W*q,H*y);x.rotate((r()-.5)*.2);x.fillStyle='#c9cbb93d';x.beginPath();for(let i=0;i<=12;i++)x.lineTo(w*i/12,r()*6);for(let i=12;i>=0;i--)x.lineTo(w*i/12,g-r()*8);x.fill();x.restore()}}
+draw();addEventListener('resize',draw);
+</script></body></html>

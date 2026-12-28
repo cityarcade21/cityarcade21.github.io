@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세이프하우스21</title><meta name="description" content="게임과 영상을 만드는 스튜디오, 세이프하우스21">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#e4572e;font-family:"Gothic A1",sans-serif;color:#fff;height:190svh}
+.shop{position:fixed;inset:0;background:#e4572e;overflow:hidden}
+.in{position:absolute;left:0;right:0;bottom:0;padding:0 22px 9svh}
+.in h2{font:400 clamp(66px,23vw,190px)/.88 "Black Han Sans";letter-spacing:-.04em;color:#ffe9b8}
+.in p{font-size:20px;line-height:1.5;font-weight:700;margin-top:20px;color:#fff}
+.sh{position:absolute;left:0;right:0;top:0;height:100%;background:#c3ccd0;will-change:transform}
+.sh canvas{position:absolute;inset:0;width:100%;height:100%}
+.bar{position:absolute;left:0;right:0;bottom:0;height:64px;background:#59656b;border-top:4px solid #38434a;color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;border-bottom:7px solid #2a3338}
+button{position:absolute;inset:0;width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid #1746a2;outline-offset:-8px}
+h1{position:absolute;opacity:0;pointer-events:none}
+</style></head><body><h1>세이프하우스21, 게임과 영상을 만드는 스튜디오</h1>
+<div class="shop"><div class="in"><h2>세이프<br>하우스<br>21</h2><p>게임과 영상을 만드는 스튜디오입니다.<br>가게는 아직 준비 중입니다.</p></div>
+<div class="sh" id="s"><canvas id="c"></canvas><div class="bar"><button id="b" type="button">위로 밀어 올리면 열립니다</button></div></div></div>
+<script>
+const c=document.getElementById('c'),s=document.getElementById('s');
+function draw(){const D=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*D;c.height=H*D;const x=c.getContext('2d');x.scale(D,D);let k=5;const r=()=>(k=k*16807%2147483647)/2147483647;
+ x.fillStyle='#c3ccd0';x.fillRect(0,0,W,H);
+ const wide=W>H,rows=wide?['세이프하우스','21']:['세이프','하우스','21'];x.textBaseline='alphabetic';let y=H*.075;
+ const avail=H-64-H*.17;rows.forEach((t,i)=>{let z=200;x.font=z+'px "Black Han Sans"';let m=x.measureText(t).width;z=Math.min(z*(W-36)/m,avail/rows.length*1.08);x.font=z+'px "Black Han Sans"';m=x.measureText(t).width;y+=z*.83;x.fillStyle=t=='21'?'#d4281c':'#1746a2';x.fillText(t,18,y);y+=z*.06});
+ x.fillStyle='#22292d';x.font='700 '+Math.min(25,W/15.5)+'px "Gothic A1"';x.fillText('게임 제작 · 영상 제작',20,H-64-H*.045);
+ for(let i=0;i<W*H/340;i++){x.fillStyle=`rgba(195,204,208,${.25+r()*.6})`;x.fillRect(r()*W,r()*H*.86,1+r()*5,.7+r()*1.6)}
+ const p=21;for(let q=0;q<H;q+=p){const g=x.createLinearGradient(0,q,0,q+p);g.addColorStop(0,'#1a252b8c');g.addColorStop(.12,'#1a252b20');g.addColorStop(.35,'#ffffff4d');g.addColorStop(.62,'#ffffff00');g.addColorStop(1,'#1a252b4d');x.fillStyle=g;x.fillRect(0,q,W,p)}
+ for(let i=0;i<9;i++){const q=r()*W,h=60+r()*200,yy=r()*H*.7,g=x.createLinearGradient(0,yy,0,yy+h);g.addColorStop(0,'#7a3d1c55');g.addColorStop(1,'#7a3d1c00');x.fillStyle=g;x.fillRect(q,yy,1.5+r()*4,h)}}
+draw();document.fonts.load('80px "Black Han Sans"','세이프하우스21').then(()=>document.fonts.ready).then(draw);addEventListener('resize',draw);
+const up=()=>{const m=document.documentElement.scrollHeight-innerHeight,t=Math.min(1,scrollY/m);s.style.transform=`translateY(${-Math.round(t*(innerHeight-46)/21)*21}px)`};addEventListener('scroll',up,{passive:true});up();
+document.getElementById('b').onclick=()=>scrollTo({top:scrollY>40?0:9e4,behavior:'smooth'});
+</script></body></html>
