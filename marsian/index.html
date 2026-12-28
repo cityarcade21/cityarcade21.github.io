@@ -16,7 +16,7 @@ svg{display:block;width:100%;height:auto}
 .log{padding:14px 20px 4px;font-size:15.5px;line-height:1.75}
 .log p{margin-bottom:2px}
 .res{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 20px;font-size:12px;color:#7a5a48}
-.res b{color:#2a1d16;font-size:16px}.res em{font-style:normal;font-size:12px;margin-left:3px}
+.res b{color:#2a1d16;font-size:20px;white-space:nowrap}.res b.dn{color:#b23a22}.pc{margin-top:4px;font-size:13px}.why{margin-top:3px;font-size:12px;line-height:1.35;color:#b23a22}.res em{font-style:normal;font-size:12px;margin-left:3px}
 .dn{color:#b23a22}.up{color:#1c7a45}
 .bar{height:6px;border-radius:3px;background:#0002;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;border-radius:3px;transition:width .5s}
@@ -211,8 +211,20 @@ function scene(m){
 
 /* ---------- 화면 ---------- */
 const head=()=>'<div class="head"><div class="big mono">SOL '+S.sol+'</div><div class="eta">구조선까지<br><b>'+Math.max(0,S.rescue-S.sol)+'솔</b></div></div>';
-function res(){const k=[['o2','산소','#6ec3ff'],['water','물','#ffb84d'],['food','식량','#ff5a4d'],['pow','전력','#7fd1a0']],d=S.delta||{};
- return'<div class="res">'+k.map(([a,n,c])=>'<div>'+n+'<br><b>'+S[a]+'%</b>'+(d[a]?'<em class="'+(d[a]<0?'dn':'up')+'">'+(d[a]>0?'+':'−')+Math.abs(d[a])+'</em>':'')+'<div class="bar"><i style="width:'+S[a]+'%;background:'+c+'"></i></div></div>').join('')+'</div>'}
+/* 아무것도 더 하지 않으면 며칠 밤을 버티나. night()의 셈과 같아야 한다(수치를 바꾸면 둘 다). 구조선이 올 때까지 버티면 null */
+function lasts(){const L=S.rescue-S.sol,r={o2:null,water:null,food:null,pow:null};let{o2,water,food,pow,dust,folded,rest}=S,pl=S.plots.slice(0,S.plots.length-(S.mold?1:0));
+ for(let i=0;i<L;i++){let gen=Math.max(0,12-dust-S.dmg);if(S.storm===S.sol+i){gen=folded?0:2;if(!folded)dust+=4;folded=false}
+  pow=Math.max(0,Math.min(100,pow+gen-6-(S.heat?4:0)));o2-=3+(S.leak?6:0)-(S.contact?1:0)+(pow<=0?8:0);water-=4+(S.rec===9?4:0);food-=rest?4:6;rest=false;dust=Math.min(9,dust+1);
+  const v={o2,water,food,pow};for(const k in r)if(r[k]===null&&v[k]<=0)r[k]=i;
+  pl=pl.map(d=>d-1);food=Math.min(100,food+22*pl.filter(d=>d<=0).length);pl=pl.filter(d=>d>0)}
+ return r}
+/* 아직 안 고친 고장: 그것 때문에 줄어드는 칸 밑에 고칠 때까지 남는다 */
+const faults=()=>({o2:[S.leak&&'에어록 샘<br>밤마다 −6',S.clog&&'필터 막힘',S.suit&&'우주복 찢김<br>멀리 가면 −5'],water:[S.rec===9?'재생기 터짐<br>밤마다 −4':S.rec&&'재생기 덜컹임'],
+ food:[S.mold&&S.plots.length&&'감자 병듦'],pow:[S.heat&&'난방 배관 얾<br>밤마다 −4',S.dmg>0&&'태양판 깨짐<br>밤마다 −'+S.dmg]});
+function res(){const k=[['o2','산소','#6ec3ff'],['water','물','#ffb84d'],['food','식량','#ff5a4d'],['pow','전력','#7fd1a0']],d=S.delta||{},end=S.phase==='end',l=end?{}:lasts(),f=end?{}:faults();
+ return'<div class="res">'+k.map(([a,n,c])=>{const t=l[a],pc=S[a]+'%'+(d[a]?'<em class="'+(d[a]<0?'dn':'up')+'">'+(d[a]>0?'+':'−')+Math.abs(d[a])+'</em>':'');
+  return'<div>'+n+'<br><b class="'+(t!=null&&t<=5?'dn':'')+'">'+(end?pc:t===null?'충분':t?t+'솔':'오늘 밤')+'</b><div class="bar"><i style="width:'+S[a]+'%;background:'+c+'"></i></div>'+(end?'':'<div class="pc">'+pc+'</div>')+
+   (f[a]||[]).filter(Boolean).map(x=>'<div class="why">'+x+'</div>').join('')+'</div>'}).join('')+'</div>'}
 const tx=f=>typeof f==='function'?f():f;
 function show(){
  let h='';
