@@ -1,5 +1,5 @@
 // redsand.recordish.com: cityarcade21.com/mars/ 의 붉은 모래를 그대로 보여 준다. 게임을 배포하면 1분 안에 여기도 바뀐다.
-const SRC = 'https://cityarcade21.com', MAP = { '/': ['/mars/', 60], '/index.html': ['/mars/', 60], '/lib/three.min.js': ['/lib/three.min.js', 86400], '/icon.svg': ['/mars/icon.svg', 3600], '/icon-48.png': ['/mars/icon-48.png', 3600], '/icon-180.png': ['/mars/icon-180.png', 3600], '/favicon.ico': ['/mars/icon-48.png', 3600] };
+const SRC = 'https://cityarcade21.com', MAP = { '/': ['/mars/', 60], '/index.html': ['/mars/', 60], '/lib/three.min.js': ['/lib/three.min.js', 86400], '/privacy': ['/mars/privacy.html', 300], '/privacy.html': ['/mars/privacy.html', 300], '/icon.svg': ['/mars/icon.svg', 3600], '/icon-48.png': ['/mars/icon-48.png', 3600], '/icon-180.png': ['/mars/icon-180.png', 3600], '/favicon.ico': ['/mars/icon-48.png', 3600] };
 export default {
   async fetch(req) {
     const u = new URL(req.url), m = MAP[u.pathname];

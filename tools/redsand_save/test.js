@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),pat
 const root=path.join(__dirname,'../..');
 (async()=>{
  const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p.endsWith('/'))p+='index.html';let b;try{b=fs.readFileSync(root+p)}catch(e){r.writeHead(404);return r.end()}
-  if(p==='/mars/index.html'&&!q.url.includes('noid'))b=b.toString().replace("GID=''","GID='test'");r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}).listen(8123);
+  if(p==='/mars/index.html')b=b.toString().replace(/GID='[^']*'/,q.url.includes('noid')?"GID=''":"GID='test'");r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}).listen(8123);
  const br=await chromium.launch();let db={},down=false,log=[];
  const mk=async(ua,q='')=>{const c=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,...(ua?{userAgent:ua}:{})});await c.addInitScript(()=>{const r=requestAnimationFrame.bind(window);let n=0;window.requestAnimationFrame=f=>n++<2?r(f):0});const p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>console.log('ERR',e.message));
   await c.route('**/gsi/client*',r=>r.fulfill({contentType:'text/javascript',body:"window.google={accounts:{id:{initialize(o){window.CB=o.callback},disableAutoSelect(){},renderButton(e){e.innerHTML='<div style=\"border:1px solid #747775;border-radius:20px;height:40px;width:240px;line-height:38px;background:#fff;font-size:14px\">Google 계정으로 로그인</div>'}}}}"}));
