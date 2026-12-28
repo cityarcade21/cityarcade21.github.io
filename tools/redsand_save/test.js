@@ -4,7 +4,7 @@ const root=path.join(__dirname,'../..');
  const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p.endsWith('/'))p+='index.html';let b;try{b=fs.readFileSync(root+p)}catch(e){r.writeHead(404);return r.end()}
   if(p==='/mars/index.html')b=b.toString().replace(/GID='[^']*'/,q.url.includes('noid')?"GID=''":"GID='test'");r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':'text/html'});r.end(b)}).listen(8123);
  const br=await chromium.launch();let db={},down=false,log=[];
- const mk=async(ua,q='')=>{const c=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,...(ua?{userAgent:ua}:{})});await c.addInitScript(()=>{const r=requestAnimationFrame.bind(window);let n=0;window.requestAnimationFrame=f=>n++<2?r(f):0});const p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>console.log('ERR',e.message));
+ const mk=async(ua,q='')=>{const c=await br.newContext({locale:'ko-KR',viewport:{width:390,height:844},deviceScaleFactor:1,...(ua?{userAgent:ua}:{})});await c.addInitScript(()=>{const r=requestAnimationFrame.bind(window);let n=0;window.requestAnimationFrame=f=>n++<2?r(f):0});const p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>console.log('ERR',e.message));
   await c.route('**/gsi/client*',r=>r.fulfill({contentType:'text/javascript',body:"window.google={accounts:{id:{initialize(o){window.CB=o.callback},disableAutoSelect(){},renderButton(e){e.innerHTML='<div style=\"border:1px solid #747775;border-radius:20px;height:40px;width:240px;line-height:38px;background:#fff;font-size:14px\">Google 계정으로 로그인</div>'}}}}"}));
   await c.route('**/redsand-save.*/**',async r=>{const q=r.request(),h={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:h});if(down)return r.abort();
    const j=(o,s=200)=>r.fulfill({status:s,headers:h,contentType:'application/json',body:JSON.stringify(o)});
@@ -22,6 +22,10 @@ const root=path.join(__dirname,'../..');
  let b=await mk();await set(b,2,Date.now(),['home']);await login(b,'u1');ok('더 많은 날 남음',await sol(b)===15);await b.waitForTimeout(200);ok('결말 합침',db.u1.ends.length===2&&(await ends(b)).includes('o2'));ok('이어하기 보임',await b.isVisible('#bCont'));
  await b.click('#bCont');await b.evaluate(()=>G.endSol(false));await b.waitForTimeout(400);ok('하루 끝 저장',db.u1.save.sol===16);
  await a.go();ok('다른 기기가 나중 것 받음',await sol(a)===16);
+ // 행동 뒤 자동 저장: 이 기기에는 바로, 서버에는 몇 초 뒤 한 번
+ ok('로그인 문구',(await b.textContent('#gMsg'))==='로그인됨. 자동 저장됩니다.');
+ log=[];await b.evaluate(()=>{G.S.food=77;G.keep();G.S.food=78;G.keep()});ok('행동 뒤 이 기기에 바로',await b.evaluate(()=>JSON.parse(localStorage.redsand_v1).food)===78&&db.u1.save.food!==78);
+ await b.waitForTimeout(4600);ok('몇 초 뒤 서버에도 한 번',db.u1.save.food===78&&log.filter(m=>m==='PUT').length===1,log.join());
  await b.evaluate(()=>G.finish(false,'물이 바닥났다'));await b.waitForTimeout(300);ok('끝나면 저장 비움',db.u1.save===null&&db.u1.ends.includes('water'));
  await a.go();ok('끝난 판 다른 기기에도',await sol(a)===undefined&&!await a.isVisible('#bCont'));
  // 끊김
