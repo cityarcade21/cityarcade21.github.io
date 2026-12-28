@@ -443,7 +443,7 @@ const FI={x:0,z:0,r:3.2,look:()=>evOn('meteor')&&!fall?['식어 가는 운석','
 const LG=[[-28,-44,'1/5 · 첫째 날','우리는 다섯이었다. 창밖이 온통 붉어서 다들 말이 없었다. 누군가 먼저 웃었고, 그제야 여기가 집이 되었다.'],[72,8,'2/5 · 서른째 날','감자가 싹을 틔웠다. 물을 아끼느라 세수를 못 했지만 아무도 투덜대지 않았다. 초록색은 오랜만이었다.'],[-88,34,'3/5 · 쉰둘째 날','큰 폭풍이 안테나를 꺾었다. 고칠 부품을 상자 셋에 나눠 표시등을 달아 두었다. 뒤에 올 사람이 쓸 수 있게.'],[44,-84,'4/5 · 일흔째 날','구조선이 왔지만 자리는 넷이었다. 나는 남겠다고 했다. 기지의 불을 켜 둘 사람이 필요하니까.'],[-24,128,'5/5 · 마지막 장','해 질 녘 하늘이 파랗다. 이 글을 읽는다면 당신은 혼자가 아니다. 불은 켜 두었다. 이제 당신 차례다.']],lgM=[];
 LG.forEach(([x,z,t,b],i)=>{for(let n=0;n<40;n++){const o=RB.find(o=>Math.hypot(o[0]-x,o[1]-z)<o[2]+1.6);if(!o)break;x+=2;z+=1}LG[i][0]=x;LG[i][1]=z;const g=new THREE.Group();g.position.set(x,H(x,z),z);
  const c=add(new THREE.CylinderGeometry(.05,.07,1.5,8),L(0xb9b9b9,{metalness:.6,roughness:.4}),0,.62,-.09,g);c.rotation.z=.05;box(.5,.36,.06,L(0x23282e,{roughness:.3}),-.05,1.45,0,g);g.gl=add(new THREE.PlaneGeometry(.42,.28),glow(0x8fd8ff),-.05,1.45,.035,g);const k=g.gl.clone();k.position.z=-.035;k.rotation.y=Math.PI;g.add(k);
- scene.add(g);lgM.push(g);it(x,z,()=>[S.logs[i]?'읽은 기록':'오래된 기록판','읽기'],()=>{const nw=!S.logs[i];S.logs[i]=1;save();$('#rT').textContent=t;$('#rB').textContent=b;$('#rN').textContent='찾은 기록 '+S.logs.filter(Boolean).length+'/5'+(nw&&S.logs.every(Boolean)?' · 다 모았다. 마지막 날 다른 길이 열린다.':'');open('#mRead');blip(740,.2)},2.8)});
+ scene.add(g);lgM.push(g);it(x,z,()=>[S.logs[i]?'읽은 기록':'오래된 기록판','읽기'],()=>{const nw=!S.logs[i];S.logs[i]=1;save();$('#rT').textContent=t;$('#rB').textContent=b;$('#rN').textContent='찾은 기록 '+S.logs.filter(Boolean).length+'/5'+(nw&&S.logs.every(Boolean)?' · 다 모았다. 마지막 날 다른 길이 열린다.':'');mOpen('#mRead');blip(740,.2)},2.8)});
 
 /* ---------- 할 일 안내 ---------- */
 const did=(a,b)=>{for(let i=a;i<=b;i++)if(S.did[i])return true;return false};
@@ -486,7 +486,7 @@ function endSol(forced){
  $('#nT').textContent='SOL '+(S.sol-1)+' 끝';$('#nS').textContent=forced?'밤이 되어 쓰러지듯 잠들었다':'하루를 마치고 잠들었다';
  $('#nL').innerHTML=out.map(s=>'<li>'+s+'</li>').join('');
  $('#nF').textContent=S.storm?'오늘은 모래폭풍. 전력 생산이 절반이다.':S.stormNext?'예보: 내일 모래폭풍이 온다.':'오늘 날씨: 맑음';
- $('#bDay').textContent='SOL '+S.sol+' 시작';open('#mNight');sync();
+ $('#bDay').textContent='SOL '+S.sol+' 시작';mOpen('#mNight');sync();
 }
 const END={home:['집으로','붉은 하늘 너머로 불빛이 내려온다. 이제 집에 간다.'],call:['응답','안테나로 매일 목소리를 나눈 사람들이 문 앞에 서 있다. 처음 만났는데 오래 안 사이 같다.'],five:['다섯 장의 기록','구조선에 오르며 기록 다섯 장을 품에 넣는다. 그 사람들도 이제 함께 집에 간다.'],stay:['불을 켜 두는 사람','구조선이 떠나고 기지에 불을 켠다. 감자밭은 푸르고, 다음에 올 사람을 위해 새 기록을 쓴다.'],
  o2:['얇은 숨','산소가 바닥났다. 창밖의 붉은 빛이 천천히 흐려진다.'],water:['마른 땅','물이 바닥났다. 감자 잎이 먼저 고개를 숙였다.'],food:['빈 그릇','식량이 바닥났다. 마지막 감자를 심어 둔 채 눈을 감는다.']};
@@ -494,15 +494,16 @@ const seen=()=>{try{return JSON.parse(localStorage.getItem('redsand_end'))||[]}c
 function finish(win,why,stay){localStorage.removeItem(KEY);stamp();playing=false;const all=S.logs.every(Boolean);
  const k=win?(stay?'stay':all?'five':S.ant?'call':'home'):why[0]==='산'?'o2':why[0]==='물'?'water':'food',l=seen();if(!l.includes(k))l.push(k);try{localStorage.setItem('redsand_end',JSON.stringify(l))}catch(e){}push();
  $('#eT').textContent=END[k][0];$('#eS').textContent=win?'SOL '+S.sol+' · 살아남았다':'SOL '+(S.sol-1)+' · 여기까지 버텼다';
- $('#eP').textContent=END[k][1]+(win?'':' 구조선은 SOL '+S.rescue+'에 올 예정이었다.');$('#eN').textContent='본 결말 '+l.length+'/7';$('#bStay').style.display=win&&!stay&&all?'block':'none';open('#mEnd');blip(win?880:160,.6)}
+ $('#eP').textContent=END[k][1]+(win?'':' 구조선은 SOL '+S.rescue+'에 올 예정이었다.');$('#eN').textContent='본 결말 '+l.length+'/7';$('#bStay').style.display=win&&!stay&&all?'block':'none';mOpen('#mEnd');blip(win?880:160,.6)}
 function showLog(){
  $('#gS').textContent='SOL '+S.sol+' · 구조선 도착 SOL '+S.rescue;
  const a=['통신 부품 '+S.parts+'/3 · 안테나 '+(S.ant?'정상':'고장'),'남은 보급 상자 '+S.crates.filter(Boolean).length+'개 (노란 표시를 따라간다)',
   '날씨: '+(S.storm?'모래폭풍':'맑음')+' · 내일 '+(S.stormNext?'모래폭풍':'맑음'),'태양판 먼지 '+S.dust.map(d=>Math.round(d*100)+'%').join(' · '),
   '밤마다 식량 −8, 물 −6, 전력 −14가 든다.','안테나를 고치면 구조선이 빨리 온다.','우주복 산소가 떨어지기 전에 기지로 돌아온다.','찾은 오래된 기록 '+S.logs.filter(Boolean).length+'/5'];
- $('#gL').innerHTML=a.map(s=>'<li>'+s+'</li>').join('');open('#mLog')}
-function open(id){modal=true;document.querySelectorAll('.modal').forEach(m=>m.style.display='none');$(id).style.display='flex';keys.clear();joy.x=joy.y=0}
-function close(){modal=false;document.querySelectorAll('.modal').forEach(m=>m.style.display='none')}
+ $('#gL').innerHTML=a.map(s=>'<li>'+s+'</li>').join('');mOpen('#mLog')}
+// 이름을 open·close로 두면 브라우저의 새 창 열기(구글 로그인 창)를 가로채 화면이 잠긴다
+function mOpen(id){modal=true;document.querySelectorAll('.modal').forEach(m=>m.style.display='none');$(id).style.display='flex';keys.clear();joy.x=joy.y=0}
+function mClose(){modal=false;document.querySelectorAll('.modal').forEach(m=>m.style.display='none')}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}stamp();push()}
 /* 구글 로그인(선택): 진행과 본 결말을 저장 서버(tools/redsand_save)에 맡긴다. GID가 비어 있으면 아무것도 보이지 않는다 */
 const GID='821809794475-lh8uar665r0qnm9g9c66u4tj4dtd2vtj.apps.googleusercontent.com',GURL='https://redsand-save.avecvalse.workers.dev';
@@ -542,18 +543,18 @@ let delT=0;$('#bDel').onclick=async()=>{const b=$('#bDel');if(!delT){b.textConte
  clearTimeout(delT);delT=0;b.textContent='저장한 기록 지우기';try{await sent;await api('/save','DELETE');[KEY,'redsand_end','redsand_at','redsand_tok','redsand_who'].forEach(k=>ls(k,null));menu();gShow('서버와 이 기기의 기록을 모두 지웠습니다.')}catch(e){gShow('지우지 못했습니다. 잠시 뒤 다시 해 주세요.')}};
 let introT=0;
 function start(cont){S=fresh();if(cont){try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
- P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;playing=true;devX=null;fall=shake=0;close();audioInit();sync();
+ P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;playing=true;devX=null;fall=shake=0;mClose();audioInit();sync();
  clearTimeout(introT);const L=S.sol===1?['폭풍이 지나가고 기지에 나 혼자다. 구조선은 20솔 뒤에 온다.',matchMedia('(pointer:coarse)').matches?'왼쪽 아래를 끌어 걷고, 화면을 끌어 둘러본다.':'W A S D로 걷고, 마우스를 끌어 둘러본다. 행동은 E.','문 밖 태양판부터 닦자. 감자도 심어야 한다.']:['SOL '+S.sol];
  (function next(){if(!playing)return;toast(L.shift());if(L.length)introT=setTimeout(next,3600)})()}
 // 전체화면은 누른 순간에만 열 수 있다. 아이폰 사파리는 지원하지 않아 그냥 시작한다
 function full(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
  try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-const VER='Red Sand BETA 0.2';$('#ver').textContent=VER;
+const VER='Red Sand BETA 0.3';$('#ver').textContent=VER;
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 연다. 게임 중에 열면 시간이 멈춘다
-const setX=()=>{if(playing)close();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
-$('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>open('#mSet');$('#bSetX').onclick=setX;$('#mSet').onclick=e=>{if(e.target.id==='mSet')setX()};
-$('#bNew').onclick=()=>{full();start(false)};$('#bCont').onclick=()=>{full();start(true)};$('#bDay').onclick=()=>{close();if(S.storm)toast('모래폭풍이 분다.')};
-$('#bClose').onclick=close;$('#bRead').onclick=close;$('#bStay').onclick=()=>finish(true,'',true);$('#bAgain').onclick=()=>{full();start(false)};
+const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
+$('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;$('#mSet').onclick=e=>{if(e.target.id==='mSet')setX()};
+$('#bNew').onclick=()=>{full();start(false)};$('#bCont').onclick=()=>{full();start(true)};$('#bDay').onclick=()=>{mClose();if(S.storm)toast('모래폭풍이 분다.')};
+$('#bClose').onclick=mClose;$('#bRead').onclick=mClose;$('#bStay').onclick=()=>finish(true,'',true);$('#bAgain').onclick=()=>{full();start(false)};
 menu();gInit();
 // 브라우저에 예전 화면이 남아 있으면 새 버전으로 한 번 다시 연다
 fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='([^']+)'/);try{if(m&&m[1]!==VER&&!playing&&sessionStorage.rsv!==m[1]){sessionStorage.rsv=m[1];location.reload()}}catch(e){}}).catch(()=>{});
@@ -681,6 +682,6 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/
   if(playing)sync();
  }
 }
-window.G={get S(){return S},P,endSol,start,R,IT,RB,vis:()=>[fb.visible,met.visible,leakL.visible],pickEv,close,goal,finish,run(){if(busy){busy=0;$('#act').classList.remove('busy');const f=busyFn;busyFn=null;f()}}};
+window.G={get S(){return S},P,endSol,start,R,IT,RB,vis:()=>[fb.visible,met.visible,leakL.visible],pickEv,close:mClose,goal,finish,run(){if(busy){busy=0;$('#act').classList.remove('busy');const f=busyFn;busyFn=null;f()}}};
 requestAnimationFrame(frame);
 </script></body></html>
