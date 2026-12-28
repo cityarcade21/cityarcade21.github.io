@@ -46,6 +46,9 @@ for(const[locale,want]of[['fr-FR','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','
  const box=await p.evaluate(()=>['#act','#gs>div','#goal','#tr','#tl'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return q+' '+Math.round(r.width)+'x'+Math.round(r.height)}).join(', '));console.log('    크기',box);
  ok(want+' 위 두 알림이 안 겹침',await p.evaluate(()=>document.querySelector('#tl').getBoundingClientRect().right<document.querySelector('#tr').getBoundingClientRect().left));
  await p.screenshot({path:O+'tr_'+want+'_2game.png',timeout:40000});
+ // 조이스틱은 동그라미 둘레만: 왼쪽 아래라도 동그라미 밖을 끌면 걷지 않고 둘러본다
+ {const d=await c.newCDPSession(p),t=(type,x,y)=>d.send('Input.dispatchTouchEvent',{type,touchPoints:type=='touchEnd'?[]:[{x,y}]}),go=async(x,y)=>{const a=await p.evaluate(()=>[G.P.x,G.P.z,G.P.yaw]);await t('touchStart',x,y);for(let i=1;i<6;i++){await t('touchMove',x+i*6,y-i*9);await p.waitForTimeout(80)}await p.waitForTimeout(500);await t('touchEnd');const z=await p.evaluate(()=>[G.P.x,G.P.z,G.P.yaw]);return[Math.hypot(z[0]-a[0],z[1]-a[1]),Math.abs(z[2]-a[2])]};
+  const o=await go(170,560),o2=await go(40,480),i=await go(86,744),e=await go(150,790);ok(want+' 조이스틱 밖은 둘러보기만',o[0]<.01&&o[1]>.05&&o2[0]<.01&&o2[1]>.05,[o,o2].join(' / '));ok(want+' 조이스틱 안·가장자리는 걷기',i[0]>.5&&i[1]<.001&&e[0]>.5,[i,e].join(' / '))}
  // 설정(화면 전체)과 언어 창
  await p.tap('#gear2');await p.waitForTimeout(400);const r=await p.evaluate(()=>{const r=document.querySelector('#mSet>div').getBoundingClientRect();return[r.width,r.height,innerWidth,innerHeight]});ok(want+' 설정이 화면 전체',r[0]===r[2]&&r[1]===r[3],r);
  ok(want+' 맨 아래 줄',/^Red Sand BETA 0\.\d+ · (Studio Safehouse|스튜디오 세이프하우스)$/.test(await p.textContent('#ver')),await p.textContent('#ver'));
@@ -59,6 +62,13 @@ for(const[locale,want]of[['fr-FR','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','
  ok(want+' → '+to+' 고르기',await p.evaluate(()=>G.LANG)===to&&(await p.textContent('#mSet h1'))===(to==='ja'?'設定':'Ajustes')&&(await p.textContent('#bLang')).includes(to==='ja'?'日本語':'Español'));
  await p.tap('#bSetX');await p.waitForTimeout(500);ok(want+' 닫으면 게임으로·계기도 바뀜',await p.isVisible('#gear2')&&(await p.textContent('#l0')).includes(to==='ja'?'酸素':'Oxígeno'));
  await p.reload({waitUntil:'domcontentloaded'});await p.waitForTimeout(800);ok(want+' 고른 언어가 남음',await p.evaluate(()=>G.LANG)===to);
+ // 저장이 있으면 이어하기가 큰 첫 단추, 새로 시작은 두 번 눌러야 한다
+ await p.evaluate(()=>{localStorage.redsand_v1=JSON.stringify({sol:3,plots:[2,0,0,0]})});await p.reload({waitUntil:'domcontentloaded'});await p.waitForTimeout(800);
+ const bb=await p.evaluate(()=>['#bCont','#bNew'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return[r.top,r.height]}));ok(want+' 이어하기가 위·더 큼',bb[0][0]<bb[1][0]&&bb[0][1]>bb[1][1],bb.join(' / '));if(want==='en')await p.screenshot({path:O+'tr_start_save.png',timeout:40000});
+ await p.tap('#bNew');await p.waitForTimeout(300);ok(want+' 새로 시작 한 번으로는 안 지움',await p.isVisible('#mStart')&&await p.evaluate(()=>JSON.parse(localStorage.redsand_v1).sol===3&&G.MISS.length===0),await p.textContent('#bNew'));
+ await p.tap('#bCont');await p.waitForTimeout(500);ok(want+' 이어하기로 감자 그대로',await p.evaluate(()=>G.S.sol===3&&G.S.plots[0]===2));
+ await p.reload({waitUntil:'domcontentloaded'});await p.waitForTimeout(800);await p.tap('#bNew');await p.tap('#bNew');await p.waitForTimeout(500);ok(want+' 두 번 누르면 새로 시작',await p.evaluate(()=>G.S.sol===1)&&!await p.isVisible('#mStart'));
+ await p.evaluate(()=>localStorage.removeItem('redsand_v1'));await p.reload({waitUntil:'domcontentloaded'});await p.waitForTimeout(800);
  await p.tap('#gear');await p.tap('#bLang');await p.tap('.language-list button[data-v=""]');await p.waitForTimeout(200);ok(want+' 기기 언어 따르기로 돌아옴',await p.evaluate(()=>G.LANG)===want&&await p.isVisible('#mStart'));
  ok(want+' 오류 없음',err.length===0,err);await c.close()}
 // 가로 화면·마우스: 설정 전체 화면, Esc로 닫기

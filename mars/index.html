@@ -67,9 +67,10 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 #tt{left:24px;top:calc(56px + env(safe-area-inset-top));height:min(272px,33vh);width:auto!important}
 #sub{left:28px;top:calc(56px + env(safe-area-inset-top) + min(272px,33vh) + 14px);font-size:15px}
 #sub p{font-size:13px;opacity:.9}
-#go{left:26px;right:26px;bottom:calc(58px + env(safe-area-inset-bottom))}
+#go{left:26px;right:26px;bottom:calc(58px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 #mStart #bNew{height:60px;margin:0;border-radius:30px;background:#cfe4f5;color:#15202c;font-size:21px}
-#mStart #bCont{height:48px;margin-top:8px;border-radius:24px;background:#1b151266;color:#fff;font-size:16px}
+#mStart #bCont,#mStart #go.has #bNew{height:48px;margin-top:8px;border-radius:24px;background:#1b151266;color:#fff;font-size:16px}
+#mStart #go.has #bCont{order:-1;height:60px;margin:0;border-radius:30px;background:#cfe4f5;color:#15202c;font-size:21px}
 #mStart #tPriv{left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px;text-align:center;font-size:12px;opacity:.9}
 #mStart #gear{right:16px;top:calc(16px + env(safe-area-inset-top));width:46px;height:46px;margin:0;padding:10px;border-radius:23px;background:#1b1512aa}
 #gear svg{display:block;width:26px;height:26px}
@@ -153,7 +154,7 @@ const TR={
 '기지':['Base','基地','Base'],'지금 할 일':['OBJECTIVE','今やること','OBJETIVO'],
 '설정':['Settings','設定','Ajustes'],'닫기':['Close','閉じる','Cerrar'],
 '#인칭 화성 생존':['First-person Mars survival','一人称の火星サバイバル','Supervivencia en Marte en primera persona'],
-'시작하기':['Start','はじめる','Empezar'],'이어하기 · SOL #':['Continue · SOL #','つづきから · SOL #','Continuar · SOL #'],
+'시작하기':['Start','はじめる','Empezar'],'새로 시작':['New game','新しくはじめる','Nueva partida'],'한 번 더 누르면 지금 기록이 지워집니다':['Tap again to erase your current save','もう一度押すと今の記録が消えます','Pulsa otra vez: se borrará tu partida'],'이어하기 · SOL #':['Continue · SOL #','つづきから · SOL #','Continuar · SOL #'],
 '개인정보처리방침':['Privacy Policy','プライバシーポリシー','Política de privacidad'],
 '로그아웃':['Sign out','ログアウト','Cerrar sesión'],'저장한 기록 지우기':['Delete saved data','保存した記録を消す','Borrar datos guardados'],
 '기지 기록':['Base Log','基地の記録','Registro de la base'],'오래된 기록':['Old Log','古い記録','Registro antiguo'],
@@ -724,7 +725,8 @@ function merge(d,first){const m=mine();if(d){const ends=[...new Set([...m.ends,.
   if(d.at>=(+ls('redsand_at')||0)&&(playing||ends.length===(d.ends||[]).length))return}
  else if(!m.save&&!m.ends.length)return;
  push()}
-function menu(){const n=seen().length,o=mine().save;$('#bCont').style.display=o?'block':'none';if(o)$('#bCont').textContent=tr('이어하기 · SOL '+o.sol);$('#sN').textContent=n?tr('본 결말 '+n+'/7'):''}
+let newT=0;
+function menu(){const n=seen().length,o=mine().save;clearTimeout(newT);newT=0;$('#go').classList.toggle('has',!!o);$('#bNew').textContent=tr(o?'새로 시작':'시작하기');$('#bCont').style.display=o?'block':'none';if(o)$('#bCont').textContent=tr('이어하기 · SOL '+o.sol);$('#sN').textContent=n?tr('본 결말 '+n+'/7'):''}
 let gReady=false,gLast;
 const gDraw=()=>google.accounts.id.renderButton($('#gBtn'),{theme:'outline',size:'large',shape:'pill',text:'signin_with',locale:LANG,width:240});
 function gShow(msg){if(!GID)return;gLast=msg;const on=!!ls('redsand_tok'),app=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|\bLine\/|DaumApps/i.test(navigator.userAgent);
@@ -755,7 +757,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.5';
+const VER='Red Sand BETA 0.6';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -778,13 +780,13 @@ $('#bLang').onclick=lOpen;
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(lLayer)lClose();else if($('#mSet').style.display==='flex')setX()});
 function setLang(v){try{v?localStorage.setItem('redsand_lang',v):localStorage.removeItem('redsand_lang')}catch(e){}LANG=lPick();paint()}
 // 화면에 박혀 있는 글: [찾는 곳, 한국어, 속성]. 언어를 바꾸면 다시 칠한다
-const PT=[['#gH','지금 할 일'],['#hN','기지'],['#sT','1인칭 화성 생존'],['#bNew','시작하기'],['#tPriv','개인정보처리방침'],['#gear','설정','aria-label'],['#gear2','설정','aria-label'],['#mSet h1','설정'],['#bSetX','닫기','aria-label'],['#lLab','화면 언어'],
+const PT=[['#gH','지금 할 일'],['#hN','기지'],['#sT','1인칭 화성 생존'],['#tPriv','개인정보처리방침'],['#gear','설정','aria-label'],['#gear2','설정','aria-label'],['#mSet h1','설정'],['#bSetX','닫기','aria-label'],['#lLab','화면 언어'],
  ['#bOut','로그아웃'],['#bDel','저장한 기록 지우기'],['#mLog h1','기지 기록'],['#bClose','닫기'],['#mRead h1','오래된 기록'],['#bRead','닫기'],['#bStay','떠나지 않고 남는다'],['#bAgain','다시 시작']];
 function paint(){document.documentElement.lang=LANG;PT.forEach(([q,k,a])=>a?$(q).setAttribute(a,tr(k)):$(q).textContent=tr(k));
  const c=lSaved();$('#bLang').innerHTML=lIcon(c)+'<span>'+lName(c)+'</span><span class="language-arrow" aria-hidden="true">▾</span>';$('#bLang').setAttribute('aria-label',tr('화면 언어')+': '+lName(c));
  $('#ver').textContent=VER+' · '+tr('스튜디오 세이프하우스');actK='';menu();gShow(gLast);sync();
  if(gReady&&window.google&&!ls('redsand_tok'))try{$('#gBtn').innerHTML='';gDraw()}catch(e){}}
-$('#bNew').onclick=()=>{full();start(false)};$('#bCont').onclick=()=>{full();start(true)};$('#bDay').onclick=()=>{mClose();if(S.storm)toast('모래폭풍이 분다.')};
+$('#bNew').onclick=()=>{if(mine().save&&!newT){$('#bNew').textContent=tr('한 번 더 누르면 지금 기록이 지워집니다');newT=setTimeout(menu,4000);return}clearTimeout(newT);newT=0;full();start(false)};$('#bCont').onclick=()=>{full();start(true)};$('#bDay').onclick=()=>{mClose();if(S.storm)toast('모래폭풍이 분다.')};
 $('#bClose').onclick=mClose;$('#bRead').onclick=mClose;$('#bStay').onclick=()=>finish(true,'',true);$('#bAgain').onclick=()=>{full();start(false)};
 paint();gInit();
 // 브라우저에 예전 화면이 남아 있으면 새 버전으로 한 번 다시 연다
@@ -796,8 +798,8 @@ const keys=new Set(),joy={id:null,ox:0,oy:0,x:0,y:0},look={id:null,px:0,py:0},T=
 addEventListener('keydown',e=>{keys.add(e.code);if((e.code==='KeyE'||e.code==='Space')&&!modal)doAct()});
 addEventListener('keyup',e=>keys.delete(e.code));
 T.addEventListener('pointerdown',e=>{audioInit();
- const jr=$('#joy').getBoundingClientRect(),onJ=Math.hypot(e.clientX-jr.left-60,e.clientY-jr.top-60)<84; // 마우스는 조이스틱 동그라미를 잡았을 때만
- if((e.pointerType==='mouse'?onJ:e.clientX<innerWidth*.5&&e.clientY>innerHeight*.45)&&(joy.id===null||e.pointerType!=='mouse')){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY}
+ const jr=$('#joy').getBoundingClientRect(),onJ=Math.hypot(e.clientX-jr.left-60,e.clientY-jr.top-60)<(e.pointerType==='mouse'?84:104); // 조이스틱은 보이는 동그라미와 그 둘레만(손가락은 조금 넉넉히). 나머지는 전부 둘러보기
+ if(onJ&&(joy.id===null||e.pointerType!=='mouse')){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY}
  else if(look.id===null){look.id=e.pointerId;look.px=e.clientX;look.py=e.clientY}
  try{T.setPointerCapture(e.pointerId)}catch(_){}});
 T.addEventListener('pointermove',e=>{
