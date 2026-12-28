@@ -14,7 +14,9 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 .pill b{font-size:18px}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
 #tl{left:14px;top:calc(14px + env(safe-area-inset-top))}
-#tr{right:14px;top:calc(14px + env(safe-area-inset-top))}
+#tr{right:64px;top:calc(14px + env(safe-area-inset-top))}
+#gear2{position:fixed;right:12px;top:calc(11px + env(safe-area-inset-top));width:44px;height:44px;padding:9px;border:0;border-radius:22px;background:#1b1512cc;display:none}
+#gear2 svg{display:block;width:26px;height:26px}
 #gs{left:14px;top:calc(64px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
 #gs>div{background:#1b1512cc;border-radius:10px;padding:5px 9px;width:104px;font-size:12px}
 .bar{height:7px;border-radius:4px;background:#0008;overflow:hidden;margin-top:4px}
@@ -78,7 +80,7 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 <div class="hud pill" id="goal"></div>
 <div class="hud" id="tip"></div><div class="hud" id="toast"></div>
 <div id="joy"><i id="knob"></i></div>
-<button id="act"></button>
+<button id="act"></button><button id="gear2" aria-label="설정"></button>
 
 <div class="modal" id="mStart"><svg id="tt" viewBox="26 -14 1964 1690" role="img" aria-label="Red Sand"><path fill="#f3e4d2" d="M40 800V0H233Q345 0 395 45Q444 90 448 195Q449 223 449 244Q450 265 449 286Q449 307 448 335Q446 400 426 442Q406 483 365 505L459 800H300L224 530H190V800ZM190 398H233Q264 398 280 384Q296 369 298 343Q300 318 300 292Q300 265 300 238Q300 212 298 187Q296 160 280 146Q264 132 233 132H190ZM517 800V0H863V132H667V327H853V459H667V668H863V800ZM925 800V0H1128Q1240 0 1291 48Q1341 96 1343 205Q1344 274 1345 337Q1346 400 1345 462Q1344 524 1343 594Q1341 704 1291 752Q1240 800 1128 800ZM1075 668H1128Q1160 668 1176 654Q1192 639 1193 612Q1194 558 1195 506Q1196 452 1196 400Q1196 346 1195 293Q1194 240 1193 187Q1192 160 1176 146Q1160 132 1128 132H1075ZM238 1672Q128 1672 81 1626Q34 1579 30 1471Q29 1455 29 1436Q29 1416 30 1397Q31 1378 34 1362H174Q172 1398 172 1434Q172 1470 174 1499Q177 1524 192 1537Q208 1550 238 1550Q267 1550 281 1537Q294 1524 298 1499Q300 1482 300 1465Q301 1448 300 1432Q300 1415 298 1398Q296 1377 284 1360Q274 1343 250 1337L168 1316Q116 1302 85 1277Q54 1252 41 1214Q27 1177 26 1127Q25 1105 25 1088Q25 1070 26 1052Q28 980 50 936Q71 892 116 872Q162 852 238 852Q344 852 392 898Q440 944 444 1052Q446 1074 445 1104Q444 1136 442 1162H298Q300 1128 300 1093Q301 1058 300 1024Q299 1000 282 987Q266 974 238 974Q208 974 193 987Q178 1000 176 1024Q172 1050 172 1076Q172 1102 176 1127Q178 1147 190 1164Q201 1180 226 1186L298 1203Q354 1216 386 1243Q418 1269 432 1308Q446 1346 448 1398Q449 1410 449 1422Q449 1434 448 1447Q448 1460 448 1471Q443 1579 396 1626Q348 1672 238 1672ZM484 1662 595 862H831L942 1662H788L771 1495H655L638 1662ZM669 1363H757L739 1186L727 994H699L687 1186ZM992 1662V862H1209L1269 1117L1324 1530H1350L1322 1205L1310 862H1455V1662H1227L1167 1400L1126 993H1098L1124 1355L1137 1662ZM1535 1662V862H1738Q1850 862 1901 910Q1951 958 1953 1067Q1954 1136 1955 1199Q1956 1262 1955 1324Q1954 1386 1953 1456Q1951 1566 1901 1614Q1850 1662 1738 1662ZM1685 1530H1738Q1770 1530 1786 1516Q1802 1501 1803 1474Q1804 1420 1805 1368Q1806 1314 1806 1262Q1806 1208 1805 1155Q1804 1102 1803 1049Q1802 1022 1786 1008Q1770 994 1738 994H1685Z"/></svg>
  <div id="sub">1인칭 화성 생존<span class="beta">BETA</span><p id="sN"></p></div>
@@ -547,7 +549,9 @@ function start(cont){S=fresh();if(cont){try{S=Object.assign(S,JSON.parse(localSt
 function full(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
  try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 const VER='Red Sand BETA 0.1';$('#ver').textContent=VER;
-$('#gear').onclick=()=>$('#mSet').style.display='flex';$('#bSetX').onclick=()=>$('#mSet').style.display='none';$('#mSet').onclick=e=>{if(e.target.id==='mSet')$('#mSet').style.display='none'};
+// 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 연다. 게임 중에 열면 시간이 멈춘다
+const setX=()=>{if(playing)close();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
+$('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>open('#mSet');$('#bSetX').onclick=setX;$('#mSet').onclick=e=>{if(e.target.id==='mSet')setX()};
 $('#bNew').onclick=()=>{full();start(false)};$('#bCont').onclick=()=>{full();start(true)};$('#bDay').onclick=()=>{close();if(S.storm)toast('모래폭풍이 분다.')};
 $('#bClose').onclick=close;$('#bRead').onclick=close;$('#bStay').onclick=()=>finish(true,'',true);$('#bAgain').onclick=()=>{full();start(false)};
 menu();gInit();
@@ -666,7 +670,7 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/
   CR.forEach(([x,z],i)=>{const d=mk[i];crM[i].bl.visible=blink;if(!S.crates[i]||P.in||modal){d.style.display='none';return}
    v3.set(x,H(x,z)+4.2,z).project(cam);if(v3.z>1||Math.abs(v3.x)>1){d.style.display='none';return}
    d.style.display='block';d.style.left=(v3.x+1)/2*w+'px';d.style.top=(1-v3.y)/2*h+'px';d.textContent=Math.round(Math.hypot(x-P.x,z-P.z))+'m'});
-  const go=playing&&!modal?goal():null;$('#goal').style.display=go?'block':'none';gm.style.display='none';
+  $('#gear2').style.display=playing&&!modal?'block':'none';const go=playing&&!modal?goal():null;$('#goal').style.display=go?'block':'none';gm.style.display='none';
   if(go){$('#goal').textContent=go[0];const p=go[1];if(p&&(!near||Math.hypot(near.x-p[0],near.z-p[1])>1)){v3.set(p[0],H(p[0],p[1])+(p[1]===-6.2?1.75:1.95),p[1]).project(cam);if(v3.z<1&&Math.abs(v3.x)<1){gm.style.display='block';gm.style.left=(v3.x+1)/2*w+'px';gm.style.top=(1-v3.y)/2*h+'px';gm.textContent=Math.round(Math.hypot(p[0]-P.x,p[1]-P.z))+'m'}}}
   lgM.forEach((g,i)=>g.gl.visible=!S.logs[i]||blink);
   if(playing)sync();
