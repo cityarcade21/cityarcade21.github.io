@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" sizes="48x48" href="icon-48.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="붉은 모래">
-<title>Red Sand · City Arcade</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" sizes="48x48" href="icon-48.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Red Sand">
+<title>Red Sand BETA · City Arcade</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif}
@@ -34,6 +34,7 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 .modal{position:fixed;inset:0;background:#120e0ce6;display:none;align-items:center;justify-content:center;padding:24px}
 .modal>div{width:100%;max-width:360px;background:#efe3d0;color:#2a1d16;border-radius:20px;padding:22px 20px}
 .modal h1{font-size:30px;letter-spacing:1px}
+.beta{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:8px;background:#e2622b;color:#fff;font-size:13px;font-weight:700;letter-spacing:1px;vertical-align:middle}
 .modal h2{font-size:15px;color:#7a5a48;font-weight:400;margin:4px 0 12px}
 .modal p,.modal li{font-size:15px;line-height:1.7;list-style:none}
 .modal button{display:block;width:100%;height:52px;margin-top:12px;border:0;border-radius:14px;background:#e2622b;color:#fff;font-size:17px;font-weight:700;font-family:inherit}
@@ -41,6 +42,7 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 #gBox{display:none;margin-top:14px;padding-top:12px;border-top:1px solid #2a1d1622;text-align:center}
 #gBox p{font-size:13px;line-height:1.5;color:#7a5a48;margin-bottom:8px}
 #gBtn{min-height:44px;display:flex;justify-content:center;color-scheme:light}
+#gPriv{display:inline-block;margin-top:8px;padding:6px;font-size:12px;color:#7a5a48}
 #gOut{display:none;justify-content:center;gap:8px}
 .modal #gOut button{width:auto;height:40px;margin:0;padding:0 14px;font-size:13px;background:none;border:1px solid #7a5a4866;border-radius:10px;color:#5a4234}
 </style></head><body>
@@ -61,11 +63,11 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 <button id="act"></button>
 
 <div class="modal" id="mStart"><div>
- <h1>붉은 모래</h1><h2>RED SAND · 1인칭 화성 생존</h2>
+ <h1>Red Sand<span class="beta">BETA</span></h1><h2>1인칭 화성 생존</h2>
  <p>폭풍이 지나가고 눈을 떠 보니 기지에 나 혼자다.<br>구조선은 20솔 뒤에 온다.<br>산소·물·식량·전력을 지키며 그날까지 버텨라.</p>
  <p style="font-size:13px;color:#7a5a48;margin-top:10px">왼쪽 아래를 끌어 걷고, 화면을 끌어 둘러봅니다.<br>컴퓨터: W A S D, 마우스 끌기, E</p><p id="sN" style="font-size:13px;font-weight:700"></p>
  <button id="bNew">처음부터 시작</button><button id="bCont" class="sub" style="display:none">이어하기</button>
- <div id="gBox"><p id="gMsg"></p><div id="gBtn"></div><div id="gOut"><button id="bOut">로그아웃</button><button id="bDel">저장한 기록 지우기</button></div></div>
+ <div id="gBox"><p id="gMsg"></p><div id="gBtn"></div><div id="gOut"><button id="bOut">로그아웃</button><button id="bDel">저장한 기록 지우기</button></div><a id="gPriv" href="privacy.html">개인정보처리방침</a></div>
 </div></div>
 <div class="modal" id="mNight"><div><h1 class="mono" id="nT"></h1><h2 id="nS"></h2><ul id="nL"></ul><p id="nF" style="margin-top:10px;font-weight:700"></p><button id="bDay"></button></div></div>
 <div class="modal" id="mLog"><div><h1>기지 기록</h1><h2 id="gS"></h2><ul id="gL"></ul><button id="bClose">닫기</button></div></div>
@@ -481,7 +483,7 @@ function open(id){modal=true;document.querySelectorAll('.modal').forEach(m=>m.st
 function close(){modal=false;document.querySelectorAll('.modal').forEach(m=>m.style.display='none')}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}stamp();push()}
 /* 구글 로그인(선택): 진행과 본 결말을 저장 서버(tools/redsand_save)에 맡긴다. GID가 비어 있으면 아무것도 보이지 않는다 */
-const GID='',GURL='https://redsand-save.avecvalse.workers.dev';
+const GID='821809794475-lh8uar665r0qnm9g9c66u4tj4dtd2vtj.apps.googleusercontent.com',GURL='https://redsand-save.avecvalse.workers.dev';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}return null};
 function stamp(){ls('redsand_at',Date.now())}
 const mine=()=>{let s=null;try{s=JSON.parse(ls(KEY))}catch(e){}return{save:s,ends:seen(),at:+ls('redsand_at')||0}};

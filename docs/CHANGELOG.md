@@ -2181,3 +2181,5 @@
 - 붉은 모래 구글 로그인(2026-12-28, 배포 안 함): 첫 창에 구글 단추·로그아웃·기록 지우기, 하루 끝날 때마다 서버 저장, 결말 합치기. 저장 서버 redsand-save를 Cloudflare에 올림. 구글 클라이언트 ID를 받으면 켜진다. 시험 tools/redsand_save/test.js 19가지 통과
 - 붉은 모래(mars/) 파비콘: 붉은 모래 산(2026-12-28 사용자 "4"). icon.svg·icon-48.png·icon-180.png(휴대폰 홈 화면). 새 주소에도 나오려면 배포할 때 tools/redsand_site/worker.js를 Cloudflare에 다시 올린다
 - 배포 0.705: claude/amazing-hawking-o8sdb1 (붉은 모래 파비콘, 구글 로그인 코드(클라이언트 ID가 비어 단추는 안 보임)). 사용자 "1"(직접배포)로 RedSand2가 올림
+- 붉은 모래 게임 이름을 Red Sand로 바꾸고 첫 창 제목 옆에 BETA 표시(2026-12-28 사용자, 배포 안 함)
+- Red Sand 구글 로그인 켜기(배포 안 함): 클라이언트 ID 넣음, 개인정보처리방침 페이지 mars/privacy.html(새 주소 /privacy), 첫 창에 방침 링크
