@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const o=async(d,vp,n,act)=>{const p=await b.newPage({viewport:vp,deviceScaleFactor:n.includes('pc')?1:2});p.on('pageerror',e=>console.log(d,'ERR',e.message));await p.goto('file://'+__dirname+'/'+d+'/index.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(700);if(act)await act(p);await p.screenshot({path:n+'.png'});console.log(n,await p.evaluate(()=>document.fonts.check('20px "Black Han Sans"','가')+' w'+document.documentElement.scrollWidth));await p.close()};
 const m={width:390,height:844},w={width:1280,height:720};
-await Promise.all([o('a',m,'a1'),o('a',w,'a_pc'),o('b',m,'b1'),o('b',w,'b_pc'),o('c',m,'c1'),o('c',w,'c_pc'),
+await Promise.all([o('a',m,'a1'),o('a',m,'a2',async p=>{await p.evaluate(()=>scrollTo(0,9e4));await p.waitForTimeout(300)}),o('a',w,'a_pc'),o('b',m,'b1'),o('b',w,'b_pc'),o('c',m,'c1'),o('c',w,'c_pc'),
 o('b',m,'b2',async p=>{await p.mouse.click(200,300);await p.waitForTimeout(180);await p.mouse.click(200,300);await p.waitForTimeout(700);await p.mouse.click(200,300);await p.waitForTimeout(2200)}),
 o('c',m,'c2',async p=>{await p.click('#b');await p.waitForTimeout(1500)})]);await b.close()})()

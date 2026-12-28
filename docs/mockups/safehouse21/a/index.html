@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>스튜디오 세이프하우스</title><meta name="description" content="게임과 영상을 만드는 스튜디오 세이프하우스">
+<title>스튜디오 세이프하우스</title><meta name="description" content="게임, 앱, 영상을 만드는 스튜디오 세이프하우스">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -9,7 +9,8 @@ body{background:#1b2a33;color:#e9e2cf;font-family:"Gothic A1",sans-serif;min-hei
 main{position:relative;min-height:100svh;display:grid;grid-template-columns:27% 1fr;padding:18px 16px 0 0;grid-template-rows:1fr auto}
 h1{font:400 min(21vw,10svh)/.93 "Black Han Sans",sans-serif;color:#d9cfb4;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-.06em;justify-self:center;opacity:.92}
 h1 b{font-weight:400;color:#f2b53a;font-size:.42em;letter-spacing:.02em;margin-inline-end:.35em}
-.w{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(7,1fr);gap:2.1svh 12px}
+.w{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:auto;align-content:start;gap:15px 12px}.w button{height:50px}
+.big{grid-column:1/-1;border:4px solid #77858a;border-bottom-width:9px;background:#ffd68a;color:#231503;box-shadow:0 5px 0 #13202799,0 0 34px 4px #ffbf5a44}.big img{display:block;width:100%;height:122px;object-fit:cover;object-position:50% 0;border-bottom:4px solid #77858a}.big div{padding:9px 11px 11px}.big h2{font:400 25px/1.1 "Black Han Sans";word-break:keep-all}.big p{font-size:14px;font-weight:700;margin:4px 0 9px;word-break:keep-all}.big nav{display:flex;gap:8px}.big a{flex:1;min-height:44px;display:grid;place-items:center;background:#16262e;color:#fff;text-decoration:none;font-weight:700;font-size:16px}.big a:focus-visible{outline:3px solid #c4161c;outline-offset:2px}.big.love img{object-position:50% 42%}.big.cross{background:#a9dcf5}.big.rec{background:#c3e6ae}.big.red{background:#f5a878}
 .w button{appearance:none;border:0;padding:0;cursor:pointer;position:relative;background:#0e171c;border:4px solid #77858a;border-bottom-width:7px;border-radius:1px;box-shadow:0 5px 0 #13202799,inset 0 0 0 1px #000;overflow:hidden}
 .w button:focus-visible{outline:3px solid #f2b53a;outline-offset:3px}
 .w button::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#23343d 0 22%,#16232a 22% 60%,#1d2c34 60%)}
@@ -20,24 +21,18 @@ h1 b{font-weight:400;color:#f2b53a;font-size:.42em;letter-spacing:.02em;margin-i
 .w i{position:absolute;inset:0;display:none}.w .on i{display:block}
 .cur{background:repeating-linear-gradient(90deg,#0000 0 5px,#6b3b1733 5px 8px);clip-path:polygon(0 0,34% 0,24% 100%,0 100%,0 0,100% 0,100% 100%,80% 100%,70% 0)}
 .plant{background:radial-gradient(ellipse 9px 16px at 26% 74%,#2b3a22 98%,#0000),radial-gradient(ellipse 8px 13px at 36% 80%,#33452a 98%,#0000),linear-gradient(#5b2f1c,#5b2f1c) 30% 100%/18px 9px no-repeat}
-.w .me{border-color:#c8cfc9;box-shadow:0 0 0 0 #0000,0 0 46px 10px #59b6ff55,0 5px 0 #13202799}
-.w .me.on::before{background:linear-gradient(#bfe9ff,#3f93d6);animation:f 3.1s steps(1) infinite}
-@keyframes f{0%{filter:none}18%{filter:hue-rotate(38deg)}31%{filter:brightness(.72)}38%{filter:hue-rotate(-60deg) brightness(1.1)}57%{filter:brightness(1.12)}74%{filter:hue-rotate(110deg) brightness(.92)}88%{filter:none}}
-.me svg{position:absolute;inset:0;width:100%;height:100%}
-.n{position:absolute;left:3px;top:3px;z-index:2;font:700 11px "Gothic A1";color:#fff;background:#12303f;padding:1px 4px;border-radius:2px}
-footer{grid-column:1/-1;margin:16px 0 0 0;width:calc(100% + 16px);background:#0d1519;padding:15px 18px 20px;font-size:17px;line-height:1.5;font-weight:700}
+h1{position:sticky;top:18px;align-self:start}footer{grid-column:1/-1;margin:16px 0 0 0;width:calc(100% + 16px);background:#0d1519;padding:15px 18px 20px;font-size:17px;line-height:1.5;font-weight:700}
 footer span{display:block;font-weight:500;font-size:14px;color:#a9b8b9}
-@media(min-width:800px){main{grid-template-columns:1fr;padding:26px 5vw 0;grid-template-rows:auto 1fr auto}h1 b{font-size:.5em}h1{writing-mode:horizontal-tb;font-size:12vw;justify-self:start;line-height:1}.w{grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(3,14svh);gap:3svh 2vw}footer{margin:30px -5vw 0;width:100vw;padding-left:5vw}}
+@media(min-width:800px){main{grid-template-columns:1fr;padding:26px 5vw 0;grid-template-rows:auto 1fr auto}h1 b{font-size:.5em}h1{writing-mode:horizontal-tb;font-size:12vw;justify-self:start;line-height:1}h1{position:static}.w{grid-template-columns:repeat(4,1fr);gap:24px 2vw;margin-top:24px}.w .big{grid-column:auto}.w button{display:none}.big img{height:150px}footer{margin:30px -5vw 0;width:100vw;padding-left:5vw}}
 @media(prefers-reduced-motion:reduce){.w .me.on::before{animation:none}}
 </style></head><body><canvas id="wall"></canvas>
 <main><h1><b>스튜디오</b>세이프하우스</h1><div class="w" id="w"></div>
-<footer>게임과 영상을 만드는 스튜디오<span>창문을 누르면 불이 켜지고 꺼집니다</span></footer></main>
-<script>
-const w=document.getElementById('w'),lit={5:'c2 cur',9:'cur',13:'c3 plant',16:'plant'};
-for(let i=1;i<=21;i++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',i+'번째 창문');
- if(i==21){b.className='me on';b.innerHTML='<svg viewBox="0 0 80 80" preserveAspectRatio="xMidYMax slice"><g fill="#0a1d2b"><rect x="5" y="52" width="26" height="17"/><rect x="16" y="68" width="4" height="8"/><path d="M46 80c0-15 5-21 14-21s15 7 15 21z"/><circle cx="59" cy="48" r="10"/><path d="M47 48a12 12 0 0 1 24 0" fill="none" stroke="#0a1d2b" stroke-width="3.5"/><rect x="44" y="45" width="6" height="10" rx="2"/></g></svg><span class="n">21</span>'}
- else{const k=(lit[i]||['cur','c2 plant','c3 cur','plant'][i%4]).split(' ');b.className=(lit[i]?'on ':'')+(k[1]?k[0]:'');b.innerHTML='<i class="'+k[k.length-1]+'"></i>'}
- b.onclick=()=>b.classList.toggle('on');w.append(b)}
+<footer>게임, 앱, 영상을 만드는 스튜디오<span>불 켜진 창문이 작품입니다</span></footer></main>
+<script src="../works.js"></script><script>
+const w=document.getElementById('w'),lit={2:'on c2 cur',7:'on plant',11:'on c3 plant'};let q=0;
+WORKS.forEach((o,k)=>{w.insertAdjacentHTML('beforeend',`<section class="big ${o.i}"><img src="../img/${o.i}.jpg" alt=""><div><h2>${o.n}</h2><p>${o.k}, ${o.d}</p><nav>${links(o)}</nav></div></section>`);
+ if(k<WORKS.length-1)for(let m=0;m<3;m++){q++;const c=(lit[q]||'cur').split(' ');w.insertAdjacentHTML('beforeend',`<button type="button" class="${lit[q]?c.slice(0,-1).join(' '):''}" aria-label="창문 불 켜기"><i class="${c.at(-1)}"></i></button>`)}});
+w.onclick=e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on')};
 const c=document.getElementById('wall');function draw(){const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
  x.fillStyle='#33474f';x.fillRect(0,0,W,H);
  for(let y=0,j=0;y<H;y+=11,j++)for(let q=-(j%2)*14;q<W;q+=28){const v=r();x.fillStyle=`rgb(${46+v*13|0},${64+v*14|0},${71+v*14|0})`;x.fillRect(q+1,y+1,26.4,9.4)}
