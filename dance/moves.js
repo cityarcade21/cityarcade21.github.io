@@ -6,7 +6,7 @@
 const T=THREE,D=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1);
 const qa=new T.Quaternion(),qb=new T.Quaternion(),qc=new T.Quaternion(),qd=new T.Quaternion(),va=new T.Vector3(),vb=new T.Vector3(),vc=new T.Vector3();
 /* 두 손 위(up2) 쇄골 자동 올림: 엉덩이 춤 손 UP·BOTH UP과 같은 값(hips.js, 감독11·신체오류수정1 AUTOCL). 빠지면 팔을 들 때 어깨가 처지고 겨드랑이가 꺼짐(2026-12-19 미도리댄스게임1, 어깨털기 F) */
-function clUp(K,e){if(window.AUTOCL===0||!K.B.clavicle_l)return;const AC=window.AUTOCL||[-30,.35,28],el=Math.asin(.9/Math.hypot(.3,.9,.15))/D,cc=Math.max(0,Math.min(AC[2],(el-AC[0])*AC[1]))*e*(window.CLS??1)*D;
+function clUp(K,e){if(window.AUTOCL===0||!K.B.clavicle_l)return;const AC=window.AUTOCL||K.acl||[-30,.35,28],el=Math.asin(.9/Math.hypot(.3,.9,.15))/D,cc=Math.max(0,Math.min(AC[2],(el-AC[0])*AC[1]))*e*(window.CLS??1)*D;
   K.B.clavicle_l.quaternion.multiply(qd.setFromAxisAngle(Z,cc));K.B.clavicle_r.quaternion.multiply(qd.setFromAxisAngle(Z,-cc));K.root.updateMatrixWorld(true)}
 const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),cl=(v,a,b)=>v<a?a:v>b?b:v,S=Math.sin,C=Math.cos,PI2=Math.PI*2;
 function rest(K){if(K.mv)return K.mv;const B=K.B,m={pz:B.pelvis.position.z,A:{}},L=n=>B[n].position.length();

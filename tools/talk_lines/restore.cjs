@@ -1,0 +1,3 @@
+// 이미 녹음한 소리를 묶음에서 되살리기: node tools/talk_lines/restore.cjs <작업 폴더>(mp3/ 폴더를 먼저 만든다). 그 뒤 rec.py는 새 대사만 녹음한다. mult.onnx는 talk/lines/model.bin, vocab.json은 talk/lines/vocab.json을 복사해 쓴다
+const fs=require('fs'),c=require('crypto'),L=__dirname+'/../../talk/lines/',W=require('path').resolve(process.argv[2])+'/';const J=JSON.parse(fs.readFileSync(L+'lines.json')),P={};let n=0;
+for(const l of J.lines)for(const [en,,p,o,s] of l.a){P[p]=P[p]||fs.readFileSync(L+'pack'+p+'.bin');fs.writeFileSync(W+'mp3/'+c.createHash('md5').update(en).digest('hex').slice(0,12)+'.mp3',P[p].subarray(o,o+s));n++}console.log('되살림',n)
