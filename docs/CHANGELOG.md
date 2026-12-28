@@ -2176,10 +2176,13 @@
 - 배포 0.704: claude/marsian-1 1ff6945b (화성 생존 일지 뜻밖의 일·새 할 일·일지 글·소리·남은 날 표시). 사용자 승인으로 시티배포7이 올림
 - 붉은 모래(mars/) 기지 안 꾸미기(2026-12-28 사용자 "다섯 사람이 살던 집"): 침대 다섯(하나만 펴짐), 책상·화면 셋·의자, 새 물 재생기, 잎이 달린 감자, 돔 뼈대, 줄전구, 벽판·우주복. 가구에 부딪힘
 - 배포 0.703: claude/amazing-hawking-o8sdb1 (붉은 모래 기지 안: 다섯 사람이 살던 집). 사용자 "1"(기지 안 직접배포)로 RedSand2가 올림
+- 2026-12-27 페이블39: 어려운 일 받는 세션을 페이블39로 바꿈(CLAUDE.md, 사용자 "1")
 - 붉은 모래 새 주소 https://redsand.recordish.com(2026-12-28 사용자 "1"): Cloudflare Worker redsand-site가 cityarcade21.com/mars/를 비춤. RedSand3으로 넘김
 - 붉은 모래 구글 로그인(2026-12-28, 배포 안 함): 첫 창에 구글 단추·로그아웃·기록 지우기, 하루 끝날 때마다 서버 저장, 결말 합치기. 저장 서버 redsand-save를 Cloudflare에 올림. 구글 클라이언트 ID를 받으면 켜진다. 시험 tools/redsand_save/test.js 19가지 통과
 - 붉은 모래(mars/) 파비콘: 붉은 모래 산(2026-12-28 사용자 "4"). icon.svg·icon-48.png·icon-180.png(휴대폰 홈 화면). 새 주소에도 나오려면 배포할 때 tools/redsand_site/worker.js를 Cloudflare에 다시 올린다
 - 배포 0.705: claude/amazing-hawking-o8sdb1 (붉은 모래 파비콘, 구글 로그인 코드(클라이언트 ID가 비어 단추는 안 보임)). 사용자 "1"(직접배포)로 RedSand2가 올림
 - 붉은 모래 게임 이름을 Red Sand로 바꾸고 첫 창 제목 옆에 BETA 표시(2026-12-28 사용자, 배포 안 함)
 - Red Sand 구글 로그인 켜기(배포 안 함): 클라이언트 ID 넣음, 개인정보처리방침 페이지 mars/privacy.html(새 주소 /privacy), 첫 창에 방침 링크
-- 2026-12-28 Red Sand: 첫 화면을 푸른 해넘이로, 시작하면 전체화면, 톱니바퀴 설정(구글 로그인·로그아웃·버전명 BETA 0.1). 배포 전
+- 2026-12-28 Red Sand: 첫 화면을 푸른 해넘이로, 시작하면 전체화면, 톱니바퀴 설정(구글 로그인·로그아웃·버전명 BETA 0.1)
+- 배포 0.706: claude/amazing-hawking-o8sdb1 c1f4b5b6 (Red Sand BETA·구글 로그인·개인정보처리방침), claude/youthful-ride-wwbzb4 df0f6e9b (문서: 페이블39). 사용자 승인으로 시티배포7이 올림
+- 배포 0.707: Red Sand 푸른 해넘이 첫 화면·전체화면 시작·설정 창. 사용자 지시(직접 배포)로 RedSand4가 올림
