@@ -548,13 +548,15 @@ function start(cont){S=fresh();if(cont){try{S=Object.assign(S,JSON.parse(localSt
 // 전체화면은 누른 순간에만 열 수 있다. 아이폰 사파리는 지원하지 않아 그냥 시작한다
 function full(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
  try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-const VER='Red Sand BETA 0.1';$('#ver').textContent=VER;
+const VER='Red Sand BETA 0.2';$('#ver').textContent=VER;
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)close();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>open('#mSet');$('#bSetX').onclick=setX;$('#mSet').onclick=e=>{if(e.target.id==='mSet')setX()};
 $('#bNew').onclick=()=>{full();start(false)};$('#bCont').onclick=()=>{full();start(true)};$('#bDay').onclick=()=>{close();if(S.storm)toast('모래폭풍이 분다.')};
 $('#bClose').onclick=close;$('#bRead').onclick=close;$('#bStay').onclick=()=>finish(true,'',true);$('#bAgain').onclick=()=>{full();start(false)};
 menu();gInit();
+// 브라우저에 예전 화면이 남아 있으면 새 버전으로 한 번 다시 연다
+fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='([^']+)'/);try{if(m&&m[1]!==VER&&!playing&&sessionStorage.rsv!==m[1]){sessionStorage.rsv=m[1];location.reload()}}catch(e){}}).catch(()=>{});
 $('#mStart').style.display='block';
 
 /* ---------- 조작 ---------- */
@@ -562,7 +564,8 @@ const keys=new Set(),joy={id:null,ox:0,oy:0,x:0,y:0},look={id:null,px:0,py:0},T=
 addEventListener('keydown',e=>{keys.add(e.code);if((e.code==='KeyE'||e.code==='Space')&&!modal)doAct()});
 addEventListener('keyup',e=>keys.delete(e.code));
 T.addEventListener('pointerdown',e=>{audioInit();
- if(e.pointerType!=='mouse'&&e.clientX<innerWidth*.5&&e.clientY>innerHeight*.45&&joy.id===null){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY}
+ const jr=$('#joy').getBoundingClientRect(),onJ=Math.hypot(e.clientX-jr.left-60,e.clientY-jr.top-60)<84; // 마우스는 조이스틱 동그라미를 잡았을 때만
+ if((e.pointerType==='mouse'?onJ:e.clientX<innerWidth*.5&&e.clientY>innerHeight*.45)&&(joy.id===null||e.pointerType!=='mouse')){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY}
  else if(look.id===null){look.id=e.pointerId;look.px=e.clientX;look.py=e.clientY}
  try{T.setPointerCapture(e.pointerId)}catch(_){}});
 T.addEventListener('pointermove',e=>{
@@ -570,6 +573,8 @@ T.addEventListener('pointermove',e=>{
  else if(e.pointerId===look.id){P.yaw-=(e.clientX-look.px)*.005;P.pitch=clamp(P.pitch-(e.clientY-look.py)*.005,-1.2,1.2);look.px=e.clientX;look.py=e.clientY}});
 const up=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0}if(e.pointerId===look.id)look.id=null};
 T.addEventListener('pointerup',up);T.addEventListener('pointercancel',up);
+// 다른 창(구글 로그인 등)에 다녀오면 손 뗀 신호를 놓칠 수 있어 잡힌 손가락을 푼다
+const drop=()=>{joy.id=look.id=null;joy.x=joy.y=0;keys.clear()};addEventListener('blur',drop);document.addEventListener('visibilitychange',drop);document.addEventListener('fullscreenchange',drop);
 $('#act').addEventListener('click',()=>doAct());
 function doAct(){if(near&&!busy&&playing){const l=near.look();if(l&&l[1]){const n=IT.indexOf(near);S.did[n]=1;near.act()}}}
 let toastT=0;function toast(s){const t=$('#toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,3200)}

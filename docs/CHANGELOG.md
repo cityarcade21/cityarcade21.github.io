@@ -2187,3 +2187,4 @@
 - 배포 0.706: claude/amazing-hawking-o8sdb1 c1f4b5b6 (Red Sand BETA·구글 로그인·개인정보처리방침), claude/youthful-ride-wwbzb4 df0f6e9b (문서: 페이블39). 사용자 승인으로 시티배포7이 올림
 - 배포 0.707: Red Sand 푸른 해넘이 첫 화면·전체화면 시작·설정 창. 사용자 지시(직접 배포)로 RedSand4가 올림
 - 배포 0.708: Red Sand 게임 중에도 오른쪽 위 톱니바퀴(설정·로그아웃). 고장 수정으로 RedSand4가 바로 올림
+- 배포 0.709: Red Sand 마우스로 조이스틱 끌기, 다른 창 다녀온 뒤 조이스틱 풀기, 예전 화면이 남아 있으면 새 버전으로 다시 열기(설정의 버전명 BETA 0.2). 고장 수정으로 RedSand4가 바로 올림
