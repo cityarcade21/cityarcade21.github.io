@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>세이프하우스21</title><meta name="description" content="게임과 영상을 만드는 스튜디오, 세이프하우스21">
+<title>스튜디오 세이프하우스</title><meta name="description" content="게임과 영상을 만드는 스튜디오 세이프하우스">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}body{background:#b9b3a4;font-family:"Gothic A1",sans-serif;overflow:hidden;color:#1c1a16}
 .frame{position:relative;height:100svh;max-width:560px;margin:auto;perspective:1300px;background:#2c2a26;border:14px solid #8b8676;border-bottom:0;border-top-width:18px}
 .room{position:absolute;inset:0;background:linear-gradient(#f3c65c 0 68%,#b4622d 68%);display:flex;flex-direction:column;justify-content:flex-end;padding:0 26px 34px;color:#2a1508}
-.room h2{font:400 clamp(72px,27vw,150px)/.9 "Black Han Sans";letter-spacing:-.03em;position:absolute;left:26px;top:7svh}
+.room h2{font:400 clamp(66px,22vw,150px)/.9 "Black Han Sans";letter-spacing:-.03em;position:absolute;left:26px;top:7svh}
 .room p{font-size:clamp(16px,4.5vw,20px);word-break:keep-all;line-height:1.55;font-weight:700;color:#fff2d6}
 .room .shoes{position:absolute;right:30px;bottom:calc(32% - 26px);width:112px}
 .door{position:absolute;inset:0;border:0;width:100%;height:100%;padding:0;text-align:left;cursor:pointer;transform-origin:0 50%;transition:transform 1.5s cubic-bezier(.6,.02,.2,1);background:#2f5a4c;font:inherit;color:inherit;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -31,12 +31,12 @@ html,body{height:100%}body{background:#b9b3a4;font-family:"Gothic A1",sans-serif
 @keyframes k{0%{transform:translate(-50%,-50%) scale(.5)}20%{transform:translate(-50%,-70%) scale(1.15)}100%{transform:translate(-50%,-130%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.door{transition:none}.hit{animation:none}}
 </style></head><body><div class="frame" id="f">
-<div class="room"><h2>세이프<br>하우스<br>21</h2>
+<div class="room"><h2>스튜디오<br>세이프<br>하우스</h2>
 <svg class="shoes" viewBox="0 0 112 50"><g fill="#3a1b0c"><path d="M3 34c0-9 12-8 16-17l14-1c3 9 14 8 17 17v7H3z"/><path d="M58 40c1-9 12-7 17-15l13 1c2 9 15 9 17 18l-1 5-46-3z"/></g><path d="M3 40h47M58 46l46 3" stroke="#fff2d6" stroke-width="4"/></svg>
 <p>게임과 영상을 만드는 스튜디오입니다.<br>집 안은 아직 꾸미는 중입니다.</p></div>
 <button class="door" id="d" type="button" aria-label="문 두드리기"><canvas id="p"></canvas>
 <span class="num">21</span><span class="eye"></span>
-<span class="s name">세이프하우스<small>21호 · 문 두드리면 열립니다</small></span><span class="s g">게임 제작</span><span class="s v">영상 제작</span>
+<span class="s name"><small>스튜디오</small>세이프하우스<small>21호 · 문 두드리면 열립니다</small></span><span class="s g">게임 제작</span><span class="s v">영상 제작</span>
 <span class="lever"></span><span class="milk">우유 투입구</span>
 <span class="tip" id="t"><em>똑똑, 쉬고, 똑.</em> 이렇게 두드려 주세요.</span></button></div>
 <script>
