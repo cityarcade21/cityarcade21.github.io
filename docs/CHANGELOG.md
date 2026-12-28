@@ -2183,3 +2183,4 @@
 - 배포 0.705: claude/amazing-hawking-o8sdb1 (붉은 모래 파비콘, 구글 로그인 코드(클라이언트 ID가 비어 단추는 안 보임)). 사용자 "1"(직접배포)로 RedSand2가 올림
 - 붉은 모래 게임 이름을 Red Sand로 바꾸고 첫 창 제목 옆에 BETA 표시(2026-12-28 사용자, 배포 안 함)
 - Red Sand 구글 로그인 켜기(배포 안 함): 클라이언트 ID 넣음, 개인정보처리방침 페이지 mars/privacy.html(새 주소 /privacy), 첫 창에 방침 링크
+- 배포 0.706: claude/amazing-hawking-o8sdb1 c1f4b5b6 (Red Sand BETA·구글 로그인·개인정보처리방침), claude/youthful-ride-wwbzb4 df0f6e9b (문서: 페이블39). 사용자 승인으로 시티배포7이 올림
