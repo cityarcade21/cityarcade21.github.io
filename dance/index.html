@@ -437,6 +437,7 @@ function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;
   if(cur&&(phase==='dance'||phase==='rate'||phase==='res')){tDance+=dt;if(phase==='dance')Face.tick(cur.K,dt);if(cur.P.move&&cur.P.move!=='hips'&&window.Moves)Moves.pose(cur.K,Math.min(tDance,LIM()),cur.P,cur.P.move,cur.P.form,LIM());else DanceHips.pose(cur.K,Math.min(tDance,LIM()),cur.P,LIM(),cur.f.id);danceJig(cur.K,dt);turnTick(dt);autoTick(dt);
     if(phase==='dance'){const s=Math.min(LIM(),tDance);const mm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');$('clock').textContent=rndMode?mm(s):mm(s)+' / '+mm(DUR);if(tDance>=LIM()){if(replayMode){replayMode=false;results()}else toRate()}}}
   for(const W of CW){W.B.neck_01.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),phase==='dance'||phase==='rate'?.07*Math.max(0,Math.sin(tDance*(cur?cur.P.speed:1.5)*Math.PI*2)):0);if(W.pix)W.root.position.y=W.y0+.12*(.5+.5*Math.sin(tAll*3))}
+  if(cur&&Dance.sway)Dance.sway(cur.K,dt);
   setCam();const fx=view==='dance'&&!!cur;if(window.StageFX)StageFX.render(R,S,cam,tAll,cur?tDance*cur.P.speed:0,fx,CW.map(W=>W.root).concat(edge),phase==='dance'?dt:0);else R.render(S,cam)}
 function loop(t){frame(t);if(!window.__freeze)requestAnimationFrame(loop)}
 // ---------- 불러오기 ----------
