@@ -587,12 +587,12 @@ const TZ0=7.75,TZ1=12.6,GATE=[];
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return L(0xffffff,{map:t,metalness:.35,roughness:.55,amb:1})};
  const word=(g,t,x,y,px,col)=>{g.font='700 '+px+'px system-ui,sans-serif';g.textAlign='center';g.fillStyle=col;g.fillText(t,x,y)};
  const faceA=tex(g=>{g.lineWidth=5;for(const[x,y,w,h]of[[14,12,372,184],[14,206,181,212],[205,206,181,212]]){g.strokeStyle='#1c1815';g.strokeRect(x,y,w,h);g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.18)';g.strokeRect(x+4,y+4,w-8,h-8);g.lineWidth=5}
-  word(g,'AIRLOCK  A-2',200,176,30,'#f0e6d8');word(g,'\u26a0',296,378,66,'#e3a72f')});
+  word(g,'AIRLOCK  A-2',200,181,26,'#f0e6d8');word(g,'\u26a0',296,378,66,'#e3a72f')});
  const faceB=tex(g=>{const ln=(c,w,f)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();f();g.stroke()};
   for(const y of[150,262,346]){ln('#1c1815',5,()=>{g.moveTo(40,y);g.lineTo(360,y)});ln('rgba(255,255,255,.2)',2,()=>{g.moveTo(40,y+5);g.lineTo(360,y+5)})}
   ln('#1c1815',4,()=>{g.moveTo(200,346);g.lineTo(200,400)});
   for(const y of[138,162,250,274,334,358])for(const x of[52,120,280,348]){g.fillStyle='#2a2522';g.beginPath();g.arc(x,y,4.5,0,7);g.fill();g.fillStyle='#b9b1a8';g.beginPath();g.arc(x-1,y-1,2.2,0,7);g.fill()}
-  word(g,'A-2',88,224,46,'#f0e6d8');word(g,'EXIT',314,222,34,'#e3a72f');word(g,'\u26a0',88,322,56,'#e3a72f');word(g,'O\u2082 0%',314,304,28,'#ff7a5a');word(g,'VACUUM',314,330,20,'#f0e6d8');
+  word(g,'A-2',120,184,30,'#f0e6d8');word(g,'EXIT',280,184,28,'#e3a72f');word(g,'\u26a0',118,326,40,'#e3a72f');word(g,'O\u2082 0%',282,312,22,'#ff7a5a');word(g,'VACUUM',282,334,16,'#f0e6d8');
   g.fillStyle='#17130f';for(let i=0;i<4;i++)g.fillRect(232,364+i*9,88,4);word(g,'AIRLOCK',112,386,24,'#f0e6d8')});
  const haz=(()=>{const c=document.createElement('canvas');c.width=256;c.height=24;const g=c.getContext('2d');g.fillStyle='#e3a72f';g.fillRect(0,0,256,24);g.fillStyle='#1b1714';for(let i=-24;i<280;i+=30){g.beginPath();g.moveTo(i,24);g.lineTo(i+24,0);g.lineTo(i+39,0);g.lineTo(i+15,24);g.fill()}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return L(0xffffff,{map:t,roughness:.6,amb:1})})();
  const M1=L(0x9a938c,{metalness:.6,roughness:.38,env:.8,amb:1}),M2=L(0x55504c,{metalness:.5,roughness:.5,amb:1}),DK=L(0x17130f,{roughness:.8}),GL=glow(0x7fc8ee),SHINE=glow(0xffffff,{transparent:true,opacity:.28,depthWrite:false});
@@ -603,7 +603,7 @@ const TZ0=7.75,TZ1=12.6,GATE=[];
  const bolt=(x,y,z,p)=>add(new THREE.SphereGeometry(.032,10,8),M1,x,y,z,p);
  const pane=(w,h,y,f)=>{add(new THREE.PlaneGeometry(w,h),GL,0,y,.048,f);const q=add(new THREE.PlaneGeometry(w*.16,h*1.15),SHINE,-w*.22,y,.05,f);q.rotation.z=-.5;halo(0x5ab4e6,w*2.4,h*2.8,0,y,.12,f,.32)};
  const leafA=f=>{add(new THREE.PlaneGeometry(2,2.15),faceA,0,1.075,.041,f);
-  ring(.64,.46,.04,.07,.035,M1,0,1.6,.04,f);pane(.5,.32,1.6,f);
+  ring(.64,.46,.04,.07,.035,M1,0,1.68,.04,f);pane(.5,.32,1.68,f);
   box(2,.15,.035,haz,0,.93,.058,f);for(const y of[.83,1.03])box(2,.025,.045,M2,0,y,.063,f);
   for(let i=0;i<6;i++){box(.34,.022,.03,DK,-.47,.27+i*.06,.05,f);box(.34,.01,.045,M1,-.47,.29+i*.06,.05,f)}
   for(const[x,y]of[[-.9,2.05],[.9,2.05],[-.9,1.14],[.9,1.14],[-.9,.74],[-.1,.74],[.1,.74],[.9,.74],[-.9,.1],[-.1,.1],[.1,.1],[.9,.1]])bolt(x,y,.052,f);
