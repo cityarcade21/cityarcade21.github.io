@@ -1164,19 +1164,27 @@ STREAK_M.visible=SHAFT_M.visible=false;
 const HALO_M=new THREE.ShaderMaterial({uniforms:FXU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
   vertexShader:`uniform float uWet,uShaft,uFogF;varying vec2 vU;varying vec3 vC;void main(){vec4 c=viewMatrix*vec4(instanceMatrix[3].xyz,1.);float D=-c.z,r=length(instanceMatrix[0].xyz)*(1.+.35*uWet+.9*uShaft)*(1.+D*.006);c.xyz*=max(.5,1.-.5/max(D,1.));c.xy+=position.xy*r;vU=uv*2.-1.;vC=instanceColor*(1.-smoothstep(uFogF*.45,uFogF,D));gl_Position=projectionMatrix*c;}`,
   fragmentShader:`uniform float uNight;varying vec2 vU;varying vec3 vC;void main(){float d=length(vU),a=max(0.,1.-d);gl_FragColor=vec4(vC*(a*a*a*.75+pow(a,9.)*.9)*uNight,1.);}`}),HALO_G=new THREE.PlaneGeometry(1,1);
+// 땅 높낮이가 있는 도시(terrain): 땅 높이표를 텍스처로 올려 그림자를 비탈 위에 눕힌다. 평평한 도시는 높이 0
+function sunHead(sh){if(!GND.ok){return 'uniform vec4 uSun;\nfloat gH(vec2 p){return 0.;}\n'}const T=GND.T;
+  if(!GND.tex){const t=GND.tex=new THREE.DataTexture(Float32Array.from(GND.TH,v=>v/8),T.nx,T.nz,THREE.RedFormat,THREE.FloatType);t.needsUpdate=true}
+  sh.uniforms.uGH={value:GND.tex};sh.uniforms.uGT={value:new THREE.Vector3(T.x0,T.z0,T.step)};sh.uniforms.uGN={value:new THREE.Vector2(T.nx,T.nz)};
+  return `uniform vec4 uSun;uniform sampler2D uGH;uniform vec3 uGT;uniform vec2 uGN;
+float gT(vec2 i){return texture2D(uGH,(i+.5)/uGN).r;}
+float gH(vec2 p){vec2 f=(p-uGT.xy)/uGT.z,i=floor(f);if(i.x<0.||i.y<0.||i.x>=uGN.x-1.||i.y>=uGN.y-1.)return 0.;f-=i;return mix(mix(gT(i),gT(i+vec2(1.,0.)),f.x),mix(gT(i+vec2(0.,1.)),gT(i+1.),f.x),f.y);}
+`}
 const SUN_U={uSun:{value:new THREE.Vector4(1,0,1,0)}};   // 그림자 방향 x·z, 높이 1m당 길이, 최대 길이
 const SUN_M=SUNSH?new THREE.MeshBasicMaterial({color:0x120a2a,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,stencilWrite:true,stencilFunc:THREE.EqualStencilFunc,stencilRef:0,stencilZPass:THREE.IncrementStencilOp}):null;
-if(SUN_M){SUN_M.visible=false;SUN_M.userData.shared=1;SUN_M.onBeforeCompile=sh=>{sh.uniforms.uSun=SUN_U.uSun;sh.vertexShader='uniform vec4 uSun;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position.xz+uSun.xy*min(position.y*uSun.z,uSun.w),0.).xzy;transformed.y=.158;')}}
+if(SUN_M){SUN_M.visible=false;SUN_M.userData.shared=1;SUN_M.onBeforeCompile=sh=>{sh.uniforms.uSun=SUN_U.uSun;sh.vertexShader=sunHead(sh)+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position.xz+uSun.xy*min(max(position.y-gH(position.xz),0.)*uSun.z,uSun.w),0.).xzy;transformed.y=.158+gH(transformed.xz);')}}
 const LM_O=[];   // 그림자 낼 명소 물체를 모아 두는 곳
 const SUN_P=[];   // 그림자 낼 모양 [윤곽 점들, 높이, 벽도 그리나]
-function sunTiles(scene,L){if(!SUNSH||GND.ok||!L.length)return;const T=new Map();
+function sunTiles(scene,L){if(!SUNSH||!L.length)return;const T=new Map();
   for(const [P,h,wall] of L){const n=P.length,k=farTile(P[0][0],P[0][1],240);let t=T.get(k);if(!t)T.set(k,t={p:[],i:[]});const o=t.p.length/3;for(const q of P)t.p.push(q[0],h,q[1]);
     try{for(const f of THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[]))t.i.push(o+f[0],o+f[1],o+f[2])}catch(e){}
     if(wall){for(const q of P)t.p.push(q[0],0,q[1]);for(let a=0;a<n;a++){const b=(a+1)%n;t.i.push(o+a,o+b,o+n+a,o+b,o+n+b,o+n+a)}}}
   for(const t of T.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));g.setIndex(t.i);g.computeBoundingBox();const b=g.boundingBox,m=new THREE.Mesh(g,SUN_M);m.renderOrder=-1;addFar(m,(b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2,Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)/2+SUNSH[0],true);scene.add(m)}}
 // 도시가 따로 만든 건물·명소(에펠탑·개선문 등): 실제 모양의 꼭짓점을 그대로 눕힌다. 높은 탑이 잘리지 않게 최대 길이는 따로(160m)
 const SUN_U2={uSun:{value:new THREE.Vector4(1,0,1,0)}},SUN_LM=SUN_M?SUN_M.clone():null;if(SUN_LM){SUN_LM.userData={shared:1};SUN_LM.onBeforeCompile=sh=>{SUN_M.onBeforeCompile(sh);sh.uniforms.uSun=SUN_U2.uSun};SUN_LM.customProgramCacheKey=()=>'sunlm'}
-function sunObjs(par,objs){if(!SUN_LM||GND.ok)return;const v=new THREE.Vector3(),T=new Map();   // 240m 칸마다 하나로 합쳐 그리기 횟수를 줄인다
+function sunObjs(par,objs){if(!SUN_LM)return;const v=new THREE.Vector3(),T=new Map();   // 240m 칸마다 하나로 합쳐 그리기 횟수를 줄인다
   for(const o of objs){if(!o||o.isInstancedMesh||o.isSprite||o.isPoints)continue;o.updateMatrixWorld(true);const pos=[],bb=new THREE.Box3();let bad=false;
     o.traverse(m=>{if(bad||!m.isMesh||m.isInstancedMesh||m.isSkinnedMesh||m.visible===false)return;const M=Array.isArray(m.material)?m.material[0]:m.material;if(!M||M.fog===false||M.side===THREE.BackSide||M.transparent&&(M.opacity<.6||M.depthWrite===false))return;
       const g=m.geometry,P=g.attributes.position,I=g.index;if(!P||!P.array.length)return;const n=I?I.count:P.count;if(pos.length/3+n>180000){bad=true;return}
@@ -1185,7 +1193,7 @@ function sunObjs(par,objs){if(!SUN_LM||GND.ok)return;const v=new THREE.Vector3()
     const k=farTile((bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,240);let t=T.get(k);if(!t)T.set(k,t={L:[],bb:new THREE.Box3(),n:0});t.L.push(pos);t.n+=pos.length;t.bb.union(bb)}
   for(const {L,bb,n} of T.values()){const A=new Float32Array(n);let o=0;for(const q of L){A.set(q,o);o+=q.length}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(A,3));g.attributes.position.onUpload(freeCPU);const m=new THREE.Mesh(g,SUN_LM);m.renderOrder=-1;m.userData.sunLm=[(bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,bb.max.y,n/3];
     addFar(m,(bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2+Math.min(160,bb.max.y*3),true);par.add(m)}}
-function sunStep(k,h){if(!SUNSH||GND.ok)return;const S=sunAt(h),a=S.az*Math.PI/180,p=LL(GEO.lon,GEO.lat),q=LL(GEO.lon+Math.sin(a)*.001/Math.cos(GEO.lat*Math.PI/180),GEO.lat+Math.cos(a)*.001),dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1,e=Math.max(4,S.el)*Math.PI/180;   // (dx,dz): 해가 있는 쪽
+function sunStep(k,h){if(!SUNSH)return;const S=sunAt(h),a=S.az*Math.PI/180,p=LL(GEO.lon,GEO.lat),q=LL(GEO.lon+Math.sin(a)*.001/Math.cos(GEO.lat*Math.PI/180),GEO.lat+Math.cos(a)*.001),dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1,e=Math.max(4,S.el)*Math.PI/180;   // (dx,dz): 해가 있는 쪽
   const o=SUNSH[1]*Math.max(0,Math.min(1,(S.el-1)/7))*Math.min(1,k.day*1.2)*(ENV.wx==='clear'?1:ENV.wx==='cloudy'?.3:0);SUN_M.visible=SUN_LM.visible=o>.01;SUN_M.opacity=SUN_LM.opacity=o;SUN_U2.uSun.value.set(-dx/l,-dz/l,1/Math.tan(e),160);SUN_U.uSun.value.set(-dx/l,-dz/l,1/Math.tan(e),SUNSH[0]);
   if(o>.01)sun.position.set(dx/l*Math.cos(e)*200,Math.max(.35,Math.sin(e))*200,dz/l*Math.cos(e)*200)}   // 벽의 밝은 쪽도 같은 해에 맞춘다
 const NEON_L=[];   // 젖은 길에 비칠 간판 [x,높이,z,너비,색,밝기]
@@ -1865,7 +1873,7 @@ function wiBlock(x,z){const R=.36;   // true 막음, false 안(걸을 수 있음
     return false}
   return undefined}
 window.__wiBlock=wiBlock;window.__wiT={walkIn,inBuilding};   // 시험 도구용(tools/tests/walkin_shot.js, walkin_big.js)
-const XAPI={walkIn,addFar,ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL.nextText=fuelNextText,FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,inWater,bldAdd,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour(),get PED(){return PED},pedCrowd:(n,o)=>pedCrowd(n,o),get TSQ(){return TSQ},get PLAZAS(){return PLAZAS},carRoad:(x,z,pad)=>{const r=roadDepth(EDGE_Q,x,z,{});return r.d>-(pad||0)?(r.e&&r.e.name||'?'):''}};   // carRoad: 차가 다니는 길(광장 제외) 이름, 아니면 ''   // extras.js가 쓰는 엔진 도구. PED: 길 행인 InstancedMesh 묶음(읽기만, 방콕 우산)
+const XAPI={neonWet:(x,y,z,w,c,b)=>NEON_L.push([x,y,z,w,c,b]),walkIn,addFar,ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL.nextText=fuelNextText,FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,inWater,bldAdd,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour(),get PED(){return PED},pedCrowd:(n,o)=>pedCrowd(n,o),get TSQ(){return TSQ},get PLAZAS(){return PLAZAS},carRoad:(x,z,pad)=>{const r=roadDepth(EDGE_Q,x,z,{});return r.d>-(pad||0)?(r.e&&r.e.name||'?'):''}};   // carRoad: 차가 다니는 길(광장 제외) 이름, 아니면 ''   // extras.js가 쓰는 엔진 도구. PED: 길 행인 InstancedMesh 묶음(읽기만, 방콕 우산)
 /* 망사르 지붕 도우미 (도시 전용 CX.mansard(b,h,X) → {mh:지붕 높이, ins:안쪽으로 들어가는 폭, dormer:지붕창 벽 재질, win:지붕창 유리 재질, chim:굴뚝 재질, gap:지붕창 간격} 또는 null) */
 function mansardPlan(P,sg,MS){let Q=P.slice(),ch=true;const tol=1;   // 거의 일직선인 점과 아주 짧은 변을 지워 1m 안쪽으로 다듬는다
   while(ch&&Q.length>3){ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i+Q.length-1)%Q.length],b=Q[i],c=Q[(i+1)%Q.length],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;
@@ -1909,7 +1917,7 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
   const tip=new THREE.MeshBasicMaterial({color:0xff3344});
   if(CX.noShop)for(const q of CX.noShop){const b=inBuilding(q[0],q[1],0);if(b)b.noShop=true}   // 도시 전용: 이 점이 든 건물은 엔진 기본 1층 상점·차양을 안 붙임(걸어 들어가는 가게 유리를 가려서)
   for(const b of TC.B){if(TC.K&&++TC.YN%40===0){CUR=SCN;yield 'bld';CUR=TC.G;CURK=TC.K}
-    {const c0=CUR.children.length;if(CX.building&&CX.building(b,XAPI)){if(SUNSH)LM_O.push(...CUR.children.slice(c0));continue}}   // 도시 전용 모양(파리 개선문 등)
+    {const c0=CUR.children.length;if(CX.building&&CX.building(b,XAPI)){if(SUNSH){LM_O.push(...CUR.children.slice(c0));if(CX.sunBox)SUN_P.push([b.pts,b.h+Math.max(0,GND.h(b.pts[0][0],b.pts[0][1])),1])}continue}}   // 도시 전용 모양(파리 개선문 등)
     let P=b.pts,n=P.length;let A=0;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}
     const sg=A>0?1:-1,h=b.h;
     const mat=(CX.wallMat&&CX.wallMat(b,h,XAPI))||(b.lm&&CX.lmWall&&CX.lmWall(b.lm,XAPI))||(b.lm&&b.lm.cathedral?stoneMat:b.lm&&b.lm.mat==='brick'?brickMats[0]:h<25?pick(brickMats):h>110&&R()<.6?pick(glassMats):pick(cityMats));
@@ -1930,7 +1938,7 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
           for(let q=0;q<ns;q++){const k=R()<.25?k0:Math.floor(R()*SHOP_N),off=-fw/2+sw*(q+.5);placeOnFace(new THREE.Mesh(shopGeo(sw,k),shopAtlas),mx+nz*off,mz-nx*off,nx,nz,.07,1.85)}
           if(FLOOR_SIGN&&h>=9&&h<=(STY.floorSignMaxH||1e9)&&!glassMats.includes(mat)&&fw>=6&&R()<(STY.floorSignChance||.75)){FLOOR_SIGN.put(mx,mz,nx,nz,fw,h);NEON_L.push([mx+nx*.4,6.5,mz+nz*.4,Math.min(5,fw*.5),NEON[Math.abs(Math.round(mx*3+mz*5))%NEON.length],.8])}   // style.floorSignMaxH: 이보다 높은 건물·유리 건물엔 안 붙임
           const aw=placeOnFace(new THREE.Mesh(palGeo(new THREE.BoxGeometry(fw*.94,.1,1.15),Math.floor(R()*6)),palMat),mx,mz,nx,nz,.55,3.85);aw.rotation.order='YXZ';aw.rotation.x=.3;
-          if(nearTS(mx,mz)){NEON_L.push([mx+nx*.4,14,mz+nz*.4,Math.min(9,fw*.6),NEON[Math.abs(Math.round(mx*3+mz*5))%NEON.length],1]);if(CX.tsqFace&&CX.tsqFace(b,mx,mz,nx,nz,fw,h,XAPI));else{   // 타임스스퀘어: 벽을 덮는 전광판. CX.tsqFace가 true를 주면 도시 전용 전광판(맨해튼)
+          if(nearTS(mx,mz)){if(!CX.tsqFace)NEON_L.push([mx+nx*.4,14,mz+nz*.4,Math.min(9,fw*.6),NEON[Math.abs(Math.round(mx*3+mz*5))%NEON.length],1]);if(CX.tsqFace&&CX.tsqFace(b,mx,mz,nx,nz,fw,h,XAPI));else{   // 타임스스퀘어: 벽을 덮는 전광판. CX.tsqFace가 true를 주면 도시 전용 전광판(맨해튼)
             let y=5;const top=Math.min(h-1,72);while(y+5<top){const bh=rr(6,13),bw=Math.min(fw*rr(.7,1),34);placeOnFace(new THREE.Mesh(new THREE.PlaneGeometry(bw,Math.min(bh,top-y)),pick(adMats)),mx,mz,nx,nz,.15,y+Math.min(bh,top-y)/2);y+=bh+rr(.4,1.8)}}
           }else if(neonLeft>0&&h>8&&R()<.16){neonLeft--;
             const sn=pick(SIGNS),nc=pick(NEON),s=new THREE.Mesh(signGeo,signMat(sn,nc)),sy=rr(4.5,Math.min(9,h-2));placeOnFace(s,mx,mz,nx,nz,.1,sy);NEON_L.push([mx+nx*.4,sy,mz+nz*.4,3.6,nc,1.1])}
@@ -2557,7 +2565,7 @@ function applyEnv(dt){
   if(envT>0)return;envT=2;
   const h=localHour(),hs=skyHourOf(h),k=envAt(hs,ENV.wx);ENV.hs=hs;ENV.night=hs>=19||hs<6;
   if(SUNSKY){const S=ENV.sun=sunAt(h);k.sunX=((768-S.az/360*1024)%1024+1024)%1024;k.sunY=256-S.el*2.84;if(S.el<-1)k.sunA=0;ENV.night=S.el<-6}   // 하늘 그림 x=768이 북쪽, 512가 동쪽
-  else if(SUNSH&&!GND.ok){const S=sunAt(h),a=S.az*Math.PI/180,p=LL(GEO.lon,GEO.lat),q=LL(GEO.lon+Math.sin(a)*.001/Math.cos(GEO.lat*Math.PI/180),GEO.lat+Math.cos(a)*.001),w=Math.atan2(q[0]-p[0],-(q[1]-p[1]));   // 그림자와 맞게 하늘의 해도 실제 방향·높이에 그린다
+  else if(SUNSH){const S=sunAt(h),a=S.az*Math.PI/180,p=LL(GEO.lon,GEO.lat),q=LL(GEO.lon+Math.sin(a)*.001/Math.cos(GEO.lat*Math.PI/180),GEO.lat+Math.cos(a)*.001),w=Math.atan2(q[0]-p[0],-(q[1]-p[1]));   // 그림자와 맞게 하늘의 해도 실제 방향·높이에 그린다
     k.sunX=((768-w/(2*Math.PI)*1024)%1024+1024)%1024;k.sunY=256-S.el*2.84;if(S.el<-1)k.sunA=0}
   if(CX.env)CX.env(k,h);const key=Math.round(hs*30)+ENV.wx;ENV.last=k;   // 하늘 연결은 CX.env(k,h) 하나(NATURE_PLAN 2): k는 이번 하늘 값(고치면 그대로 쓰임), h는 현지 시각. ENV.hs 하늘 시각, ENV.night 밤, ENV.sun 해(sky:'sun')
   scene.fog.color.setHex(k.fog);scene.background.setHex(k.fog);scene.fog.far=k.far;
@@ -3849,8 +3857,8 @@ function collidePair(a,b,bKinematic){
 
 /* 차·행인의 해 방향 그림자: 단순한 모양을 땅에 눕혀 그린다. 행인은 몸통·다리 행렬을 그대로 같이 써서 걸음도 따라간다 */
 let SDYN=null;
-function sunDyn(){if(!SUN_M||GND.ok)return;if(!SUN_M.visible){if(SDYN)for(const m of SDYN.all)m.visible=false;return}
-  if(!SDYN){const mat=SUN_M.clone();mat.stencilZPass=THREE.IncrementStencilOp;mat.onBeforeCompile=sh=>{sh.uniforms.uSun=SUN_U.uSun;sh.vertexShader='uniform vec4 uSun;\n'+sh.vertexShader.replace('#include <project_vertex>','vec4 sw=instanceMatrix*vec4(transformed,1.);sw.xz+=uSun.xy*min(max(sw.y,0.)*uSun.z,uSun.w);sw.y=.16;vec4 mvPosition=viewMatrix*sw;gl_Position=projectionMatrix*mvPosition;')};mat.customProgramCacheKey=()=>'sundyn';
+function sunDyn(){if(!SUN_M)return;if(!SUN_M.visible){if(SDYN)for(const m of SDYN.all)m.visible=false;return}
+  if(!SDYN){const mat=SUN_M.clone();mat.stencilZPass=THREE.IncrementStencilOp;mat.onBeforeCompile=sh=>{sh.uniforms.uSun=SUN_U.uSun;sh.vertexShader=sunHead(sh)+sh.vertexShader.replace('#include <project_vertex>','vec4 sw=instanceMatrix*vec4(transformed,1.);sw.xz+=uSun.xy*min(max(sw.y-gH(instanceMatrix[3].xz),0.)*uSun.z,uSun.w);sw.y=.16+gH(sw.xz);vec4 mvPosition=viewMatrix*sw;gl_Position=projectionMatrix*mvPosition;')};mat.customProgramCacheKey=()=>'sundyn';
     const bx=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),mg=L=>{const p=[],i=[];for(const g of L){const o=p.length/3;p.push(...g.attributes.position.array);for(const k of g.index.array)i.push(o+k)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(i);return g};
     const body=[bx(.44,.62,.24,0,.3,0),bx(.62,.5,.14,0,.32,0),new THREE.SphereGeometry(.17,8,6).translate(0,.86,0)],leg=bx(.15,.86,.17,0,-.43,0),all=[],mk=(g,n,im)=>{const m=new THREE.InstancedMesh(g,mat,n);if(im)m.instanceMatrix=im;else{m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.count=0}m.frustumCulled=false;m.renderOrder=-1;scene.add(m);all.push(m);return m};
     const car=mk(mg([bx(1.86,.62,4.4,0,.65,0),bx(1.5,.46,2,0,1.17,-.25)]),96),me=mk(mg([...body,bx(.15,.86,.17,-.1,-.43,.06),bx(.15,.86,.17,.1,-.43,-.06)]),1);

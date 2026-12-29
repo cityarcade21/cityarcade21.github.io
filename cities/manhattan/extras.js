@@ -313,7 +313,7 @@ function drawStrip(x,W,H,d,k){const cc=d[3]?['#0a0618','#0a0618']:TSC[(k+3)%TSC.
   [...t].forEach((ch,i)=>x.fillText(ch,W/2,H*.07+s*.5+i*(H*.86/t.length)));x.shadowBlur=0}
 function drawTick(x,W,H){x.shadowBlur=0;x.fillStyle='#06070d';x.fillRect(0,0,W,H);x.textBaseline='middle';x.textAlign='left';const parts=[['▸ ',OS,'#ffd23f'],['LIVE NOW  ',OS,'#ffd23f'],['▸ ',OS,'#ff4fd8'],['Broadway tonight  ',PF,'#fff'],['▸ ',OS,'#36c8ff'],['NYC 24H  ',BB,'#36c8ff'],['▸ ',OS,'#ffd23f'],['Jazz Night  ',PC,'#ffd23f'],['▸ ',OS,'#ff6a3a'],['BREAKING NEWS  ',MS9,'#ff6a3a']];
   let px=0;while(px<W)for(const [t,f,c] of parts){x.font=fontOf(f,H*.62);x.fillStyle=c;x.fillText(t,px,H*.54);px+=x.measureText(t).width}}
-let _ads=null;const tsAds=X=>_ads||(_ads=(()=>{const all=[],mk=(w,h,fn,d,k,ar)=>{const [c,x]=X.cnv(w,h);fn(x,w,h,d,k);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;const m=new THREE.MeshBasicMaterial({map:t});if(ar)m.userData.ar=ar;all.push([x,w,h,fn,d,k,t]);return m};
+let _ads=null;const tsAds=X=>_ads||(_ads=(()=>{const all=[],mk=(w,h,fn,d,k,ar)=>{const [c,x]=X.cnv(w,h);fn(x,w,h,d,k);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;const m=new THREE.MeshBasicMaterial({map:t});if(ar)m.userData.ar=ar;if(d&&Array.isArray(d[0])){const l=c=>new THREE.Color(c),a=l(d[0][0]).lerp(l(d[0][1]),.5);if(a.r+a.g+a.b<.7)a.copy(l(d[1][2]));const q={};a.getHSL(q);if(q.s>.15)a.setHSL(q.h,Math.max(q.s,.95),.5);m.userData.neon=a.getHex()}all.push([x,w,h,fn,d,k,t]);return m};
   const big=TSD.map((d,k)=>mk(512,320,drawCard,d,k,1.6)),tall=TSD.slice(0,8).map((d,k)=>mk(320,480,drawCard,TSD[(k+3)%TSD.length],k+3,320/480));
   const strip=TSS.map((d,k)=>{const m=mk(128,512,drawStrip,d,k);m.map.wrapT=THREE.RepeatWrapping;m.userData.vr=.25;return m});
   const tick=mk(2048,64,drawTick);tick.map.wrapS=THREE.RepeatWrapping;
@@ -338,7 +338,7 @@ CX.tsqFace=(b,mx,mz,nx,nz,fw,h,X)=>{if(b.lm&&b.lm.ball)return true;   // 원 타
   let sw=W>=16?Math.min(W*.38,13):0;const ns=sw?Math.max(1,Math.round(sw/4.2)):0,side=X.R()<.5?1:-1,bw=W-sw-(sw?.6:0);
   for(let i=0;i<ns;i++){const w=sw/ns;put(X.pick(A.strip),w-.35,top-y0,side*(W/2-sw+(i+.5)*w),(top+y0)/2,.17)}   // 세로 띠(한쪽 끝)
   const cols=Math.max(1,Math.ceil(bw/30)),cw=bw/cols,c0=-side*(W/2)+side*cw/2;
-  for(let c=0;c<cols;c++){let y=y0;while(y<top-2){const hh=Math.min(X.rr(10,20),top-y);if(hh<3)break;put(0,cw-.5,hh-.4,c0+side*c*cw,y+hh/2,.15);y+=hh}}
+  for(let c=0;c<cols;c++){let y=y0;while(y<top-2){const hh=Math.min(X.rr(10,20),top-y);if(hh<3)break;const m=adFor(A,cw-.5,hh-.4),o=c0+side*c*cw;put(m,cw-.5,hh-.4,o,y+hh/2,.15);if(y===y0)X.neonWet(mx+tx*o+nx*.4,y+hh/2,mz+tz*o+nz*.4,Math.min(9,cw*.6),m.userData.neon,.6);y+=hh}}   // 맨 아래 화면은 제 색으로 젖은 길에 비침(엔진 NEON_L)
   TSF.push([mx,mz,nx,nz,fw]);return true};
 {const T0=CX.tick;CX.tick=(dt,K)=>{T0&&T0(dt,K);if(_ads)_ads.tt.offset.x=(_ads.tt.offset.x+dt*.045)%1}}
 // 원 타임스스퀘어(2026-12-09 시안 docs/mockups/ny_ots.png 2안): 지도의 103m 건물(19×43m) 모든 면을 화면으로 + 뉴스 띠 + 꼭대기 볼, 북쪽 끝 낮은 건물은 높이 12m 화면 받침
