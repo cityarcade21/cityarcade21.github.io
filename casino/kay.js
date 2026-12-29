@@ -63,9 +63,15 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=!!ON
   for(const m of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
    if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
+   /* 흔들림(2026-12-30 카지노21, 사용자 "카지노에 남은 것 넣기"): 치마는 댄스와 같은 방식(dance/dance.js swayAttr·swayMat), 머리는 턱 아래로 내려온 부분만 머리뼈를 늦게 따라감. 매 프레임 갱신은 casino/fx.js. ?sway=0 끔 */
+   const SWOK=!/[?&]sway=0/.test(location.search),sa=SWOK&&!m.cross&&window.Dance&&Dance.swayAttr?Dance.swayAttr(M,m):null;if(sa)g.setAttribute('aSw',new T.Float32BufferAttribute(sa,3));
+   let ha=null;if(SWOK&&m.name==='hair'){const hb=M.bones.find(b=>b.name==='head'),nb=M.bones.find(b=>b.name==='neck_01');if(hb&&nb){const y1=nb.head[1],L=Math.max(.6,hb.head[1]-nb.head[1])*2.2;ha=new Float32Array(m.pos.length);let any=0;for(let v=0;v<m.pos.length;v++){const t=Math.min(1,Math.max(0,(y1-m.pos[v][1])/L));if(t>0){ha[v]=t*t;any=1}}if(!any)ha=null}}
+   if(ha)g.setAttribute('aHs',new T.Float32BufferAttribute(ha,1));
    pend++;const t=L.load(dir+m.tex,()=>{if(--pend===0)res(M)},undefined,rej);M.heel=F&&F.O.heel||M.heel||null;t.encoding=T.sRGBEncoding;t.anisotropy=4;
    const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?(m.sheer?.02:.35):0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});if(m.name==='heels'){mat.polygonOffset=true;mat.polygonOffsetFactor=-4;mat.polygonOffsetUnits=-40}/* 하이힐: 몸 진짜 발(bodyFeet)이 구두 입구에서 살과 겹치므로 구두를 조금 앞으로 당겨 그림(tools/heel_feet.py) */
    mat.color.setScalar(KC.bright);
+   if(sa)Dance.swayMat(mat,M);
+   if(ha){const U=M.hairU||(M.hairU={value:new T.Vector3()});mat.onBeforeCompile=sh=>{sh.uniforms.uHs=U;sh.vertexShader='attribute float aHs;uniform vec3 uHs;\n'+sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n transformed.xyz+=uHs*aHs;')};mat.customProgramCacheKey=()=>'hairsway'}
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
    M.G.push({g,mat,name:m.name,order:m.order||0,cross:m.cross,mo:m.morph||null})}})))}
 function inst(M,g){
@@ -81,7 +87,7 @@ function inst(M,g){
  K.palm={};for(const s of ['l','r']){const h=n=>new T.Vector3().fromArray(BD[n].head),f=h('middle_01_'+s).sub(h('hand_'+s)).normalize(),n=new T.Vector3().crossVectors(K.fk[s],f);if(s==='r')n.negate();n.addScaledVector(f,-n.dot(f)).normalize();K.palm[s]={inv:new T.Matrix4().makeBasis(f,n,new T.Vector3().crossVectors(f,n)).invert()}}
  fingers(K,0);
  /* 상황별 표정(세리나표정2, 2026-12-15 사용자 선택, ../chars/face_expr.js): 표정 데이터(morph)가 있는 메시만. 블랙레이는 데이터가 없어 저절로 빠짐 */
- K.ch=M.ch;K.M=M;K.FX=M.G.filter(o=>o.mo).map(o=>{const U=new Set();for(const k in o.mo)for(const i of o.mo[k].i)U.add(i);return {g:o.g,mo:o.mo,U:[...U],b:Float32Array.from(o.g.attributes.position.array)}});K.fx={E:null,nx:null,ex:0,hold:0,k:''};
+ K.ch=M.ch;K.M=M;K.sway=M.sway||null;K.hairU=M.hairU||null;if(K.sway||K.hairU)(window.__SWK=window.__SWK||[]).push(K);K.FX=M.G.filter(o=>o.mo).map(o=>{const U=new Set();for(const k in o.mo)for(const i of o.mo[k].i)U.add(i);return {g:o.g,mo:o.mo,U:[...U],b:Float32Array.from(o.g.attributes.position.array)}});K.fx={E:null,nx:null,ex:0,hold:0,k:''};
  for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.renderOrder=o.order;if(o.cross){me.visible=false;K.crossM.push(me)}g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)}
  if(M.ch==='pixie'&&B.spine_03){   // 요정 날개 4장: 본편 index.html kayInst와 같은 모양(2026-12-11 요정12)
   const wm=new T.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false}),em=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}),u=.95,wg=new T.Group();

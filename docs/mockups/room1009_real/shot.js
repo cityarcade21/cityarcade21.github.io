@@ -1,0 +1,10 @@
+const {chromium}=require('playwright'),fs=require('fs');const [,,cfg]=process.argv;const C=JSON.parse(fs.readFileSync(cfg));
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+await Promise.all(C.map(async c=>{const p=await b.newPage({serviceWorkers:'block',viewport:{width:390,height:844},deviceScaleFactor:c.dpr||1.5});p.on('pageerror',e=>console.log(c.out,'PE',e.message.slice(0,200)));p.on('console',m=>{if(m.type()=='error'&&!/404|Failed to load/.test(m.text()))console.log(c.out,m.text().slice(0,400))});
+ await p.addInitScript(()=>{let s=77;Math.random=()=>(s=(s*16807)%2147483647)/2147483647});await p.route('**/room1009/?*',async r=>{const q=await r.fetch();let h=await q.text();const n=h.length;h=h.replace('K.env=[fl,wl,glow];','K.env=[fl,wl,glow];K.__s={sc,r,cam,k,pk,rim,lamp,fl,wl,glow,hemi:sc.children[0]};').replace('K.ok=true;if','K.BB=K.BB||BB;K.ok=true;if');if(h.length<n+60)console.log('주입 실패');r.fulfill({response:q,body:h})});
+ await p.goto('http://127.0.0.1:8811/room1009/?dbg&char=kay&outfit='+c.outfit);await p.waitForFunction(()=>window.K&&K.ok&&K.__s,null,{timeout:60000,polling:300});
+ await p.addScriptTag({path:__dirname+'/rx.js'});
+ const u=await p.evaluate(async c=>{await K.wear(c.outfit);if(K.face)K.face(0,0);K.stop();await new Promise(r=>setTimeout(r,200));if(c.look)RX(c.look);const res=[];
+  for(const v of c.views){Object.assign(K.cam,v.cam);if(v.yaw!=null)K.g.rotation.y=v.yaw*Math.PI/180;if(v.sw){if(!window.__SW)SWAY();for(const k in v.sw)__SW[k].value=v.sw[k]}else if(window.__SW)for(const k of ['tw','fl','dx','dz'])__SW[k].value=0;
+   if(K.door)K.door.show(false);K.pose=v.pose?new Function('P','now','t',v.pose):null;K.draw();K.draw();res.push(document.getElementById('kcv').toDataURL('image/png'))}return res},c);
+ u.forEach((d,i)=>fs.writeFileSync(c.out+'_'+i+'.png',Buffer.from(d.split(',')[1],'base64')));console.log('ok',c.out);await p.close()}));await b.close()})();
