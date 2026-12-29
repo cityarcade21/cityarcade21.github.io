@@ -43,7 +43,7 @@
 
 ### 화성 게임 두 개 (2026-12-28, 0.699로 배포)
 
-- **Red Sand** `mars/index.html`(1인칭 화성 생존): 인수인계는 `docs/RedSandHandoff.md`에 따로 있다. Red Sand를 고칠 때는 그 문서를 읽고, 그 문서에 적는다
+- **Red Sand**: 2026-12-29에 recordish/recordish.github.io 저장소의 `public/redsand/`로 옮기고 `mars/`는 지웠다. 그 저장소에서 고친다
 - **화성 생존 일지** `marsian/index.html`(글 게임)는 세션 마셔너리1이 맡음. 시험은 `window.G`(S·C·dawn·night)
 
 자세한 값·시험 방법은 괄호 안 제목을 보관 문서에서 찾아 읽는다.
