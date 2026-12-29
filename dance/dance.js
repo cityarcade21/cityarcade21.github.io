@@ -234,5 +234,5 @@ function tube(K){if(!K.B.skirt_tube_l)return;const a=K.B.thigh_l.quaternion,b=K.
   const sl=Math.sign(K.B.thigh_l.position.x-K.B.thigh_r.position.x)||1;
   for(const sd of ['l','r']){const h=K.B['skirt_tube_'+sd];v1.set(0,-1,0).applyQuaternion(K.B['thigh_'+sd].quaternion);h.matrixAutoUpdate=false;const out=Math.max(0,(sd==='l'?sl:-sl)*(v1.x-ax))*(sd==='l'?sl:-sl);   /* 다리가 평균보다 바깥으로 벌어질 때만 그쪽 반을 더 밂(안으로 모일 때 따라가면 치마가 허벅지보다 좁아져 살이 뚫음) */
     h.matrix.makeRotationZ(rz).multiply(_tm.makeRotationX(th)).multiply(_tm.set(1,-(ax+out-TUBE_ROLL*ax),0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1)).setPosition(h.position);h.updateMatrixWorld(true)}}
-window.Dance={load,build,pose,stand,aim,tube,sway,C};
+window.Dance={load,build,pose,stand,aim,tube,sway,swayAttr,swayMat,C};/* swayAttr·swayMat: 카지노(casino/kay.js)도 같은 치마 흔들림을 씀 */
 })();
