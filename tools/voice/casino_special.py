@@ -37,6 +37,10 @@ SAYAS={'mijin':{'Bet.':'I bet.'},   # 미진(2026-12-25 음성 인식으로 확�
  'eugene':{'Bet.':'I bet.',"All gone. That's a wrap.":"All gone now. That's a wrap.",'Just juice. I have a shoot tomorrow.':'Just a juice. I have a shoot tomorrow.',"I won? Really? Nobody's filming?":"I won? Really?? Nobody's filming?",'One more. No cameras here, right?':'Just one more. No cameras here, right?','Oops! After you, Kay.':'Oops. After you, Kay.'},   # 유진 af_aoede: 음성 인식으로 틀리게 들린 줄(2026-12-19 유진7)
  'midori':{'Higher.':'Go higher.','Bet.':'I bet.','Check.':'I check.','Fold.':'I fold.',"I'll stay. Perfect fit.":"I'll stay. A perfect fit.",'Ha! Perfect fit.':'Ha! A perfect fit.','Mine. Pout for me.':'Mine. Pout. For me.','Hit me. Harder.':'Hit me. Harder!'}}   # 글자는 그대로, 소리만 이 말로(미도리 'Bet.'은 B-E-T로 읽힘. 2026-12-19 af_jessica: Check→'Jack', Fold→'Vold', perfect fit→'Finn'으로 들려 더함)
 SAYAS.update({'oldking':{'Oops! After you, Kay.':'Oops. After you, Kay.','Whoa, careful!':'Whoa. Be careful.'},'navis':{"Oh! Didn't see you there.":"Oh. I didn't see you there.",'Sorry, Kay!':'Sorry, Kay.'}})   # 길 막기 대사 발음(2026-12-19 카지노12, 음성 인식으로 확인)
+# 2026-12-29 바텐더 대사: 음성 인식으로 다르게 들린 줄(What'll → 'while'·'well')
+for _v in ('mijin','eugene','mayparker'):SAYAS.setdefault(_v,{})["What'll it be, Kay?"]='What will it be, Kay?'
+for _v in ('eugene',):SAYAS.setdefault(_v,{})["Water's on the house, Kay. Everything else costs a smile."]='Water is on the house, Kay. Everything else costs a smile.'
+SAYAS['eugene']['Double bourbon. Long night, huh?']='Double bourbon. Long night. Huh?'
 SAY_RE={'mijin':lambda x:x.replace('Mijin','Mee-jin'),'midori':lambda x:re.sub(r'\bne\?','neh?',x)}   # 2026-12-19 미도리 새 말씨: 말끝 'ne?'가 '니'로 읽혀 소리만 'neh?'로(발음 기호로 확인)
 NO_DEAL={'midori','mayparker','eugene','mijin'}   # 바카라·홀덤 딜러 대사는 만들지 않는 사람(손님 + 바텐더, 2026-12-29 바텐더가 전원 무작위가 됨). 미도리·메이의 블랙잭 딜러 대사는 자기 것(L.dealer)
 NO_GUEST={'laura'}   # 손님으로는 안 나옴: 바텐더·블랙잭 딜러 대사만(2026-12-29)
