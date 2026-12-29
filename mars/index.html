@@ -177,7 +177,7 @@ const TR={
 '안테나 고장 · 부품 #/#':['Antenna broken · parts #/#','アンテナ故障 · 部品 #/#','Antena averiada · piezas #/#'],'고치기':['Repair','直す','Reparar'],
 '안테나 고장 · 통신 부품 #/#':['Antenna broken · comms parts #/#','アンテナ故障 · 通信部品 #/#','Antena averiada · piezas de radio #/#'],
 '지구와 연결됐다. 구조선이 SOL #에 온다.':['Connected to Earth. The rescue ship arrives on SOL #.','地球とつながった。救助船はSOL #に来る。','Conexión con la Tierra. La nave de rescate llega en el SOL #.'],
-'보급 상자':['Supply crate','補給箱','Caja de suministros'],'열기':['Open','開ける','Abrir'],
+'보급 상자':['Supply crate','補給箱','Caja de suministros'],'기지 문':['Base door','基地のドア','Puerta de la base'],'터널 문':['Tunnel door','トンネルのドア','Puerta del túnel'],'열기':['Open','開ける','Abrir'],
 '비상 식량을 찾았다. 식량 +#':['Found emergency rations. Food +#','非常食を見つけた。食料 +#','Raciones de emergencia. Comida +#'],
 '통신 부품을 찾았다. (#/#)':['Found a comms part. (#/#)','通信部品を見つけた。(#/#)','Pieza de radio encontrada. (#/#)'],
 // 사건
@@ -404,7 +404,7 @@ function lod(){if(Math.hypot(P.x-lx,P.z-lz)<6)return;lx=P.x;lz=P.z;for(const L o
  L.hi.count=a;L.hi.instanceMatrix.needsUpdate=true;if(L.lo){L.lo.count=b;L.lo.instanceMatrix.needsUpdate=true}}}
 const tAO=aoMap(1024,AOS,(dot,rect,g)=>{
  stones.forEach(s=>dot(...s));
- dot(0,0,DOME+3.4,.85,DOME-.4);
+ dot(0,0,DOME+3.4,.85,DOME-.4);rect(0,10.2,3.8,4.9,.9,.55);
  [[13,6],[13,11],[13,16]].forEach(([x,z])=>{rect(x,z,1.2,2.6,1.6,.42);dot(x,z,.5,.7)});dot(-13,9,.9,.8);rect(9,-13,2.4,1.5,1,.8);
  KEEP.slice(6).forEach(([x,z])=>rect(x,z,1.3,1.3,.7,.8))});
 (function ground(){
@@ -467,7 +467,7 @@ const dustP=(()=>{const n=640,p=new Float32Array(n*3),k=new Float32Array(n);for(
    vec3 B=big?vec3(70.,9.,70.):vec3(26.,8.,26.);vec3 q=position*B+vec3(uWind*(.7+k*.8),big?0.:sin(uTime*(.5+k)+k*40.)*.35,uWind*.22);
    vec3 c=vec3(cameraPosition.x,uBase+B.y*.5-.3,cameraPosition.z);q=mod(q-c+B*.5,B)-B*.5;vec3 w=c+q;vD=w-cameraPosition;float d=length(vD);
    float e=1.-smoothstep(.36,.5,max(abs(q.x)/B.x,abs(q.z)/B.z));
-   vA=e*(big?uStorm*.85*smoothstep(4.,14.,d):mix(.6*k+.15,.85,uStorm)*smoothstep(.5,2.,d))*step(8.6,length(w.xz));
+   vA=e*(big?uStorm*.85*smoothstep(4.,14.,d):mix(.6*k+.15,.85,uStorm)*smoothstep(.5,2.,d))*step(8.6,length(w.xz))*(abs(w.x)<1.95&&w.z>0.&&w.z<12.7?0.:1.);
    gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);gl_PointSize=vA<.004?0.:min(uH*(big?9.:.018+k*.035+uStorm*.02)/gl_Position.w,big?420.:14.);}`,
   fragmentShader:'uniform sampler2D tNoise;uniform float uLi;varying float vA,vK;varying vec3 vD;'+SKYF+`void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float a=1.-r;
    if(vK>.8)a*=a*smoothstep(.3,.62,texture2D(tNoise,gl_PointCoord*.35+vK*17.).r);
@@ -560,6 +560,19 @@ const ANT=[-13,9];add(new THREE.CylinderGeometry(.1,.14,4,8),L(0xc9c9c9,{metalne
 const dish=new THREE.Group();dish.position.set(ANT[0],4,ANT[1]);scene.add(dish);
 const dm=add(new THREE.SphereGeometry(1.5,18,8,0,6.3,0,.9),L(0xe4e4e4,{side:THREE.DoubleSide,metalness:.55,roughness:.34,env:1}),0,1.3,0,dish);dm.rotation.x=Math.PI;
 const antLamp=add(new THREE.SphereGeometry(.14,8,8),glow(0xff5a4d),ANT[0],1.2,ANT[1]+.2);
+// 감압 터널(사용자 결정 2026-12-29: 시안 D 주름 터널). 기지 문 → 터널 → 터널 문 → 바깥. 문은 행동 단추로 열고 한쪽이 열리면 다른 쪽은 닫힌다
+const TZ0=7.75,TZ1=12.6,GATE=[];
+{const n=10,len=(TZ1-TZ0)/n,tm=L(0xe2d5c2,{side:THREE.DoubleSide,roughness:.75,amb:.55}),cm=L(0xd9cbb8,{side:THREE.DoubleSide,roughness:.7,amb:.55}),dm=L(0x7b8288,{metalness:.45,roughness:.5,amb:.9});
+ for(let i=0;i<n;i++){const g=new THREE.CylinderGeometry(i%2?1.9:1.62,i%2?1.62:1.9,len,20,1,true,Math.PI/2,Math.PI);g.rotateX(Math.PI/2);g.scale(1,1.4,1);add(g,tm,0,0,TZ0+(i+.5)*len)}
+ const sh=new THREE.Shape();sh.moveTo(-1.9,0);sh.lineTo(-.7,0);sh.lineTo(-.7,2.2);sh.lineTo(.7,2.2);sh.lineTo(.7,0);sh.lineTo(1.9,0);sh.absellipse(0,0,1.9,2.66,0,Math.PI,false);const cg=new THREE.ShapeGeometry(sh,20);
+ box(2.7,.04,TZ1-TZ0,L(0x77736e,{roughness:.5,metalness:.35,amb:.55}),0,.02,(TZ0+TZ1)/2);
+ {const r=add(new THREE.TorusGeometry(1.92,.09,8,24,Math.PI),L(0xc9551f,{roughness:.6}),0,0,TZ1);r.scale.y=1.4}
+ for(const z of[9.2,11.1])add(new THREE.SphereGeometry(.06,10,8),glow(0xffd58a),0,2.2,z);
+ [TZ0,TZ1].forEach(z=>{add(cg,cm,0,0,z);const d=new THREE.Group();d.position.set(0,0,z);scene.add(d);box(1.4,2.2,.08,dm,0,1.1,0,d);
+  for(const k of[-1,1]){const w=add(new THREE.PlaneGeometry(.5,.34),glow(0x6fb4d6),0,1.6,k*.045,d),t=add(new THREE.PlaneGeometry(1.4,.12),glow(0xe2622b),0,.92,k*.046,d);if(k<0)w.rotation.y=t.rotation.y=Math.PI}
+  GATE.push({z,o:0,s:0,m:d})})}
+function gate(i){GATE[i].o=4;GATE[1-i].o=0;blip(170,.45,'sawtooth',.04);blip(520,.12)}
+function gates(dt){for(const g of GATE){if(g.o>0&&(Math.abs(P.z-g.z)>.5||Math.abs(P.x)>1.6))g.o-=dt;g.s+=((g.o>0?1:0)-g.s)*Math.min(1,dt*6);g.m.position.y=-g.s*2.3}}
 // 탐사차(장식)
 box(2.6,.8,1.5,L(0xe6e0d6,{roughness:.42,metalness:.15,env:.8}),9,1,-13);box(1,.6,1.3,L(0x1c222a,{roughness:.08,metalness:.6,env:1.3}),9.6,1.6,-13);
 for(let i=0;i<6;i++){const w=add(new THREE.CylinderGeometry(.45,.45,.3,12),L(0x3a3634),8+(i%3),.45,-13+(i<3?-.9:.9));w.rotation.x=Math.PI/2}
@@ -612,9 +625,9 @@ function evTick(dt){const e=S.ev;
  if(e&&!e.on&&!e.done&&S.t>=e.at){e.on=true;toast(EV[e.k].say);blip(e.k==='find'?990:220,.5,'square',.05);
   if(e.k==='meteor'){fall=1}else if(e.k==='devil')devX=-110;else if(e.k==='find'){}else hit(.02,120)}
  if(fall>0){fall-=dt*.8;if(fall<=0){fall=0;hit(P.in?.035:.06,300);blip(48,1.4,'sawtooth',.25)}}
- if(devX!==null){devX+=dt*8;const u=dev.material.uniforms;u.uC.value.set(devX,H(devX,11),11);u.uH.value=R.domElement.height*.7;
+ if(devX!==null){devX+=dt*8;const u=dev.material.uniforms;u.uC.value.set(devX,H(devX,17),17);u.uH.value=R.domElement.height*.7;
   if(devX>13&&!e.pass){e.pass=true;S.dust=S.dust.map(d=>d*.25);toast('회오리가 태양판 먼지를 쓸어 갔다.');save()}
-  if(!P.in&&Math.hypot(P.x-devX,P.z-11)<4){S.suit=clamp(S.suit-dt*14);hit(.03,40)}
+  if(!P.in&&Math.hypot(P.x-devX,P.z-17)<4){S.suit=clamp(S.suit-dt*14);hit(.03,40)}
   if(devX>120){devX=null;e.done=true}}
  else if(e&&e.k==='devil'&&e.on&&!e.done)devX=-110}
 function evSync(){const e=S.ev,b=Math.floor(performance.now()/300)%2===0;leakL.visible=evOn('leak')&&b;jl.material.color.setHex(evOn('short')?(b?0xff3a2a:0x401008):0x7fe0b0).convertSRGBToLinear();
@@ -630,6 +643,8 @@ const LG=[[-28,-44,'1/5 · 첫째 날','우리는 다섯이었다. 창밖이 온
 LG.forEach(([x,z,t,b],i)=>{for(let n=0;n<40;n++){const o=RB.find(o=>Math.hypot(o[0]-x,o[1]-z)<o[2]+1.6);if(!o)break;x+=2;z+=1}LG[i][0]=x;LG[i][1]=z;const g=new THREE.Group();g.position.set(x,H(x,z),z);
  const c=add(new THREE.CylinderGeometry(.05,.07,1.5,8),L(0xb9b9b9,{metalness:.6,roughness:.4}),0,.62,-.09,g);c.rotation.z=.05;box(.5,.36,.06,L(0x23282e,{roughness:.3}),-.05,1.45,0,g);g.gl=add(new THREE.PlaneGeometry(.42,.28),glow(0x8fd8ff),-.05,1.45,.035,g);const k=g.gl.clone();k.position.z=-.035;k.rotation.y=Math.PI;g.add(k);
  scene.add(g);lgM.push(g);it(x,z,()=>[S.logs[i]?'읽은 기록':'오래된 기록판','읽기'],()=>{const nw=!S.logs[i];S.logs[i]=1;save();$('#rT').textContent=tr(t);$('#rB').textContent=tr(b);$('#rN').textContent=tr('찾은 기록 '+S.logs.filter(Boolean).length+'/5')+(nw&&S.logs.every(Boolean)?' · '+tr('다 모았다. 마지막 날 다른 길이 열린다.'):'');mOpen('#mRead');blip(740,.2)},2.8)});
+
+GATE.forEach((g,i)=>it(0,g.z,()=>g.o<=0&&g.s<.5?[i?'터널 문':'기지 문','열기']:null,()=>gate(i),2.2));
 
 /* ---------- 할 일 안내 ---------- */
 const did=(a,b)=>{for(let i=a;i<=b;i++)if(S.did[i])return true;return false};
@@ -757,7 +772,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.6';
+const VER='Red Sand BETA 0.7';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -868,8 +883,12 @@ function move(dt){
  if(!door){if(P.in&&d>DOME-.5){nx*=(DOME-.5)/d;nz*=(DOME-.5)/d}else if(!P.in&&d<DOME+.6){nx*=(DOME+.6)/d;nz*=(DOME+.6)/d}}
  for(const o of OB){const dx=nx-o[0],dz=nz-o[1],q=Math.hypot(dx,dz),r=o[2]+.35;if(q<r&&q>.001){nx=o[0]+dx/q*r;nz=o[1]+dz/q*r}}
  for(const o of RB){const dx=nx-o[0],dz=nz-o[1],r=o[2]+.35;if(Math.abs(dx)<r&&Math.abs(dz)<r){const q=Math.hypot(dx,dz);if(q<r&&q>.001){nx=o[0]+dx/q*r;nz=o[1]+dz/q*r}}}
+ // 감압 터널: 안에서는 벽 사이로만, 밖에서는 터널이 장애물. 문은 열렸을 때 가운데로만 지난다
+ if(Math.abs(P.x)<1.5&&P.z>0&&P.z<TZ1){if(nz>7.3)nx=clamp(nx,-.8,.8)}
+ else if(!P.in&&nz>7&&nz<TZ1+.35&&Math.abs(nx)<2.3&&!(P.z>=TZ1&&Math.abs(nx)<.8)){if(P.z>=TZ1+.35)nz=TZ1+.35;else nx=P.x<0?-2.3:2.3}
+ for(const g of GATE){if(g.s>.7&&Math.abs(nx)<.45||Math.abs(nx)>=1.6)continue;if(P.z<=g.z&&nz>g.z-.4)nz=g.z-.4;else if(P.z>g.z&&nz<g.z+.4)nz=g.z+.4}
  nx=clamp(nx,-560,560);nz=clamp(nz,-560,560);
- const mv=Math.hypot(nx-P.x,nz-P.z)/dt;P.x=nx;P.z=nz;P.in=Math.hypot(nx,nz)<DOME+.05;
+ const mv=Math.hypot(nx-P.x,nz-P.z)/dt;P.x=nx;P.z=nz;P.in=Math.hypot(nx,nz)<DOME+.05||Math.abs(nx)<1.5&&nz>0&&nz<TZ1;
  if(mv>1){const b=P.bob;P.bob+=dt*9;if(Math.floor(b/Math.PI)!==Math.floor(P.bob/Math.PI))step(-sn*f+cs*s,-cs*f-sn*s),blip(P.in?150:85,.06,'triangle',.05)}
  $('#knob').style.transform='translate('+joy.x*34+'px,'+(-joy.y*34)+'px)';
 }
@@ -895,7 +914,7 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/
   near=null;let best=1e9;const sn=-Math.sin(P.yaw),cs=-Math.cos(P.yaw);
   for(const o of IT){const dx=o.x-P.x,dz=o.z-P.z,q=Math.hypot(dx,dz);if(q<o.r&&q<best&&(dx*sn+dz*cs)/q>.2&&o.look()){best=q;near=o}}
  }
- lod();evSync();hear(dt);env(dt);pace(dt);cam.position.set(P.x,H(P.x,P.z)+EYE+Math.sin(P.bob)*.05,P.z);shake*=Math.exp(-dt*2.4);{const g=playing&&!modal?shake+(S.storm&&!P.in?.0035+.004*Math.max(0,Math.sin(ts*.0011)):0):0,n=ts*.001;cam.rotation.set(P.pitch+g*Math.sin(n*37+Math.sin(n*13)*2),P.yaw+g*Math.sin(n*31+2),g*.8*Math.sin(n*27+1))}
+ gates(dt);lod();evSync();hear(dt);env(dt);pace(dt);cam.position.set(P.x,H(P.x,P.z)+EYE+Math.sin(P.bob)*.05,P.z);shake*=Math.exp(-dt*2.4);{const g=playing&&!modal?shake+(S.storm&&!P.in?.0035+.004*Math.max(0,Math.sin(ts*.0011)):0):0,n=ts*.001;cam.rotation.set(P.pitch+g*Math.sin(n*37+Math.sin(n*13)*2),P.yaw+g*Math.sin(n*31+2),g*.8*Math.sin(n*27+1))}
  lamp.intensity=P.in?.85:.5;warm.intensity=P.in?1.7:.9;if(windG)windG.gain.value+=((!playing||modal?0:P.in?.03:S.storm?.6:.2)-windG.gain.value)*.05;
  R.render(scene,cam);
  acc+=dt;if(acc>.1){acc=0;
@@ -915,6 +934,6 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/
   if(playing)sync();
  }
 }
-window.G={get MISS(){return[...MISS]},get LANG(){return LANG},setLang,tr,keep,get S(){return S},P,endSol,start,R,IT,RB,vis:()=>[fb.visible,met.visible,leakL.visible],pickEv,close:mClose,goal,finish,run(){if(busy){busy=0;$('#act').classList.remove('busy');const f=busyFn;busyFn=null;f()}}};
+window.G={GATE,get MISS(){return[...MISS]},get LANG(){return LANG},setLang,tr,keep,get S(){return S},P,endSol,start,R,IT,RB,vis:()=>[fb.visible,met.visible,leakL.visible],pickEv,close:mClose,goal,finish,run(){if(busy){busy=0;$('#act').classList.remove('busy');const f=busyFn;busyFn=null;f()}}};
 requestAnimationFrame(frame);
 </script></body></html>
