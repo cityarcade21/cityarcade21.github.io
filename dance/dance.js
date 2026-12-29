@@ -15,13 +15,29 @@ const cache={};
 /* 가운데 밑단은 골반 몫을 더 남김(CMID): 두 허벅지를 반반 따르면 다리를 벌릴 때 가운데가 가랑이로 끌려 올라가 접힘(2026-12-19 미도리댄스게임1, 미도리 칵테일) */const CMID=+(new URLSearchParams(location.search).get('cmid')||.7);
 /* 두 다리를 한 통으로 감싸는 조각인가(2026-12-23 페이블37): 열린 테두리 가운데 골반 관절보다 아래에 있고 좌우 두 다리에 걸치며 그 조각의 맨 아래인 것(=밑단)이 있으면 치마.
    재킷·조끼(밑단이 골반 위), 스타킹·바지(다리마다 따로), 속살 조각(아래로 더 이어짐)은 아님 */
-function isTube(m,hy,ln,hw){const P=m.pos,I=m.idx,K=new Map(),rep=new Int32Array(P.length);for(let i=0;i<P.length;i++){const k=Math.round(P[i][0]*1e3)+','+Math.round(P[i][1]*1e3)+','+Math.round(P[i][2]*1e3);let r=K.get(k);if(r==null){r=i;K.set(k,i)}rep[i]=r}
+function isTube(m,hy,ln,hw,out){const P=m.pos,I=m.idx,K=new Map(),rep=new Int32Array(P.length);for(let i=0;i<P.length;i++){const k=Math.round(P[i][0]*1e3)+','+Math.round(P[i][1]*1e3)+','+Math.round(P[i][2]*1e3);let r=K.get(k);if(r==null){r=i;K.set(k,i)}rep[i]=r}
   const par=new Int32Array(P.length).map((_,i)=>i),fd=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x},ec=new Map(),N=P.length;
   for(let t=0;t<I.length;t+=3){const v=[rep[I[t]],rep[I[t+1]],rep[I[t+2]]];for(let e=0;e<3;e++){const a=v[e],b=v[(e+1)%3];if(a===b)continue;par[fd(a)]=fd(b);const k=a<b?a*N+b:b*N+a;ec.set(k,(ec.get(k)||0)+1)}}
   const cm=new Map();for(let i=0;i<N;i++)if(rep[i]===i){const r=fd(i),y=P[i][1];if(!(cm.get(r)<=y))cm.set(r,y)}
   const adj=new Map(),ad=(a,b)=>{let L=adj.get(a);if(!L)adj.set(a,L=[]);L.push(b)};for(const [k,c] of ec)if(c===1){const a=Math.floor(k/N),b=k%N;ad(a,b);ad(b,a)}
   const seen=new Set();for(const s of adj.keys()){if(seen.has(s))continue;const st=[s];seen.add(s);let n=0,sy=0,x0=9,x1=-9,y0=1e9;while(st.length){const u=st.pop(),p=P[u];n++;sy+=p[1];if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];for(const v of adj.get(u))if(!seen.has(v)){seen.add(v);st.push(v)}}
-    if(n>=8&&sy/n<hy-.1*ln&&x0<-hw*.5&&x1>hw*.5&&cm.get(fd(s))>y0-.1*ln)return true}return false}
+    if(n>=8&&sy/n<hy-.1*ln&&x0<-hw*.5&&x1>hw*.5&&cm.get(fd(s))>y0-.1*ln){if(!out)return true;out.push([fd(s),y0])}}if(out){out.fd=fd;out.rep=rep;return out.length>0}return false}
+/* 치마 흔들림(2026-12-30 페이블39, 사용자 시안 승인 "네 가지 전부 적용" ③): 치마·원피스 밑단이 골반 움직임을 용수철로 늦게 따라감. 뼈·무게는 그대로 두고 꼭짓점 셰이더에서만 밀어서 치마 무게 고침(skirt·tubeSkirt)과 겹치지 않음.
+   swayAttr: 치마 조각(밑단 고리가 두 다리를 한 통으로 감싸는 덩어리, isTube와 같은 기준)의 점마다 [밑단 쪽일수록 큰 세기, 몸 가운데에서 바깥 방향 x,z]. 엉덩이 관절 위는 0.
+   셰이더: 민 방향 중 몸 안쪽으로 들어가는 몫은 버림(다리를 뚫지 않게 — 바깥·옆으로만 움직임). 시험: ?sway=0 끔, ?sway=2 두 배 */
+const SWG=(x=>x?+x[1]:1)(/[?&]sway=([-\d.]+)/.exec(location.search));
+function swayAttr(M,m){if(!(SWG>0)||!m.idx||m.pants||/^(body|skin|heels|hair|eyes|brows|lashes|teeth|tongue|earrings|glasses|swords)$/.test(m.name))return null;
+  const bh=n=>{const b=M.bones.find(b=>b.name===n);return b&&b.head},hL=bh('thigh_l'),hR=bh('thigh_r'),kL=bh('calf_l');if(!hL||!hR||!kL)return null;
+  const hy=(hL[1]+hR[1])/2,ln=hy-kL[1],hw=Math.abs(hL[0]-hR[0])/2,cx=(hL[0]+hR[0])/2,cz=(hL[2]+hR[2])/2,P=m.pos,n=P.length;
+  let cr=0;for(let v=0;v<n;v++)if(Math.abs(P[v][0])<.25&&P[v][2]>-.5&&P[v][2]<.8&&P[v][1]<hy)cr++;if(cr>20)return null;   // 가랑이가 있는 옷(바지·반바지)은 뺌 — skirt()와 같은 기준
+  const L=[];if(!isTube(m,hy,ln,hw,L))return null;const hem=new Map(L),A=new Float32Array(n*3),tight=m.tube?.45:1;let any=0;   // 몸에 붙는 통치마(승무원 치마)는 덜 흔들림
+  for(let v=0;v<n;v++){const y0=hem.get(L.fd(L.rep[v]));if(y0==null)continue;const p=P[v],len=hy-y0;if(len<.12*ln||p[1]>=hy)continue;
+    const t=Math.min(1,(hy-p[1])/len),dx=p[0]-cx,dz=p[2]-cz,r=Math.hypot(dx,dz)||1;A[3*v]=t*t*Math.min(1.8,len/(.6*ln))*tight;A[3*v+1]=dx/r;A[3*v+2]=dz/r;any=1}
+  return any?A:null}
+function swayMat(mat,M){if(mat.userData.sw)return;mat.userData.sw=1;const U=M.sway||(M.sway={a:{value:new T.Vector4()},b:{value:new T.Vector4()}});
+  mat.onBeforeCompile=sh=>{sh.uniforms.uSwA=U.a;sh.uniforms.uSwB=U.b;sh.vertexShader='attribute vec3 aSw;uniform vec4 uSwA;uniform vec4 uSwB;\n'+sh.vertexShader.replace('#include <skinning_vertex>',`#include <skinning_vertex>
+  if(aSw.x>0.){vec2 sn=aSw.yz,sd=uSwA.xz;sd-=sn*min(dot(sd,sn),0.);sd+=vec2(-sn.y,sn.x)*uSwA.w;sd+=sn*(uSwB.x+uSwB.z*sin(dot(sn,vec2(2.3,1.7))*3.+uSwB.y));transformed.xz+=sd*aSw.x;transformed.y+=aSw.x*uSwA.y;}`)};
+  mat.customProgramCacheKey=()=>'sway'}
 function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),ci=[bi('calf_l'),bi('calf_r')],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,t)=>a+(b-a)*t;
   const hL=M.bones[tl].head,hR=M.bones[tr].head,kL=M.bones[ci[0]].head,hy=(hL[1]+hR[1])/2,ln=hy-kL[1],hw=Math.abs(hL[0]-hR[0])/2,sl=Math.sign(hL[0])||1,hz=(hL[2]+hR[2])/2;
   const OLD=/[?&]oldsk/.test(location.search);let any=0;for(const m of O.meshes){const SI=m.skinIndex,SW=m.skinWeight,P=m.pos,n=P.length;let skip=!!m.pants,cr=0,tube=false,low=false;   /* m.pants: 치마 아님(미도리 킥복싱 kbx 반바지·정강이) — 치마 무게 바꾸기·허벅지 다시 그리기 안 함 */
@@ -153,9 +169,11 @@ function load(id,file,fit){const BARE=!!(fit&&fit.bare);if(BARE&&!fit.shape)fit=
     for(const {m,idx,tex,ds} of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(idx);
       if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
       {const [SI,SW]=softSkin(m,SB);g.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(SW,4))}
+      const sa=swayAttr(M0,m);if(sa)g.setAttribute('aSw',new T.Float32BufferAttribute(sa,3));
       const hair=m.name==='hair',k=tex+(ds?'|2':'');let mat=MC[k];
       if(!mat){pend++;const t=L.load(((id==='midori'||id==='mayparker'||id==='eugene')&&/^outfits\//.test(tex)?'../chars/kay/':dir)+tex,done,undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;if(m.wrapU)t.wrapS=T.RepeatWrapping;   /* 그림판 좌우 끝을 넘는 면(game_uv_wrap_split.py) */
         mat=MC[k]=new T.MeshLambertMaterial({map:t,skinning:true,side:ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?(m.sheer?.02:.35):0,depthWrite:!m.alpha||hair,emissive:0x262626,emissiveMap:t});if(m.name==='heels'){mat.polygonOffset=true;mat.polygonOffsetFactor=-4;mat.polygonOffsetUnits=-40}/* 하이힐: 몸 진짜 발(bodyFeet)이 구두 입구에서 살과 겹치므로 구두를 조금 앞으로 당겨 그림(tools/heel_feet.py) */}
+      if(sa)swayMat(mat,M);
       M.G.push({g,mat,order:m.order||0,name:m.name})}
     done()}))}
 function build(M){const root=new T.Group(),B={},BD={},bones=[];
@@ -163,7 +181,7 @@ function build(M){const root=new T.Group(),B={},BD={},bones=[];
   root.updateMatrixWorld(true);const sk=new T.Skeleton(bones),len=n=>{const b=BD[n];return Math.hypot(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2])};
   for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.name=o.name;me.renderOrder=o.order;root.add(me);me.updateMatrixWorld(true);me.bind(sk,me.matrixWorld)}
   let top=-1e9,bot=1e9;for(const m of M.meshes)if(m.name!=='swords')for(const p of m.pos){if(p[1]>top)top=p[1];if(p[1]<bot)bot=p[1]}
-  return {root,B,py:B.pelvis.position.y,px:B.pelvis.position.x,LL:len('thigh_l')+len('calf_l'),top,bot,heel:M.heel||null,acl:M.ACL||null,s:null}}
+  return {root,B,py:B.pelvis.position.y,px:B.pelvis.position.x,LL:len('thigh_l')+len('calf_l'),top,bot,heel:M.heel||null,acl:M.ACL||null,s:null,sway:M.sway||null}}
 // 팔 뼈 bn이 자식 cn 쪽으로 d(몸 기준 방향)를 가리키게(index.html aimBone과 같음)
 function aim(K,bn,cn,d,wt){const b=K.B[bn],c=K.B[cn];K.root.updateMatrixWorld(true);b.getWorldPosition(v1);c.getWorldPosition(v2);
   const cur=v2.sub(v1).normalize(),tg=v1.set(d[0],d[1],d[2]).normalize().applyQuaternion(K.root.getWorldQuaternion(q3));
@@ -193,6 +211,14 @@ function pose(K,t,P,dt){const B=K.B,c=Object.assign({},C,P.c||{}),f=P.speed||1.5
   // 가슴 출렁임: 몸통 흔들림을 용수철로 늦게 따라감(게임 kayJig보다 단순)
   if(B.breast_l){const j=spring(S,'bj',bb,w*1.3,.18+.3*(1-e),dt)-bb;for(const sd of ['l','r']){const bn=B['breast_'+sd];if(!bn.r0)bn.r0=bn.position.clone();bn.position.copy(bn.r0);bn.position.y+=j*.25*ein}}
   K.root.updateMatrixWorld(true);tube(K)}
+/* 치마 흔들림 갱신(매 프레임, 자세를 다 잡은 뒤): 골반 자리·방향을 용수철이 늦게 따라가고, 그 처짐을 셰이더에 넘김 */
+const _sw=new T.Vector3(),_sq=new T.Quaternion();
+function sway(K,dt){const U=K.sway;if(!U)return;K.root.updateMatrixWorld(true);const B=K.B.pelvis;B.getWorldPosition(v1);B.getWorldQuaternion(q1);_sw.set(1,0,0).applyQuaternion(q1);const yaw=Math.atan2(-_sw.z,_sw.x),sc=K.root.getWorldScale(_sw).x||1;
+  let s=K.sw;if(!s||!(dt>0)||dt>.2||s.q.distanceTo(v1)>3*sc){s=K.sw={q:v1.clone(),v:new T.Vector3(),y0:yaw,yu:0,ya:0,yv:0,t:0};if(!(dt>0))dt=0}
+  let d=yaw-s.y0;d-=Math.round(d/(2*Math.PI))*2*Math.PI;s.yu+=d;s.y0=yaw;s.t+=dt;
+  const n=Math.max(1,Math.round(dt*240)),h=dt/n,w=9,z=.2;for(let i=0;i<n&&dt>0;i++){s.v.x+=(w*w*(v1.x-s.q.x)-2*z*w*s.v.x)*h;s.v.y+=(w*w*(v1.y-s.q.y)-2*z*w*s.v.y)*h;s.v.z+=(w*w*(v1.z-s.q.z)-2*z*w*s.v.z)*h;s.q.addScaledVector(s.v,h);s.yv+=(w*w*(s.yu-s.ya)-2*z*w*s.yv)*h;s.ya+=s.yv*h}
+  _sw.copy(s.q).sub(v1).divideScalar(sc).applyQuaternion(K.root.getWorldQuaternion(_sq).invert());const cl=x=>.9*Math.tanh(x/.9),tw=cl((s.ya-s.yu)*1.6),sp=Math.min(1,s.v.length()/sc/6);
+  U.a.value.set(cl(_sw.x)*SWG,Math.max(0,cl(_sw.y))*.5*SWG,cl(_sw.z)*SWG,tw*SWG);U.b.value.set((Math.max(0,cl(_sw.y))*.6+Math.min(.5,tw*tw*.8))*SWG,s.t*9,.05*sp*SWG,0)}
 function stand(K,t){const B=K.B,w=Math.sin(t*1.3+(K.ph||0));B.pelvis.position.set(K.px+.12*w,K.py,B.pelvis.position.z);B.pelvis.quaternion.setFromAxisAngle(Z,.02*w);
   for(const sd of ['l','r']){B['thigh_'+sd].quaternion.setFromAxisAngle(Z,-.02*w);B['calf_'+sd].quaternion.identity();B['foot_'+sd].quaternion.identity();
     if(K.heel){B['foot_'+sd].quaternion.setFromAxisAngle(X,K.heel.foot*D);if(B['ball_'+sd])B['ball_'+sd].quaternion.setFromAxisAngle(X,-(K.heel.toe||K.heel.foot)*D)}}
@@ -208,5 +234,5 @@ function tube(K){if(!K.B.skirt_tube_l)return;const a=K.B.thigh_l.quaternion,b=K.
   const sl=Math.sign(K.B.thigh_l.position.x-K.B.thigh_r.position.x)||1;
   for(const sd of ['l','r']){const h=K.B['skirt_tube_'+sd];v1.set(0,-1,0).applyQuaternion(K.B['thigh_'+sd].quaternion);h.matrixAutoUpdate=false;const out=Math.max(0,(sd==='l'?sl:-sl)*(v1.x-ax))*(sd==='l'?sl:-sl);   /* 다리가 평균보다 바깥으로 벌어질 때만 그쪽 반을 더 밂(안으로 모일 때 따라가면 치마가 허벅지보다 좁아져 살이 뚫음) */
     h.matrix.makeRotationZ(rz).multiply(_tm.makeRotationX(th)).multiply(_tm.set(1,-(ax+out-TUBE_ROLL*ax),0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1)).setPosition(h.position);h.updateMatrixWorld(true)}}
-window.Dance={load,build,pose,stand,aim,tube,C};
+window.Dance={load,build,pose,stand,aim,tube,sway,C};
 })();
