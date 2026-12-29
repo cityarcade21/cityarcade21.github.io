@@ -26,11 +26,12 @@ function isTube(m,hy,ln,hw,out){const P=m.pos,I=m.idx,K=new Map(),rep=new Int32A
    swayAttr: 치마 조각(밑단 고리가 두 다리를 한 통으로 감싸는 덩어리, isTube와 같은 기준)의 점마다 [밑단 쪽일수록 큰 세기, 몸 가운데에서 바깥 방향 x,z]. 엉덩이 관절 위는 0.
    셰이더: 민 방향 중 몸 안쪽으로 들어가는 몫은 버림(다리를 뚫지 않게 — 바깥·옆으로만 움직임). 시험: ?sway=0 끔, ?sway=2 두 배 */
 const SWG=(x=>x?+x[1]:1)(/[?&]sway=([-\d.]+)/.exec(location.search));
+const SWD=window.__swd=[];   /* 시험: 어느 조각이 왜 빠졌는지(콘솔에서 __swd) */
 function swayAttr(M,m){if(!(SWG>0)||!m.idx||m.pants||/^(body|skin|heels|hair|eyes|brows|lashes|teeth|tongue|earrings|glasses|swords)$/.test(m.name))return null;
   const bh=n=>{const b=M.bones.find(b=>b.name===n);return b&&b.head},hL=bh('thigh_l'),hR=bh('thigh_r'),kL=bh('calf_l');if(!hL||!hR||!kL)return null;
   const hy=(hL[1]+hR[1])/2,ln=hy-kL[1],hw=Math.abs(hL[0]-hR[0])/2,cx=(hL[0]+hR[0])/2,cz=(hL[2]+hR[2])/2,P=m.pos,n=P.length;
-  let cr=0;for(let v=0;v<n;v++)if(Math.abs(P[v][0])<.25&&P[v][2]>-.5&&P[v][2]<.8&&P[v][1]<hy)cr++;if(cr>20)return null;   // 가랑이가 있는 옷(바지·반바지)은 뺌 — skirt()와 같은 기준
-  const L=[];if(!isTube(m,hy,ln,hw,L))return null;const hem=new Map(L),A=new Float32Array(n*3),tight=m.tube?.45:1;let any=0;   // 몸에 붙는 통치마(승무원 치마)는 덜 흔들림
+  /* 바지·반바지는 밑단 고리가 다리마다 따로라 isTube에서 빠짐(가운데 점 세기는 몸에 붙는 통치마까지 빼서 쓰지 않음) */
+  const L=[];if(!isTube(m,hy,ln,hw,L)){SWD.push(m.name+' 밑단 고리 없음');return null}const hem=new Map(L),A=new Float32Array(n*3),tight=m.tube?.45:1;let any=0;   // 몸에 붙는 통치마(승무원 치마)는 덜 흔들림
   for(let v=0;v<n;v++){const y0=hem.get(L.fd(L.rep[v]));if(y0==null)continue;const p=P[v],len=hy-y0;if(len<.12*ln||p[1]>=hy)continue;
     const t=Math.min(1,(hy-p[1])/len),dx=p[0]-cx,dz=p[2]-cz,r=Math.hypot(dx,dz)||1;A[3*v]=t*t*Math.min(1.8,len/(.6*ln))*tight;A[3*v+1]=dx/r;A[3*v+2]=dz/r;any=1}
   return any?A:null}
