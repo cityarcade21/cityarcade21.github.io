@@ -1123,7 +1123,7 @@ catch(e){ $('#title').hidden=true; $('#nogl').hidden=false; return; }
 /* 그래픽 세기 GFX(0=끔): 색감·톤(밝은 곳은 덜 날아가고, 그늘은 푸르게 밝은 곳은 따뜻하게), 불빛 번짐, 건물 밑 그늘. 시험은 주소 뒤 ?gfx=0~2. 화면을 한 번 더 그리지 않고 물체를 그릴 때 같이 계산한다 */
 const GFX=(()=>{try{const q=new URLSearchParams(location.search);return q.get('fx')==='0'?0:q.has('gfx')?Math.max(0,Math.min(2,+q.get('gfx')||0)):1}catch(e){return 1}})();   // 1 = 시안 C 보통(2026-12-30 사용자 선택)
 /* 해 방향 그림자: 건물·나무를 해 반대쪽 땅에 눕혀 그린다(그림자 지도 없이 꼭짓점 셰이더로, 겹친 곳은 스텐실로 한 번만). [최대 길이 m, 진하기]. 땅이 평평한 도시만. 시험은 ?sun=1~3 */
-const SUNSH=(()=>{const L=[null,[14,.26],[34,.36],[90,.46]];try{return L[+new URLSearchParams(location.search).get('sun')||0]||null}catch(e){return null}})();
+const SUNSH=(()=>{const L=[null,[14,.26],[34,.36],[90,.46]];try{const q=new URLSearchParams(location.search);return q.get('fx')==='0'?null:q.has('sun')?L[+q.get('sun')||0]||null:L[2]}catch(e){return L[2]}})();   // 기본 2 = 시안 C 보통(2026-12-30 사용자 선택), ?sun=0 끔
 if(GFX>0){const k='tonemapping_pars_fragment',o=THREE.ShaderChunk[k],r=o.replace(/vec3 CustomToneMapping\s*\(\s*vec3 color\s*\)\s*\{\s*return color;\s*\}/,`vec3 CustomToneMapping(vec3 color){float g=toneMappingExposure;vec3 c=max(color,vec3(0.)),h=max(c-.68,vec3(0.));c=mix(c,min(c,vec3(.68))+.32*(1.-exp(-h/.32)),min(g,1.));
 c=mix(c,c*c*(3.-2.*c),.3*g);float l=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(l),c,1.+.06*g),vec3(0.));return c*mix(vec3(1.),mix(vec3(.95,.99,1.05),vec3(1.05,1.,.95),smoothstep(.08,.7,l)),min(1.4,g)*.75);}`);
   if(r!==o){THREE.ShaderChunk[k]=r;renderer.toneMapping=THREE.CustomToneMapping;renderer.toneMappingExposure=GFX}else console.warn('GFX: 톤 함수 자리를 못 찾음')}
