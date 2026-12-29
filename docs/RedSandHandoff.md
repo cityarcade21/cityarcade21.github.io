@@ -1,6 +1,6 @@
 # Red Sand 인수인계
 
-> **옮김(2026-12-29, 사용자)**: Red Sand는 이제 recordish/recordish.github.io 저장소의 `public/redsand/`에 있고, 그 저장소의 `docs/RedSandHandoff.md`를 읽는다. 여기 `mars/`는 지웠다. 아래는 옮기기 전 기록이고 `tools/mars/`·`tools/redsand_*`도 더는 쓰지 않는다.
+> **옮김(2026-12-29, 사용자)**: Red Sand는 이제 recordish/recordish.github.io 저장소의 `public/redsand/`에 있고, 그 저장소의 `docs/RedSandHandoff.md`를 읽는다. 여기 `mars/`에는 redsand.recordish.com으로 넘기는 쪽지 두 장만 있다. 아래는 옮기기 전 기록이고 `tools/mars/`·`tools/redsand_*`도 더는 쓰지 않는다.
 
 1인칭 화성 생존 게임 Red Sand(`mars/index.html`)만의 인수인계 문서다. Red Sand를 고치기 전에 이 문서를 끝까지 읽는다. 공통 규칙은 `CLAUDE.md`, 다른 게임은 `docs/HANDOFF.md`.
 

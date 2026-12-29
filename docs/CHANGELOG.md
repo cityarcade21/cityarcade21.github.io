@@ -2209,3 +2209,4 @@
 - 배포 0.722: Red Sand 감압 터널 두 문을 위로 천천히 열리게(2.4초), 문 소리를 실제 철문 같은 소리로(사용자). 버전명 BETA 0.11. RedSand7이 바로 올림
 - 배포 0.723: Red Sand 저장: 게임 중 로그인하면 서버 기록이 SOL 1로 덮이던 고장 고침, 다른 기기 기록을 게임 중에도 받음(사용자). 버전명 BETA 0.12. RedSand7이 바로 올림
 - 배포 0.724: Red Sand(mars/)를 recordish/recordish.github.io의 public/redsand/로 옮기고 여기서는 지움(사용자). 새 주소 https://recordish.com/redsand/ , https://redsand.recordish.com. RedSand8이 바로 올림
+- 배포 0.725: 지운 mars/ 주소를 redsand.recordish.com으로 넘김(사용자). mars/에는 넘기는 쪽지 두 장만 있음. RedSand8이 바로 올림
