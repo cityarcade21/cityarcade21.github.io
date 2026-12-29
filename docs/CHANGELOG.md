@@ -2211,3 +2211,5 @@
 - 배포 0.724: Red Sand(mars/)를 recordish/recordish.github.io의 public/redsand/로 옮기고 여기서는 지움(사용자). 새 주소 https://recordish.com/redsand/ , https://redsand.recordish.com. RedSand8이 바로 올림
 - 배포 0.725: 지운 mars/ 주소를 redsand.recordish.com으로 넘김(사용자). mars/에는 넘기는 쪽지 두 장만 있음. RedSand8이 바로 올림
 - 배포 0.726: 카지노 배역 바꿈 — 블랙잭 딜러 미도리·미진·로라 무작위, VIP 블랙잭 딜러 네이비스·홀덤 딜러 베스 고정, 바텐더 전원 무작위, 새 역할 목소리(사용자). 캐스팅 문서 명단에 미진·로라 넣음. 카지노20 브랜치를 배포세션1이 올림
+
+- (배포 전) Room1009 사실감: 방 분위기 4가지 무작위(그림자·윤기·바닥 반사·비 오는 창)와 옷자락 출렁임, tools/room1009/realism.js (룸1009호21)
