@@ -1,0 +1,25 @@
+# 대화하기 인수인계
+
+대화하기(Talk with Midori, `talk/index.html`)만의 인수인계 문서다. 이 게임을 고치기 전에 끝까지 읽고, 새 인수인계도 여기에 적는다. 공통 규칙은 `CLAUDE.md`, 배포 방법·다른 게임은 `docs/HANDOFF.md`.
+2026-12-29에 `docs/HANDOFF.md`에서 나눴다(사용자 요청). 배포 상태는 적을 때 기준이니 `docs/CHANGELOG.md` 맨 아래와 실제 주소로 다시 확인한다.
+
+- 주소: https://cityarcade21.com/talk/
+- 대답·알아듣기: 토크3, 브랜치 `claude/talk2-lines-3000` · 화면 모양·옷: 토크디자인3, 브랜치 `claude/talk-bare`
+
+## 대답·알아듣기 (토크3)
+
+- **대화 페이지(talk/) 대답·알아듣기는 토크3 세션**이 맡음(화면 모양은 토크디자인1). 상황·대답 수와 정확도는 `node tools/talk_lines/eval.cjs <작업 폴더>`로 잰다. 만드는 순서: restore.cjs → A~I.jsonl 고치기(I: 실용 질문 p_*, 묻는 말의 짝 q_*. pair·both는 lines.js asking 주석) → rec.py → acc.cjs → build.cjs → eval.cjs → ask.cjs(묻는 말) → phone.cjs(각 파일 첫 줄에 쓰는 법). test.jsonl의 문장은 q에 옮기지 않는다. 말끝 높낮이는 tone.js(컴퓨터만), 앱 설치는 manifest.json·sw.js. 듣기 시험판은 talk/try/(ear.js 머리말): 휴대폰에서 써 본 뒤 실제 페이지에 넣을지 정한다. 넣기 전에 GPL 범위를 확인. 컴퓨터용 tone.js는 평범한 말도 올림으로 볼 때가 있음(한국어 녹음 평서문 80개 중 17개). 아직 정하지 않은 것: 받는 용량(약 110MB) 줄이기, 실제 휴대폰 기록으로 고치기
+- 듣기 시험판(`talk/try/`)은 브랜치 `claude/talk2-lines-3000` 112d165e에만 있고 main에는 없다. 사용자가 아직 고르지 않은 것: 시험판 배포 요청 / 컴퓨터용 말끝 재기 고치기 / 둘 다
+- 대답 고르기는 `talk/lines.js`(첫머리 주석에 파일 설명), 목소리는 `talk/voice.js`, 대답 자료는 `talk/lines/`, 만드는 도구는 `tools/talk_lines/`
+
+## 화면·옷 (토크디자인3, CHANGELOG에서 옮겨 적음)
+
+- 기본 옷은 화이트 칵테일 드레스(사용자 결정, `talk/index.html` `S.v4`), 다른 옷은 설정에서 고름. 낮은 윗선 드레스는 이 페이지에서만 쓰고 `tools/talk_dress_low.py`로 만든다(`chars/midori/outfits/cocktail_low.json`)
+- 구도는 "지금 구도 그대로"(사용자 시안 A), 아이라인은 조금 진하게(사용자 시안 B, `talk/face.js` `LASH`), 자막은 기본 숨김 + 버튼, 파비콘은 사용자가 보낸 미도리 얼굴 사진(`talk/icon/`)
+- 처음 누를 때 전체 화면, 한 번 허용한 뒤에는 열면 바로 듣기
+- 미도리 성격: 카지노 블랙잭 딜러, 플라자 호텔 거주, 스폰서는 누구인지 비밀. 다른 인물의 비밀은 빼고, 아홉 명과의 관계는 보류라 지어내지 않는다
+
+## 더 볼 문서
+
+- `docs/WORLD.md` "미도리", `docs/MIDORI_LINES.md`
+- 지난 기록: `grep -nE 'talk/|대화 페이지' docs/CHANGELOG.md | cut -c1-300`
