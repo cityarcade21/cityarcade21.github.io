@@ -1,0 +1,3 @@
+// 화성 생존 일지 그림 기법 시안: node tools/marsian/look_shot.js <저장.jpg> <그림 가로 픽셀> [배율]
+const{chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1290,height:900},deviceScaleFactor:+process.argv[4]||1});p.on('console',m=>console.log(m.text().slice(0,900)));p.on('pageerror',e=>console.log(e.message));
+await p.goto('file://'+__dirname+'/look.html?w='+process.argv[3]);const t=Date.now();await p.evaluate(()=>go());console.log('그리기',Date.now()-t,'ms');await p.screenshot({path:process.argv[2],fullPage:true,type:'jpeg',quality:90});await b.close()})()
