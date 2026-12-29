@@ -1121,7 +1121,9 @@ let renderer;
 try{ renderer=new THREE.WebGLRenderer({canvas:$('#view'),antialias:true,powerPreference:'high-performance'});window.__R=renderer; }   // __R: 시험 스크립트(cam_shot.js)가 같은 렌더러로 찍게(메모리 줄이기로 JS 사본을 버려서 새 렌더러로는 안 보임)
 catch(e){ $('#title').hidden=true; $('#nogl').hidden=false; return; }
 /* 그래픽 세기 GFX(0=끔): 색감·톤(밝은 곳은 덜 날아가고, 그늘은 푸르게 밝은 곳은 따뜻하게), 불빛 번짐, 건물 밑 그늘. 시험은 주소 뒤 ?gfx=0~2. 화면을 한 번 더 그리지 않고 물체를 그릴 때 같이 계산한다 */
-const GFX=(()=>{try{const q=new URLSearchParams(location.search);return q.get('fx')==='0'?0:q.has('gfx')?Math.max(0,Math.min(2,+q.get('gfx')||0)):0}catch(e){return 0}})();
+const GFX=(()=>{try{const q=new URLSearchParams(location.search);return q.get('fx')==='0'?0:q.has('gfx')?Math.max(0,Math.min(2,+q.get('gfx')||0)):1}catch(e){return 1}})();   // 1 = 시안 C 보통(2026-12-30 사용자 선택)
+/* 해 방향 그림자: 건물·나무를 해 반대쪽 땅에 눕혀 그린다(그림자 지도 없이 꼭짓점 셰이더로, 겹친 곳은 스텐실로 한 번만). [최대 길이 m, 진하기]. 땅이 평평한 도시만. 시험은 ?sun=1~3 */
+const SUNSH=(()=>{const L=[null,[14,.26],[34,.36],[90,.46]];try{return L[+new URLSearchParams(location.search).get('sun')||0]||null}catch(e){return null}})();
 if(GFX>0){const k='tonemapping_pars_fragment',o=THREE.ShaderChunk[k],r=o.replace(/vec3 CustomToneMapping\s*\(\s*vec3 color\s*\)\s*\{\s*return color;\s*\}/,`vec3 CustomToneMapping(vec3 color){float g=toneMappingExposure;vec3 c=max(color,vec3(0.)),h=max(c-.68,vec3(0.));c=mix(c,min(c,vec3(.68))+.32*(1.-exp(-h/.32)),min(g,1.));
 c=mix(c,c*c*(3.-2.*c),.3*g);float l=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(l),c,1.+.06*g),vec3(0.));return c*mix(vec3(1.),mix(vec3(.95,.99,1.05),vec3(1.05,1.,.95),smoothstep(.08,.7,l)),min(1.4,g)*.75);}`);
   if(r!==o){THREE.ShaderChunk[k]=r;renderer.toneMapping=THREE.CustomToneMapping;renderer.toneMappingExposure=GFX}else console.warn('GFX: 톤 함수 자리를 못 찾음')}
@@ -1162,6 +1164,18 @@ STREAK_M.visible=SHAFT_M.visible=false;
 const HALO_M=new THREE.ShaderMaterial({uniforms:FXU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
   vertexShader:`uniform float uWet,uShaft,uFogF;varying vec2 vU;varying vec3 vC;void main(){vec4 c=viewMatrix*vec4(instanceMatrix[3].xyz,1.);float D=-c.z,r=length(instanceMatrix[0].xyz)*(1.+.35*uWet+.9*uShaft)*(1.+D*.006);c.xyz*=max(.5,1.-.5/max(D,1.));c.xy+=position.xy*r;vU=uv*2.-1.;vC=instanceColor*(1.-smoothstep(uFogF*.45,uFogF,D));gl_Position=projectionMatrix*c;}`,
   fragmentShader:`uniform float uNight;varying vec2 vU;varying vec3 vC;void main(){float d=length(vU),a=max(0.,1.-d);gl_FragColor=vec4(vC*(a*a*a*.75+pow(a,9.)*.9)*uNight,1.);}`}),HALO_G=new THREE.PlaneGeometry(1,1);
+const SUN_U={uSun:{value:new THREE.Vector4(1,0,1,0)}};   // 그림자 방향 x·z, 높이 1m당 길이, 최대 길이
+const SUN_M=SUNSH?new THREE.MeshBasicMaterial({color:0x120a2a,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,stencilWrite:true,stencilFunc:THREE.EqualStencilFunc,stencilRef:0,stencilZPass:THREE.IncrementStencilOp}):null;
+if(SUN_M){SUN_M.visible=false;SUN_M.userData.shared=1;SUN_M.onBeforeCompile=sh=>{sh.uniforms.uSun=SUN_U.uSun;sh.vertexShader='uniform vec4 uSun;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position.xz+uSun.xy*min(position.y*uSun.z,uSun.w),0.).xzy;transformed.y=.158;')}}
+const SUN_P=[];   // 그림자 낼 모양 [윤곽 점들, 높이, 벽도 그리나]
+function sunTiles(scene,L){if(!SUNSH||GND.ok||!L.length)return;const T=new Map();
+  for(const [P,h,wall] of L){const n=P.length,k=farTile(P[0][0],P[0][1],240);let t=T.get(k);if(!t)T.set(k,t={p:[],i:[]});const o=t.p.length/3;for(const q of P)t.p.push(q[0],h,q[1]);
+    try{for(const f of THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[]))t.i.push(o+f[0],o+f[1],o+f[2])}catch(e){}
+    if(wall){for(const q of P)t.p.push(q[0],0,q[1]);for(let a=0;a<n;a++){const b=(a+1)%n;t.i.push(o+a,o+b,o+n+a,o+b,o+n+b,o+n+a)}}}
+  for(const t of T.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));g.setIndex(t.i);g.computeBoundingBox();const b=g.boundingBox,m=new THREE.Mesh(g,SUN_M);m.renderOrder=-1;addFar(m,(b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2,Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)/2+SUNSH[0],true);scene.add(m)}}
+function sunStep(k,h){if(!SUNSH||GND.ok)return;const S=sunAt(h),a=S.az*Math.PI/180,p=LL(GEO.lon,GEO.lat),q=LL(GEO.lon+Math.sin(a)*.001/Math.cos(GEO.lat*Math.PI/180),GEO.lat+Math.cos(a)*.001),dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1,e=Math.max(4,S.el)*Math.PI/180;   // (dx,dz): 해가 있는 쪽
+  const o=SUNSH[1]*Math.max(0,Math.min(1,(S.el-1)/7))*Math.min(1,k.day*1.2)*(ENV.wx==='clear'?1:ENV.wx==='cloudy'?.3:0);SUN_M.visible=o>.01;SUN_M.opacity=o;SUN_U.uSun.value.set(-dx/l,-dz/l,1/Math.tan(e),SUNSH[0]);
+  if(o>.01)sun.position.set(dx/l*Math.cos(e)*200,Math.max(.35,Math.sin(e))*200,dz/l*Math.cos(e)*200)}   // 벽의 밝은 쪽도 같은 해에 맞춘다
 const AO_E=[];   // 건물 벽 밑변 [a,c,nx,nz]: 땅에 닿는 곳 그늘
 function aoStrips(scene,TC){if(!GFX||!AO_E.length)return;const T=new Map();for(const [a,c,nx,nz] of AO_E){const k=farTile((a[0]+c[0])/2,(a[1]+c[1])/2,300);let t=T.get(k);if(!t)T.set(k,t={p:[],u:[]});const D=2.6,y=.066,A=[a[0],y,a[1]],B=[c[0],y,c[1]],E=[c[0]+nx*D,y,c[1]+nz*D],F=[a[0]+nx*D,y,a[1]+nz*D];
     t.p.push(...A,...B,...E,...A,...E,...F);t.u.push(0,1,1,1,1,0,0,1,1,0,0,0)}
@@ -1880,6 +1894,7 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
     const W=buf(mat),RF=buf(CX.roofMat?CX.roofMat(b,XAPI):roofMat);let u0=R()*8;
     // 망사르 지붕(도시 전용 CX.mansard: 파리 큰 건물): 벽은 hw까지, 위 mh는 안쪽으로 ins만큼 기운 지붕. 안쪽 윤곽을 못 만들면(꼬임) 예전처럼 평평한 지붕
     const MS0=CX.mansard?CX.mansard(b,h,XAPI):null,PL=MS0?mansardPlan(P,sg,MS0):null,MS=PL&&PL.MS,IP=PL&&PL.IP,hw=IP?h-MS.mh:h;if(PL){P=PL.P;n=P.length;b.pts=P}   // 윤곽을 다듬은 모양으로 벽도 세우고, 부딪힘 판정(inBuilding)도 같은 모양을 쓴다(다듬은 점은 원래 점의 일부라 bb 칸은 그대로 맞다)
+    if(SUNSH&&h>2)SUN_P.push([P,h,1]);
     for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;
       const nx=sg*dz/L,nz=-sg*dx/L,u1=u0+L/32;
       // 바깥에서 볼 때 앞면이 되게: (a,0) (c,h) (c,0) / (a,0) (a,h) (c,h)  (A<0이면 반대)
@@ -2030,6 +2045,7 @@ for(const f of TC.V){const P=[];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let i=0;i<
     const b=[0,0,0],l=P(.5,.12,.16),r=P(.5,.12,-.16),t=P(1,-.38,0);v.push(...b,...l,...t,...b,...t,...r)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g})();
   const leafN=STY.palms?palmG:new THREE.IcosahedronGeometry(1,1),leafF=new THREE.IcosahedronGeometry(1,0),d=new THREE.Object3D(),tiles=new Map();
+  if(SUNSH)sunTiles(scene,PL.flatMap(p=>{const r=p.big?2.5:2.3,Q=[];for(let i=0;i<8;i++){const a=i*Math.PI/4;Q.push([p.x+Math.cos(a)*r,p.z+Math.sin(a)*r*.9])}return [[Q,p.y+p.h+1.1,0],[[[p.x-.15,p.z-.15],[p.x+.15,p.z-.15],[p.x+.15,p.z+.15],[p.x-.15,p.z+.15]],p.y+p.h,1]]}));   // 나무: 잎 덩어리 + 줄기
   for(const p of PL){const k=farTile(p.x,p.z,240);let t=tiles.get(k);if(!t)tiles.set(k,t=[]);t.push(p)}
   for(const list of tiles.values()){   // 칸마다 따로 만들어, 먼 칸은 통째로 숨긴다
     const near=list.filter(p=>!p.big),far=list.filter(p=>p.big);
@@ -2051,7 +2067,7 @@ for(const f of TC.V){const P=[];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let i=0;i<
 {
   const [c,x]=cnv(4,64),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'rgba(255,214,150,1)');g.addColorStop(.35,'rgba(255,190,120,.55)');g.addColorStop(1,'rgba(255,170,110,0)');x.fillStyle=g;x.fillRect(0,0,4,64);
   const mat=LAMPS.spill=shared(TC,'spill',()=>new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
-  aoStrips(scene,TC);
+  aoStrips(scene,TC);sunTiles(scene,SUN_P);SUN_P.length=0;
   {const L=[],WC=[0xffc27a,0xffd9a0,0xffb060,0xff8fb0,0x9fd0ff,0xffe6c0];SPILL.forEach(([mx,mz,nx,nz,fw],i)=>{const c=WC[(Math.abs(Math.round(mx*7+mz*13))+i)%WC.length],n=Math.max(1,Math.min(3,Math.round(fw/11)));
     for(let j=0;j<n;j++){const a=((j+.5)/n-.5)*fw;L.push([mx+nz*a+nx*.4,2.7,mz-nx*a+nz*.4,Math.min(fw/n*.8,6),c,.72])}});streakTiles(scene,L)}   // 젖은 길에 비치는 상점 불빛
   const T=new Map();
@@ -2519,7 +2535,7 @@ function applyEnv(dt){
   if(CX.env)CX.env(k,h);const key=Math.round(hs*30)+ENV.wx;ENV.last=k;   // 하늘 연결은 CX.env(k,h) 하나(NATURE_PLAN 2): k는 이번 하늘 값(고치면 그대로 쓰임), h는 현지 시각. ENV.hs 하늘 시각, ENV.night 밤, ENV.sun 해(sky:'sun')
   scene.fog.color.setHex(k.fog);scene.background.setHex(k.fog);scene.fog.far=k.far;
   hemi.color.setHex(k.hs);hemi.groundColor.setHex(k.hg);hemi.intensity=k.hi;sun.color.setHex(k.sc);sun.intensity=k.si;
-  sun.position.set(-220,40+k.el*260,-60);
+  sun.position.set(-220,40+k.el*260,-60);sunStep(k,h);
   for(const m of WIN_MATS)m.emissiveIntensity=k.win;
   for(const m of [...(CX.tiledMats||[]),...cityMats,...brickMats,...glassMats])m.emissiveIntensity=m.userData.dayGlass?k.win:.12+k.win*.88;   // 엔진 창문 재질은 낮에 불빛 0(하늘 반사 유리), 도시가 직접 만든 재질은 예전대로
   for(const p of _plain.values())p.emissiveIntensity=p.userData.src.userData.dayGlass?k.win:.12+k.win*.88;
