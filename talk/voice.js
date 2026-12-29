@@ -55,9 +55,13 @@ function say(text,rate,onstart,limit,alt){const my=run,a0=performance.now(),L=(t
    try{if(slow&&alt)throw Error('slow');d=await (alt?Promise.race([m,new Promise((_,r)=>setTimeout(()=>r(Error('slow')),heardRun===my?4000:Math.max(4000,limit-(performance.now()-a0))))]):m);if(my!==run)throw stopped();await play(d,my,onstart)}
    catch(e){if(e?.code||!alt)throw e;if(my!==run)throw stopped();if(!slow)log('휴대폰 목소리로 바꿈:',e.message);if(e.message==='slow')slow=true;await alt(t)}});last.catch(()=>{})}
  return last||Promise.resolve()}
-/* 녹음 재생: 주소나 Blob. 입 모양은 소리를 풀어서 맞춘다 */
-async function clip(u,onstart,rate){const my=run,b=typeof u==='string'?new Blob([await (await fetch(u)).blob()],{type:'audio/mpeg'}):u;let x,sr=24000;
- try{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;x=(await new C(1,1,sr).decodeAudioData(await b.arrayBuffer())).getChannelData(0)}catch(e){log('입 모양 못 맞춤',e.name)}
- if(my!==run)throw stopped();return play({blob:b,x,sr,rate},my,onstart)}
+/* 녹음 재생: 주소나 Blob. 입 모양은 소리를 풀어서 맞춘다. 미도리의 대답은 Opus(ogg)라 못 트는 브라우저(iOS 18.4 이전 등)에서는 opus/ogg-opus-decoder.min.js(MIT)로 풀어 튼다. 그때만 받는다 */
+let dec;const opus=()=>dec=dec||new Promise((ok,no)=>{const s=document.createElement('script');s.src='opus/ogg-opus-decoder.min.js';s.onload=()=>ok(window['ogg-opus-decoder'].OggOpusDecoder);s.onerror=()=>{dec=null;no(Error('opus'))};document.head.append(s)});
+async function unopus(b){const D=await opus(),d=new D();await d.ready;try{const r=await d.decodeFile(new Uint8Array(await b.arrayBuffer()));return{x:r.channelData[0],sr:r.sampleRate}}finally{d.free()}}
+async function clip(u,onstart,rate){const my=run,b=typeof u==='string'?new Blob([await (await fetch(u)).blob()],{type:'audio/mpeg'}):u,ogg=b.type==='audio/ogg';let x,sr=24000;const can=!ogg||!!new Audio().canPlayType('audio/ogg; codecs=opus');
+ if(can)try{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;x=(await new C(1,1,sr).decodeAudioData(await b.arrayBuffer())).getChannelData(0)}catch(e){log('입 모양 못 맞춤',e.name)}
+ if(my!==run)throw stopped();
+ if(ogg&&!x){const d=await unopus(b);log('Opus 따로 풂');if(my!==run)throw stopped();return play({...d,rate},my,onstart)}
+ return play({blob:b,x,sr,rate},my,onstart)}
 function stop(){run++;tail=Promise.resolve();if(el?.dataset.busy)el.pause()}
 const V={ready:false,load,unlock,say,clip,stop,log,LOG,mic:()=>session('auto'),get slow(){return slow},get state(){return okEl?'열림':'안 열림'}};return V})();
