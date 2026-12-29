@@ -76,17 +76,24 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 #gear svg{display:block;width:26px;height:26px}
 @media (min-aspect-ratio:1/1){#mStart{background-image:url(title_wide.webp);background-position:60% 45%}#tt{height:min(420px,52vh);top:9vh;left:max(26px,calc(6vw + env(safe-area-inset-left)))}
  #sub{left:max(28px,calc(6vw + env(safe-area-inset-left)));top:calc(9vh + min(420px,52vh) + 12px)}#go{left:auto;right:max(26px,calc(6vw + env(safe-area-inset-right)));width:min(340px,40vw);bottom:max(46px,9vh)}}
-/* 설정: 화면 전체(사용자 결정 2026-12-29) */
-#mSet{padding:0;background:#efe3d0;align-items:stretch}
-#mSet>div{position:relative;max-width:none;border-radius:0;display:flex;flex-direction:column;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
-#mSet h1{font-size:24px;line-height:34px}
-#mSet #bSetX{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));width:46px;height:46px;margin:0;background:none;color:#2a1d16;font-size:24px}
-#setIn{width:100%;max-width:420px;margin:0 auto;flex:1}
-#lRow{margin-top:26px}#lLab{font-size:13px;color:#7a5a48;margin-bottom:6px}
-#mSet #gBox{margin-top:30px}
-#ver{margin-top:18px;text-align:center;font-size:13px;font-weight:700;color:#7a5a48}
+/* 설정: 화면 전체(사용자 결정 2026-12-29), 모양은 시안 C 헬멧 유리(tools/mars/settings_mock.html): 뒤 화면이 비치는 어두운 유리판, 가로 화면은 오른쪽 판 */
+#mSet{padding:0;background:none;align-items:stretch}
+#mSet>div{position:relative;max-width:none;border-radius:0;display:flex;flex-direction:column;overflow:auto;background:#1b1512b8;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;padding:calc(26px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+@media (min-aspect-ratio:1/1) and (min-width:760px){#mSet>div{width:460px;margin-left:auto;padding-left:28px;padding-right:max(28px,env(safe-area-inset-right))}}
+#mSet h1{font-size:22px;line-height:34px;letter-spacing:0}
+#mSet #bSetX{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(18px + env(safe-area-inset-top));width:46px;height:46px;margin:0;border-radius:50%;background:#2a1f1acc;color:#fff;font-size:22px}
+#setIn{width:100%;max-width:420px;margin:14px auto 0;flex:1}
+#lRow,#mSet #gBox{margin-top:14px;padding:16px;border:1px solid #ffffff1f;border-radius:18px;background:#2a1f1acc}
+#mSet #lLab,#mSet #gLab{font-weight:400;text-align:left;display:flex;align-items:center;gap:8px;font-size:12px;line-height:18px;color:#ffd9b8;margin-bottom:10px}
+#lLab:before,#gLab:before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid #e2622b}
+#mSet #gBtn{justify-content:flex-start}
+#mSet #gMsg{font-weight:400;text-align:left;font-size:13px;line-height:1.55;color:#e6d5c6}
+#mSet #gOut button{border-color:#ffffff55;color:#fff}#mSet #gOut #bDel{color:#d9c3b0}
+#sPriv{margin-top:18px;text-align:center;font-size:12px;color:#fff;text-decoration:underline;text-underline-offset:3px}
+#ver{margin-top:6px;text-align:center;font-size:12px;color:#d9c3b0}
 /* 화면 언어 고르기: 레코디시(recordish.github.io)의 LanguageSelect와 같은 모양 */
-#mSet .language-select{display:inline-flex;align-items:center;gap:10px;width:auto;height:auto;max-width:100%;margin:0;padding:9px 12px;font:inherit;font-size:16px;font-weight:400;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#1f2328;cursor:pointer}
+#mSet .language-select{display:flex;align-items:center;gap:10px;width:100%;height:auto;margin:0;padding:11px 14px;font:inherit;font-size:16px;font-weight:400;border:0;border-radius:12px;background:#0006;color:#fff;cursor:pointer}
+#mSet .language-select .language-arrow{margin-left:auto;color:#fff}
 .language-arrow{color:#6b7280}
 .language-flag{width:27px;height:18px;flex:none;border-radius:2px;box-shadow:0 0 0 1px #e5e7eb}
 .language-flag.globe{height:22px;margin:-2px 0;box-shadow:none;color:#6b7280}
@@ -125,8 +132,9 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 <div class="modal" id="mSet"><div><h1></h1><button id="bSetX">✕</button>
  <div id="setIn">
   <div id="lRow"><p id="lLab"></p><button type="button" class="language-select" id="bLang" aria-haspopup="dialog"></button></div>
-  <div id="gBox"><p id="gMsg"></p><div id="gBtn"></div><div id="gOut"><button id="bOut"></button><button id="bDel"></button></div></div>
+  <div id="gBox"><p id="gLab"></p><p id="gMsg"></p><div id="gBtn"></div><div id="gOut"><button id="bOut"></button><button id="bDel"></button></div></div>
  </div>
+ <a id="sPriv" href="privacy.html"></a>
  <p id="ver"></p>
 </div></div>
 <div class="modal" id="mNight"><div><h1 class="mono" id="nT"></h1><h2 id="nS"></h2><ul id="nL"></ul><p id="nF" style="margin-top:10px;font-weight:700"></p><button id="bDay"></button></div></div>
@@ -159,7 +167,7 @@ const TR={
 '로그아웃':['Sign out','ログアウト','Cerrar sesión'],'저장한 기록 지우기':['Delete saved data','保存した記録を消す','Borrar datos guardados'],
 '기지 기록':['Base Log','基地の記録','Registro de la base'],'오래된 기록':['Old Log','古い記録','Registro antiguo'],
 '떠나지 않고 남는다':['Stay behind','去らずに残る','Quedarse'],'다시 시작':['Play again','もう一度','Jugar de nuevo'],
-'화면 언어':['Language','表示言語','Idioma'],'취소':['Cancel','キャンセル','Cancelar'],'기기 언어 따르기':['Use device language','端末の言語に合わせる','Usar el idioma del dispositivo'],
+'화면 언어':['Language','表示言語','Idioma'],'계정 · 저장':['Account · Save','アカウント・セーブ','Cuenta · Guardado'],'취소':['Cancel','キャンセル','Cancelar'],'기기 언어 따르기':['Use device language','端末の言語に合わせる','Usar el idioma del dispositivo'],
 '스튜디오 세이프하우스':['Studio Safehouse','Studio Safehouse','Studio Safehouse'],
 // 할 수 있는 일
 '태양판 먼지 #%':['Solar panel dust #%','ソーラーパネルの砂 #%','Polvo en el panel #%'],'닦기':['Clean','拭く','Limpiar'],
@@ -780,7 +788,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.9';
+const VER='Red Sand BETA 0.10';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -803,7 +811,7 @@ $('#bLang').onclick=lOpen;
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(lLayer)lClose();else if($('#mSet').style.display==='flex')setX()});
 function setLang(v){try{v?localStorage.setItem('redsand_lang',v):localStorage.removeItem('redsand_lang')}catch(e){}LANG=lPick();paint()}
 // 화면에 박혀 있는 글: [찾는 곳, 한국어, 속성]. 언어를 바꾸면 다시 칠한다
-const PT=[['#gH','지금 할 일'],['#hN','기지'],['#sT','1인칭 화성 생존'],['#tPriv','개인정보처리방침'],['#gear','설정','aria-label'],['#gear2','설정','aria-label'],['#mSet h1','설정'],['#bSetX','닫기','aria-label'],['#lLab','화면 언어'],
+const PT=[['#gH','지금 할 일'],['#hN','기지'],['#sT','1인칭 화성 생존'],['#tPriv','개인정보처리방침'],['#gear','설정','aria-label'],['#gear2','설정','aria-label'],['#mSet h1','설정'],['#bSetX','닫기','aria-label'],['#lLab','화면 언어'],['#gLab','계정 · 저장'],['#sPriv','개인정보처리방침'],
  ['#bOut','로그아웃'],['#bDel','저장한 기록 지우기'],['#mLog h1','기지 기록'],['#bClose','닫기'],['#mRead h1','오래된 기록'],['#bRead','닫기'],['#bStay','떠나지 않고 남는다'],['#bAgain','다시 시작']];
 function paint(){document.documentElement.lang=LANG;PT.forEach(([q,k,a])=>a?$(q).setAttribute(a,tr(k)):$(q).textContent=tr(k));
  const c=lSaved();$('#bLang').innerHTML=lIcon(c)+'<span>'+lName(c)+'</span><span class="language-arrow" aria-hidden="true">▾</span>';$('#bLang').setAttribute('aria-label',tr('화면 언어')+': '+lName(c));
