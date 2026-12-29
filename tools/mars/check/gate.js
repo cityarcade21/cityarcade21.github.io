@@ -14,6 +14,7 @@ await p.tap('#act');await p.waitForTimeout(200);ok('한쪽이 열리면 다른 �
 ok('문이 저절로 닫힘',await p.waitForFunction(()=>G.GATE.every(g=>g.s<.1),null,{timeout:40000}).then(()=>true,()=>false));
 await at(0,15,0);await p.waitForTimeout(400);await p.screenshot({path:O+'gate_3out.png',timeout:40000});ok('밖에서 터널 문 안내',(await p.textContent('#tip'))==='터널 문');await walk(6000);q=await pos();ok('밖에서 닫힌 문에 막힘',q[1]>=12.99&&q[1]<13.05&&!q[2],q);
 await p.tap('#act');await p.waitForTimeout(700);await walk(8000);q=await pos();ok('터널 안 기지 문 앞에서 멈춤',q[1]>8.1&&q[1]<8.2&&q[2],q);await p.tap('#act');await p.waitForTimeout(700);await walk(6000,q=>q[1]<6);q=await pos();ok('밖에서 두 문을 열고 기지 안으로',q[1]<7.3&&q[2],q);
+await at(1.3,6.6,Math.PI,1);await p.waitForTimeout(300);await p.tap('#act');await p.waitForTimeout(500);await walk(6000,q=>q[1]>9.5);q=await pos();ok('문 옆으로 비껴 걸어도 열린 문을 지남',q[1]>9.4&&q[2],q);
 await at(6,10,Math.PI/2);await p.waitForTimeout(300);await walk(6000);q=await pos();ok('옆에서는 터널 벽에 막힘',q[0]>=2.29&&!q[2],q);
 await at(8,13,.9);await p.evaluate(()=>{G.P.pitch=-.05});await p.waitForTimeout(500);await p.screenshot({path:O+'gate_4side.png',timeout:40000});
 ok('오류 없음',err.length===0,err);await b.close();s&&s.close();console.log(bad?'FAIL '+bad+'개':'모두 통과');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message.slice(0,300));process.exit(1)});
