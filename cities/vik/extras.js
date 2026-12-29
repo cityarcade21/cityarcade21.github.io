@@ -148,7 +148,7 @@ CX.building=(b,X)=>{if(!HB)return false;const P=b.pts;let cx=0,cz=0;for(const q 
   const hw=Math.max(2.8,Math.min(7.5,b.h-1.8)),rh=Math.min(4.2,R.Wd*(A>500?.14:.36));
   gable(R,0,hw,rh,_c.set(WALLC[Math.floor(r*WALLC.length)]).clone(),_c.set(ROOFC[Math.floor(r2*ROOFC.length)]).clone());return true};
 CX.wallMat=(b,h,X)=>X.pick(CX.bigMats);   // 큰 건물: 흰·회색 벽에 창
-CX.roofMat=(b,X)=>CX.flatRoof;
+CX.roofMat=(b,X)=>CX.flatRoof;CX.sunBox=1;   // 집을 한 덩어리로 모아 그리므로 해 그림자는 엔진이 윤곽·높이로 만든다
 
 // ---------- 반사봉, 양 ----------
 let SAMPLES=null;   // 달리는 길 위 4m마다 [x,z,dx,dz,반폭]
