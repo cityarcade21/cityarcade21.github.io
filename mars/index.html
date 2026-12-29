@@ -565,10 +565,12 @@ const TZ0=7.75,TZ1=12.6,GATE=[];
 {const n=10,len=(TZ1-TZ0)/n,tm=L(0xe2d5c2,{side:THREE.DoubleSide,roughness:.75,amb:.55}),cm=L(0xd9cbb8,{side:THREE.DoubleSide,roughness:.7,amb:.55}),dm=L(0x7b8288,{metalness:.45,roughness:.5,amb:.9});
  for(let i=0;i<n;i++){const g=new THREE.CylinderGeometry(i%2?1.9:1.62,i%2?1.62:1.9,len,20,1,true,Math.PI/2,Math.PI);g.rotateX(Math.PI/2);g.scale(1,1.4,1);add(g,tm,0,0,TZ0+(i+.5)*len)}
  const sh=new THREE.Shape();sh.moveTo(-1.9,0);sh.lineTo(-1,0);sh.lineTo(-1,2.15);sh.lineTo(1,2.15);sh.lineTo(1,0);sh.lineTo(1.9,0);sh.absellipse(0,0,1.9,2.66,0,Math.PI,false);const cg=new THREE.ShapeGeometry(sh,20);
+ // 기지 쪽 문틀 안은 네모로 다 막는다(둥근 마개만 두면 문틀 모서리로 밖이 보임)
+ const s0=new THREE.Shape();s0.moveTo(-2,0);s0.lineTo(-1,0);s0.lineTo(-1,2.15);s0.lineTo(1,2.15);s0.lineTo(1,0);s0.lineTo(2,0);s0.lineTo(2,2.7);s0.lineTo(-2,2.7);const cg0=new THREE.ShapeGeometry(s0);
  box(2.7,.04,TZ1-TZ0,L(0x77736e,{roughness:.5,metalness:.35,amb:.55}),0,.02,(TZ0+TZ1)/2);
  {const r=add(new THREE.TorusGeometry(1.92,.09,8,24,Math.PI),L(0xc9551f,{roughness:.6}),0,0,TZ1);r.scale.y=1.4}
  for(const z of[9.2,11.1])add(new THREE.SphereGeometry(.06,10,8),glow(0xffd58a),0,2.2,z);
- [TZ0,TZ1].forEach(z=>{add(cg,cm,0,0,z);const d=new THREE.Group();d.position.set(0,0,z);scene.add(d);box(2,2.15,.08,dm,0,1.075,0,d);
+ [TZ0,TZ1].forEach(z=>{add(z===TZ0?cg0:cg,cm,0,0,z);const d=new THREE.Group();d.position.set(0,0,z);scene.add(d);box(2,2.15,.08,dm,0,1.075,0,d);
   for(const k of[-1,1]){const w=add(new THREE.PlaneGeometry(.5,.34),glow(0x6fb4d6),0,1.6,k*.045,d),t=add(new THREE.PlaneGeometry(2,.12),glow(0xe2622b),0,.92,k*.046,d);if(k<0)w.rotation.y=t.rotation.y=Math.PI}
   GATE.push({z,o:0,s:0,m:d})})}
 function gate(i){GATE[i].o=7;GATE[1-i].o=0;blip(170,.45,'sawtooth',.04);blip(520,.12)}
@@ -778,7 +780,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.8';
+const VER='Red Sand BETA 0.9';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
