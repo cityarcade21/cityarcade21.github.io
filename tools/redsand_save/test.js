@@ -32,6 +32,18 @@ const root=path.join(__dirname,'../..');
  await a.click('#bNew');down=true;await a.evaluate(()=>G.endSol(false));await a.waitForTimeout(300);await a.go();ok('끊겨도 이어하기',await a.isVisible('#bCont')&&await a.isEnabled('#bCont'));down=false;await a.go();await a.waitForTimeout(200);ok('다시 이어지면 올림',db.u1.save?.sol===2);
  // 불러오기 전에 새로 시작
  let c=await mk();db.u1={save:{sol:9},ends:[],at:Date.now()+1e3};await c.evaluate(()=>{localStorage.redsand_tok='u1.9.x';localStorage.redsand_who='u1'});await c.goto('http://localhost:8123/mars/');await c.evaluate(()=>G.start(false));await c.waitForTimeout(500);ok('시작 뒤 온 기록이 서버를 지우지 않음',db.u1.save?.sol===9);
+ // 새 기기에서 먼저 시작하고 게임 중에 로그인(2026-12-29 고장: SOL 1이 서버를 덮음)
+ const S=p=>p.evaluate(()=>({sol:G.S.sol,food:G.S.food}));
+ for(const id of[undefined,'g8']){let e=await mk();db.u5={save:{sol:8,food:61,...(id?{id}:{})},ends:['home'],at:Date.now()-9e5};await e.click('#bNew');await e.evaluate(()=>{G.S.food=44;G.keep()});await login(e,'u5');await e.waitForTimeout(300);
+  ok('게임 중 로그인하면 서버 기록으로 바뀜',(await S(e)).sol===8&&(await S(e)).food===61&&await sol(e)===8);await e.waitForTimeout(4500);ok('서버 기록 그대로',db.u5.save.sol===8);
+  await e.evaluate(()=>G.endSol(false));await e.waitForTimeout(300);ok('이어서 저장됨',db.u5.save.sol===9);await e.context().close()}
+ // 이미 SOL 1로 덮인 서버: 예전 기기의 더 앞선 기록이 살아남아 서버를 되살린다
+ {let f=await mk();await set(f,6,1000);await f.evaluate(()=>{localStorage.redsand_tok='u6.9.x';localStorage.redsand_who='u6'});db.u6={save:{sol:1},ends:[],at:Date.now()};await f.go();await f.waitForTimeout(300);ok('덮인 서버를 예전 기기가 되살림',await sol(f)===6&&db.u6.save.sol===6);
+  // 일부러 새로 시작한 판은 옛 판에 지지 않는다
+  let g=await mk();await login(g,'u6');await g.click('#bNew');await g.click('#bNew');await g.evaluate(()=>G.endSol(false));await g.waitForTimeout(300);await f.go();await f.waitForTimeout(300);ok('새로 시작한 판이 다른 기기에도',db.u6.save.sol===2&&await sol(f)===2);
+  // 켜 둔 화면으로 돌아오면 다른 기기 것을 받는다
+  await f.click('#bCont');await g.evaluate(()=>{G.close();G.endSol(false)});await g.waitForTimeout(300);
+  await f.evaluate(()=>{const n=Date.now;dispatchEvent(new Event('blur'));Date.now=()=>n()+20000;dispatchEvent(new Event('focus'));Date.now=n});await f.waitForTimeout(500);ok('돌아오면 다른 기기 것',(await S(f)).sol===3,);await f.context().close();await g.context().close()}
  // 다른 사람
  await a.set();await a.click('#bOut');await a.waitForTimeout(300);ok('로그아웃 뒤 기록 남음',await sol(a)>0&&await a.isVisible('#gBtn'));await login(a,'u2');ok('다른 사람 기록 안 섞음',await sol(a)===undefined&&!db.u2);
  await login(b,'u1');await b.go();await b.set();await b.click('#bDel');ok('한 번으로 안 지움',!!db.u1);await b.click('#bDel');await b.waitForTimeout(300);ok('지우기',!db.u1&&await sol(b)===undefined);
