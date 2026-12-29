@@ -98,7 +98,24 @@ const cl=n=>{n.updateWorldMatrix(true,false);const c=new T.Mesh(n.geometry,n.mat
  build();if(floor)scene.add(mir);
  if(lamps.children.length){bins.clear();collect(lamps);build()}}
 FX.mir=mir;FX.cloth=clothStep;
+// ---- ⑧ 사람 바닥 반사: 같은 뼈대를 쓰는 뒤집힌 짝을 바닥 아래에 그림. 카메라에서 RD 미터 안의 사람만(멀면 거의 안 보이고 휴대폰에 무거움) ----
+const RD=(x=>x?+x[1]:8)(/[?&]refl=([\d.]+)/.exec(location.search)),pairs=[],done=new WeakSet(),OU=T.Object3D.prototype.updateMatrixWorld;
+function scan(){if(!floor||!(RD>0))return;scene.traverse(n=>{if(!n.isSkinnedMesh||done.has(n))return;done.add(n);for(let q=n.parent;q;q=q.parent)if(q===mir)return;
+  const c=new T.SkinnedMesh(n.geometry,n.material);c.skeleton=n.skeleton;c.bindMatrix=n.bindMatrix;c.updateMatrixWorld=function(f){OU.call(this,f);this.bindMatrixInverse.identity()};/* 뼈가 낸 실제 자리를 그대로 받아 위아래만 뒤집음 */
+  if(n.morphTargetInfluences){c.morphTargetInfluences=n.morphTargetInfluences;c.morphTargetDictionary=n.morphTargetDictionary}
+  c.frustumCulled=false;c.renderOrder=-2;c.visible=false;done.add(c);mir.add(c);pairs.push([n,c])})}
+function reflStep(){const cx=cam.position.x,cz=cam.position.z;for(const[n,c]of pairs){let v=n.visible;if(v){const e=n.skeleton.bones[0].matrixWorld.elements,dx=e[12]-cx,dz=e[14]-cz;v=dx*dx+dz*dz<RD*RD&&e[12]>X0&&e[12]<X1}
+  if(v)for(let q=n.parent;q;q=q.parent)if(!q.visible){v=false;break}c.visible=v}}
+FX.pairs=pairs;
+// ---- ① 인물 치마·머리 흔들림 갱신(준비는 casino/kay.js) ----
+const _hp=new T.Vector3(),_hq=new T.Quaternion(),_hs=new T.Vector3();
+function hairStep(K,dt){const hb=K.B.head;if(!hb)return;hb.getWorldPosition(_hp);const sc=K.root.getWorldScale(_hs).x*(K.g2?K.g2.scale.x:1)||1;let s=K.hs;
+ if(!s||!(dt>0)||dt>.2||s.q.distanceTo(_hp)>2){K.hs=s={q:_hp.clone(),v:new T.Vector3()};K.hairU.value.set(0,0,0);return}
+ const n=Math.max(1,Math.round(dt*120)),h=dt/n,w=11,z=.35;for(let i=0;i<n;i++){s.v.x+=(w*w*(_hp.x-s.q.x)-2*z*w*s.v.x)*h;s.v.y+=(w*w*(_hp.y-s.q.y)-2*z*w*s.v.y)*h;s.v.z+=(w*w*(_hp.z-s.q.z)-2*z*w*s.v.z)*h;s.q.addScaledVector(s.v,h)}
+ const cl=x=>.6*Math.tanh(x/.6);_hs.copy(s.q).sub(_hp).divideScalar(sc).applyQuaternion(K.g2.getWorldQuaternion(_hq).invert());K.hairU.value.set(cl(_hs.x),0,cl(_hs.z))}
+function swayStep(dt){const L=window.__SWK;if(!L)return;for(const K of L){if(!K.root.parent)continue;let v=true;for(let q=K.root;q;q=q.parent)if(!q.visible){v=false;break}if(!v){K.sw=K.hs=null;continue}
+  if(K.sway&&window.Dance)Dance.sway(K,dt);if(K.hairU)hairStep(K,dt)}}
 // ---- 움직임: 비·커튼(커튼은 두 번에 한 번), 기둥이 숨으면 장식도 숨김 ----
-let k=0;(function tick(now){requestAnimationFrame(tick);if(document.hidden||(typeof paused!=='undefined'&&paused))return;const t=now/1000;rainT.offset.y=t*1.7;rainT.offset.x=-t*.12;if(!(k++&1))clothStep(t);
+let k=0,lastT=0;(function tick(now){requestAnimationFrame(tick);if(document.hidden||(typeof paused!=='undefined'&&paused))return;const t=now/1000,dt=Math.min(.1,t-lastT);lastT=t;if(!(k%90))scan();reflStep();swayStep(dt);rainT.offset.y=t*1.7;rainT.offset.x=-t*.12;if(!(k++&1))clothStep(t);
  PILLARS.forEach((p,i)=>{const L=tagged['p'+i];if(L&&L[0].visible!==p.visible)L.forEach(m=>m.visible=p.visible)})})(0);
 })();
