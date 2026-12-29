@@ -4,7 +4,7 @@
    인물을 한 번 더 그리므로, 춤 화면이 느리면(평균 30ms 넘게 1.5초) 반사만 저절로 끔.
    시험: ?fx=0 전부 끔, ?fx=1 느려도 반사를 끄지 않음, ?refl=0 반사만 끔 */
 window.StageFX=(()=>{const T=THREE,Q=new URLSearchParams(location.search),OFF=Q.get('fx')==='0',FORCE=Q.get('fx')==='1';
-let g=null,beams=[],fogs=[],top=null,box=null,glow=[],G=0,refl=Q.get('refl')!=='0',slow=0,n=0;
+let g=null,sign=null,sy=0,fk='',beams=[],fogs=[],top=null,box=null,glow=[],G=0,refl=Q.get('refl')!=='0',slow=0,n=0;
 const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t};
 const mat=(map,o,add,color)=>new T.MeshBasicMaterial({map,color:color||0xffffff,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide,blending:add?T.AdditiveBlending:T.NormalBlending,toneMapped:false});
 const put=(w,h,m,x,y,z,ord)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.renderOrder=ord;g.add(o);return o};
@@ -13,7 +13,7 @@ function signTex(){return tex(1024,256,(c,w,h)=>{c.font='150px Bungee,"Arial Bla
   c.shadowBlur=6;c.shadowColor='#fff';c.fillStyle='#fff';c.fillText('HIP',w*.19,h/2,w*.3);c.fillText('CLUB',w*.79,h/2,w*.36)})}
 function init(S,G0,stg,sw){if(OFF)return;G=G0;box=stg;g=new T.Group();g.visible=false;S.add(g);
   /* ① 네온 간판·조명봉 */
-  const st=signTex();const sign=put(12.6,1.95,mat(st,1),0,G0+16.9,-9.4,-30)/* 낱말을 양옆으로 벌림: 가운데는 인물 머리와 위쪽 글자 자리 */;glow.push(sign.material);
+  const st=signTex();sign=put(12.6,1.95,mat(st,1),0,G0+16.9,-9.4,-30)/* 낱말을 양옆으로 벌림: 가운데는 인물 머리와 위쪽 글자 자리 */;glow.push(sign.material);
   /* 글꼴이 늦게 오면 간판을 다시 그림 */
   if(document.fonts&&document.fonts.load)document.fonts.load('150px Bungee').then(()=>{const t=signTex();sign.material.map=t;fl.material.map=t}).catch(()=>{});
   const tube=tex(64,256,(c,w,h)=>{const r=c.createLinearGradient(0,0,w,0);r.addColorStop(0,'#fff0');r.addColorStop(.38,'#ffffff30');r.addColorStop(.46,'#fff');r.addColorStop(.54,'#fff');r.addColorStop(.62,'#ffffff30');r.addColorStop(1,'#fff0');c.fillStyle=r;c.fillRect(0,0,w,h);
@@ -27,7 +27,11 @@ function init(S,G0,stg,sw){if(OFF)return;G=G0;box=stg;g=new T.Group();g.visible=
   /* ④ 바닥: 간판 빛이 뒤집혀 비친 자국 */
   const fl=put(10,5,mat(st,.3),0,G0+.03,3.6,-5);fl.rotation.x=-Math.PI/2;fl.scale.y=-1;glow.push(fl.material);fl.material.userData.k=.3;
   const m0=stg.material;top=m0.clone();top.color.set(0x12061f);top.transparent=true;top.opacity=.7;box.userData.m0=m0;box.userData.m1=[m0,m0,top,m0,m0,m0]}
-function fit(cam){/* 조명봉은 화면 폭 안쪽에 들어오게 */const d=cam.position.z+9.2,hw=d*Math.tan(cam.fov*Math.PI/360)*cam.aspect;for(const o of g.children)if(o.userData.side)o.position.x=o.userData.side*Math.min(13,hw*.88)}
+function fit(cam){/* 조명봉은 화면 폭 안쪽에 들어오게 */const d=cam.position.z+9.2,hw=d*Math.tan(cam.fov*Math.PI/360)*cam.aspect;for(const o of g.children)if(o.userData.side)o.position.x=o.userData.side*Math.min(13,hw*.88);
+  /* 간판은 위쪽 곡 제목(#song) 아래로: 글자 윗선이 제목 밑선보다 8px 넘게 아래에 오게 내림. 화면 크기나 제목 밑선이 바뀔 때만 다시 셈 */
+  const e=document.getElementById('song'),b=e?e.getBoundingClientRect().bottom:0,k=innerWidth+'x'+innerHeight+':'+Math.round(b);if(k===fk)return;fk=k;
+  sy=G+16.9;if(b>0){const v=new T.Vector3(),top=y=>{v.set(0,y+.62,-9.4).project(cam);return(1-v.y)/2*innerHeight};cam.updateMatrixWorld();while(top(sy)<b+8&&sy>G+9)sy-=.1}
+  sign.position.y=sy}
 function render(R,S,cam,t,beat,on,hide,dt){if(!g||!on){if(g&&g.visible){g.visible=false;box.material=box.userData.m0}R.render(S,cam);return}
   if(!g.visible){g.visible=true;slow=n=0}
   fit(cam);const p=.5+.5*Math.cos(beat*Math.PI*2);glow.forEach(m=>m.opacity=(m.userData.k||1)*(.82+.18*p));
