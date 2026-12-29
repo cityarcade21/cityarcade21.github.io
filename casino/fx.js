@@ -4,8 +4,8 @@
 (()=>{if(/[?&]fx=0/.test(location.search))return;
 const T=THREE,lin=c=>new T.Color(c).convertSRGBToLinear();
 const ZB=Z0+.11,FX=window.__FX={};
-// 조명 세기(시험용): ?lt=빛줄기·안개 배율, ?gl=샹들리에·네온 번짐 배율(없으면 lt와 같음)
-const qn=(k,d)=>{const m=new RegExp('[?&]'+k+'=([\\d.]+)').exec(location.search);return m?+m[1]:d},LT=qn('lt',1),GL=qn('gl',LT);
+// 조명 세기(2026-12-30 사용자 선택 시안 B = 50%): ?lt=빛줄기·안개 배율, ?gl=샹들리에·네온 번짐 배율(없으면 lt와 같음)
+const qn=(k,d)=>{const m=new RegExp('[?&]'+k+'=([\\d.]+)').exec(location.search);return m?+m[1]:d},LT=qn('lt',.5),GL=qn('gl',LT);
 // 같은 재질끼리 한 덩어리로 합쳐 그리기 횟수를 줄인다
 const bins=new Map();
 function collect(root,o){o=o||{};root.updateMatrixWorld(true);root.traverse(n=>{if(!n.isMesh)return;const key=n.material.uuid+'|'+(o.mir?1:0)+'|'+(o.tag||'');
