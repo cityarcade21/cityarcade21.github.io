@@ -4,6 +4,8 @@
 (()=>{if(/[?&]fx=0/.test(location.search))return;
 const T=THREE,lin=c=>new T.Color(c).convertSRGBToLinear();
 const ZB=Z0+.11,FX=window.__FX={};
+// 조명 세기(시험용): ?lt=빛줄기·안개 배율, ?gl=샹들리에·네온 번짐 배율(없으면 lt와 같음)
+const qn=(k,d)=>{const m=new RegExp('[?&]'+k+'=([\\d.]+)').exec(location.search);return m?+m[1]:d},LT=qn('lt',1),GL=qn('gl',LT);
 // 같은 재질끼리 한 덩어리로 합쳐 그리기 횟수를 줄인다
 const bins=new Map();
 function collect(root,o){o=o||{};root.updateMatrixWorld(true);root.traverse(n=>{if(!n.isMesh)return;const key=n.material.uuid+'|'+(o.mir?1:0)+'|'+(o.tag||'');
@@ -76,17 +78,17 @@ clothStep(0);
 const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
 const glowM=new T.MeshBasicMaterial({map:dot,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide});
 {const g=new T.Group();const glow=(col,w,h,x,y,z,o,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),glowM);m.position.set(x,y,z);m.rotation.y=ry||0;m.userData.col=new T.Color(col).multiplyScalar(o).convertSRGBToLinear()/* 밝기는 sRGB 값에 곱한다(출력 변환 뒤 섞이므로) */;g.add(m)};
- glow(0xff3d8b,17,5.2,0,4.3,Z0+.5,.45);glow(0x29d6ff,11,1.6,0,3.2,Z0+.52,.5);
- for(const z of[-5,-11]){glow(0xffd9a0,3.2,3.2,0,H-1.9,z+.05,.3);glow(0xffd9a0,3.2,3.2,0,H-1.9,z,.3,Math.PI/2)}
+ glow(0xff3d8b,17,5.2,0,4.3,Z0+.5,.45*GL);glow(0x29d6ff,11,1.6,0,3.2,Z0+.52,.5*GL);
+ for(const z of[-5,-11]){glow(0xffd9a0,3.2,3.2,0,H-1.9,z+.05,.3*GL);glow(0xffd9a0,3.2,3.2,0,H-1.9,z,.3*GL,Math.PI/2)}
  slots.forEach((s,i)=>glow(slotCols[i%4],2.6,2.2,s.x-s.side*.48,1.35,s.z,.5,-s.side*Math.PI/2));collect(g)}
 // ---- ⑥ 빛줄기·옅은 안개 ----
 {const c=document.createElement('canvas');c.width=4;c.height=128;const x=c.getContext('2d'),r=x.createLinearGradient(0,0,0,128);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.5,'rgba(255,255,255,.3)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,4,128);
  const coneM=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false});
- const g=new T.Group();const cone=(x,z,col,rt,rb,o)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,H-.2,20,1,true),coneM);m.position.set(x,H/2-.05,z);m.userData.col=new T.Color(col).multiplyScalar(o).convertSRGBToLinear()/* 밝기는 sRGB 값에 곱한다(출력 변환 뒤 섞이므로) */;g.add(m)};
+ const g=new T.Group();const cone=(x,z,col,rt,rb,o)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,H-.2,20,1,true),coneM);m.position.set(x,H/2-.05,z);m.userData.col=new T.Color(col).multiplyScalar(o*LT).convertSRGBToLinear()/* 밝기는 sRGB 값에 곱한다(출력 변환 뒤 섞이므로) */;g.add(m)};
  for(let z=4;z>Z0;z-=6){cone(0,z,0xffe1a0,1.0,2.6,.1);cone(0,z,0xffe1a0,.5,1.5,.08)}
  PILLARS.forEach((p,i)=>cone(p.position.x*.62,p.position.z-2.5,i%2?0xff7ac0:0x7ac8ff,.25,1.6,.13));collect(g)}
 {const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d'),r=x.createLinearGradient(0,0,0,64);r.addColorStop(0,'rgba(255,255,255,0)');r.addColorStop(.7,'rgba(255,255,255,.5)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,256,64);
- const hazeM=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),color:lin(0xff9ad0),transparent:true,opacity:.13,blending:T.AdditiveBlending,depthWrite:false,fog:false});
+ const hazeM=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),color:lin(0xff9ad0),transparent:true,opacity:.13*LT,blending:T.AdditiveBlending,depthWrite:false,fog:false});
  const g=new T.Group();for(const z of[-17.5,-13,-8.5])g.add(new T.Mesh(new T.PlaneGeometry(22,2.6),hazeM).translateY(1.2).translateZ(z));collect(g)}
 // ---- ⑧ 바닥 반사: 빛나는 것만 뒤집어 바닥 아래에 두고, 바닥을 조금 비치게 ----
 const floor=scene.children.find(n=>n.isMesh&&n.geometry.type==='PlaneGeometry'&&n.material.map&&n.material.map.repeat.x===20);
