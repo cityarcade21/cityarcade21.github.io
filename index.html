@@ -1176,6 +1176,7 @@ function sunTiles(scene,L){if(!SUNSH||GND.ok||!L.length)return;const T=new Map()
 function sunStep(k,h){if(!SUNSH||GND.ok)return;const S=sunAt(h),a=S.az*Math.PI/180,p=LL(GEO.lon,GEO.lat),q=LL(GEO.lon+Math.sin(a)*.001/Math.cos(GEO.lat*Math.PI/180),GEO.lat+Math.cos(a)*.001),dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1,e=Math.max(4,S.el)*Math.PI/180;   // (dx,dz): 해가 있는 쪽
   const o=SUNSH[1]*Math.max(0,Math.min(1,(S.el-1)/7))*Math.min(1,k.day*1.2)*(ENV.wx==='clear'?1:ENV.wx==='cloudy'?.3:0);SUN_M.visible=o>.01;SUN_M.opacity=o;SUN_U.uSun.value.set(-dx/l,-dz/l,1/Math.tan(e),SUNSH[0]);
   if(o>.01)sun.position.set(dx/l*Math.cos(e)*200,Math.max(.35,Math.sin(e))*200,dz/l*Math.cos(e)*200)}   // 벽의 밝은 쪽도 같은 해에 맞춘다
+const NEON_L=[];   // 젖은 길에 비칠 간판 [x,높이,z,너비,색,밝기]
 const AO_E=[];   // 건물 벽 밑변 [a,c,nx,nz]: 땅에 닿는 곳 그늘
 function aoStrips(scene,TC){if(!GFX||!AO_E.length)return;const T=new Map();for(const [a,c,nx,nz] of AO_E){const k=farTile((a[0]+c[0])/2,(a[1]+c[1])/2,300);let t=T.get(k);if(!t)T.set(k,t={p:[],u:[]});const D=2.6,y=.066,A=[a[0],y,a[1]],B=[c[0],y,c[1]],E=[c[0]+nx*D,y,c[1]+nz*D],F=[a[0]+nx*D,y,a[1]+nz*D];
     t.p.push(...A,...B,...E,...A,...E,...F);t.u.push(0,1,1,1,1,0,0,1,1,0,0,0)}
@@ -1906,12 +1907,12 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
         if(STY.shopReach?facesRoadUpTo(mx,mz,nx,nz,STY.shopReach):facesRoad(mx,mz,nx,nz,7)){
           const fw=L*.96,ns=Math.max(1,Math.round(fw/8.5)),sw=fw/ns,k0=Math.floor(R()*SHOP_N);SPILL.push([mx,mz,nx,nz,fw]);   // 밤에 상점 불빛이 보도에 번지는 자리
           for(let q=0;q<ns;q++){const k=R()<.25?k0:Math.floor(R()*SHOP_N),off=-fw/2+sw*(q+.5);placeOnFace(new THREE.Mesh(shopGeo(sw,k),shopAtlas),mx+nz*off,mz-nx*off,nx,nz,.07,1.85)}
-          if(FLOOR_SIGN&&h>=9&&h<=(STY.floorSignMaxH||1e9)&&!glassMats.includes(mat)&&fw>=6&&R()<(STY.floorSignChance||.75))FLOOR_SIGN.put(mx,mz,nx,nz,fw,h);   // style.floorSignMaxH: 이보다 높은 건물·유리 건물엔 안 붙임
+          if(FLOOR_SIGN&&h>=9&&h<=(STY.floorSignMaxH||1e9)&&!glassMats.includes(mat)&&fw>=6&&R()<(STY.floorSignChance||.75)){FLOOR_SIGN.put(mx,mz,nx,nz,fw,h);NEON_L.push([mx+nx*.4,6.5,mz+nz*.4,Math.min(5,fw*.5),NEON[Math.abs(Math.round(mx*3+mz*5))%NEON.length],.8])}   // style.floorSignMaxH: 이보다 높은 건물·유리 건물엔 안 붙임
           const aw=placeOnFace(new THREE.Mesh(palGeo(new THREE.BoxGeometry(fw*.94,.1,1.15),Math.floor(R()*6)),palMat),mx,mz,nx,nz,.55,3.85);aw.rotation.order='YXZ';aw.rotation.x=.3;
-          if(nearTS(mx,mz)){if(CX.tsqFace&&CX.tsqFace(b,mx,mz,nx,nz,fw,h,XAPI));else{   // 타임스스퀘어: 벽을 덮는 전광판. CX.tsqFace가 true를 주면 도시 전용 전광판(맨해튼)
+          if(nearTS(mx,mz)){NEON_L.push([mx+nx*.4,14,mz+nz*.4,Math.min(9,fw*.6),NEON[Math.abs(Math.round(mx*3+mz*5))%NEON.length],1]);if(CX.tsqFace&&CX.tsqFace(b,mx,mz,nx,nz,fw,h,XAPI));else{   // 타임스스퀘어: 벽을 덮는 전광판. CX.tsqFace가 true를 주면 도시 전용 전광판(맨해튼)
             let y=5;const top=Math.min(h-1,72);while(y+5<top){const bh=rr(6,13),bw=Math.min(fw*rr(.7,1),34);placeOnFace(new THREE.Mesh(new THREE.PlaneGeometry(bw,Math.min(bh,top-y)),pick(adMats)),mx,mz,nx,nz,.15,y+Math.min(bh,top-y)/2);y+=bh+rr(.4,1.8)}}
           }else if(neonLeft>0&&h>8&&R()<.16){neonLeft--;
-            const s=new THREE.Mesh(signGeo,signMat(pick(SIGNS),pick(NEON)));placeOnFace(s,mx,mz,nx,nz,.1,rr(4.5,Math.min(9,h-2)))}
+            const sn=pick(SIGNS),nc=pick(NEON),s=new THREE.Mesh(signGeo,signMat(sn,nc)),sy=rr(4.5,Math.min(9,h-2));placeOnFace(s,mx,mz,nx,nz,.1,sy);NEON_L.push([mx+nx*.4,sy,mz+nz*.4,3.6,nc,1.1])}
         }}
     }
     // 지붕
@@ -2069,7 +2070,7 @@ for(const f of TC.V){const P=[];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let i=0;i<
   const mat=LAMPS.spill=shared(TC,'spill',()=>new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
   aoStrips(scene,TC);sunTiles(scene,SUN_P);SUN_P.length=0;
   {const L=[],WC=[0xffc27a,0xffd9a0,0xffb060,0xff8fb0,0x9fd0ff,0xffe6c0];SPILL.forEach(([mx,mz,nx,nz,fw],i)=>{const c=WC[(Math.abs(Math.round(mx*7+mz*13))+i)%WC.length],n=Math.max(1,Math.min(3,Math.round(fw/11)));
-    for(let j=0;j<n;j++){const a=((j+.5)/n-.5)*fw;L.push([mx+nz*a+nx*.4,2.7,mz-nx*a+nz*.4,Math.min(fw/n*.8,6),c,.72])}});streakTiles(scene,L)}   // 젖은 길에 비치는 상점 불빛
+    for(let j=0;j<n;j++){const a=((j+.5)/n-.5)*fw;L.push([mx+nz*a+nx*.4,2.7,mz-nx*a+nz*.4,Math.min(fw/n*.8,6),c,.72])}});streakTiles(scene,L.concat(NEON_L));NEON_L.length=0}   // 젖은 길에 비치는 상점·간판 불빛
   const T=new Map();
   for(const [mx,mz,nx,nz,fw] of SPILL){const tx=nz,tz=-nx,D=6.5,hw=fw/2+.8,k=Math.floor(mx/300)+':'+Math.floor(mz/300);let t=T.get(k);if(!t)T.set(k,t={p:[],u:[]});
     const P=(a,o)=>[mx+tx*a+nx*o,.07,mz+tz*a+nz*o],q=[P(-hw,.05),P(hw,.05),P(hw,D),P(-hw,.05),P(hw,D),P(-hw,D)],uv=[[0,1],[1,1],[1,0],[0,1],[1,0],[0,0]];
@@ -2123,7 +2124,8 @@ if(TC.K){CUR=SCN;yield 'props';CUR=TC.G;CURK=TC.K}
   const B=c=>new THREE.MeshBasicMaterial({color:c}),L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
   const pole=L(0x2c2635),dark=L(0x111016),lit={r:B(0xff3b30),g:B(0x38e07b),a:B(0xffb020)},dim={r:B(0x3a1512),g:B(0x123a22),a:B(0x3a2a10)};
   const hyd=L(0xc8281e,0x3a0a08),sub=L(0x1f6b45,0x06180f),globe=B(0xa8ffc0),hole=L(0x0c0a10);
-  const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;scene.add(o);return o};
+  const SIG=new Map();   // 켜진 신호등(빨강·초록 전구): 젖은 길에 비치게 모아 둔다(앞뒤 두 개는 하나로)
+  const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;scene.add(o);const c=m.isMeshBasicMaterial&&!m.map&&y>2&&y<8&&m.color;if(c&&(c.r>.6&&c.g<.45&&c.b<.5||c.g>.6&&c.r<.5))SIG.set(Math.round(x)+':'+Math.round(z),[x,y,z,1.7,c.getHex(),1.25]);return o};
   const sg=new THREE.PlaneGeometry(2.3,.58),bulb=new THREE.SphereGeometry(.13,8,6);
   let q=0;
   if(CX.props){for(const v of CX.props(TC,{add,signG,signAtlas,R,rr,edgeAt,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d})){if(TC.K){CUR=SCN;yield v;CUR=TC.G;CURK=TC.K}}}   // 도시 전용 거리 소품(파리)
@@ -2152,7 +2154,7 @@ if(TC.K){CUR=SCN;yield 'props';CUR=TC.G;CURK=TC.K}
         add(new THREE.BoxGeometry(1.82,1.05,.12),sub,ux,.52,uz+sz*1.7);add(new THREE.BoxGeometry(1.6,.02,3.2),hole,ux,.03,uz);
         for(const e of [-.85,.85]){add(new THREE.CylinderGeometry(.04,.04,1.5,6),sub,ux+e,1.45,uz-sz*1.7);add(new THREE.SphereGeometry(.2,10,8),globe,ux+e,2.3,uz-sz*1.7)}}}
   }
-  signDraw();
+  signDraw();streakTiles(scene,[...SIG.values()]);
   for(let k=0,KN=TC.K?0:26;k<KN;k++){   // 맨홀과 증기 (칸 도시는 없음)
     const e=pick(DEDGES);if(e.len<40)continue;const p=edgeAt(e,rr(15,e.len-15)),o=rr(-e.hw*.5,e.hw*.5),mx=p.x-p.dz*o,mz=p.z+p.dx*o;
     add(new THREE.CylinderGeometry(.55,.55,.02,14),hole,mx,.05,mz);
@@ -3818,6 +3820,17 @@ function collidePair(a,b,bKinematic){
   return vn<0?-vn:0;
 }
 
+/* 차·행인의 해 방향 그림자: 단순한 모양을 땅에 눕혀 그린다. 행인은 몸통·다리 행렬을 그대로 같이 써서 걸음도 따라간다 */
+let SDYN=null;
+function sunDyn(){if(!SUN_M||GND.ok)return;if(!SUN_M.visible){if(SDYN)for(const m of SDYN.all)m.visible=false;return}
+  if(!SDYN){const mat=SUN_M.clone();mat.stencilZPass=THREE.IncrementStencilOp;mat.onBeforeCompile=sh=>{sh.uniforms.uSun=SUN_U.uSun;sh.vertexShader='uniform vec4 uSun;\n'+sh.vertexShader.replace('#include <project_vertex>','vec4 sw=instanceMatrix*vec4(transformed,1.);sw.xz+=uSun.xy*min(max(sw.y,0.)*uSun.z,uSun.w);sw.y=.16;vec4 mvPosition=viewMatrix*sw;gl_Position=projectionMatrix*mvPosition;')};mat.customProgramCacheKey=()=>'sundyn';
+    const bx=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),mg=L=>{const p=[],i=[];for(const g of L){const o=p.length/3;p.push(...g.attributes.position.array);for(const k of g.index.array)i.push(o+k)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(i);return g};
+    const body=[bx(.44,.62,.24,0,.3,0),bx(.62,.5,.14,0,.32,0),new THREE.SphereGeometry(.17,8,6).translate(0,.86,0)],leg=bx(.15,.86,.17,0,-.43,0),all=[],mk=(g,n,im)=>{const m=new THREE.InstancedMesh(g,mat,n);if(im)m.instanceMatrix=im;else{m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.count=0}m.frustumCulled=false;m.renderOrder=-1;scene.add(m);all.push(m);return m};
+    const car=mk(mg([bx(1.86,.62,4.4,0,.65,0),bx(1.5,.46,2,0,1.17,-.25)]),96),me=mk(mg([...body,bx(.15,.86,.17,-.1,-.43,.06),bx(.15,.86,.17,.1,-.43,-.06)]),1);
+    const ped=PED_N?[mk(mg(body),PED_N,PED.torso.instanceMatrix),mk(leg,PED_N,PED.legL.instanceMatrix),mk(leg,PED_N,PED.legR.instanceMatrix)]:[];SDYN={mat,car,me,ped,all}}
+  const D=SDYN;for(const m of D.all)m.visible=true;D.mat.opacity=SUN_M.opacity;D.mat.visible=true;const pv=!!PED_N&&PED.torso.visible;for(let i=0;i<D.ped.length;i++){D.ped[i].visible=pv;D.ped[i].count=PED.torso.count}
+  let n=0;const cx=camera.position.x,cz=camera.position.z;for(const L of [[player],traffic,police,parked])for(const c of L){if(n>=96)break;const x=cx-c.x,z=cz-c.z;if(x*x+z*z>19600||c.mesh&&!c.mesh.visible)continue;const q=c.parts&&c.parts.proxy;_fxO.position.set(c.x,0,c.z);_fxO.rotation.set(0,c.h,0);_fxO.scale.set(1,q?Math.max(.8,Math.min(2.2,(q.children[1].position.y+.23)/1.4)):1,q?q.scale.z:1);_fxO.updateMatrix();D.car.setMatrixAt(n++,_fxO.matrix)}
+  D.car.count=n;D.car.instanceMatrix.needsUpdate=true;D.me.count=onFoot?1:0;if(onFoot){_fxO.position.set(walker.x,.86+(walker.y||0),walker.z);_fxO.rotation.set(0,walker.h,0);_fxO.scale.set(1,1,1);_fxO.updateMatrix();D.me.setMatrixAt(0,_fxO.matrix);D.me.instanceMatrix.needsUpdate=true}}
 /* 젖은 정도·빛줄기 세기와, 가까운 차의 앞등·뒷등 비침(내 차 포함)을 프레임마다 맞춘다 */
 const CARFX=FX_ON?(()=>{const N=72,S=24,a=new THREE.InstancedMesh(STREAK_G,STREAK_M,N),b=new THREE.InstancedMesh(CAR_SHAFT_G,SHAFT_M,S);_fxC.setRGB(0,0,0);for(let i=0;i<N;i++)a.setColorAt(i,_fxC);for(let i=0;i<S;i++)b.setColorAt(i,_fxC.setHex(0xdfe6ff).multiplyScalar(.8));
   for(const m of [a,b]){m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.count=0;scene.add(m)}a.renderOrder=4;b.renderOrder=6;let g=null;if(GFX){g=new THREE.InstancedMesh(HALO_G,HALO_M,N);for(let i=0;i<N;i++)g.setColorAt(i,_fxC);g.instanceMatrix.setUsage(THREE.DynamicDrawUsage);g.frustumCulled=false;g.count=0;g.renderOrder=7;scene.add(g)}return {a,b,g,N,S}})():null;
@@ -4168,7 +4181,7 @@ const PED_FACE=(()=>{const [c,g]=cnv(512,512);g.lineCap='round';
 const PB={};['ON','HS','HL','CAP','BAG','PACK','COAT','SL','CUP','SR','PHONE','LSLV','SHORTS','BOB','BUN','AFRO','BUZZ','BEANIE','FEDORA','GSQ','GAV','HPH','BEARD','MUST','STRAP','CROSS','TOTE','BRIEF','SHOP','CARRY','CATBOX','SHIRTV','TIE','BELT','HOOD','PUFF','SKIRT','STRIPE','SCARF','HEM','COLLAR','PRINT','DOME','CAMO','DRESS','SPK','VARS','HERO','CAPE','MASK','EMB','HBELT','HELM','LINES','FMASK','HBAND','WING','HORN','SHIELD','TAIL','PADS','GOG','ANT','STAFF','ROBO','JET'].forEach((k,i)=>PB[k]=i);   // 조각 번호(0은 늘 켬). 번호 p → iMask[p/22|0]의 비트 p%22
 const pbS=p=>'iMask.'+'xyz'[(p/22)|0]+','+(1<<(p%22))+'.';   // 셰이더에서 조각 p의 비트를 읽는 인자
 const pbM=(...a)=>{const m=[0,0,0];for(const p of a)m[(p/22)|0]|=1<<(p%22);return m};
-pedMat.onBeforeCompile=sh=>{sh.uniforms.uT=FXU.uT;sh.uniforms.uWind=FXU.uWind;sh.uniforms.uGlow=PED_GLOW;sh.uniforms.uFace={value:PED_FACE};sh.fragmentShader='uniform float uGlow;\nuniform sampler2D uFace;\nvarying vec3 vFUV;\nvarying vec4 vCam;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n\t{vec4 fc=texture2D(uFace,vFUV.xy)*clamp(vFUV.z,0.,1.);diffuseColor.rgb=diffuseColor.rgb*(1.-fc.a)+fc.rgb;\n\tif(vCam.w>.5){vec3 c1=floor(vCam.xyz*34.),c2=floor(vCam.xyz*13.+4.7);float h1=fract(sin(dot(c1,vec3(12.9898,78.233,37.719)))*43758.5453),h2=fract(sin(dot(c2,vec3(39.346,11.135,83.155)))*24634.6345);diffuseColor.rgb*=h2<.3?vec3(.5,.4,.3):h1<.3?vec3(.74,.7,.58):vec3(1.);}}')   // 위장 무늬(군인): 큰 얼룩 + 작은 얼룩, 조각 좌표로 그려 몸에 붙어 다닌다.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;');
+pedMat.onBeforeCompile=sh=>{sh.uniforms.uT=FXU.uT;sh.uniforms.uWind=FXU.uWind;sh.uniforms.uGlow=PED_GLOW;sh.uniforms.uFace={value:PED_FACE};sh.fragmentShader='uniform float uGlow;\nuniform sampler2D uFace;\nvarying vec3 vFUV;\nvarying vec4 vCam;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n\t{vec4 fc=texture2D(uFace,vFUV.xy)*clamp(vFUV.z,0.,1.);diffuseColor.rgb=diffuseColor.rgb*(1.-fc.a)+fc.rgb;\n\tif(vCam.w>.5){vec3 c1=floor(vCam.xyz*34.),c2=floor(vCam.xyz*13.+4.7);float h1=fract(sin(dot(c1,vec3(12.9898,78.233,37.719)))*43758.5453),h2=fract(sin(dot(c2,vec3(39.346,11.135,83.155)))*24634.6345);diffuseColor.rgb*=h2<.3?vec3(.5,.4,.3):h1<.3?vec3(.74,.7,.58):vec3(1.);}}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;');   // 위장 무늬(군인): 큰 얼룩 + 작은 얼룩, 조각 좌표로 그려 몸에 붙어 다닌다
   sh.vertexShader='uniform float uT,uWind;\nattribute float iMv;\nattribute vec3 aPS;\nattribute vec3 aUV;\nvarying vec3 vFUV;\nvarying vec4 vCam;\nattribute vec4 iCols;\nattribute vec4 iCol2;\nattribute vec3 iMask;\nvec3 pedUnp(float v){return vec3(floor(v/65536.),mod(floor(v/256.),256.),mod(v,256.))/255.;}\nfloat pedBit(float m,float b){return mod(floor(m/b),2.);}\n'+sh.vertexShader
     .replace('#include <color_vertex>',`#include <color_vertex>
 	{float ps=aPS.x;vec3 pc=instanceColor;
@@ -6269,7 +6282,7 @@ function frame(now){
   }
   if(running){try{updateHUD(dt);drawMini()}catch(err){console.error(err)}}
   if(STREAM){const fly=running&&!BIRD.on,c=fly?act:camera.position;TILES.t-=dt;if(TILES.t<=0){TILES.t=.25;fly?streamCity(c.x,c.z):streamCity(c.x,c.z,player.x,player.z)}pumpCity(fly?TKEY(c.x,c.z):null)}   // 버드뷰: 새 아래 지도를 불러온다(차 둘레도 남김)
-  wetStep(dt);camera.updateMatrixWorld();cullFar(camera);carLOD(traffic,camera.position);carLOD(police,camera.position);carLOD(parked,camera.position);
+  wetStep(dt);sunDyn();camera.updateMatrixWorld();cullFar(camera);carLOD(traffic,camera.position);carLOD(police,camera.position);carLOD(parked,camera.position);
   renderer.render(scene,camera);
 }
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
