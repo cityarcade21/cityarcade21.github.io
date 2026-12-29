@@ -544,19 +544,19 @@ const NOTCH_IN=1.05;const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;/
 // Each role picks evenly at random from its old person + the friends who have no role yet: dealer seats (bj·bac·hold: the table's old dealer), bartender (MIA),
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
 // CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=hold:navis,bar:jack,vip:deepdark
-// 고정(FIXED, 2026-12-26 사용자): 블랙잭 딜러 미도리·바카라 딜러 오크(유진은 같은 날 다시 손님으로만). 이 둘은 다른 역할·손님으로 안 나오고 ?cast=로도 안 바뀜
+// 고정(FIXED): 바카라 딜러 오크(2026-12-26 사용자)·VIP 블랙잭 딜러 네이비스·홀덤 딜러 베스(2026-12-29 사용자). 이 셋은 다른 역할·손님으로 안 나오고 ?cast=로도 안 바뀜
+// 블랙잭 딜러(BJ_DEAL): 미도리·미진·로라 중 무작위, 음료 바텐더(BAR_OK): 고정된 셋과 그날 블랙잭 딜러를 뺀 전원 중 무작위(2026-12-29 사용자). 로라는 손님 대사가 없어 손님으로는 안 나옴
 // (old people: hold:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene','mijin'],GUEST_ONLY=['mayparker','mijin','ember','bess','eugene'];/* 세리나(ember)·베스는 손님으로만(2026-12-26 사용자 "세리나 베스는 손님으로만"). */const FIXED={bj:'midori',bac:'oak'};/* mijin 미진(유진 동생): 손님으로만, (예전: 자기 대사·목소리 없이 보통 손님 것) 2026-12-25부터 자기 대사·목소리(2026-12-25 사용자 "카지노에 손님으로 투입") */// eugene 유진: 손님으로만(2026-12-26 사용자 "유진은 카지노 손님으로 변경", 그날 잠깐 VIP 블랙잭 딜러 고정이었음), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
-// midori 미도리: 블랙잭 딜러 고정(2026-12-26 사용자)
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene','mijin'],GUEST_ONLY=['mayparker','mijin','ember','eugene'];/* 고정·BJ_DEAL·BAR_OK 말고 다른 역할에는 안 뽑히는 사람 */const FIXED={bac:'oak',vbj:'navis',hold:'bess'},BJ_DEAL=['midori','mijin','laura'],BAR_OK=[...CAST_IDS,'laura'];/* mijin 미진(유진 동생): 손님으로만, (예전: 자기 대사·목소리 없이 보통 손님 것) 2026-12-25부터 자기 대사·목소리(2026-12-25 사용자 "카지노에 손님으로 투입") */// eugene 유진: 손님으로만(2026-12-26 사용자 "유진은 카지노 손님으로 변경", 그날 잠깐 VIP 블랙잭 딜러 고정이었음), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
 // oldking 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
 const NO_GUEST=['pixie'];// 픽시: 손님 자리에는 안 앉음(2026-12-20 사용자 "카지노손님에서 픽시제외"), 바텐더 자리는 그대로
-const VIP_OK=['deepdark','navis','oldking'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청, 오크는 2026-12-26 바카라 딜러 고정으로 빠짐)
-const DEAL_OK=['navis'],DEAL_SL=['hold'];// 홀덤 딜러: 네이비스(VIP로 뽑히지 않았을 때), 아니면 예전 딜러. 세리나·베스는 손님으로만(2026-12-26 사용자)
+const VIP_OK=['deepdark','oldking'];// VIP 자리에는 이 둘만(2026-12-15 사용자 요청, 오크는 바카라 딜러·네이비스는 VIP 블랙잭 딜러 고정으로 빠짐)
+const DEAL_OK=[],DEAL_SL=['hold'];// 홀덤 딜러는 FIXED에서 베스로 고정(2026-12-29). 고정을 풀면 예전 딜러, 후보를 넣으려면 DEAL_OK에
 const CAST={guest:[],bj:null,bac:null,hold:null,vbj:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={...FIXED},taken=new Set(Object.values(FIXED)),SL=['bj','bac','vbj','hold','bar','vip'];
  (Q.get('cast')||'').split(',').forEach(s=>{const[r,c]=s.split(':');if(!c)return;if(r==='guest'||r==='g'){if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}return}
-  if(!SL.includes(r)||r in fix)return;if(r==='vip'&&!VIP_OK.includes(c))return;if(DEAL_SL.includes(r)&&!DEAL_OK.includes(c))return;if(CAST_IDS.includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
+  if(!SL.includes(r)||r in fix)return;if(r==='vip'&&!VIP_OK.includes(c))return;if(DEAL_SL.includes(r)&&!DEAL_OK.includes(c)||r==='bj'&&!BJ_DEAL.includes(c))return;if((r==='bar'?BAR_OK:r==='bj'?BJ_DEAL:CAST_IDS).includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
  (Q.get('special')||'').split(',').forEach(c=>{if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}});
- if(!('bar' in fix)){fix.bar='laura';taken.add('laura')}   // 로라: 음료 바텐더 전담, 일단 맨몸(2026-12-20 사용자 "일단 맨몸으로 카지노 음료바텐더 전담으로 캐스팅", docs/CASTING.md). 목소리 casino/voice/laura(바텐더 대사만). ?cast=bar:mia면 예전 MIA
+ for(const[r,L]of[['bj',BJ_DEAL],['bar',BAR_OK]])if(!(r in fix)){const free=L.filter(c=>!taken.has(c));if(free.length){fix[r]=free[Math.random()*free.length|0];taken.add(fix[r])}}   // ?cast=bar:mia면 예전 MIA
  for(const r of SL)if(r in fix)CAST[r]=fix[r];
  if(!('vip' in fix)){const free=VIP_OK.filter(c=>!taken.has(c));if(free.length){CAST.vip=free[Math.random()*free.length|0];taken.add(CAST.vip)}fix.vip=CAST.vip}
  for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
@@ -638,7 +638,7 @@ const SPECIAL=[
   bj:{hit:["Hit. Fortune favors the old.","One more. I have seen worse odds.","Another, young dealer."],stand:["I stand. Like a king.","Enough. I have lived long by knowing when."],bust:["Bah. The gods laugh.","Too greedy. Even kings forget."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],bj:["Twenty-one. A thousand years of practice."],join:["May an old man sit?","Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting.","Enough for one night."]},
   bac:{bet:["Banker. It sounds like a royal treasurer.","Player. I was once a player.","The tie. Old kings like balance."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],join:["Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting."]},
   hold:{think:["Hmm. Like chess. Slow.","Let me remember an old trick.","Kay, your eyes tell a story."],raise:["Raise. A king does not whisper.","Higher."],call:["Call.","I will see it."],check:["Check."],fold:["Fold. Retreat is also strategy.","I let this one go."],allin:["All in. Like the last battle."],win:["The crown returns!","Ha! Old, not finished."],bust:["Gone. Like my kingdom."],join:["Deal me in. Gently. My hands are old."],leave:["Goodbye, Kay. My ravens are waiting."]}}},
- {name:'LAURA',ch:'laura',sex:'f',sv:'laura',body:0xe8d2b0,style:'bold',L:{lobby:[],bar:[],bj:{},bac:{},hold:{}}},   // 로라: 바텐더 전담이라 손님 대사 없음. 목소리 af_heart+af_nicole 0.9(2026-12-20, docs/WORLD.md)
+ {name:'LAURA',ch:'laura',sex:'f',sv:'laura',body:0xe8d2b0,style:'bold',L:{lobby:[],bar:[],bj:{},bac:{},hold:{}}},   // 로라: 바텐더·블랙잭 딜러로만 나와 손님 대사 없음. 목소리 af_heart+af_nicole 0.9(2026-12-20, docs/WORLD.md)
  {name:'EUGENE',ch:'eugene',sex:'f',sv:'eugene',body:0xf2e6d8,style:'careful',L:{
   lobby:["Kay! Hi. I'm Eugene. I'm not famous here, right?","First time in a casino. I'm only watching. Mostly.","My manager thinks I'm asleep.","Everything sparkles. Like a film set.","Don't tell anyone you saw me, okay?"],
   bar:["Something sweet, please. Not too strong.","Just juice. I have a shoot tomorrow.","Cheers, Kay. To quiet nights."],
@@ -682,7 +682,7 @@ function seatBar(i,g){barSeats[i]=g;g.seat='bar'+i;const f=g.fig;f.visible=true;
 // 로비를 걷던 손님이 눈앞에서 사라져 의자에 나타나지 않게, 화면에 안 보이는 손님을 부름(any면 보이는 손님이라도)
 const _rv=new THREE.Vector3();function onScreen(f){return[.2,1,1.7].some(y=>{_rv.set(f.position.x,y,f.position.z).project(cam);return _rv.z<1&&Math.abs(_rv.x)<1.15&&Math.abs(_rv.y)<1.1})}
 function pickRoam(ok,any){const a=ok?roam.filter(ok):roam,h=a.filter(g=>!onScreen(g.fig)),c=h.length||!any?h:a;return c[Math.random()*c.length|0]}
-// 블랙잭 손님은 이 6명만(2026-12-19 카지노대사수정 사용자가 정한 명단에서, 2026-12-26 딜러로 고정된 미도리·오크·유진이 빠짐)
+// 블랙잭 손님은 이 6명만(2026-12-19 카지노대사수정 사용자가 정한 명단에서, 2026-12-26 미도리·오크·유진이 빠짐)
 const BJ_GUEST=['blackred','ember','deepdark','bess','pixie','navis'],bjOK=g=>BJ_GUEST.includes(g.ch);
 function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null).filter(g=>!roam.includes(g))}
 // first seating: 0-2 guests

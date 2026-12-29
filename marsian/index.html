@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Marsian Log · City Arcade</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:#120e0c}
+body{font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;color:#2a1d16}
+#app{max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;background:#efe3d0;padding-bottom:calc(24px + env(safe-area-inset-bottom));transition:opacity .35s}
+#app.fade{opacity:0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.head{padding:calc(26px + env(safe-area-inset-top)) 20px 8px;display:flex;justify-content:space-between;align-items:flex-end}
+.big{font-size:44px;font-weight:700;letter-spacing:2px}
+.eta{font-size:13px;color:#7a5a48;text-align:right;line-height:1.4}.eta b{font-size:20px;color:#2a1d16}
+svg{display:block;width:100%;height:auto}
+.log{padding:14px 20px 4px;font-size:15.5px;line-height:1.75}
+.log p{margin-bottom:2px}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 20px;font-size:12px;color:#7a5a48}
+.res b{color:#2a1d16;font-size:20px;white-space:nowrap}.res b.dn{color:#b23a22}.pc{margin-top:4px;font-size:13px}.why{margin-top:3px;font-size:12px;line-height:1.35;color:#b23a22}.res em{font-style:normal;font-size:12px;margin-left:3px}
+.dn{color:#b23a22}.up{color:#1c7a45}
+.bar{height:6px;border-radius:3px;background:#0002;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:3px;transition:width .5s}
+h4{padding:6px 20px 8px;font-size:14px;color:#7a5a48;font-weight:400}
+.ch{display:block;width:calc(100% - 32px);margin:0 16px 9px;background:#fff;border:0;border-left:6px solid #e2622b;border-radius:14px;padding:11px 14px;text-align:left;font-family:inherit;color:inherit;box-shadow:0 2px 0 #0001;cursor:pointer}
+.ch:active{transform:scale(.985)}
+.ch b{font-size:16px;display:block;margin-bottom:3px}.ch span{font-size:13px;color:#6b5346}
+.go{display:block;width:calc(100% - 32px);margin:14px 16px 0;height:54px;border:0;border-radius:14px;background:#e2622b;color:#fff;font-size:17px;font-weight:700;font-family:inherit;cursor:pointer}
+.go.sub{background:#cbb8a2;color:#2a1d16}
+.title{padding:calc(60px + env(safe-area-inset-top)) 24px 10px}
+.title h1{font-size:34px;line-height:1.25}.title p{margin-top:12px;font-size:15.5px;line-height:1.75}
+.small{font-size:13px;color:#7a5a48;padding:14px 24px 0}
+.snd{display:block;margin:12px auto 0;padding:10px 16px;border:0;background:none;font:13px inherit;font-family:inherit;color:#7a5a48;text-decoration:underline;cursor:pointer}
+</style></head><body><div id="app"></div>
+<script>
+'use strict';
+const KEY='marsian_v1',EKEY='marsian_ends',app=document.getElementById('app');
+const fresh=()=>({sol:1,o2:80,water:55,food:55,pow:60,rescue:24,dust:2,dmg:0,plots:[],rec:0,storm:0,folded:false,ant:0,contact:false,leak:false,clog:false,caps:0,rest:false,
+ heat:false,suit:false,mold:0,flare:0,light:0,lock:0,letter:false,used:[],ev:{},
+ phase:'dawn',lines:[],opts:[],out:'',night:[],delta:null,did:{}});
+let S=fresh();
+const cl=()=>{for(const k of['o2','water','food','pow'])S[k]=Math.max(0,Math.min(100,Math.round(S[k])))};
+
+/* ---------- 할 수 있는 일: w()가 클수록 먼저 보인다, 0이면 안 보인다 ---------- */
+const pick=a=>a[Math.random()*a.length|0],far=()=>S.flare!==S.sol,air=n=>n+(S.suit?5:0);
+const C={
+ leak:{c:'#b23a22',w:()=>S.leak?10:0,t:'에어록 틈을 때운다',s:'산소가 새는 것을 멈춤',
+  go(){S.leak=false;return pick(['수지를 바르고 덧댐판을 붙였다. 압력계 바늘이 멈췄다.','비눗물을 발라 거품이 이는 곳을 찾았다. 바늘 끝만 한 틈이었다.'])}},
+ fold:{c:'#27467a',w:()=>S.storm===S.sol+1&&!S.folded?9.5:0,t:'폭풍 전에 태양판을 접는다',s:'내일 전력 생산 없음 · 폭풍 피해 없음',
+  go(){S.folded=true;return pick(['태양판을 접어 모래주머니로 눌러 두었다. 내일은 배터리로만 버틴다.','태양판을 접고 끈으로 세 번 묶었다. 장갑 때문에 매듭 하나에 한참 걸렸다.'])}},
+ fixrec:{c:'#e2622b',w:()=>S.rec===9?9:S.rec?8:0,t:()=>S.rec===9?'터진 물 재생기를 다시 잇는다':'물 재생기를 뜯어 고친다',
+  s:()=>S.rec===9?'전력 −10 · 물이 새는 것을 멈춤':'전력 −5 · 고장 위험이 사라짐',
+  go(){const b=S.rec===9;S.pow-=b?10:5;S.rec=0;return b?'반나절 걸려 배관을 새로 이었다. 더는 새지 않는다.':'볼트 하나가 풀려 있었다. 조이니 조용해졌다.'}},
+ filter:{c:'#3d8fd0',w:()=>S.clog?8.5:0,t:'산소 발생기 필터를 간다',s:'전력 −4 · 산소 +12',
+  go(){S.clog=false;S.pow-=4;S.o2+=12;return pick(['필터에서 붉은 모래가 한 줌 나왔다. 공기가 달라졌다.','필터를 털고 뒤집어 끼웠다. 새 필터는 없다. 이걸 계속 털어 써야 한다.'])}},
+ plant:{c:'#3f9a52',w:()=>S.plots.length<3&&S.water>12?3+(100-S.food)/10-S.plots.length:0,t:'감자밭을 넓힌다',s:'물 −5 · 5솔 뒤 식량 +22',
+  go(){S.water-=5;S.plots.push(5);return pick(['흙을 퍼 와 물을 붓고 씨감자를 묻었다. 손톱 밑이 붉다.','침대 하나를 치우고 그 자리에 흙을 깔았다. 이제 침실에서 흙냄새가 난다.','씨감자를 눈이 하나씩 남게 잘랐다. 하나는 너무 작게 잘라서 내가 먹었다.'])}},
+ water:{c:'#3d8fd0',w:()=>S.pow>10?(100-S.water)/9:0,t:'얼음 섞인 흙을 녹여 물을 만든다',s:'전력 −8 · 물 +24',
+  go(){S.pow-=8;S.water+=24;return pick(['흙 스무 통을 녹여 물 한 통을 얻었다. 맛은 쇠 맛이다.','가열통 옆에 앉아 물방울 떨어지는 것을 봤다. 이곳에서 제일 볼만한 구경거리다.','삽이 언 흙에 튕겨 나왔다. 어깨는 아프고 물통은 찼다.'])}},
+ oxy:{c:'#3d8fd0',w:()=>S.pow>6&&!S.clog?(100-S.o2)/9:0,t:'산소 발생기를 세게 돌린다',s:'전력 −5 · 산소 +16',
+  go(){S.pow-=5;S.o2+=16;return pick(['발생기가 하루 종일 윙윙거렸다. 머리가 맑아졌다.','발생기 소리에 맞춰 바닥을 닦았다. 저녁에는 하품이 멎었다.','계기판 숫자가 하나 오를 때마다 벽에 점을 찍었다. 벽이 지저분해졌다.'])}},
+ clean:{c:'#27467a',w:()=>S.dust>=3&&!S.folded?S.dust*1.1:0,t:'태양판 먼지를 닦는다',s:()=>'밤마다 들어오는 전력 +'+S.dust,
+  go(){S.dust=0;return pick(['솔 하나로 태양판을 다 쓸었다. 파란 면이 다시 보인다.','모래가 정전기로 들러붙어 두 번씩 쓸었다. 마지막 칸에 내 헬멧이 비쳤다.','빗자루가 닿지 않는 칸은 양말을 끼운 막대로 닦았다.'])}},
+ panel:{c:'#27467a',w:()=>S.dmg?5.5:0,t:'깨진 태양판을 고친다',s:'밤마다 들어오는 전력 +3',
+  go(){S.dmg-=3;return pick(['깨진 칸을 건너뛰게 전선을 다시 이었다. 완벽하진 않아도 돌아간다.','깨진 유리를 떼어 내고 전선을 이었다. 조각은 버리지 않고 모아 두었다.'])}},
+ ant:{c:'#7a5a48',w:()=>!S.contact&&S.sol>=4&&(S.ant||far())?6.5+S.ant*.6:0,
+  t:()=>['옛 착륙선까지 걸어가 부품을 떼 온다','안테나에 부품을 맞춰 단다','지구로 신호를 보낸다'][S.ant],
+  s:()=>['산소 −'+air(8)+' · 식량 −3 · 통신 부품을 얻음','전력 −6 · 안테나가 다시 섬','전력 −4 · 닿으면 구조가 빨라짐'][S.ant],
+  go(){if(S.ant===0){S.o2-=air(8);S.food-=3;S.ant=1;return'왕복 여섯 시간. 이십 년 된 착륙선에서 송신기를 떼어 등에 지고 왔다.'}
+   if(S.ant===1){S.pow-=6;S.ant=2;return'쓰러진 안테나를 세우고 송신기를 물렸다. 초록 불이 한 번 깜빡였다.'}
+   S.pow-=4;S.ant=3;S.contact=true;S.rescue=Math.max(S.sol+5,S.rescue-7);
+   return'"여기는 화성 기지. 한 명 생존." 사십 분 뒤 답이 왔다. "들린다. 버텨라. 구조선을 앞당긴다." 구조선은 SOL '+S.rescue+'에 온다.'}},
+ caps:{c:'#7a5a48',w:()=>S.caps<2&&far()&&S.sol>=6+S.caps*6?4.5:0,
+  t:()=>['북쪽 능선의 보급 캡슐을 찾아 나선다','모래에 묻힌 탐사차를 파낸다'][S.caps],
+  s:()=>['산소 −'+air(6)+' · 식량이 있을지도 모름','산소 −'+air(6)+' · 배터리가 살아 있을지도 모름'][S.caps],
+  go(){S.o2-=air(6);if(S.caps++===0){S.food+=16;return'캡슐은 반쯤 묻혀 있었다. 비상 식량 여덟 봉지. 식량 +16'}
+   S.pow+=22;return'탐사차 배터리가 살아 있었다. 썰매에 실어 끌고 와 기지에 이었다. 전력 +22'}},
+ heat:{c:'#b23a22',w:()=>S.heat?8.8:0,t:'얼어붙은 난방 배관을 녹인다',s:'전력 −3 · 밤마다 더 나가던 전력 4를 막음',
+  go(){S.heat=false;S.pow-=3;return pick(['배관을 담요로 감싸고 뜨거운 물주머니를 댔다. 한참 뒤 꾸르륵 소리가 났다.','언 마디를 손으로 더듬어 찾았다. 녹고 나니 벽에서 물 흐르는 소리가 난다.'])}},
+ mold:{c:'#3f9a52',w:()=>S.mold&&S.plots.length?8.2:0,t:'병든 감자 줄기를 골라낸다',s:'물 −2 · 밭 하나를 살림',
+  go(){S.mold=0;S.water-=2;return pick(['검게 무른 줄기를 뽑아 밖에 내놓았다. 문을 닫기도 전에 얼었다.','잎을 한 장씩 뒤집어 봤다. 무른 것은 버리고 남은 것에는 물을 갈아 주었다.'])}},
+ suit:{c:'#7a5a48',w:()=>S.suit?5.2:0,t:'찢어진 우주복 무릎을 깁는다',s:'멀리 나갈 때 산소 5가 더 드는 것을 막음',
+  go(){S.suit=false;return pick(['낙하산 천을 덧대고 접착제를 두 번 발랐다. 무릎 색만 주황이다.','바늘이 두꺼운 천에 두 번 부러졌다. 마지막 바늘로 끝냈다.'])}},
+ light:{c:'#7a5a48',w:()=>S.light===1&&far()?6:0,t:'능선의 불빛을 보러 간다',s:()=>'산소 −'+air(7)+' · 무엇인지 모름',
+  go(){S.o2-=air(7);S.light=2;if(Math.random()<.5){S.pow+=18;return'멈춘 탐사 로봇이었다. 쓰러진 채로도 태양판이 아침마다 빛을 튕겼다. 배터리를 빌려 왔다. 전력 +18'}
+   S.water+=22;return'불빛은 얼음이었다. 무너진 비탈에 하얀 층이 드러나 있었다. 썰매에 가득 실었다. 물 +22'}},
+ lock:{c:'#e2622b',w:()=>S.lock===1?4.8:0,t:'동료의 사물함을 연다',s:'무엇이 들었는지 모름',
+  go(){S.lock=2;S.food+=10;return'초콜릿과 말린 망고, 그리고 쪽지. "내 거 먹지 마." 미안하다고 뒷면에 적고 다 먹었다. 식량 +10'}},
+ letter:{c:'#7a5a48',w:()=>S.contact&&!S.letter?5:0,t:'지구에서 온 편지를 듣는다',s:'오늘 밤 식량 −2 덜 듦',
+  go(){S.letter=S.rest=true;return'동생 목소리였다. 이사했다는 말, 개가 살쪘다는 말. 언제 오느냐고는 끝까지 묻지 않았다. 세 번 돌려 들었다.'}},
+ rest:{c:'#cbb8a2',w:()=>1,t:'아무것도 하지 않고 쉰다',s:'오늘 밤 식량 −2 덜 듦',
+  go(){S.rest=true;return pick(['하루 종일 누워 천장의 나사를 셌다. 백스물여덟 개.','양말을 전부 꺼내 짝을 맞췄다. 한 짝이 남는다. 아무도 가져갔을 리 없는데.','동료가 두고 간 소설을 읽었다. 마지막 장이 찢겨 있어서 내가 지어냈다.','혼자 카드를 쳤다. 두 번 지고 한 번 이겼다.'])}}
+};
+/* 평범한 날의 일지. [조건, 글]은 조건이 맞는 날에만 나온다. 한 판에서 같은 글은 두 번 나오지 않는다 */
+const FL=['해가 뜨는 데 삼 분이 걸렸다. 지구보다 작고, 지구보다 차갑다.','창에 서리가 꼈다. 손톱으로 긁어 오늘 날짜를 썼다.',
+ '오늘도 바람 소리뿐이다. 내 목소리를 잊을까 봐 노래를 불렀다.','모래 위에 내 발자국만 있다. 어제 것 위에 오늘 것을 겹쳐 밟았다.',
+ '남은 커피 가루를 세어 봤다. 아껴도 열흘이다.','벽에 동료들 이름표가 그대로 붙어 있다. 떼지 않기로 했다.',
+ '하늘이 맑다. 저 점 하나가 지구라는데, 아무리 봐도 그냥 별이다.','아침 체조를 했다. 보는 사람이 없으니 대충 했다.',
+ '꿈에 비가 왔다. 깨고 나서 한참 천장을 봤다.','달력에 줄을 하나 더 그었다. 줄이 벽 한쪽을 다 채워 간다.',
+ '작은 달이 서쪽에서 떠서 동쪽으로 졌다. 여기 달은 거꾸로 간다.','화성의 하루는 지구보다 사십 분쯤 길다. 그 사십 분은 늘 창가에서 쓴다.',
+ '숟가락을 떨어뜨렸다. 천천히 떨어져서 바닥에 닿기 전에 잡았다.','모래가 문틈으로 또 들어왔다. 쓸어서 내보내면 내일 다시 온다.',
+ '거울을 보고 머리를 잘랐다. 왼쪽이 더 짧다. 오른쪽을 자르니 오른쪽이 더 짧다.','냉각기 소리가 사람 말소리로 들렸다. 대답할 뻔했다.',
+ '창밖 바위에 이름을 붙였다. 제일 큰 것이 부장님이다.','양치 물을 뱉지 않고 재생기에 부었다. 내일 다시 마실 물이다.',
+ '모래언덕 하나가 지난주보다 가까워졌다. 재어 보니 정말이다.','옷에서 화약 냄새가 난다. 이곳 흙은 다 이 냄새다.',
+ '자는 동안 누가 이불을 덮어 준 줄 알았다. 내가 말고 잔 것이다.','어릴 때 살던 집 전화번호를 외워 봤다. 아직 외우고 있다.',
+ '낮인데 별이 하나 보였다. 움직이기에 봤더니 궤도에 남은 빈 위성이다.','의자 네 개 가운데 하나만 닳는다. 오늘은 다른 의자에 앉았다.',
+ '비상등 하나가 나갔다. 갈지 않았다. 어차피 어디 있는지 다 안다.','말린 양파 냄새를 맡았다. 먹지는 않고 뚜껑을 닫았다.',
+ '벽시계가 지구 시간에 맞춰져 있다. 지금 그곳은 새벽이다.','장갑을 벗고 창에 손을 댔다. 금방 떼었다.',
+ [()=>S.plots.length>0,'감자 싹이 흙을 밀고 올라왔다. 여기서 초록색은 저것뿐이다.'],[()=>S.plots.length>1,'밭 사이로 걸으려면 옆걸음을 해야 한다. 침실이 좁아져서 기분이 좋다.'],
+ [()=>S.plots.length>0,'감자에게 오늘 날씨를 말해 주었다. 맑음, 영하 육십 도.'],[()=>S.plots.length===0&&S.sol>3,'빈 흙 상자를 들여다봤다. 아무것도 안 심었으니 아무것도 안 났다.'],
+ [()=>S.dust>4,'태양판이 바닥과 같은 색이 됐다. 어디까지가 판인지 모르겠다.'],[()=>S.pow<30,'불을 하나만 켜고 산다. 그림자가 벽보다 크다.'],
+ [()=>S.pow>75,'전력이 남아 음악을 틀었다. 끝까지 다 들었다.'],[()=>S.food<35,'저녁을 반으로 나눠 반은 내일 접시에 올려 두었다. 자꾸 쳐다보게 된다.'],
+ [()=>S.food>75,'오늘은 배불리 먹었다. 접시를 핥지 않은 것은 오랜만이다.'],[()=>S.water<30,'마른 수건으로 몸을 닦았다. 수건이 붉어졌다.'],
+ [()=>S.o2<35,'계단 두 칸을 오르고 쉬었다. 기지에 계단은 두 칸뿐이다.'],[()=>S.ant===1,'송신기가 식탁 위에 있다. 밥 먹는 내내 마주 보게 된다.'],
+ [()=>S.ant===2,'안테나가 서 있으니 기지가 덜 버려진 것처럼 보인다.'],[()=>S.contact,'지구에서 농담이 왔다. 이십 분 늦게 웃었다.'],
+ [()=>S.contact,'이제 혼잣말을 하면 무전기부터 돌아본다.'],[()=>S.contact,'지구에서 오늘 할 일을 길게 적어 보냈다. 하루에 하나씩만 하겠다고 답했다.'],
+ [()=>S.caps>0,'보급 캡슐 낙하산을 식탁보로 깔았다. 식당이 됐다.'],[()=>S.dmg>0,'깨진 태양판 조각을 창가에 매달았다. 아침이면 벽에 빛이 흔들린다.'],
+ [()=>S.lock===2,'쪽지 뒷면에 한 줄 더 적었다. "망고가 제일 맛있었다."'],[()=>S.light===2,'능선을 볼 때마다 내 발자국 줄이 보인다. 갔다 온 사람이 있다는 표시다.']];
+function line(){const has=[],any=[];FL.forEach((f,i)=>{if(S.used.includes(i))return;if(typeof f==='string')any.push(i);else if(f[0]())has.push(i)});
+ const p=has.length&&(Math.random()<.5||!any.length)?has:any;if(!p.length)return'';const i=pick(p);S.used.push(i);return typeof FL[i]==='string'?FL[i]:FL[i][1]}
+/* 해 질 녘 한 줄 */
+const DK=['해는 파랗게 진다. 처음 봤을 때는 사진을 찍었다.','창밖이 어두워지자 유리에 내 얼굴이 떴다.','바람이 잦아들었다. 이제 들리는 것은 발생기 소리뿐이다.',
+ '문을 두 번 잠갔다. 올 사람도 없는데.','손을 씻은 물이 붉다. 재생기에 부었다.','장화를 벗으니 모래가 한 줌 나왔다.','하늘에 움직이는 점이 하나 있다. 작은 달이다.',
+ '바깥 온도계가 빠르게 떨어진다. 안쪽 것만 보기로 했다.','오늘 한 일을 한 줄로 적었다. 줄이 삐뚤다.','저녁은 데우지 않고 먹었다.','누워서 내일 할 일을 골랐다. 고르다 잠들 것 같다.',
+ '지구가 능선 위에 떠 있다. 엄지로 가려진다.','벽이 식으며 딱딱 소리를 낸다. 이제는 놀라지 않는다.','불빛 아래로 먼지가 떠다닌다. 한참 봤다.'];
+/* 뜻밖의 일: 아침에 하나만 일어난다. if=조건, p=잦기, 돌려주는 글이 일지에 적힌다. once면 한 판에 한 번 */
+const EV={
+ heat:{p:3,if:()=>S.sol>6&&!S.heat,go(){S.heat=true;return'난방 배관이 얼었다. 예비 난방기가 밤마다 전력을 더 먹는다.'}},
+ mold:{p:3,if:()=>S.sol>5&&S.plots.length&&!S.mold,go(){S.mold=2;return'감자 줄기 하나가 검게 물렀다. 그냥 두면 이틀 뒤 밭 하나를 잃는다.'}},
+ suit:{p:2,once:1,if:()=>S.sol>4&&(S.ant===0||S.caps<2),go(){S.suit=true;return'우주복 무릎이 바위에 긁혀 찢어졌다. 멀리 나가면 산소가 더 샌다.'}},
+ flare:{p:2,if:()=>S.sol>4,go(){S.flare=S.sol;return'방사선 경보가 울렸다. 오늘은 기지에서 멀리 갈 수 없다.'}},
+ cold:{p:2,if:()=>S.sol>5,go(){S.pow-=5;return'밤이 유난히 추웠다. 난방기가 한 번도 꺼지지 않았다. 전력 −5'}},
+ quake:{p:1,if:()=>S.sol>5,go(){S.water-=4;return'땅이 울렸다. 선반의 물통 하나가 떨어져 깨졌다. 물 −4'}},
+ devil:{p:4,if:()=>S.dust>3&&!S.folded,go(){S.dust=0;return'회오리바람이 기지 위를 지나갔다. 나가 보니 태양판이 깨끗하다. 바람이 대신 닦았다.'}},
+ frost:{p:2,if:()=>S.sol>3,go(){S.water+=5;return'바깥 벽에 서리가 두껍게 앉았다. 긁어모아 녹였다. 물 +5'}},
+ light:{p:4,once:1,if:()=>S.sol>5&&S.light===0,go(){S.light=1;return'해 뜰 때 북쪽 능선에서 불빛이 한 번 번쩍였다. 잘못 본 것이 아니다.'}},
+ lock:{p:4,once:1,if:()=>S.sol>5&&S.lock===0,go(){S.lock=1;return'동료의 사물함 열쇠를 베개 밑에서 찾았다. 언제부터 있었는지 모르겠다.'}}
+};
+function happen(){const k=Object.keys(EV).filter(k=>!(EV[k].once&&S.ev[k])&&S.ev[k]!==S.sol-1&&EV[k].if());let n=Math.random()*k.reduce((a,x)=>a+EV[x].p,0);
+ for(const x of k)if((n-=EV[x].p)<0){S.ev[x]=S.sol;return EV[x].go()}return''}
+
+/* ---------- 아침 ---------- */
+function dawn(){
+ const a=S.night.slice(),warn=[];S.night=[];let calm=true;
+ if(S.sol===1)a.push('폭풍이 지나가고 눈을 떠 보니 기지에 나 혼자다. 통신은 끊겼다.','구조선은 '+(S.rescue-1)+'솔 뒤에 온다. 그때까지 숨 쉬고, 마시고, 먹어야 한다.');
+ const ready=S.plots.filter(d=>d<=0).length;
+ if(ready){S.plots=S.plots.filter(d=>d>0);S.food+=22*ready;a.push('감자를 캤다. 흙을 털어 한 알을 그 자리에서 구워 먹었다. 식량 +'+22*ready)}
+ if(S.rec===0&&(S.sol===3||(S.sol>6&&Math.random()<.12))){S.rec=1;calm=false;a.push('물 재생기가 밤새 덜컹거렸다. 오래 못 갈 것 같다.')}
+ if(!S.clog&&(S.sol===10||(S.sol>12&&Math.random()<.08))){S.clog=true;S.o2-=8;calm=false;a.push('산소 발생기 필터가 모래로 막혔다. 산소 −8')}
+ if(!S.leak&&(S.sol===14||(S.sol>16&&Math.random()<.08))){S.leak=true;calm=false;a.push('에어록 틈이 벌어졌다. 밤마다 산소가 샌다.')}
+ if(S.mold&&S.plots.length&&--S.mold===0){S.plots.pop();a.push('무른 밭 하나를 갈아엎었다. 줄기가 손에서 으스러졌다.')}
+ if(!S.plots.length)S.mold=0;
+ if(calm&&S.sol>3&&Math.random()<.4){const t=happen();if(t)a.push(t)}
+ if(S.storm<S.sol&&(S.sol===5||(S.sol>8&&Math.random()<.2)))S.storm=S.sol+2;
+ if(S.storm===S.sol+2)a.push('동쪽 하늘이 뿌옇다. 폭풍은 2솔 뒤에 온다.');
+ else if(S.storm===S.sol+1)a.push('폭풍이 내일 온다.');
+ else if(S.storm===S.sol)a.push(S.folded?'폭풍이 왔다. 접어 둔 태양판 위로 모래가 쏟아진다.':'폭풍이 왔다. 태양판이 그대로 맞고 있다.');
+ if(S.food<20)warn.push('식량이 사흘 치도 안 남았다.');if(S.water<15)warn.push('물통 바닥이 보인다.');
+ if(S.o2<22)warn.push('숨이 얕아진다. 산소가 모자라다.');if(S.pow<10)warn.push('배터리가 거의 비었다. 꺼지면 산소 발생기도 멈춘다.');
+ const left=S.rescue-S.sol;
+ if(left===7)a.push('이레 남았다. 이제 손가락으로 셀 수 있다.');if(left===1)a.push('내일이다. 짐이라고 할 것이 없어서 이름표만 챙겼다.');
+ if(a.length+warn.length<3&&S.sol>1){const t=line();if(t)a.unshift(t)}
+ cl();S.lines=a.concat(warn).slice(0,7);
+ S.opts=Object.keys(C).map(k=>[k,C[k].w()]).filter(x=>x[1]>0).sort((p,q)=>q[1]-p[1]).slice(0,3).map(x=>x[0]).sort(()=>Math.random()-.5);
+ S.phase='dawn';save();
+}
+function act(id){const b=snap();S.out=[C[id].go(),Math.random()<.6?pick(DK):''];S.did[id]=(S.did[id]||0)+1;cl();S.delta=diff(b);S.phase='dusk';save();sfx(id);show()}
+const snap=()=>({o2:S.o2,water:S.water,food:S.food,pow:S.pow});
+const diff=b=>({o2:S.o2-b.o2,water:S.water-b.water,food:S.food-b.food,pow:S.pow-b.pow});
+function night(){
+ const b=snap(),n=[],st=S.storm===S.sol;let gen=Math.max(0,12-S.dust-S.dmg);
+ if(st){if(S.folded){gen=0;n.push('폭풍이 지나갔다. 태양판을 다시 폈다. 멀쩡하다.')}
+  else{gen=2;S.dust+=4;if(S.dmg<6&&Math.random()<.6){S.dmg+=3;n.push('폭풍에 태양판 한 장이 깨졌다.')}else n.push('폭풍이 지나갔다. 태양판이 모래에 덮였다.')}S.folded=false}
+ S.pow+=gen-6-(S.heat?4:0);
+ let dO=3+(S.leak?6:0)-(S.contact?1:0);if(S.pow<=0){dO+=8;n.push('전력이 끊겨 산소 발생기가 밤새 멈췄다.')}
+ S.o2-=dO;S.water-=4+(S.rec===9?4:0);S.food-=S.rest?4:6;S.rest=false;
+ S.dust=Math.min(9,S.dust+1);S.plots=S.plots.map(d=>d-1);
+ if(S.rec>=1&&S.rec<=3&&++S.rec>3){S.rec=9;S.water-=15;n.push('밤사이 물 재생기가 터졌다. 바닥이 흥건하다. 물 −15')}
+ cl();S.sol++;S.delta=diff(b);S.night=n;
+ const dead=S.o2<=0?'o2':S.water<=0?'water':S.food<=0?'food':null;
+ if(dead||S.sol>=S.rescue){S.phase='end';S.end=dead||(S.contact?'home':'knock');
+  try{const e=JSON.parse(localStorage.getItem(EKEY)||'{}');e[S.end]=1;localStorage.setItem(EKEY,JSON.stringify(e))}catch(_){}
+  localStorage.removeItem(KEY);blip(dead?150:780,.7)}
+ else{dawn();blip(660,.25)}
+ fadeShow();
+}
+const END={o2:['숨','숨이 점점 짧아졌다. 마지막 일지는 문장 가운데에서 끊겼다.'],water:['목마름','마지막 한 모금을 아껴 두었지만, 더 아낄 것이 남지 않았다.'],
+ food:['굶주림','감자 한 알이 모자랐다. 침대에서 일어나지 못했다.'],
+ home:['집으로','무전기에서 내 이름이 먼저 들렸다. "기다리게 해서 미안하다." 하늘에서 불빛이 내려왔다.'],
+ knock:['두드리는 소리','아무도 내가 살아 있는 줄 몰랐다. 에어록을 두드리자 그들이 더 놀랐다.']};
+
+function last(win){const a=[];
+ if(win){if(S.plots.length)a.push('나오기 전에 감자밭에 물을 듬뿍 주었다.');if(S.lock===2)a.push('초콜릿 하나는 사물함에 채워 놓기로 했다. 지구에 가면.');if(S.letter)a.push('동생에게는 도착해서 말하기로 했다.');
+  if(S.light===2)a.push('이륙할 때 능선에서 한 번 더 빛이 번쩍였다.');a.push('내 의자를 식탁 밑으로 밀어 넣고 나왔다.')}
+ else{if(S.contact)a.push('무전기에서는 아직 누가 내 이름을 부르고 있다.');if(S.plots.length)a.push('감자 싹은 그 뒤로도 며칠 더 자랐다.');a.push('벽의 줄은 거기서 끝난다.')}
+ return a[0]}
+
+/* ---------- 그림 ---------- */
+function scene(m){
+ const P={day:['#d99a6b','#b9673e','#8f3d20'],storm:['#8f5c3a','#7d4526','#6a2f18'],dusk:['#7f86a3','#7a4a3e','#5f2c1c'],night:['#1b1626','#3a2420','#2a1712']}[m];
+ let s='<svg viewBox="0 0 390 170"><rect width="390" height="170" fill="'+P[0]+'"/>';
+ if(m==='night')for(let i=0;i<34;i++)s+='<circle cx="'+(i*53%390)+'" cy="'+(i*31%96)+'" r="'+(i%3?.8:1.3)+'" fill="#fff" opacity="'+(.4+(i%5)/9)+'"/>';
+ if(m==='day')s+='<circle cx="318" cy="40" r="12" fill="#fff3df"/>';if(m==='dusk')s+='<circle cx="52" cy="92" r="11" fill="#dfe9ff"/><circle cx="52" cy="92" r="26" fill="#dfe9ff" opacity=".18"/>';
+ s+='<path d="M0 120 L50 92 L110 112 L170 80 L240 108 L300 90 L390 112 V170H0Z" fill="'+P[1]+'"/><path d="M0 136 Q120 118 220 134 T390 128 V170H0Z" fill="'+P[2]+'"/>';
+ s+='<path d="M286 134V'+(S.ant>=2?96:112)+'" stroke="#ddd" stroke-width="2.5" transform="rotate('+(S.ant>=2?0:38)+' 286 134)"/><path d="M276 96 A11 11 0 0 0 296 96Z" fill="#eee" transform="rotate('+(S.ant>=2?-20:38)+' 286 134)"/><circle cx="286" cy="131" r="2.5" fill="'+(S.contact?'#7fe0b0':'#ff5a4d')+'"/>';
+ s+='<path d="M70 136 A44 40 0 0 1 158 136Z" fill="#fbf2e6" stroke="#fff" stroke-width="2"/><rect x="150" y="120" width="16" height="16" rx="2" fill="#39414c"/><rect x="98" y="110" width="32" height="13" rx="6" fill="'+(m==='night'||m==='dusk'?'#ffd27a':'#cfe3ee')+'"/>';
+ for(let i=0;i<S.plots.length;i++)s+='<path d="M'+(105+i*9)+' 122v-6m0 3l-3-3m3 3l3-3" stroke="#3f9a52" stroke-width="1.6" fill="none"/>';
+ if(S.folded)s+='<rect x="210" y="126" width="34" height="5" fill="#27467a"/><rect x="212" y="121" width="30" height="5" fill="#1f3a66"/><rect x="206" y="131" width="42" height="5" rx="2" fill="#b9673e"/>';
+ else{for(let i=0;i<2;i++)s+='<g transform="translate('+(206+i*36)+' 122)"><path d="M0 12 L26 0 L34 4 L8 16Z" fill="#27467a"/><path d="M0 12 L26 0 L34 4 L8 16Z" fill="#d99a6b" opacity="'+Math.min(.85,S.dust/10)+'"/>'+(i&&S.dmg?'<path d="M8 10l8 2l4-6l6 3" stroke="#fff" stroke-width="1" fill="none"/>':'')+'</g>'}
+ if(m==='storm')for(let i=0;i<7;i++)s+='<path d="M-20 '+(20+i*22)+' Q100 '+(i*22)+' 200 '+(26+i*22)+' T420 '+(14+i*22)+'" stroke="#c98a5a" stroke-width="'+(8+i%3*5)+'" fill="none" opacity=".28"/>';
+ return s+'</svg>'}
+
+/* ---------- 화면 ---------- */
+const head=()=>'<div class="head"><div class="big mono">SOL '+S.sol+'</div><div class="eta">구조선까지<br><b>'+Math.max(0,S.rescue-S.sol)+'솔</b></div></div>';
+/* 아무것도 더 하지 않으면 며칠 밤을 버티나. night()의 셈과 같아야 한다(수치를 바꾸면 둘 다). 구조선이 올 때까지 버티면 null */
+function lasts(){const L=S.rescue-S.sol,r={o2:null,water:null,food:null,pow:null};let{o2,water,food,pow,dust,folded,rest}=S,pl=S.plots.slice(0,S.plots.length-(S.mold?1:0));
+ for(let i=0;i<L;i++){let gen=Math.max(0,12-dust-S.dmg);if(S.storm===S.sol+i){gen=folded?0:2;if(!folded)dust+=4;folded=false}
+  pow=Math.max(0,Math.min(100,pow+gen-6-(S.heat?4:0)));o2-=3+(S.leak?6:0)-(S.contact?1:0)+(pow<=0?8:0);water-=4+(S.rec===9?4:0);food-=rest?4:6;rest=false;dust=Math.min(9,dust+1);
+  const v={o2,water,food,pow};for(const k in r)if(r[k]===null&&v[k]<=0)r[k]=i;
+  pl=pl.map(d=>d-1);food=Math.min(100,food+22*pl.filter(d=>d<=0).length);pl=pl.filter(d=>d>0)}
+ return r}
+/* 아직 안 고친 고장: 그것 때문에 줄어드는 칸 밑에 고칠 때까지 남는다 */
+const faults=()=>({o2:[S.leak&&'에어록 샘<br>밤마다 −6',S.clog&&'필터 막힘',S.suit&&'우주복 찢김<br>멀리 가면 −5'],water:[S.rec===9?'재생기 터짐<br>밤마다 −4':S.rec&&'재생기 덜컹임'],
+ food:[S.mold&&S.plots.length&&'감자 병듦'],pow:[S.heat&&'난방 배관 얾<br>밤마다 −4',S.dmg>0&&'태양판 깨짐<br>밤마다 −'+S.dmg]});
+function res(){const k=[['o2','산소','#6ec3ff'],['water','물','#ffb84d'],['food','식량','#ff5a4d'],['pow','전력','#7fd1a0']],d=S.delta||{},end=S.phase==='end',l=end?{}:lasts(),f=end?{}:faults();
+ return'<div class="res">'+k.map(([a,n,c])=>{const t=l[a],pc=S[a]+'%'+(d[a]?'<em class="'+(d[a]<0?'dn':'up')+'">'+(d[a]>0?'+':'−')+Math.abs(d[a])+'</em>':'');
+  return'<div>'+n+'<br><b class="'+(t!=null&&t<=5?'dn':'')+'">'+(end?pc:t===null?'충분':t?t+'솔':'오늘 밤')+'</b><div class="bar"><i style="width:'+S[a]+'%;background:'+c+'"></i></div>'+(end?'':'<div class="pc">'+pc+'</div>')+
+   (f[a]||[]).filter(Boolean).map(x=>'<div class="why">'+x+'</div>').join('')+'</div>'}).join('')+'</div>'}
+const tx=f=>typeof f==='function'?f():f;
+function show(){
+ let h='';
+ if(S.phase==='title'){let n=0;try{n=Object.keys(JSON.parse(localStorage.getItem(EKEY)||'{}')).length}catch(_){}
+  h='<div class="title"><div class="mono" style="color:#7a5a48;letter-spacing:2px">MARSIAN LOG</div><h1>화성 생존 일지</h1></div>'+scene('day')+
+   '<div class="title" style="padding-top:16px"><p>화성 기지에 혼자 남았다.<br>하루에 한 가지만 할 수 있다.<br>무엇을 하고 무엇을 미룰지 고르며, 구조선이 올 때까지 일지를 쓴다.</p></div>'+
+   '<button class="go" id="new">일지 첫 장을 편다</button>'+(localStorage.getItem(KEY)?'<button class="go sub" id="cont">쓰던 일지 이어 쓰기</button>':'')+'<div class="small">찾은 결말 '+n+' / 5</div>'}
+ else if(S.phase==='dawn'){h=head()+scene(S.storm===S.sol?'storm':'day')+'<div class="log">'+S.lines.map(l=>'<p>'+l+'</p>').join('')+'</div>'+res()+
+   '<h4>오늘은 한 가지만 할 수 있다</h4>'+S.opts.map(k=>'<button class="ch" data-k="'+k+'" style="border-color:'+C[k].c+'"><b>'+tx(C[k].t)+'</b><span>'+tx(C[k].s)+'</span></button>').join('')}
+ else if(S.phase==='dusk'){h=head()+scene(S.storm===S.sol?'storm':'dusk')+'<div class="log">'+[].concat(S.out).filter(Boolean).map(l=>'<p>'+l+'</p>').join('')+'</div>'+res()+'<h4>해가 진다</h4><button class="go" id="sleep">불을 끄고 잔다</button>'}
+ else{const e=END[S.end],win=S.end==='home'||S.end==='knock';
+  h='<div class="head"><div class="big mono">SOL '+S.sol+'</div><div class="eta">결말<br><b>'+e[0]+'</b></div></div>'+scene(win?'day':'night')+'<div class="log"><p>'+e[1]+'</p><p>'+last(win)+'</p>'+
+   '<p style="color:#7a5a48;font-size:14px;margin-top:8px">'+(win?'살아남았다.':(S.sol-1)+'솔을 버텼다. 구조선은 SOL '+S.rescue+'에 올 예정이었다.')+'</p></div>'+res()+'<button class="go" id="again">새 일지를 편다</button>'}
+ app.innerHTML=h+'<button class="snd" id="snd">'+(mute?'소리 켜기':'소리 끄기')+'</button>';scrollTo(0,0);amb();
+ app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>act(b.dataset.k));
+ const on=(id,f)=>{const b=document.getElementById(id);if(b)b.onclick=f};
+ on('new',()=>{snd();S=fresh();dawn();fadeShow()});on('cont',()=>{snd();try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)))}catch(_){S=fresh();dawn()}fadeShow()});
+ on('snd',()=>{mute=!mute;try{localStorage.setItem(MKEY,mute?'1':'')}catch(_){}snd();if(OUT)OUT.gain.value=mute?0:1;amb();document.getElementById('snd').textContent=mute?'소리 켜기':'소리 끄기'});
+ on('sleep',night);on('again',()=>{S=fresh();S.phase='title';fadeShow()});
+}
+function fadeShow(){app.classList.add('fade');setTimeout(()=>{show();app.classList.remove('fade')},350)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}
+/* ---------- 소리: 바람과 기지 소리는 계속 나고, 일마다 다른 소리가 난다 ---------- */
+const MKEY='marsian_mute';let AC,OUT,NZ,WG,WF,HG,mute=false;try{mute=localStorage.getItem(MKEY)==='1'}catch(_){}
+function snd(){if(AC)return AC;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(_){return null}
+ OUT=AC.createGain();OUT.gain.value=mute?0:1;OUT.connect(AC.destination);
+ const n=AC.sampleRate*4;NZ=AC.createBuffer(1,n,AC.sampleRate);const d=NZ.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+ for(let i=0;i<4000;i++)d[i]=d[i]*i/4000+d[n-4000+i]*(1-i/4000);
+ const w=AC.createBufferSource();w.buffer=NZ;w.loop=true;w.loopEnd=4-4000/AC.sampleRate;WF=AC.createBiquadFilter();WF.type='lowpass';WF.frequency.value=300;WG=AC.createGain();WG.gain.value=0;
+ const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.11;lg.gain.value=110;l.connect(lg);lg.connect(WF.frequency);l.start();w.connect(WF);WF.connect(WG);WG.connect(OUT);w.start();
+ HG=AC.createGain();HG.gain.value=0;HG.connect(OUT);for(const f of[58,116.6]){const o=AC.createOscillator();o.frequency.value=f;o.connect(HG);o.start()}
+ return AC}
+function amb(){if(!AC)return;const t=AC.currentTime,st=S.storm===S.sol&&(S.phase==='dawn'||S.phase==='dusk'),w=st?[.3,900]:{dawn:[.1,420],dusk:[.07,300]}[S.phase]||[.05,240];
+ WG.gain.setTargetAtTime(w[0],t,.8);WF.frequency.setTargetAtTime(w[1],t,.8);HG.gain.setTargetAtTime(S.phase==='title'||S.phase==='end'||S.pow<=0?0:.022,t,.8)}
+function tone(f,t,d,v,to,ty){const o=AC.createOscillator(),g=AC.createGain();t+=AC.currentTime;o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(OUT);o.start(t);o.stop(t+d+.02)}
+function hiss(f,t,d,v,to,q){const b=AC.createBufferSource(),b2=AC.createBiquadFilter(),g=AC.createGain();t+=AC.currentTime;b.buffer=NZ;b2.type='bandpass';b2.Q.value=q||1;b2.frequency.setValueAtTime(f,t);if(to)b2.frequency.exponentialRampToValueAtTime(to,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.25);g.gain.exponentialRampToValueAtTime(.0001,t+d);b.connect(b2);b2.connect(g);g.connect(OUT);b.start(t,Math.random()*3);b.stop(t+d+.02)}
+const bolt=()=>[0,.22,.5].forEach((t,i)=>{tone(1350+i*140,t,.16,.05);tone(2960+i*90,t,.09,.025)}),dig=()=>[0,.42,.84].forEach(t=>{hiss(700,t,.26,.3,1700);hiss(260,t+.27,.12,.3)}),
+ radio=()=>{hiss(1800,0,.9,.12,2400,3);[.25,.4,.7].forEach(t=>tone(980,t,.09,.04))},walk=()=>[0,.38,.76,1.14].forEach((t,i)=>hiss(i%2?340:420,t,.17,.32));
+const SFX={leak(){hiss(5200,0,.8,.18,2600);tone(180,.8,.12,.12)},fold(){[0,.3,.6].forEach(t=>{hiss(900,t,.1,.3);tone(140,t,.12,.12)})},fixrec:bolt,panel:bolt,heat(){bolt();[.8,.95,1.12].forEach(t=>tone(260,t,.12,.08,420))},
+ filter(){[0,.25,.5].forEach(t=>hiss(2400,t,.2,.18))},clean(){[0,.34,.68].forEach((t,i)=>hiss(i%2?3400:2200,t,.3,.16,i%2?2200:3400))},plant:dig,mold(){[0,.3,.6].forEach(t=>{hiss(4200,t,.05,.25);tone(900,t,.04,.04)})},
+ water(){[0,.33,.55,.95].forEach((t,i)=>tone(620+i*70,t,.12,.1,1300+i*90))},oxy(){tone(90,0,1.3,.14,210,'triangle');hiss(900,.2,1.1,.1,1800)},ant(){S.ant===1?walk():S.ant===2?bolt():radio()},caps(){walk();setTimeout(()=>AC&&dig(),1300)},light:walk,
+ suit(){[0,.24,.48,.72].forEach(t=>hiss(3000,t,.15,.09,5200))},lock(){tone(1900,0,.05,.06);tone(1300,.12,.07,.07);hiss(420,.3,.4,.2,300)},letter:radio,rest(){tone(330,0,.9,.05);tone(247,.35,1.1,.05)}};
+const sfx=id=>{if(snd())SFX[id]()},blip=(f,d)=>{if(snd())tone(f,0,d||.15,.07,0,'triangle')};
+document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+window.G={EV,FL,get S(){return S},set S(v){S=v},C,dawn,night,fresh,act};
+S.phase='title';show();
+</script></body></html>

@@ -84,5 +84,5 @@ async function answer(text,alts=[],{tone=0,last=''}={}){const ask=asking(text,to
  if(ask==='yes'&&best&&!pair(B.all,best.id,ask)){const t=bare(text);if(t!==text){const [r]=rank(B,await vec(t),t);if(r.sure>=OK&&r.score>best.score&&pair(B.all,r.id,ask))best=r}}
  if(!best||best.sure<OK&&!(best.use&&best.sure>LOW)){missed.push(text);return{...special('_again'),score:best?.score||0,near:best?.id,ask}}
  return{...pick(pair(B.all,best.id,ask)||B.lines[best.i]),score:best.score,ask:ask+(mark?'(물음표)':tone?(tone>0?'(끝 올림)':'(끝 내림)'):'')}}
-const L=root.Lines={ready:false,all:false,count:0,load,answer,special,missed,clip:async l=>(await pack(l.at[0])).slice(l.at[1],l.at[1]+l.at[2],'audio/mpeg')};
+const L=root.Lines={ready:false,all:false,count:0,load,answer,special,missed,clip:async l=>(await pack(l.at[0])).slice(l.at[1],l.at[1]+l.at[2],'audio/ogg')};
 })(typeof window!=='undefined'?window:globalThis);
