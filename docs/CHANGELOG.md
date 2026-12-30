@@ -2242,3 +2242,4 @@
 - 배포 0.736: 베스 촘촘한 몸(claude/princess-talk1 1186e06에서 몸만. 얼굴 피부 그림은 아직). 사용자 "베스 촘촘한 몸으로 변경하고 직접배포"
 - (번호 없음) Talk with Princess: 얼굴 피부 그림을 4배로 키워 다듬어 얼굴에만 입힘(princess/face_skin.jpg, tools/princess_face.py). 입 주변 얼룩·턱 가운데 경계 없앰. 배포 전(claude/princess-talk1)
 - 배포 0.737: Talk with Princess 얼굴 피부 그림 키우기(입 주변 얼룩 개선, princess/face_skin.jpg. claude/princess-talk1 f8d34e8). 사용자 "직접 배포"(프린세스토크2가 main에 바로 올림)
+- (번호 없음) Talk with Princess 아이콘을 어깨까지 나오게 다시 만듦(사용자 "파비콘을 목에서 짤라놨냐", 시안 A 어깨까지). princess/icon/ 4개, 주소 뒤 ?v=2
