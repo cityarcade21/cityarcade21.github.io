@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>Talk with Bess</title>
+<meta name="theme-color" content="#14214f">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--wall:#14214f;--deep:#0b1230;--cream:#ffeee6;--red:#e5484d;--line:#ffeee640}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--cream);font:16px/1.5 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#3d5fb0,var(--wall) 68%)}
+#cv{cursor:pointer;position:absolute;inset:0;width:100%;height:100%;display:block}
+#load{position:absolute;inset:0;margin:auto;height:2em;text-align:center;color:var(--cream)}
+header{position:absolute;z-index:2;inset:0 0 auto;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));color:var(--cream)}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}   /* 화면에는 베스만(2026-12-27 사용자). 제목은 읽어 주는 기능용 */
+header{justify-content:center;pointer-events:none}header>*{pointer-events:auto}header button{background:#0b12308c;white-space:nowrap}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:22px;padding:0 15px;background:var(--deep);color:var(--cream)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#sub{position:fixed;z-index:2;inset:auto 0 0;padding:0 max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:6px;justify-items:center;text-align:center;pointer-events:none}
+#sub p{max-width:640px;background:#0b1230d9;border-radius:14px;padding:5px 12px;line-height:1.08}#hint{margin:0;font-size:12px}#hint:empty{display:none}
+#you,#her{margin:0;overflow-wrap:anywhere}#you{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ko{margin:0;font-size:12px;max-height:4.4em;overflow-y:auto}body:not(.cap) :is(#you,#her,#ko),#you:empty,#her:empty,#ko:empty{display:none}
+#her{font-size:15px;max-height:4.4em;overflow-y:auto;white-space:pre-wrap}
+form{display:flex;gap:8px;align-items:center}
+textarea{flex:1;height:48px;resize:none;border:1px solid var(--line);border-radius:24px;background:#1d2a57;padding:11px 16px}
+textarea::placeholder{color:inherit;opacity:.7}form{margin:0 0 14px}
+dialog{border:0;border-radius:22px;background:var(--deep);color:var(--cream);width:min(440px,calc(100% - 32px));max-height:86%;padding:22px}
+dialog::backdrop{background:#0009}dialog h2{font-size:20px;margin:0 0 12px}dialog label{display:block;margin:0 0 14px}
+dialog select{display:block;width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#1d2a57;padding:0 10px;margin-top:4px}
+dialog #miss{margin:0 0 14px}dialog button{background:#2f4282}.row{display:flex;flex-wrap:wrap;gap:8px}
+#log{display:flex;flex-direction:column;gap:14px;max-height:56vh;overflow-y:auto;margin-bottom:14px}
+#log p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#log .user{align-self:flex-end;background:#2f4282;padding:8px 14px;border-radius:18px 18px 4px 18px}#log small{display:block;font-size:13px;opacity:.75}
+@media(max-width:600px){header{gap:6px}header button{min-height:40px;padding:0 12px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head>
+<body data-s="idle">
+<main id="stage"><header><h1>Talk with Bess</h1><button id="cap" aria-pressed="false">자막 켜기</button><button id="full">전체 화면</button><button id="hist">기록</button><button id="open">설정</button></header>
+<canvas id="cv" role="img" aria-label="베스의 얼굴"></canvas><p id="load">베스를 부르고 있어요</p></main>
+<section id="sub"><p id="you"></p><p id="her" lang="en" aria-live="polite"></p><p id="ko"></p><p id="hint" role="status"></p></section>
+<dialog id="past"><h2>대화 기록</h2><div id="log"></div><form id="form"><textarea id="draft" rows="1" aria-label="글로 말하기" placeholder="글로 쓰기"></textarea><button>보내기</button></form><div class="row"><button id="fresh">새 대화</button><button id="shut">닫기</button></div></dialog>
+<dialog id="set"><h2>설정</h2>
+ <label>옷<select id="fit"><option value="gown">분홍 공주 드레스</option><option value="suit">검정 정장</option><option value="longtee">아이보리 롱 드레스</option></select></label>
+ <button id="test" type="button">소리 시험</button><p id="told" role="status"></p><button id="logs" type="button">소리 기록 복사</button>
+ <button id="miss" type="button">못 알아들은 말 복사</button>
+ <label>내가 말하는 언어<select id="ear"><option value="ko-KR">한국어</option><option value="en-US">영어</option></select></label>
+ <label>말이 끝났다고 보는 시간<select id="gap"><option value="800">빠르게, 0.8초</option><option value="1300">보통, 1.3초</option><option value="2200">느긋하게, 2.2초</option></select></label>
+ <label>목소리 빠르기<select id="rate"><option value="0.85">천천히</option><option value="1">보통</option><option value="1.2">빠르게</option></select></label>
+ <label>듣기 방식<select id="engine"><option value="auto">자동 (베스의 귀)</option><option value="speech">브라우저 인식</option></select></label>
+ <p>대화 내용은 이 브라우저에만 저장됩니다. 베스의 귀: <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener" style="color:inherit">TinyASR</a> (<a href="../talk/ear/LICENSE" target="_blank" style="color:inherit">GPL-3.0</a>)</p>
+ <div class="row"><button id="copy">대화 복사</button><button id="close">닫기</button></div>
+</dialog>
+<script src="../lib/three.min.js"></script><script src="../dance/clothfix.js"></script><script src="../dance/sleevefix.js"></script><script src="../dance/dance.js"></script><script src="../dance/facenorm.js"></script><script src="../tools/characters/mouth.js"></script><script src="face.js"></script><script src="lines.js"></script><script src="../talk/tone.js"></script><script src="../talk/ear.js"></script><script src="voice.js"></script>
+<script>{
+const $=i=>document.getElementById(i), KEY='bess-talk-1';
+const ear=()=>S.ear;
+let S={msgs:[],gap:'1300',rate:'1',engine:'auto',draft:'',ear:'ko-KR',fit:'gown',cap:false,missed:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let srOff=!SR;
+let state='idle',run=0,heard='',partial='',timer=0,rec=null,quietSince=0,lastWord=0,bad='';
+
+/* live: 한 번 시작한 뒤에는 오류가 나도 알아서 다시 듣는다(2026-12-27 사용자 "그냥 말하면 알아서 인식"). 화면에는 문제가 있을 때만 짧은 알림 */
+let live=false,again=0,denied=0,netbad=0;const START='화면을 한 번 누르면 시작해요';
+function show(s,note){clearTimeout(again);state=s;document.body.dataset.s=s;TalkFace.mood(s);Voice.log('상태',s);if(s!=='speaking')TalkFace.hush();if(note)say1(note);else if(s==='idle'&&!live)$('hint').textContent=START;else if(!noteT)$('hint').textContent=''}
+let noteT=0;function say1(t){clearTimeout(noteT);$('hint').textContent=t;noteT=setTimeout(()=>{noteT=0;$('hint').textContent=state==='idle'&&!live?START:''},6000)}
+const busy=()=>$('past').open||$('set').open||document.hidden;
+function rest(note){show('idle',note);if(live)again=setTimeout(()=>{if(state==='idle'&&live&&!busy())listen()},900)}
+function bubble(m){const p=document.createElement('p');p.className=m.role;const t=document.createElement('span');t.textContent=m.content;p.append(t);if(m.ko){const k=document.createElement('small');k.textContent=m.ko;p.append(k)}if(m.ms){const s=document.createElement('small');s.textContent='첫 소리까지 '+(m.ms/1000).toFixed(1)+'초';p.append(s)}return p}
+function draw(){const a=S.msgs.at(-1),u=S.msgs.findLast(m=>m.role==='user');$('you').textContent=u?u.content:'';const [e,k]=a?.role==='assistant'?[a.content,a.ko||'']:['',''];$('her').textContent=e;$('ko').textContent=k;$('her').scrollTop=0;const l=$('log');l.replaceChildren(...S.msgs.map(bubble));if(!l.children.length){const p=document.createElement('p');p.id='empty';p.textContent='나눈 이야기가 여기에 글로 남습니다.';l.append(p)}l.scrollTop=l.scrollHeight}
+
+/* 듣기 */
+/* 베스의 귀(ear.js): 자동일 때 한국어면 이것, 준비 전이거나 못 쓰면 브라우저 인식 */
+const earOn=()=>Ear.ok&&S.engine==='auto'&&ear()==='ko-KR',earLoad=()=>{if(S.engine==='auto'&&ear()==='ko-KR')Ear.load()};
+const engine=()=>SR&&!srOff||earOn()?'speech':null;
+function hush(){clearTimeout(timer);if(rec){const r=rec;rec=null;r.onresult=r.onend=r.onerror=null;try{r.abort()}catch{}}}
+function quiet(){Voice.stop()}
+function words(){lastWord=performance.now();$('you').textContent=(heard+partial).trim();clearTimeout(timer);if((heard+partial).trim())timer=setTimeout(finish,+S.gap)}
+/* 누르지 않고 말하기(2026-12-27 사용자 요청): 전에 마이크를 허용했으면 열자마자 듣기를 시도하고, 브라우저가 막으면 화면 아무 곳이나 한 번 누르면 시작. 그 뒤로는 계속 듣는다 */
+let auto=false;
+function listen(byItself){auto=byItself===true;
+ const id=++run;quiet();hush();heard=partial='';alts=[];
+ const e=engine();
+ if(!e){live=false;show('idle',Ear.can&&S.engine==='auto'&&!Ear.failed?'베스의 귀를 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.':'여기서는 마이크를 쓸 수 없습니다. 휴대폰 크롬에서 링크를 열어 주세요.');return}
+ live=true;
+ Voice.mic();show('listening');quietSince=performance.now();
+ tone=0;Tone.clear();if(earOn()){Tone.off();Ear.quick=+S.gap<=1300}else{Ear.shut();if(!mobile&&S.ok)Tone.on()}   // 말끝 높낮이(tone.js). 휴대폰은 마이크를 둘이 같이 못 써서 끈다
+ hearSpeech(id)}
+/* 알아듣기(2026-12-27 사용자 "잘 인식을 못하는 것 같아"): 휴대폰은 조금만 쉬어도 인식이 끝나므로 바로 이어 듣고 0.8초 더 기다린다. 다른 인식 후보도 대답 고르기에 넘긴다 */
+let alts=[],tone=0;
+function hearSpeech(id){
+ const own=earOn();if(!own&&!SR){run++;live=false;show('idle','듣기가 멈췄습니다. 화면을 다시 눌러 주세요.');return}const r=rec=own?new Ear.Rec():new SR();r.lang=ear();r.interimResults=true;r.maxAlternatives=4;let got=false;r.onspeechstart=()=>{if(id===run)clearTimeout(timer)};r.continuous=!mobile;let bad='';const before=heard;
+ r.onresult=ev=>{if(id!==run)return;auto=false;if(!S.ok){S.ok=true;save()}let f='',p='';const A=[];for(const x of ev.results){x.isFinal?f+=x[0].transcript:p+=x[0].transcript;if(x.isFinal)for(let i=1;i<x.length;i++)A.push(x[i].transcript.trim())}got=got||!!(f+p).trim();r.alts=A;heard=before+(before&&f?' ':'')+f;partial=p;words()};
+ r.onerror=ev=>{bad=ev.error};
+ r.onend=()=>{if(id!==run||rec!==r)return;rec=null;
+  if(auto&&bad){auto=live=false;run++;show('idle');return}
+  if(bad==='not-allowed'||bad==='service-not-allowed'){live=false;run++;if(++denied<2){show('idle','마이크를 허용한 뒤 화면을 한 번 더 눌러 주세요.');return}srOff=true;show('idle','마이크가 막혀 있습니다. 휴대폰 크롬에서 열고 마이크를 허용해 주세요.');return}
+  if(bad==='audio-capture'){live=false;run++;show('idle','마이크를 찾지 못했습니다. 연결을 확인해 주세요.');return}
+  if((bad==='network'&&++netbad>4)||bad==='language-not-supported'){live=false;run++;srOff=true;show('idle','브라우저의 음성 인식을 쓸 수 없습니다. 기록에서 글로 써 주세요.');return}
+  if((heard+partial).trim()){heard+=partial;partial='';alts.push(...(r.alts||[]));if(!got){finish();return}clearTimeout(timer);timer=setTimeout(finish,mobile?800:+S.gap);hearSpeech(id);return}
+  if(performance.now()-quietSince>300000){run++;live=false;show('idle','한동안 조용해서 쉬고 있어요. 누르면 다시 듣습니다.');return}
+  setTimeout(()=>id===run&&state==='listening'&&hearSpeech(id),bad&&bad!=='no-speech'?300:30)};
+ try{r.start()}catch{rec=null;run++;rest()}}
+async function finish(){
+ clearTimeout(timer);if(state!=='listening')return;const id=run;tone=earOn()?Ear.tone():Tone.read();
+ const t=(heard+partial).trim();if(rec?.alts)alts.push(...rec.alts);hush();
+ if(!t){run++;rest();return}
+ reply(t,true)}
+
+/* 대답 받기 */
+const getLines=()=>Lines.load(p=>{if(!Lines.ready&&!noteT&&state!=='listening')$('hint').textContent=(state==='thinking'?'':START+' · ')+'베스의 말을 받는 중 '+Math.round(p*100)+'%'}).then(()=>{bad='';if(state==='idle')show('idle');Voice.log('녹음 준비됨',Lines.count);earLoad()});
+const prep=()=>getLines().catch(e=>{bad=e?.message||'알 수 없음';Voice.log('녹음 준비 실패',bad)});
+
+/* 답하기 */
+async function tapeReply(id,t0,text){show('thinking');let l;
+ try{await getLines();if(id!==run)return;l=await Lines.answer(text,alts,{tone,last:S.msgs.findLast(m=>m.role==='assistant')?.content});if(id!==run)return;Voice.log('고름',l.id,l.score.toFixed(2),l.ask==='no'?'':'묻는 말 '+l.ask);
+  if(l.id==='_again'){S.missed=[...S.missed,text].slice(-300)}
+  const msg={role:'assistant',content:l.en,ko:l.ko},b=await Lines.clip(l);if(id!==run)return;if(l.id==='c_crisis')document.body.classList.add('cap');S.msgs.push(msg);save();draw();
+  await Voice.clip(b,tr=>{if(id!==run)return;msg.ms=performance.now()-t0;show('speaking');tr?TalkFace.track(tr):TalkFace.say(l.en,+S.rate);save()},+S.rate)}
+ catch(e){if(id!==run)return;run++;if(e?.code==='stopped'){rest();return}
+  if(l)document.body.classList.add('cap');Voice.log('녹음 대답 실패',e?.code||e?.message);rest(e?.code==='no_gesture'?'화면을 한 번 눌러 주세요. 그래야 목소리가 나옵니다.':l?'소리를 내지 못했습니다. 다시 말해 주세요.':'베스의 말을 받지 못했습니다. 인터넷 연결을 확인하고 다시 말해 주세요.');return}
+ if(id!==run)return;run++;if(live&&!busy())listen();else show('idle')}
+function reply(text,spoken){
+ const id=++run,t0=spoken?lastWord:performance.now();hush();quiet();if(!spoken){alts=[];tone=0}
+ if(S.msgs.at(-1)?.role==='user')S.msgs.at(-1).content+='\n'+text;else S.msgs.push({role:'user',content:text});
+ save();draw();return tapeReply(id,t0,text)}
+
+/* 조작 */
+function halt(h){run++;live=false;hush();Tone.off();Ear.shut();quiet();show('idle',h)}
+/* 전체 화면(2026-12-27 사용자 요청): 처음 누를 때 자동, 그 뒤에는 버튼. 안 되는 브라우저(아이폰)에서는 버튼을 숨긴다 */
+const root=document.documentElement,isFull=()=>document.fullscreenElement||document.webkitFullscreenElement,canFull=root.requestFullscreen||root.webkitRequestFullscreen;let asked=false;
+const full=async()=>{asked=true;try{await (root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen())}catch(e){console.warn('full',e);$('full').hidden=true}};
+$('full').hidden=!canFull;$('full').onclick=()=>isFull()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):full();
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>$('full').textContent=isFull()?'작게 보기':'전체 화면');
+$('cv').onclick=()=>{Voice.unlock();if(state!=='listening')listen();if(canFull&&!asked&&!isFull())full()};   // 쉬고 있으면 시작, 말하는 중이면 끊고 듣기
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,()=>Voice.unlock(),true);   // 휴대폰은 손을 뗄 때 소리가 허용된다
+$('logs').onclick=async()=>{const t=navigator.userAgent+'\n녹음 '+(Lines.ready?'준비됨':'준비 안 됨')+(Lines.all?', 모두 받음':'')+(bad?', 실패 '+bad:'')+'\n'+Voice.LOG.join('\n');try{await navigator.clipboard.writeText(t);$('told').textContent='복사했습니다. 대화창에 붙여 넣어 주세요.'}catch{$('told').textContent=t}};
+/* 소리 시험 */
+$('test').onclick=async()=>{const o=$('told');halt();const say=t=>o.textContent=t;
+ try{say('녹음된 목소리를 틀고 있어요. 들리나요?');await Voice.clip('hello.mp3',tr=>TalkFace.track(tr));TalkFace.hush()}catch(e){say('녹음 재생 실패: '+(e?.code||e?.message)+' / 소리 상태 '+Voice.state);return}
+ say('소리가 잘 나옵니다. '+(Lines.ready?'녹음된 대답 '+Lines.count+'개가 준비됐습니다.':bad?'하지만 대답을 받지 못했습니다: '+bad:'대답은 아직 받는 중입니다.'))};
+$('form').onsubmit=e=>{e.preventDefault();Voice.unlock();const t=$('draft').value.trim();if(!t)return;$('draft').value=S.draft='';reply(t,false)};
+$('draft').value=S.draft;$('draft').oninput=()=>{S.draft=$('draft').value;save()};
+$('draft').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}};
+let sure=0;$('fresh').onclick=()=>{if(S.msgs.length&&!sure){$('fresh').textContent='정말 지울까요?';sure=setTimeout(()=>{sure=0;$('fresh').textContent='새 대화'},3000);return}clearTimeout(sure);sure=0;$('fresh').textContent='새 대화';halt();S.msgs=[];save();draw()};
+let was=false;$('open').onclick=()=>{was=live;halt();$('set').showModal()};$('close').onclick=()=>$('set').close();for(const d of['set','past'])$(d).onclose=()=>{if(was&&state==='idle'){live=true;listen()}was=false};
+const caps=()=>{document.body.classList.toggle('cap',S.cap);$('cap').textContent=S.cap?'자막 끄기':'자막 켜기';$('cap').setAttribute('aria-pressed',S.cap)};$('cap').onclick=()=>{S.cap=!S.cap;save();caps()};caps();
+$('hist').onclick=()=>{was=live;halt();$('past').showModal();$('log').scrollTop=1e6};$('shut').onclick=()=>$('past').close();
+$('miss').onclick=async()=>{const t=S.missed.join('\n');if(!t){$('miss').textContent='아직 없습니다'}else try{await navigator.clipboard.writeText(t);$('miss').textContent=S.missed.length+'개 복사했습니다'}catch{$('told').textContent=t}setTimeout(()=>$('miss').textContent='못 알아들은 말 복사',2500)};
+for(const k of['ear','fit','gap','rate','engine']){$(k).value=S[k];$(k).onchange=()=>{S[k]=$(k).value;save();if(k==='engine'||k==='ear')earLoad();if(k==='fit')location.reload()}}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.msgs.map(m=>(m.role==='user'?'나: ':'베스: ')+m.content+(m.ko?' ('+m.ko+')':'')).join('\n'));$('copy').textContent='복사했습니다'}catch{$('copy').textContent='복사하지 못했습니다'}setTimeout(()=>$('copy').textContent='대화 복사',2000)};
+let back=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(live){back=engine()==='speech';halt()}}else if(back){back=false;if(state==='idle')listen(true)}});
+draw();
+TalkFace.start($('cv'),S.fit).then(()=>$('load').remove()).catch(e=>{console.warn(e);$('load').textContent='베스를 불러오지 못했습니다. 새로고침해 주세요.'});
+prep();if(S.ok&&engine()&&!document.hidden)listen(true);
+}
+</script></body></html>
