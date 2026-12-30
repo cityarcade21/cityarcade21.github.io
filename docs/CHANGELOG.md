@@ -2244,3 +2244,4 @@
 - 배포 0.737: Talk with Princess 얼굴 피부 그림 키우기(입 주변 얼룩 개선, princess/face_skin.jpg. claude/princess-talk1 f8d34e8). 사용자 "직접 배포"(프린세스토크2가 main에 바로 올림)
 - (번호 없음) Talk with Princess 아이콘을 어깨까지 나오게 다시 만듦(사용자 "파비콘을 목에서 짤라놨냐", 시안 A 어깨까지). princess/icon/ 4개, 주소 뒤 ?v=2
 - 배포 0.738: Talk with Princess 아이콘 어깨까지(claude/princess-talk1). 사용자 "직접 배포"(프린세스토크2)
+- (번호 없음) Talk with Princess: 설정에서 옷 고르기를 뺌(늘 분홍 공주 드레스). 배포 전(claude/princess-talk1)
