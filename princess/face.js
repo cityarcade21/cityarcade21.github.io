@@ -4,6 +4,7 @@ window.TalkFace=(()=>{
 const T=THREE;
 /* 옷: 한 벌 모델 파일 또는 옷 목록(outfits/dance_list.json)의 id */
 const FITS={gown:'hero_game.json',suit:'suit_game.json',longtee:'longtee_game.json',croptee:'croptee_game.json'};
+const FACE=[800,369,1024,689];   // 피부 그림(1024) 안의 얼굴 칸. tools/princess_face.py의 RECT와 같게
 const BASE={"smile-up":.2,"mouth-corner-puller":.3,"mouth-retraction":.1,"eye-left-opened-up":.14,"eye-right-opened-up":.14,"eyebrows-left-inner-up":.12,"eyebrows-right-inner-up":.12};
 const MOOD={idle:{},listening:{"smile-up":.26,"eye-left-opened-up":.22,"eye-right-opened-up":.22},thinking:{"eyebrows-left-up":.7,"eye-left-slit":.12,"eye-right-slit":.12},speaking:{"smile-up":.26}};
 const HEAD={idle:[0,0,0],listening:[.04,.05,.07],thinking:[-.05,-.14,-.05],speaking:[0,0,0]};   // 숙임·돌림·갸웃
@@ -38,6 +39,13 @@ async function start(cv,fit){
  /* 머리카락의 덜 불투명한 곳에 배경색이 비치지 않게 한다(talk/face.js와 같음) */
  M.G.find(o=>o.name==='hair').mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace(/}\s*$/,'gl_FragColor.a=1.;}')};
  K=Dance.build(M);mo.attach(K.B.head);Dance.stand(K,0);
+ /* 얼굴 피부 그림을 크게(2026-12-30 사용자 "입주변 피부개선", "그림 속 얼굴을 크게 수정"): 몸 그림에서 얼굴은 세로 약 200픽셀이라 가까이 비추면 얼룩져 보인다.
+    얼굴 칸(FACE)에 든 면만 4배로 키워 다듬은 그림(face_skin.jpg, tools/princess_face.py)으로 그린다. 점의 uv는 그대로 두고 그림 쪽에서 칸을 맞춘다. 이 페이지에서만. ?skin=0 끔 */
+ if(!/[?&]skin=0/.test(location.search))try{const g=bo.g,uv=g.attributes.uv.array,ix=g.index.array,[x0,y0,x1,y1]=FACE.map(v=>v/1024),inF=i=>uv[2*i]>=x0&&uv[2*i]<=x1&&1-uv[2*i+1]>=y0&&1-uv[2*i+1]<=y1,A=[],B=[];
+  for(let t=0;t<ix.length;t+=3)(inF(ix[t])&&inF(ix[t+1])&&inF(ix[t+2])?B:A).push(ix[t],ix[t+1],ix[t+2]);
+  const tx=await new Promise((ok,no)=>new T.TextureLoader().load('face_skin.jpg',ok,undefined,no)),m0=bo.mat,m1=m0.clone();tx.encoding=m0.map.encoding;tx.anisotropy=8;tx.repeat.set(1/(x1-x0),1/(y1-y0));tx.offset.set(-x0/(x1-x0),-(1-y1)/(y1-y0));m1.map=m1.emissiveMap=tx;
+  ix.set(A);ix.set(B,A.length);g.index.needsUpdate=true;g.clearGroups();g.addGroup(0,A.length,0);g.addGroup(A.length,B.length,1);
+  K.root.traverse(o=>{if(o.geometry===g)o.material=[m0,m1]})}catch(e){console.warn('skin',e)}
  const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(Math.min(2,devicePixelRatio));
  const S=new T.Scene();S.add(new T.HemisphereLight(0xffd9f0,0x2a0c1c,.75));const d=new T.DirectionalLight(0xffd28a,.42);d.position.set(1,5,8);S.add(d);S.add(K.root);
  const cam=new T.PerspectiveCamera(20,1,1,200),hp=K.B.head.getWorldPosition(new T.Vector3()),h=K.top-K.bot;
@@ -57,4 +65,4 @@ async function start(cv,fit){
   K.B.head.quaternion.multiply(q.setFromEuler(e.set(hd[0],hd[1],hd[2])));
   R.render(S,cam);TalkFace.now={mode,open,round,lid}};
  requestAnimationFrame(tick)}
-return {start,mood(m){mode=m},say(t,rate){script={...visemes(t),rate:rate||1};clock=0},track(tr){script={tr}},hush(){script=null},visemes}})();
+return {start,mood(m){mode=m},say(t,rate){script={...visemes(t),rate:rate||1};clock=0},track(tr){script={tr}},hush(){script=null},visemes,_body:()=>bodyG}})();
