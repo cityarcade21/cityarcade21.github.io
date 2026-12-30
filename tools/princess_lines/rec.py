@@ -8,7 +8,7 @@ o=rt.SessionOptions();o.intra_op_num_threads=1
 K=Kokoro.from_session(rt.InferenceSession('km/kokoro-v1.0.onnx',o),'km/voices-v1.0.bin')
 V=.5*K.get_voice_style('bf_isabella')+.5*K.get_voice_style('af_nicole')
 sys.path.insert(0,H+'/../voice');import frag
-SAY=[(r'\bMijin\b','Mee-jin'),(r'\bPilates\b','Pil-ah-tees'),(r'\bNavis\b','Nay-vis')]
+SAY=[(r'\bMijin\b','Mee-jin'),(r'\bPilates\b','Pil-ah-tees'),(r'\bNavis\b','Nay-vis'),(r'(?i)\bkimchi\b','Kimchee'),(r'\bKyoto\b','Kee-oh-toe'),(r'\bFukuoka\b','Foo-koo-oh-kah'),(r'\bChopin\b','Show-pan'),(r'(?i)\bcroquet\b','crow-kay'),(r'\bLuxembourgish\b','Luxembourg-ish')]
 os.makedirs('ogg',exist_ok=True)
 L=sorted({a[0] for f in glob.glob(os.environ.get('SRC',H)+'/[A-I].jsonl') for l in open(f) if l.strip() for a in json.loads(l)['a']})
 for i,t in enumerate(L):
