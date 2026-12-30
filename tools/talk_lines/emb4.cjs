@@ -1,0 +1,6 @@
+// 문장 숫자를 넷으로 나눠 빨리 만들기(build.cjs가 한 줄로 하면 몇 분): for i in 0 1 2 3; do node emb4.cjs <작업 폴더> <저장소> $i & done; wait; node emb4.cjs <작업 폴더> <저장소> join → emb.f32·emb.key. 그 뒤 build.cjs는 숫자를 다시 만들지 않는다
+const fs=require('fs'),crypto=require('crypto'),[,,W,R,k]=process.argv,C=require(R+'/talk/lines.js'),D=R+'/tools/talk_lines/';
+const Q=[...'ABCDEFGHI'].flatMap(f=>fs.readFileSync(D+f+'.jsonl','utf8').split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l))).filter(l=>l.id!=='_bored').sort((a,b)=>!a.q.length-!b.q.length).flatMap(l=>l.q);
+(async()=>{if(k==='join'){fs.writeFileSync(W+'/emb.f32',Buffer.concat([0,1,2,3].map(i=>fs.readFileSync(W+'/part'+i))));if(fs.statSync(W+'/emb.f32').size!==Q.length*384*4)throw Error('크기 다름');fs.writeFileSync(W+'/emb.key',crypto.createHash('md5').update(Q.join('\n')).digest('hex'));return console.log('말',Q.length)}
+const n=Math.ceil(Q.length/4),o=await import(W+'/n/package/dist/ort.wasm.min.mjs');o.env.wasm.numThreads=1;const s=await o.InferenceSession.create(new Uint8Array(fs.readFileSync(W+'/mult.onnx'))),tok=C.tokenizer(JSON.parse(fs.readFileSync(W+'/vocab.json','utf8'))),E=[];
+for(const q of Q.slice(k*n,(+k+1)*n))E.push(Buffer.from((await C.embed(o,s,tok(C.PRE+q))).slice().buffer));fs.writeFileSync(W+'/part'+k,Buffer.concat(E))})()

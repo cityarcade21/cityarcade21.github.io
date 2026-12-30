@@ -63,7 +63,7 @@ async function get(n,on){const d=await open(),key=n+'?'+ver,old=d&&await new Pro
  for(let t=0;;t++){let had=0;try{const r=await fetch(DIR+n+'?'+ver);if(!r.ok)throw Error(r.status+' '+n);const P=[],q=r.body.getReader();for(;;){const {done,value}=await q.read();if(done)break;P.push(value);had+=value.length;on&&on(value.length)}const b=new Blob(P);
    try{if(d){const s=d.transaction('f','readwrite').objectStore('f');s.put(b,key);const c=s.openKeyCursor();c.onsuccess=()=>{const x=c.result;if(!x)return;if(!String(x.key).endsWith('?'+ver))s.delete(x.key);x.continue()}}}catch{}
    return b}catch(e){on&&on(-had);if(t>1)throw e;await new Promise(r=>setTimeout(r,800*(t+1)))}}}
-function load(on){return loading=loading||(async()=>{const J=await (await fetch(DIR+'lines.json',{cache:'no-cache'})).json();ver=J.ver;let got=0;const add=n=>{got+=n;on&&on(Math.min(1,got/J.size))};
+function load(on){return loading=loading||(async()=>{const J=await (await fetch(DIR+'lines.json',{cache:'no-cache'})).json();ver=L.ver=J.ver;let got=0;const add=n=>{got+=n;on&&on(Math.min(1,got/J.size))};
  const N=['model.bin','ort.wasm','ort.mjs','ort.js','vocab.json','emb.bin','head.bin'],F=Object.fromEntries(await Promise.all(N.map(async n=>[n,await get(n,add)])));
  tok=tokenizer(JSON.parse(await F['vocab.json'].text()));B=base(J.lines,new Int8Array(await F['emb.bin'].arrayBuffer()),new Float32Array(await F['head.bin'].arrayBuffer()));L.count=J.lines.reduce((n,l)=>n+l.a.length,0);
  await new Promise((ok,no)=>{Wk=new Worker(URL.createObjectURL(new Blob([WORK],{type:'text/javascript'})));Wk.onerror=e=>no(Error('worker '+(e.message||'')));
