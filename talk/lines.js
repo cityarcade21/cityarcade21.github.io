@@ -39,7 +39,8 @@ const PRE='query: ';
 const plain=t=>t.replace(/\s*물음표\s*[?？]?\s*$/,'?').replace(/[?？]+/g,' ').replace(/[.!,。]+/g,' ').replace(/\s+/g,' ').trim(),marked=t=>/[?？]|\s물음표\s*$/.test(t);
 function asking(text,tone=0,last='',alts=[]){const t=plain(text);if([text,...alts].some(marked))return'yes';
  if(/(^|\s)(나|난|나는|나도|내|내가|저|전|저는|저도|제가|우리|나한테|나랑)\s/.test(t))return'no';   // 끝의 '나'는 '질투 나'의 나
- if(YOU.test(t)||/(니|냐|까|까요|나요|가요|래요?|시죠|세요|[셨으]어요|지\s*않아요?|[은는]\s*거야|[은는]\s*거예요)$/.test(t))return'yes';
+ if(YOU.test(t)||/(니|냐|까|까요|\S나요|\S가요|래요?|시죠|세요|[셨으]어요|지\s*않아요?|[은는]\s*거야|[은는]\s*거예요)$/.test(t))return'yes';
+ if(/(다|네요?|거든요?|잖아요?|군요?|구나|구먼|더라고?요?|라|죽겠어요?)$/.test(t))return'no';   // 말끝만 봐도 묻는 말이 아니면 소리가 올라가도 자기 얘기(2026-12-30, 사람 녹음 300개로 봄)
  if(tone)return tone>0?'yes':'no';
  if(/(다|네요?|거든요?|는데요?|은데요?|잖아요?|더라고?요?|겠어요?|죽겠.*|고|서|야지)$/.test(t)||/(^|\s)(너무|진짜|정말|완전|하도|아|아이고|드디어|방금|이제|요즘|자꾸|계속|엄청)(\s|$)/.test(t)||t.split(' ').length>3||/[?？]\s*$/.test(last))return'no';
  return'maybe'}
@@ -62,7 +63,7 @@ async function get(n,on){const d=await open(),key=n+'?'+ver,old=d&&await new Pro
  for(let t=0;;t++){let had=0;try{const r=await fetch(DIR+n+'?'+ver);if(!r.ok)throw Error(r.status+' '+n);const P=[],q=r.body.getReader();for(;;){const {done,value}=await q.read();if(done)break;P.push(value);had+=value.length;on&&on(value.length)}const b=new Blob(P);
    try{if(d){const s=d.transaction('f','readwrite').objectStore('f');s.put(b,key);const c=s.openKeyCursor();c.onsuccess=()=>{const x=c.result;if(!x)return;if(!String(x.key).endsWith('?'+ver))s.delete(x.key);x.continue()}}}catch{}
    return b}catch(e){on&&on(-had);if(t>1)throw e;await new Promise(r=>setTimeout(r,800*(t+1)))}}}
-function load(on){return loading=loading||(async()=>{const J=await (await fetch(DIR+'lines.json',{cache:'no-cache'})).json();ver=J.ver;let got=0;const add=n=>{got+=n;on&&on(Math.min(1,got/J.size))};
+function load(on){return loading=loading||(async()=>{const J=await (await fetch(DIR+'lines.json',{cache:'no-cache'})).json();ver=L.ver=J.ver;let got=0;const add=n=>{got+=n;on&&on(Math.min(1,got/J.size))};
  const N=['model.bin','ort.wasm','ort.mjs','ort.js','vocab.json','emb.bin','head.bin'],F=Object.fromEntries(await Promise.all(N.map(async n=>[n,await get(n,add)])));
  tok=tokenizer(JSON.parse(await F['vocab.json'].text()));B=base(J.lines,new Int8Array(await F['emb.bin'].arrayBuffer()),new Float32Array(await F['head.bin'].arrayBuffer()));L.count=J.lines.reduce((n,l)=>n+l.a.length,0);
  await new Promise((ok,no)=>{Wk=new Worker(URL.createObjectURL(new Blob([WORK],{type:'text/javascript'})));Wk.onerror=e=>no(Error('worker '+(e.message||'')));

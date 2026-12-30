@@ -54,7 +54,8 @@ body[data-mind=lines] .c{display:none}dialog #miss{margin:0 0 14px}dialog button
  <label class="c">목소리<select id="voice"><option value="midori">미도리 원래 목소리 (영어)</option><option value="">Claude 기본</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="buttery">Buttery</option><option value="rounded">Rounded</option></select></label>
  <label>목소리 빠르기<select id="rate"><option value="0.85">천천히</option><option value="1">보통</option><option value="1.2">빠르게</option></select></label>
  <label>듣기 방식<select id="engine"><option value="auto">자동 (미도리의 귀)</option><option value="speech">브라우저 인식</option><option value="dictation">Claude 받아쓰기 (차례마다 누르기)</option></select></label>
- <p>대화 내용은 이 브라우저에만 저장됩니다. 미도리의 귀: <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener" style="color:inherit">TinyASR</a> (<a href="ear/LICENSE" target="_blank" style="color:inherit">GPL-3.0</a>)</p>
+ <p id="sent" hidden>이 기기는 알아듣기를 고치는 데 쓰려고, 미도리가 들은 글자와 고른 대답을 보냅니다. 목소리는 보내지 않습니다. <button id="logoff" type="button">보내기 끄기</button></p>
+ <p><span id="kept">대화 내용은 이 브라우저에만 저장됩니다. </span>미도리의 귀: <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener" style="color:inherit">TinyASR</a> (<a href="ear/LICENSE" target="_blank" style="color:inherit">GPL-3.0</a>)</p>
  <div class="row"><button id="copy">대화 복사</button><button id="close">닫기</button></div>
 </dialog>
 <script src="../lib/three.min.js"></script><script src="../dance/dance.js"></script><script src="../dance/facenorm.js"></script><script src="../tools/characters/mouth.js"></script><script src="face.js"></script><script src="lines.js"></script><script src="tone.js"></script><script src="ear.js"></script><script src="voice.js"></script>
@@ -77,6 +78,11 @@ const ear=()=>S.who==='english'&&!taped()?'en-US':S.ear;
 const RULE=' 지금은 음성 통화다. 답은 소리로 읽힌다. 한 번에 한두 문장으로 아주 짧게, 말하듯이 답한다. 영어로는 모두 합쳐 15단어를 넘기지 않고 첫 문장은 5단어 안팎으로 한다. 목록, 마크다운, 이모지, 주소는 쓰지 않는다. 상대의 말은 음성 인식 결과라 틀린 글자가 많을 수 있다. 소리가 비슷한 말, 함께 적힌 다른 후보, 앞의 대화로 원래 하려던 말을 짐작해 답하고 후보 이야기는 꺼내지 않는다. 정말 모르겠으면 짧게 되묻는다. 모르는 사실은 모른다고 말한다.';
 let S={msgs:[],who:'friend',gap:'1300',rate:'1',engine:'auto',draft:'',out:'en',ear:'ko-KR',voice:'midori',fit:'cocktail_12',cap:false,mind:'lines',missed:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+/* 알아듣기 기록(2026-12-30 사용자 "기록을 네가 저장해서 다음부터 네가 알아서 학습을 해", 범위는 "내 기기에서 한 대화만"): 주소에 ?log=<열쇠>를 붙여 한 번 연 기기만 보낸다(?log=off로 끔).
+   보내는 것: 들은 글자, 다른 인식 후보, 고른 상황·점수. 목소리는 보내지 않는다. 받는 곳·읽는 법은 tools/talk_log/README.md. 자동 시험 브라우저는 test=1(학습에서 뺌) */
+let LOGK='';try{const u=new URL(location.href),p=u.searchParams.get('log');if(p==='off')localStorage.removeItem('midori-log');else if(p)localStorage.setItem('midori-log',p);if(p){u.searchParams.delete('log');history.replaceState(null,'',u)}LOGK=localStorage.getItem('midori-log')||''}catch{}
+const SID=Math.random().toString(36).slice(2,10),keep=(t,alts,l,eng)=>{if(!LOGK)return;try{fetch('https://midori-log.avecvalse.workers.dev/log',{method:'POST',keepalive:true,headers:{'content-type':'text/plain'},
+ body:JSON.stringify({k:LOGK,sid:SID,ver:Lines.ver,eng,test:navigator.webdriver?1:0,dev:(navigator.userAgent.match(/iPhone|iPad|Android [\d.]+|Windows|Mac OS X/)||[''])[0]+' '+(navigator.userAgent.match(/(Chrome|Safari|Firefox|SamsungBrowser|KAKAOTALK|Instagram)\/[\d]+/g)||[]).slice(-2).join(' '),items:[{t,alts,pick:l.id,score:l.score,near:l.near||'',ask:l.ask||''}]})}).catch(()=>{})}catch{}};
 if(!S.v2){S.v2=1;if(S.fit==='brasuit')S.fit='cocktail_02'}   // 2026-12-27 기본 옷을 브라탑에서 칵테일 드레스로(사용자 "옷을 만들다 말아갖고")
 if(!S.v4){S.v3=S.v4=1;S.fit='cocktail_12'}   // 2026-12-27 기본을 화이트 칵테일 드레스로(사용자 "화이트칵테일드레스를기본으로"). 그 전 v3: 옷 없이
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -164,7 +170,7 @@ function say(t,first){t=t.trim();if(!t||voiceOff)return Promise.resolve();
 /* 답하기 */
 async function tapeReply(id,t0,text){show('thinking');let l;
  try{await getLines();if(id!==run)return;l=await Lines.answer(text,alts,{tone,last:S.msgs.findLast(m=>m.role==='assistant')?.content});if(id!==run)return;Voice.log('고름',l.id,l.score.toFixed(2),l.ask==='no'?'':'묻는 말 '+l.ask);
-  if(l.id==='_again'){S.missed=[...S.missed,text].slice(-300)}
+  if(l.id==='_again'){S.missed=[...S.missed,text].slice(-300)}keep(text,alts,l,earOn()?'ear':S.engine);
   const msg={role:'assistant',content:l.en,ko:l.ko},b=await Lines.clip(l);if(id!==run)return;if(l.id==='c_crisis')document.body.classList.add('cap');S.msgs.push(msg);save();draw();
   await Voice.clip(b,tr=>{if(id!==run)return;msg.ms=performance.now()-t0;show('speaking');tr?TalkFace.track(tr):TalkFace.say(l.en,+S.rate);save()},+S.rate)}
  catch(e){if(id!==run)return;run++;if(e?.code==='stopped'){rest();return}
@@ -206,6 +212,7 @@ $('full').hidden=!canFull;$('full').onclick=()=>isFull()?(document.exitFullscree
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>$('full').textContent=isFull()?'작게 보기':'전체 화면');
 $('cv').onclick=()=>{Voice.unlock();if(state!=='listening')listen();if(canFull&&!asked&&!isFull())full()};   // 쉬고 있으면 시작, 말하는 중이면 끊고 듣기
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,()=>Voice.unlock(),true);   // 휴대폰은 손을 뗄 때 소리가 허용된다
+if(LOGK){$('sent').hidden=false;$('kept').hidden=true;$('logoff').onclick=()=>{try{localStorage.removeItem('midori-log')}catch{}LOGK='';$('sent').hidden=true;$('kept').hidden=false}}
 $('logs').onclick=async()=>{const t=navigator.userAgent+'\n대답 방식 '+S.mind+', 녹음 '+(Lines.ready?'준비됨':'준비 안 됨')+(Lines.all?', 모두 받음':'')+'\n원래 목소리 '+(Voice.ready?'준비됨':'준비 안 됨')+(Voice.slow?', 느려서 바꿈':'')+(bad?', 실패 '+bad:'')+'\n'+Voice.LOG.join('\n');try{await navigator.clipboard.writeText(t);$('told').textContent='복사했습니다. 대화창에 붙여 넣어 주세요.'}catch{$('told').textContent=t}};
 /* 소리 시험: ① 녹음된 미도리 → 스피커 ② 새로 만든 목소리 → 걸린 시간 */
 $('test').onclick=async()=>{const o=$('told');halt();const say=t=>o.textContent=t;

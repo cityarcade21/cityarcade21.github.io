@@ -38,6 +38,10 @@ s|나 배고파|0|c_hungry
 s|배고파|-1|c_hungry
 s|나 울었어|0|c_cried
 s|울었어|0|c_cried
+s|배고프다|1|c_hungry
+s|졸리네|1|c_sleepy
+s|추워 죽겠어|1|d_cold
+s|계속 눈물이 나요|0|c_cried
 s|우울해|0|c_depressed
 s|외로워|0|c_lonely
 s|나 차였어|0|c_rejected
