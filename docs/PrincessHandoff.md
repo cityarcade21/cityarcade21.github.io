@@ -23,11 +23,13 @@
 
 - 배포된 것: 0.735에 페이지 전체(실제 주소에서 글로 넣어 대화·소리·입 확인함). 그 뒤 값은 CHANGELOG 맨 아래와 실제 주소로 확인
 - **배포 안 된 것(브랜치에만)**: 얼굴 피부 그림 키우기(사용자 "입주변 피부개선", "그림 속 얼굴을 크게 수정"). `tools/princess_face.py`가 `chars/bess/body.jpg`의 얼굴 칸만 4배로 키워 다듬은 `princess/face_skin.jpg`를 만들고, `princess/face.js`가 얼굴 면에만 입힌다(FACE 칸, `?skin=0` 끔, 재질의 map과 emissiveMap 둘 다 바꿔야 함). 게임 그림은 그대로
-- **하던 일 = 베스 몸 전체를 촘촘한 몸으로(사용자가 번호 2로 고름, 2026-12-30)**: 턱선이 각져 보이는 까닭은 베스 게임 몸이 약 3,900점뿐이라서다. 미도리처럼 MakeHuman 촘촘한 몸으로 새로 만든다. 아직 시작 안 함
-  - 먼저 읽기: `docs/rules_characters.md`(촘촘한 몸·뼈 다시 계산·맨몸을 케이와 나란히 확인·치수는 `tools/body_size.py`), `tools/midori_fit/hi_body.py` 머리말(미도리 때 방법), `tools/characters/makehuman/princess/README.md`, 보관 문서의 "어려운 일 28"
-  - 베스가 나오는 곳 모두 다시 맞춰야 한다: 한 벌 모델 `chars/bess/hero_game.json`(분홍 드레스)·`suit_game.json`·`longtee_game.json`·`croptee_game.json`과 `*_under.json`, 옷 목록 `chars/bess/outfits/`, 본게임(index.html bessFile)·댄스(dance/index.html GIRLS.bess, dance.js의 bess 보정)·고르기 카드(chars/idle.js), 입 모듈(tools/characters/mouth.js는 입 자리를 uv로 찾음), 이 페이지의 FACE 칸. `docs/CASTING.md`로 나오는 게임을 확인
-  - 끝나면 `node tools/dance_check.js`가 "문제 없음", 베스가 나오는 게임을 한 번씩 눌러 본다. 배포 요청은 사용자가 하라고 할 때만
-- 확인 도구는 저장소에 없다(스크래치에 있었음): 입 주변 크게 찍기는 Playwright로 `princess/`를 390×844, 배율 3으로 열고 `TalkFace.track({open:[…],round:[…],at:0,now:()=>1})`로 입을 벌린 뒤 얼굴 아래쪽을 잘라 찍으면 된다
+- **베스 몸을 촘촘한 몸으로 바꿈(프린세스토크2, 2026-12-30, 사용자가 번호 2로 고름). 배포 전(브랜치에만)**
+  - 도구 `tools/bess_fit/hi_body.py`(머리말에 만드는 순서): 줄이기 전 원본 베스 몸(make_all.sh → KEEPBODY, 28,752면)을 바탕으로 게임 몸의 손질(가슴·어깨·허리·치수 맞춤)만 고르게 옮김. 표정·뼈 무게는 원본 것. 옷에 가려 지워 둔 면은 그대로 지움
+  - 바뀐 파일: 한 벌 모델 4개(`hero`·`suit`·`longtee`·`croptee_game.json`)의 body, 옷 목록 `outfits/*.json`과 `longtee_under`·`suit_under`의 hide(`tools/midori_fit/remap_hide.py`. 이미 옮긴 파일에 다시 돌리면 망가지니 `git checkout`으로 되돌린 뒤 돌릴 것). 면 수는 `python3 tools/body_density_check.py`로 확인(아래팔은 뼈 무게 탓에 적게 세지만 자리로 세면 미도리와 같음)
+  - 확인한 것: 이 페이지 턱선·입 벌림(3배), 맨몸을 케이와 나란히(두 팔 위·허리 손), 댄스 옷 12벌 앞뒤를 옛 몸과 비교, `node tools/dance_check.js` 문제 없음, 본게임 카드·운전석·걷기(`tools/tests/bess_game_shot.js` 드레스·정장), Room1009 `?char=bess`, 카지노 홀덤 딜러로 읽힘(오류 없음, 가까이서는 안 봄)
+  - 안 한 것: 실제 휴대폰 성능 확인(베스 몸 면이 5,600 → 약 2만), 카지노 베스 가까이 보기
+  - 재료 서버(files.makehumancommunity.org)가 자주 끊김 → `curl -C -`로 이어받고 머리 재료는 하나씩 재시도
+- 확인 도구는 저장소에 없다(스크래치에 있었음): 입 주변 크게 찍기는 Playwright로 `princess/`를 390×844, 배율 3으로 열고 `TalkFace.track({open:Array(99).fill(1),round:Array(99).fill(0),at:0,now:()=>1})`(60번째 칸을 읽으므로 길게)로 입을 벌린 뒤 얼굴 아래쪽을 잘라 찍으면 된다
 
 ## 아직 안 한 것
 

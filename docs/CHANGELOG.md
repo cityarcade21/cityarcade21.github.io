@@ -2239,3 +2239,4 @@
 - 2026-12-30 Talk with Princess(princess/): 베스와 목소리로 대화하는 페이지. 분홍 공주 드레스, 로열 블루 배경, 녹음된 대답 3,244개(bf_isabella 5 : af_nicole 5, 0.88). princess.recordish.com은 Worker princess-site가 비춤. 문서 docs/PrincessHandoff.md(프린세스토크1, 사용자 2026-12-30)
 - 배포 0.735: 대화 페이지(talk/) 받는 양 약 3.5MB 줄임, 알아듣는 표현 약 440개 더함, 묻는 말 판단 고침, 알아듣기 기록 보내기(열쇠 주소를 연 기기만)(claude/talk3-opus 78aeb6d). 새 페이지 Talk with Princess(princess/, claude/princess-talk1 d1c0b3f)
 - (번호 없음) Talk with Princess: 얼굴 피부 그림을 4배로 키워 다듬어 얼굴에만 입힘(princess/face_skin.jpg, tools/princess_face.py). 입 주변 얼룩·턱 가운데 경계 없앰. 베스 몸 전체 촘촘한 몸은 프린세스토크2가 이어서(사용자 2026-12-30)
+- 2026-12-30 베스 몸을 촘촘한 몸(약 2만 면)으로 바꿈: 턱선이 각져 보이던 것 고침. 한 벌 모델 4개·옷 목록 hide 옮김, 도구 tools/bess_fit/hi_body.py (프린세스토크2, 배포 전)
