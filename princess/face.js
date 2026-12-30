@@ -46,6 +46,12 @@ async function start(cv,fit){
   const tx=await new Promise((ok,no)=>new T.TextureLoader().load('face_skin.jpg',ok,undefined,no)),m0=bo.mat,m1=m0.clone();tx.encoding=m0.map.encoding;tx.anisotropy=8;tx.repeat.set(1/(x1-x0),1/(y1-y0));tx.offset.set(-x0/(x1-x0),-(1-y1)/(y1-y0));m1.map=m1.emissiveMap=tx;
   ix.set(A);ix.set(B,A.length);g.index.needsUpdate=true;g.clearGroups();g.addGroup(0,A.length,0);g.addGroup(A.length,B.length,1);
   K.root.traverse(o=>{if(o.geometry===g)o.material=[m0,m1]})}catch(e){console.warn('skin',e)}
+ /* 눈 밑 속눈썹 줄을 절반 세기로(2026-12-30 사용자 "눈밑 아이라인 현재의 50%"): 속눈썹 조각에서 눈 가운데보다 아래 면만 따로 묶어 불투명도 LOW로 그린다. 이 페이지에서만. ?low=1 이면 원래대로 */
+ try{const LOW=+(new URLSearchParams(location.search).get('low')||.5),la=M.G.find(o=>o.name==='lashes'),ey=M.G.find(o=>o.name==='eyes');if(LOW<1&&la&&ey){
+  const g=la.g,p=g.attributes.position.array,ix=g.index.array,e=ey.g.attributes.position.array;let cy=0;for(let i=1;i<e.length;i+=3)cy+=e[i];cy/=e.length/3;const A=[],B=[];
+  for(let i=0;i<ix.length;i+=3)((p[3*ix[i]+1]+p[3*ix[i+1]+1]+p[3*ix[i+2]+1])/3<cy?B:A).push(ix[i],ix[i+1],ix[i+2]);
+  g.setIndex(A.concat(B));g.clearGroups();g.addGroup(0,A.length,0);g.addGroup(A.length,B.length,1);const m1=la.mat.clone();m1.transparent=true;m1.opacity=LOW;
+  K.root.traverse(o=>{if(o.geometry===g)o.material=[la.mat,m1]})}}catch(e){console.warn('lash',e)}
  const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(Math.min(2,devicePixelRatio));
  const S=new T.Scene();S.add(new T.HemisphereLight(0xffd9f0,0x2a0c1c,.75));const d=new T.DirectionalLight(0xffd28a,.42);d.position.set(1,5,8);S.add(d);S.add(K.root);
  const cam=new T.PerspectiveCamera(20,1,1,200),hp=K.B.head.getWorldPosition(new T.Vector3()),h=K.top-K.bot;
