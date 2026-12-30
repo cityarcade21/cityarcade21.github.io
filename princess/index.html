@@ -39,7 +39,6 @@ dialog #miss{margin:0 0 14px}dialog button{background:#2f4282}.row{display:flex;
 <section id="sub"><p id="you"></p><p id="her" lang="en" aria-live="polite"></p><p id="ko"></p><p id="hint" role="status"></p></section>
 <dialog id="past"><h2>대화 기록</h2><div id="log"></div><form id="form"><textarea id="draft" rows="1" aria-label="글로 말하기" placeholder="글로 쓰기"></textarea><button>보내기</button></form><div class="row"><button id="fresh">새 대화</button><button id="shut">닫기</button></div></dialog>
 <dialog id="set"><h2>설정</h2>
- <label>옷<select id="fit"><option value="gown">분홍 공주 드레스</option><option value="suit">검정 정장</option><option value="longtee">아이보리 롱 드레스</option></select></label>
  <button id="test" type="button">소리 시험</button><p id="told" role="status"></p><button id="logs" type="button">소리 기록 복사</button>
  <button id="miss" type="button">못 알아들은 말 복사</button>
  <label>내가 말하는 언어<select id="ear"><option value="ko-KR">한국어</option><option value="en-US">영어</option></select></label>
@@ -148,11 +147,11 @@ let was=false;$('open').onclick=()=>{was=live;halt();$('set').showModal()};$('cl
 const caps=()=>{document.body.classList.toggle('cap',S.cap);$('cap').textContent=S.cap?'자막 끄기':'자막 켜기';$('cap').setAttribute('aria-pressed',S.cap)};$('cap').onclick=()=>{S.cap=!S.cap;save();caps()};caps();
 $('hist').onclick=()=>{was=live;halt();$('past').showModal();$('log').scrollTop=1e6};$('shut').onclick=()=>$('past').close();
 $('miss').onclick=async()=>{const t=S.missed.join('\n');if(!t){$('miss').textContent='아직 없습니다'}else try{await navigator.clipboard.writeText(t);$('miss').textContent=S.missed.length+'개 복사했습니다'}catch{$('told').textContent=t}setTimeout(()=>$('miss').textContent='못 알아들은 말 복사',2500)};
-for(const k of['ear','fit','gap','rate','engine']){$(k).value=S[k];$(k).onchange=()=>{S[k]=$(k).value;save();if(k==='engine'||k==='ear')earLoad();if(k==='fit')location.reload()}}
+for(const k of['ear','gap','rate','engine']){$(k).value=S[k];$(k).onchange=()=>{S[k]=$(k).value;save();if(k==='engine'||k==='ear')earLoad()}}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.msgs.map(m=>(m.role==='user'?'나: ':'베스: ')+m.content+(m.ko?' ('+m.ko+')':'')).join('\n'));$('copy').textContent='복사했습니다'}catch{$('copy').textContent='복사하지 못했습니다'}setTimeout(()=>$('copy').textContent='대화 복사',2000)};
 let back=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(live){back=engine()==='speech';halt()}}else if(back){back=false;if(state==='idle')listen(true)}});
 draw();
-TalkFace.start($('cv'),S.fit).then(()=>$('load').remove()).catch(e=>{console.warn(e);$('load').textContent='베스를 불러오지 못했습니다. 새로고침해 주세요.'});
+TalkFace.start($('cv'),'gown').then(()=>$('load').remove()).catch(e=>{console.warn(e);$('load').textContent='베스를 불러오지 못했습니다. 새로고침해 주세요.'});
 prep();if(S.ok&&engine()&&!document.hidden)listen(true);
 }
 </script></body></html>

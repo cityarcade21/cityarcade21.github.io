@@ -7,7 +7,7 @@
 
 ## 사용자 결정 (2026-12-30)
 
-- 옷: 분홍 공주 드레스 + 티아라가 기본(`chars/bess/hero_game.json`). 설정에서 검정 정장·아이보리 롱 드레스
+- 옷: 분홍 공주 드레스 + 티아라만(`chars/bess/hero_game.json`). 설정의 옷 고르기는 뺌(2026-12-30 사용자 "설정에서 옷바꾸는부분삭제")
 - 배경: A 로열 블루 / 이름: Talk with Princess / 대답 수: 미도리와 같은 약 3,200개 / 말투: 게임 속 베스(docs/BESS_LINES.md 머리말, plug 농담은 뺌)
 - 목소리: bf_isabella 5 : af_nicole 5, 속도 0.88(docs/BESS_LINES.md "목소리")
 
