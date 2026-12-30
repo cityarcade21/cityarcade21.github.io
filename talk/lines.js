@@ -39,7 +39,8 @@ const PRE='query: ';
 const plain=t=>t.replace(/\s*물음표\s*[?？]?\s*$/,'?').replace(/[?？]+/g,' ').replace(/[.!,。]+/g,' ').replace(/\s+/g,' ').trim(),marked=t=>/[?？]|\s물음표\s*$/.test(t);
 function asking(text,tone=0,last='',alts=[]){const t=plain(text);if([text,...alts].some(marked))return'yes';
  if(/(^|\s)(나|난|나는|나도|내|내가|저|전|저는|저도|제가|우리|나한테|나랑)\s/.test(t))return'no';   // 끝의 '나'는 '질투 나'의 나
- if(YOU.test(t)||/(니|냐|까|까요|나요|가요|래요?|시죠|세요|[셨으]어요|지\s*않아요?|[은는]\s*거야|[은는]\s*거예요)$/.test(t))return'yes';
+ if(YOU.test(t)||/(니|냐|까|까요|\S나요|\S가요|래요?|시죠|세요|[셨으]어요|지\s*않아요?|[은는]\s*거야|[은는]\s*거예요)$/.test(t))return'yes';
+ if(/(다|네요?|거든요?|잖아요?|군요?|구나|구먼|더라고?요?|라|죽겠어요?)$/.test(t))return'no';   // 말끝만 봐도 묻는 말이 아니면 소리가 올라가도 자기 얘기(2026-12-30, 사람 녹음 300개로 봄)
  if(tone)return tone>0?'yes':'no';
  if(/(다|네요?|거든요?|는데요?|은데요?|잖아요?|더라고?요?|겠어요?|죽겠.*|고|서|야지)$/.test(t)||/(^|\s)(너무|진짜|정말|완전|하도|아|아이고|드디어|방금|이제|요즘|자꾸|계속|엄청)(\s|$)/.test(t)||t.split(' ').length>3||/[?？]\s*$/.test(last))return'no';
  return'maybe'}
