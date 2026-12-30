@@ -2233,3 +2233,4 @@
 - 배포 0.733: 카지노 빛줄기·안개·번짐 50%로 약하게(claude/sweet-shannon-x2s4oj). 사용자 "직접배포"로 카지노21이 올림. 첫 푸시(cfa6ff0)에 CHANGELOG 겹침 표시가 들어가 바로 다음 커밋에서 고침
 - 배포 0.734: 도시 게임 그래픽 묶음 — 비 오는 밤 젖은 길 반사·빛줄기, 차 광택, 망토 흔들림, 색감·불빛 번짐, 해 방향 그림자, 낮 유리창 하늘 비침, 타임스스퀘어 전광판 비침(claude/tender-faraday-mn9jmn, ?fx=0 끔). 배포 세션 배포세션1 → 배포세션2
 - (번호 없음, 스킬) "그래픽개선" 스킬 이름을 "실감그래픽"(real-graphics)으로 바꿈. 예전 이름으로 불러도 됨. 모든 대화용은 recordish/claude-skills에 있음(사용자 2026-12-30)
+- (번호 없음) Talk with Princess(princess/): 베스와 목소리로 대화하는 페이지. 분홍 공주 드레스, 로열 블루 배경, 녹음된 대답 3,244개(bf_isabella 5 : af_nicole 5, 0.88). princess.recordish.com은 Worker princess-site가 비춤. 문서 docs/PrincessHandoff.md(프린세스토크1, 사용자 2026-12-30)

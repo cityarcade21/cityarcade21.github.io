@@ -15,6 +15,7 @@
 - Room1009: `docs/Room1009Handoff.md`
 - 댄스게임: `docs/DanceHandoff.md`
 - 대화하기(talk/): `docs/TalkHandoff.md`
+- Talk with Princess(princess/, 베스와 대화): `docs/PrincessHandoff.md`
 
 ## 이 문서 쓰는 법
 
