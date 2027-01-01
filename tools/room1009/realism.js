@@ -1,6 +1,6 @@
 // Room1009 사실감(2026-12-30 룸1009호21, 사용자 결정: 방 분위기 4가지를 방문마다 무작위, 옷자락 출렁임 '보통')
 // 그림자·옷 윤기·바닥 반사·비 오는 밤 창·안개 빛줄기·옷자락 출렁임. index.html loadKay가 r9Real({sc,r,cam,...},K)로 부른다
-// 분위기 고정: ?look=A(스탠드)·B(네온)·C(달빛)·D(벨벳), 끄기: ?look=0. ?dbg면 K.rx로 값 보기. 시안: docs/mockups/room1009_real/
+// 기본은 옛날 배경 + 출렁임만. 화려한 방 고정: ?look=A(스탠드)·B(네온)·C(달빛)·D(벨벳)·1(무작위), 전부 끄기: ?look=0. 시험 주소(?dbg)는 늘 옛날 배경. ?dbg면 K.rx로 값 보기. 시안: docs/mockups/room1009_real/
 (()=>{const DBG=/[?&]dbg/.test(location.search);
 const LOOKS={"A":{"key":{"p":[2.6,3.6,4.2],"c":16769213,"i":0.95},
 "hemi":[16771798,3810328,0.34],"pk":[16752736,0.25],"rim":[16756848,0.3,[2.5,2.6,-4]],"lamp":[16758117,1.7],"stand":16768160,"env":[1708556,[[16767392,5,3,3,4,3,3],[6980784,2.2,3,4,-5,2,-2],[16777215,3,2,1,0,5,2]]],"envI":0.7,"sky":["#0b1020","#1a2036","#3a3348"],"bld":["#121726","#0d111d","#080b14"],"win":["#ffd58a","#ffc06a","#fff0c8"],"bok":["#ffb04a","#ff8a3a","#ffd890"],"frame":4861210,"wall":7031352,"cur":[8014384,0.34],"floor":[5911840,0.68,0.38,0.006],"plank":1},
@@ -97,7 +97,12 @@ function SW(K){const T=THREE,U={};for(const k of['sTw','sFl','sDx','sDz','sY0','
    const ry=K.g.rotation.y,c=Math.cos(ry),n=Math.sin(ry),X=lim(st.dx,.022),Z=lim(st.dz,.022);U.sDx.value=(X*c-Z*n)/s*gain;U.sDz.value=(X*n+Z*c)/s*gain;o.st=st}};
  return o}
 
-window.r9Real=(S,K)=>{const q=(location.search.match(/[?&]look=([A-D0])/)||[])[1];if(q=='0')return;let id=q;
- if(!id){let last='';try{last=localStorage.getItem('r9_look')||''}catch(e){}const a=Object.keys(LOOKS).filter(x=>x!==last);id=a[Math.random()*a.length|0];try{localStorage.setItem('r9_look',id)}catch(e){}}   // 바로 앞 방문과 같은 분위기는 안 나옴
- look(S,K,LOOKS[id]);K.rx.id=id};
+// 옛날 배경(민무늬 벽)이 기본이고 화려한 방은 가끔만(2027-01-01 사용자: "배경 때문에 주인공이 안 보인다, 옛날 배경으로 원복, 가끔 나오는 건 좋다"). 확률 FANCY. 옷자락 출렁임은 늘 켬
+const FANCY=.1;
+function plain(S,K){const r=S.r,sc=S.sc,cam=S.cam,rd=r.render.bind(r),sway=SW(K);let cnt=-1,mc=0,wm=null;
+ r.render=(a,b)=>{if(a===sc&&b===cam){let ms=0;for(const m of K.wornM||[])if(!m.material.__sw)ms++;if(K.g.children.length!==cnt||K.wornM!==wm||ms!==mc){cnt=K.g.children.length;wm=K.wornM;sway.fit();mc=0;for(const m of K.wornM||[])if(!m.material.__sw)mc++}sway.step(performance.now()/1000)}return rd(a,b)};
+ K.rx={sway,lv:()=>0}}
+window.r9Real=(S,K)=>{const q=(location.search.match(/[?&]look=([A-D01])/)||[])[1];if(q=='0')return;let id=q=='1'?'':q;   // ?look=1: 화려한 방 무작위로 고정(시험용)
+ if(!id&&(q=='1'||(!DBG&&Math.random()<FANCY))){let last='';try{last=localStorage.getItem('r9_look')||''}catch(e){}const a=Object.keys(LOOKS).filter(x=>x!==last);id=a[Math.random()*a.length|0];try{localStorage.setItem('r9_look',id)}catch(e){}}   // 바로 앞에 나온 화려한 방과 같은 것은 안 나옴
+ if(id){look(S,K,LOOKS[id]);K.rx.id=id}else{plain(S,K);K.rx.id='old'}};
 })();

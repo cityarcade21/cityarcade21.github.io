@@ -2247,3 +2247,4 @@
 - (번호 없음) Talk with Princess: 설정에서 옷 고르기를 뺌(늘 분홍 공주 드레스). 배포 전(claude/princess-talk1)
 - (번호 없음) Talk with Princess: 눈 밑 속눈썹 줄을 절반 세기로(사용자 "눈밑 아이라인 현재의 50%"). 이 페이지에서만, princess/face.js LOW. 배포 전(claude/princess-talk1)
 - 배포 0.739: Talk with Princess 설정의 옷 고르기 뺌, 눈 밑 속눈썹 줄 절반 세기(claude/princess-talk1 f7109a2). 사용자 "직접 배포"(프린세스토크2)
+- (배포 전) Room1009: 옛날 배경을 기본으로 되돌리고 화려한 방은 가끔만(realism.js FANCY), 출렁임은 그대로 (룸1009호21, 사용자 요청)
